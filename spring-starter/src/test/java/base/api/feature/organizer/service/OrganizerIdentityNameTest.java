@@ -37,7 +37,7 @@ class OrganizerIdentityNameTest {
     void normalizesCaseUnicodeAndWhitespaceWithoutAcceptingAnotherName() {
         String decomposed = Normalizer.normalize("nguyễn\u00a0văn   an", Normalizer.Form.NFD);
         assertThatCode(() -> OrganizerIdentityName.requireMatch(decomposed, "NGUYỄN VĂN AN")).doesNotThrowAnyException();
-        for (String other : List.of("Nguyễn Văn Anh", "Trần Văn An", "Nguyen Van An")) {
+        for (String other : List.of("Nguyễn Văn Anh", "Trần Văn An", "Nguyễn An Văn", "Nguyễn Văn")) {
             assertThatThrownBy(() -> OrganizerIdentityName.requireMatch(other, "NGUYỄN VĂN AN"))
                     .isInstanceOf(OrganizerApplicationValidationException.class)
                     .satisfies(failure -> assertThat(((OrganizerApplicationValidationException) failure).getErrors())
@@ -46,6 +46,19 @@ class OrganizerIdentityNameTest {
         assertThatCode(() -> OrganizerIdentityName.requireMatch("", "NGUYỄN VĂN AN")).doesNotThrowAnyException();
         assertThatThrownBy(() -> OrganizerIdentityName.requireMatch("Nguyễn Văn An", null))
                 .isInstanceOf(OrganizerApplicationValidationException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Nguyen Huy Vu", "Nguyễn Huy Vũ", "Nguyen Huy Vũ", "nguyễn\u00a0HUY  vu"})
+    void acceptsDiacriticVariantsForEitherSideAndEitherEntryOrder(String entered) {
+        for (String recognized : List.of("NGUYỄN HUY VŨ", "NGUYEN HUY VU", "Nguyen Huy Vũ")) {
+            assertThatCode(() -> OrganizerIdentityName.requireMatch(entered, recognized)).doesNotThrowAnyException();
+            assertThatCode(() -> OrganizerIdentityName.requireMatch(recognized, entered)).doesNotThrowAnyException();
+            assertThatCode(() -> OrganizerIdentityName.requireMrzMatch(entered, recognized)).doesNotThrowAnyException();
+        }
+        assertThatCode(() -> OrganizerIdentityName.requireMatch(
+                Normalizer.normalize(entered, Normalizer.Form.NFD), "NGUYỄN HUY VŨ")).doesNotThrowAnyException();
+        assertThatCode(() -> OrganizerIdentityName.requireMatch("Dang Thi Anh", "ĐẶNG THỊ ÁNH")).doesNotThrowAnyException();
     }
 
     @Test

@@ -13,8 +13,7 @@ final class OrganizerRepresentativeIdentity {
         var front = documents.stream().filter(document -> document.isCurrent()
                 && document.getDocumentType() == OrganizerDocumentType.ID_CARD_FRONT).findFirst().orElse(null);
         if (front != null) {
-            if (front.getIdentityHolderName() == null || !OrganizerIdentityName.normalize(name)
-                    .equals(OrganizerIdentityName.normalize(front.getIdentityHolderName()))) {
+            if (front.getIdentityHolderName() == null || !OrganizerIdentityName.matches(name, front.getIdentityHolderName())) {
                 // The caller holds the profile lock in a write transaction; Hibernate persists only this metadata.
                 String refreshed = storage.readIdentityHolderName(front.getFileUrl());
                 if (refreshed != null) front.setIdentityHolderName(refreshed);
@@ -24,8 +23,7 @@ final class OrganizerRepresentativeIdentity {
         var back = documents.stream().filter(document -> document.isCurrent()
                 && document.getDocumentType() == OrganizerDocumentType.ID_CARD_BACK).findFirst().orElse(null);
         if (back == null) return;
-        if (back.getIdentityHolderName() == null || !OrganizerIdentityName.mrzForm(name)
-                .equals(OrganizerIdentityName.mrzForm(back.getIdentityHolderName()))) {
+        if (back.getIdentityHolderName() == null || !OrganizerIdentityName.matches(name, back.getIdentityHolderName())) {
             String refreshed = storage.readIdentityHolderName(back.getFileUrl(), OrganizerDocumentType.ID_CARD_BACK);
             if (refreshed != null) back.setIdentityHolderName(refreshed);
         }
