@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   ChevronLeft,
@@ -56,6 +58,7 @@ export function BlockoutCalendarMatrix({
   onExportSchedule,
   onSlotClick
 }: BlockoutCalendarMatrixProps) {
+  const uiCopy = useUiString();
   return (
     <section className="flex flex-col bg-card rounded-xl border border-border shadow-xs overflow-hidden select-none">
       {/* 1. Matrix Control Header */}
@@ -66,7 +69,7 @@ export function BlockoutCalendarMatrix({
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Previous week"
+              aria-label={uiCopy("Previous week")}
               className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-none border-r border-border"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -74,21 +77,17 @@ export function BlockoutCalendarMatrix({
             <button
               type="button"
               className="px-3 h-8 text-xs font-semibold text-foreground hover:bg-muted transition-colors"
-            >
-              Today
-            </button>
+            ><UiText value={"Today"} /></button>
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Next week"
+              aria-label={uiCopy("Next week")}
               className="h-8 w-8 text-muted-foreground hover:text-foreground rounded-none border-l border-border"
             >
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
-          <h2 className="text-sm sm:text-base font-bold text-foreground tracking-tight whitespace-nowrap">
-            Jan 20 – Jan 26, 2026
-          </h2>
+          <h2 className="text-sm sm:text-base font-bold text-foreground tracking-tight whitespace-nowrap"><UiText value={"Jan 20 – Jan 26, 2026"} /></h2>
         </div>
 
         {/* Resource Selector Dropdown & View Mode Segmented Control */}
@@ -99,11 +98,11 @@ export function BlockoutCalendarMatrix({
               <SelectTrigger className="h-8 text-xs bg-background">
                 <div className="flex items-center gap-1.5 truncate">
                   <DoorClosed className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <SelectValue placeholder="Select Resource" />
+                  <SelectValue placeholder={uiCopy("Select Resource")} />
                 </div>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">All Floor Resources</SelectItem>
+                <SelectItem value="ALL"><UiText value={"All Floor Resources"} /></SelectItem>
                 {availableResources.map((res) => (
                   <SelectItem key={res.id} value={res.id}>
                     {res.name}
@@ -135,11 +134,11 @@ export function BlockoutCalendarMatrix({
 
       {/* 2. Color Coding & Pattern Legend */}
       <div className="px-5 py-2.5 bg-muted/40 border-b border-border flex flex-wrap items-center gap-5 text-xs">
-        <span className="text-muted-foreground font-medium">Schedule Legend:</span>
+        <span className="text-muted-foreground font-medium"><UiText value={"Schedule Legend:"} /></span>
 
         <div className="flex items-center gap-2">
           <span className="w-3.5 h-3.5 rounded bg-primary/10 border-l-2 border-primary" />
-          <span className="text-foreground font-medium">Confirmed Bookings</span>
+          <span className="text-foreground font-medium"><UiText value={"Confirmed Bookings"} /></span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -151,7 +150,7 @@ export function BlockoutCalendarMatrix({
                 'repeating-linear-gradient(-45deg, rgba(51, 65, 85, 0.9), rgba(51, 65, 85, 0.9) 3px, rgba(30, 41, 59, 0.95) 3px, rgba(30, 41, 59, 0.95) 6px)'
             }}
           />
-          <span className="text-foreground font-medium">Blocked Maintenance / Downtime</span>
+          <span className="text-foreground font-medium"><UiText value={"Blocked Maintenance / Downtime"} /></span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -163,7 +162,7 @@ export function BlockoutCalendarMatrix({
                 'repeating-linear-gradient(-45deg, rgba(180, 83, 9, 0.9), rgba(180, 83, 9, 0.9) 3px, rgba(120, 53, 15, 0.95) 3px, rgba(120, 53, 15, 0.95) 6px)'
             }}
           />
-          <span className="text-foreground font-medium">Private Event Hold</span>
+          <span className="text-foreground font-medium"><UiText value={"Private Event Hold"} /></span>
         </div>
       </div>
 
@@ -172,9 +171,7 @@ export function BlockoutCalendarMatrix({
         <div className="min-w-[720px]">
           {/* Days of the Week Column Headers */}
           <div className="grid grid-cols-8 border-b border-border bg-muted/30 text-xs font-semibold">
-            <div className="py-2.5 px-3 text-muted-foreground text-right font-medium border-r border-border">
-              Time
-            </div>
+            <div className="py-2.5 px-3 text-muted-foreground text-right font-medium border-r border-border"><UiText value={"Time"} /></div>
             {DAYS_HEADER.map((d) => (
               <div
                 key={d.day}
@@ -243,7 +240,7 @@ export function BlockoutCalendarMatrix({
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') onSlotClick?.(slot);
                           }}
-                          aria-label={`Booking ${slot.title} from ${slot.startTimeDisplay} to ${slot.endTimeDisplay}`}
+                          aria-label={uiCopy("Booking ") + (slot.title) + uiCopy(" from ") + (slot.startTimeDisplay) + uiCopy(" to ") + (slot.endTimeDisplay) + ""}
                           style={{
                             top: `${top}px`,
                             height: `${height}px`
@@ -286,7 +283,7 @@ export function BlockoutCalendarMatrix({
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') onSlotClick?.(slot);
                           }}
-                          aria-label={`Maintenance block ${slot.title} from ${slot.startTimeDisplay} to ${slot.endTimeDisplay}`}
+                          aria-label={uiCopy("Maintenance block ") + (slot.title) + uiCopy(" from ") + (slot.startTimeDisplay) + uiCopy(" to ") + (slot.endTimeDisplay) + ""}
                           style={{
                             top: `${top}px`,
                             height: `${height}px`,
@@ -300,7 +297,7 @@ export function BlockoutCalendarMatrix({
                             <div className="flex items-center justify-between">
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-300 text-[10px] font-bold border border-rose-800">
                                 <Lock className="w-2.5 h-2.5" />
-                                <span>DOWNTIME</span>
+                                <span><UiText value={"DOWNTIME"} /></span>
                               </span>
                               <span className="text-[10px] text-slate-300 font-mono">
                                 {slot.startTimeDisplay} - {slot.endTimeDisplay}
@@ -325,8 +322,7 @@ export function BlockoutCalendarMatrix({
                               {slot.attendeesOrTeam}
                             </span>
                             <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300 font-mono">
-                              {slot.durationHours.toFixed(1)} hrs
-                            </span>
+                              {slot.durationHours.toFixed(1)}<UiText value={" hrs"} /></span>
                           </div>
                         </div>
                       );
@@ -343,7 +339,7 @@ export function BlockoutCalendarMatrix({
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') onSlotClick?.(slot);
                           }}
-                          aria-label={`Private event block ${slot.title} from ${slot.startTimeDisplay} to ${slot.endTimeDisplay}`}
+                          aria-label={uiCopy("Private event block ") + (slot.title) + uiCopy(" from ") + (slot.startTimeDisplay) + uiCopy(" to ") + (slot.endTimeDisplay) + ""}
                           style={{
                             top: `${top}px`,
                             height: `${height}px`,
@@ -357,7 +353,7 @@ export function BlockoutCalendarMatrix({
                             <div className="flex items-center justify-between">
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-200 text-[10px] font-bold border border-amber-700">
                                 <ShieldAlert className="w-2.5 h-2.5" />
-                                <span>RESERVED</span>
+                                <span><UiText value={"RESERVED"} /></span>
                               </span>
                               <span className="text-[10px] text-amber-100 font-mono">
                                 {slot.startTimeDisplay} - {slot.endTimeDisplay}
@@ -381,8 +377,7 @@ export function BlockoutCalendarMatrix({
                               {slot.attendeesOrTeam}
                             </span>
                             <span className="px-1.5 py-0.5 rounded bg-amber-900/80 text-[10px] text-amber-100 font-mono">
-                              {slot.durationHours.toFixed(1)} hrs
-                            </span>
+                              {slot.durationHours.toFixed(1)}<UiText value={" hrs"} /></span>
                           </div>
                         </div>
                       );
@@ -408,7 +403,7 @@ export function BlockoutCalendarMatrix({
       <div className="p-3.5 bg-muted/30 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-muted-foreground text-xs">
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-primary shrink-0" />
-          <span>All times configured in Indochina Time Zone (UTC+07:00 Ho Chi Minh).</span>
+          <span><UiText value={"All times configured in Indochina Time Zone (UTC+07:00 Ho Chi Minh)."} /></span>
         </div>
 
         <button
@@ -417,7 +412,7 @@ export function BlockoutCalendarMatrix({
           className="text-xs text-primary hover:underline font-semibold flex items-center gap-1 shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
-          <span>Export Weekly Schedule (ICS)</span>
+          <span><UiText value={"Export Weekly Schedule (ICS)"} /></span>
         </button>
       </div>
     </section>

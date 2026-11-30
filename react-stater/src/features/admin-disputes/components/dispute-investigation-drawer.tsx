@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -15,7 +17,7 @@ import {
 } from '@/components/ui/hugeicons';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { DisputeCase, DisputeEvidenceItem } from '../data/mock-disputes';
 import { DisputeResolutionDialog } from './dispute-resolution-dialog';
 import { EvidenceZoomDialog } from './evidence-zoom-dialog';
@@ -54,6 +56,7 @@ function DisputeInvestigationDrawerContent({
   onClose: () => void;
   onSubmitResolution: (disputeCase: DisputeCase, decision: string, justification: string) => void;
 }) {
+  const uiCopy = useUiString();
   const [selectedDecision, setSelectedDecision] = useState<string>(
     disputeCase.adjudicationDecision || 'partial_credit'
   );
@@ -120,26 +123,21 @@ function DisputeInvestigationDrawerContent({
           {/* Badges row */}
           <div className='flex items-center justify-between mb-2'>
             <div className='flex flex-wrap items-center gap-2'>
-              <span className='font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted border border-border text-foreground'>
-                CASE {disputeCase.caseNumber}
+              <span className='font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted border border-border text-foreground'><UiText value={"CASE "} />{disputeCase.caseNumber}
               </span>
 
               {disputeCase.severity === 'critical' && (
                 <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/30'>
-                  <span className='size-1.5 rounded-full bg-red-500' />
-                  Critical / Level 1
-                </span>
+                  <span className='size-1.5 rounded-full bg-red-500' /><UiText value={"Critical / Level 1"} /></span>
               )}
               {disputeCase.severity === 'high' && (
                 <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'>
-                  <span className='size-1.5 rounded-full bg-amber-500' />
-                  High Priority
-                </span>
+                  <span className='size-1.5 rounded-full bg-amber-500' /><UiText value={"High Priority"} /></span>
               )}
 
               <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30'>
                 <span className='size-1.5 rounded-full bg-amber-500 animate-pulse' />
-                {disputeCase.statusLabel}
+                <UiText value={disputeCase.statusLabel} />
               </span>
             </div>
 
@@ -148,7 +146,7 @@ function DisputeInvestigationDrawerContent({
                 type='button'
                 onClick={onClose}
                 className='p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors'
-                title='Close Panel (Esc)'
+                title={uiCopy("Close Panel (Esc)")}
               >
                 <X className='size-5' />
               </button>
@@ -158,8 +156,7 @@ function DisputeInvestigationDrawerContent({
           <h2 className='text-lg font-bold text-foreground leading-snug'>
             {disputeCase.title}
           </h2>
-          <p className='text-xs text-muted-foreground mt-1'>
-            Reported by <span className='font-medium text-foreground'>{disputeCase.reporterName} ({disputeCase.reporterRole})</span> • Assigned Moderator:{' '}
+          <p className='text-xs text-muted-foreground mt-1'><UiText value={"Reported by "} /><span className='font-medium text-foreground'>{disputeCase.reporterName} (<UiText value={disputeCase.reporterRole} />)</span><UiText value={" • Assigned Moderator:"} />{' '}
             <span className='font-medium text-foreground'>{disputeCase.assignedModerator}</span>
           </p>
         </div>
@@ -169,9 +166,7 @@ function DisputeInvestigationDrawerContent({
           {/* 1. Customer Incident Description Card */}
           <div className='bg-card p-4 rounded-lg border border-border shadow-xs space-y-2'>
             <div className='flex items-center justify-between text-xs'>
-              <span className='text-[11px] uppercase tracking-wider text-muted-foreground font-bold'>
-                CUSTOMER INCIDENT STATEMENT
-              </span>
+              <span className='text-[11px] uppercase tracking-wider text-muted-foreground font-bold'><UiText value={"CUSTOMER INCIDENT STATEMENT"} /></span>
               <span className='font-mono text-[11px] text-muted-foreground'>
                 {formatDateLabel(disputeCase.submittedAtFormatted)}
               </span>
@@ -184,18 +179,12 @@ function DisputeInvestigationDrawerContent({
           {/* 2. Attached Evidence & Telemetry */}
           <div className='bg-card p-4 rounded-lg border border-border shadow-xs space-y-3'>
             <div className='flex items-center justify-between text-xs'>
-              <span className='text-[11px] uppercase tracking-wider text-muted-foreground font-bold'>
-                ATTACHED EVIDENCE & TELEMETRY ({disputeCase.evidenceFiles.length} FILES)
-              </span>
-              <span className='text-[11px] text-primary font-semibold flex items-center gap-0.5'>
-                Click card to inspect zoom
-              </span>
+              <span className='text-[11px] uppercase tracking-wider text-muted-foreground font-bold'><UiText value={"ATTACHED EVIDENCE & TELEMETRY ("} />{disputeCase.evidenceFiles.length}<UiText value={" FILES)"} /></span>
+              <span className='text-[11px] text-primary font-semibold flex items-center gap-0.5'><UiText value={"Click card to inspect zoom"} /></span>
             </div>
 
             {disputeCase.evidenceFiles.length === 0 ? (
-              <div className='p-4 text-center text-xs text-muted-foreground bg-muted/30 rounded border border-dashed border-border'>
-                No external telemetry or images attached to this initial report.
-              </div>
+              <div className='p-4 text-center text-xs text-muted-foreground bg-muted/30 rounded border border-dashed border-border'><UiText value={"No external telemetry or images attached to this initial report."} /></div>
             ) : (
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                 {disputeCase.evidenceFiles.map((ev) => (
@@ -226,7 +215,7 @@ function DisputeInvestigationDrawerContent({
                           </div>
                         </div>
                         <div className='flex items-center justify-between text-[10px] text-white/60'>
-                          <span>Hash: {ev.verifiedHash}</span>
+                          <span><UiText value={"Hash: "} />{ev.verifiedHash}</span>
                           <span>{formatDateLabel(ev.timestamp)}</span>
                         </div>
                       </div>
@@ -256,9 +245,7 @@ function DisputeInvestigationDrawerContent({
                     {/* Hover Overlay */}
                     <div className='absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center'>
                       <span className='px-2 py-1 bg-card text-foreground text-[11px] font-semibold rounded shadow-md flex items-center gap-1'>
-                        <ZoomIn className='size-3' />
-                        Inspect Details
-                      </span>
+                        <ZoomIn className='size-3' /><UiText value={"Inspect Details"} /></span>
                     </div>
                   </button>
                 ))}
@@ -268,9 +255,7 @@ function DisputeInvestigationDrawerContent({
 
           {/* 3. Linked Entity Context */}
           <div className='bg-card p-4 rounded-lg border border-border shadow-xs space-y-3'>
-            <span className='text-[11px] uppercase tracking-wider text-muted-foreground font-bold'>
-              LINKED ENTITY CONTEXT
-            </span>
+            <span className='text-[11px] uppercase tracking-wider text-muted-foreground font-bold'><UiText value={"LINKED ENTITY CONTEXT"} /></span>
 
             <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs'>
               {/* Linked Booking Mini Card */}
@@ -280,8 +265,7 @@ function DisputeInvestigationDrawerContent({
                     #{disputeCase.linkedBookingRef}
                   </span>
                   <span className='font-bold text-foreground'>
-                    ${disputeCase.linkedBookingAmountUsd.toFixed(2)} Paid
-                  </span>
+                    ${disputeCase.linkedBookingAmountUsd.toFixed(2)}<UiText value={" Paid"} /></span>
                 </div>
                 <p className='text-[12px] text-foreground font-medium'>
                   {disputeCase.linkedBookingDetails}
@@ -294,7 +278,7 @@ function DisputeInvestigationDrawerContent({
                   search={{ bookingId: disputeCase.linkedBookingRef }}
                   className='inline-flex items-center gap-1 mt-2 text-primary text-[11px] font-semibold hover:underline'
                 >
-                  <span>View Booking in A08</span>
+                  <span><UiText value={"View Booking in A08"} /></span>
                   <ExternalLink className='size-3' />
                 </Link>
               </div>
@@ -311,13 +295,13 @@ function DisputeInvestigationDrawerContent({
                 </div>
                 <p className='text-[11px] text-muted-foreground'>{disputeCase.partnerHistoricalUptime}</p>
                 <p className='text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5'>
-                  {disputeCase.partnerTier}
+                  <UiText value={disputeCase.partnerTier} />
                 </p>
                 <Link
                   to='/dashboard/admin/organizers/queue'
                   className='inline-flex items-center gap-1 mt-2 text-primary text-[11px] font-semibold hover:underline'
                 >
-                  <span>View Provider in A05</span>
+                  <span><UiText value={"View Provider in A05"} /></span>
                   <ExternalLink className='size-3' />
                 </Link>
               </div>
@@ -326,9 +310,7 @@ function DisputeInvestigationDrawerContent({
 
           {/* 4. Communication Log & Audit Trail */}
           <div className='bg-card p-4 rounded-lg border border-border shadow-xs space-y-3'>
-            <span className='text-[11px] uppercase tracking-wider text-muted-foreground font-bold'>
-              COMMUNICATION LOG & AUDIT TRAIL
-            </span>
+            <span className='text-[11px] uppercase tracking-wider text-muted-foreground font-bold'><UiText value={"COMMUNICATION LOG & AUDIT TRAIL"} /></span>
 
             <div className='space-y-3 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[1px] before:bg-border'>
               {disputeCase.communicationLog.map((log) => (
@@ -374,12 +356,8 @@ function DisputeInvestigationDrawerContent({
         <div className='bg-card border-t border-border p-5 space-y-3.5 shadow-lg select-none shrink-0'>
           <div className='flex items-center justify-between text-xs'>
             <span className='font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-              <Gavel className='size-4 text-primary' />
-              ADMINISTRATIVE ADJUDICATION (SOC-2 COMPLIANT)
-            </span>
-            <span className='text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-1.5 py-0.5 rounded border border-emerald-500/30 font-semibold'>
-              Tamper-Proof Ledger
-            </span>
+              <Gavel className='size-4 text-primary' /><UiText value={"ADMINISTRATIVE ADJUDICATION (SOC-2 COMPLIANT)"} /></span>
+            <span className='text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-1.5 py-0.5 rounded border border-emerald-500/30 font-semibold'><UiText value={"Tamper-Proof Ledger"} /></span>
           </div>
 
           {/* 3 Styled Radio Decision Cards */}
@@ -403,12 +381,8 @@ function DisputeInvestigationDrawerContent({
                 className='text-primary focus:ring-primary size-4'
               />
               <label htmlFor='decision-partial-credit' className='flex-1 cursor-pointer'>
-                <p className='font-semibold text-foreground'>
-                  Issue Partial Credit ($22.50 • 50% refund) to Customer
-                </p>
-                <p className='text-[11px] text-muted-foreground'>
-                  Deducted from Space Partner monthly disbursement
-                </p>
+                <p className='font-semibold text-foreground'><UiText value={"Issue Partial Credit ($22.50 • 50% refund) to Customer"} /></p>
+                <p className='text-[11px] text-muted-foreground'><UiText value={"Deducted from Space Partner monthly disbursement"} /></p>
               </label>
             </div>
 
@@ -431,12 +405,8 @@ function DisputeInvestigationDrawerContent({
                 className='text-primary focus:ring-primary size-4'
               />
               <label htmlFor='decision-dismiss' className='flex-1 cursor-pointer'>
-                <p className='font-semibold text-foreground'>
-                  Dismiss Report as Unfounded / Ineligible
-                </p>
-                <p className='text-[11px] text-muted-foreground'>
-                  Insufficient telemetry proof under Clause 11.2
-                </p>
+                <p className='font-semibold text-foreground'><UiText value={"Dismiss Report as Unfounded / Ineligible"} /></p>
+                <p className='text-[11px] text-muted-foreground'><UiText value={"Insufficient telemetry proof under Clause 11.2"} /></p>
               </label>
             </div>
 
@@ -459,12 +429,8 @@ function DisputeInvestigationDrawerContent({
                 className='text-primary focus:ring-primary size-4'
               />
               <label htmlFor='decision-penalize' className='flex-1 cursor-pointer'>
-                <p className='font-semibold text-foreground'>
-                  Penalize Space Partner (SLA Breach Deduct + Warning)
-                </p>
-                <p className='text-[11px] text-muted-foreground'>
-                  Issue formal penalty for mission-critical infrastructure failure
-                </p>
+                <p className='font-semibold text-foreground'><UiText value={"Penalize Space Partner (SLA Breach Deduct + Warning)"} /></p>
+                <p className='text-[11px] text-muted-foreground'><UiText value={"Issue formal penalty for mission-critical infrastructure failure"} /></p>
               </label>
             </div>
           </div>
@@ -472,10 +438,8 @@ function DisputeInvestigationDrawerContent({
           {/* Mandatory Admin Justification Textarea */}
           <div className='space-y-1 text-xs'>
             <div className='flex items-center justify-between'>
-              <label htmlFor='dispute-justification-input' className='text-muted-foreground font-semibold'>
-                Mandatory Resolution Justification *
-              </label>
-              <span className='text-[10px] text-muted-foreground'>Min 20 chars</span>
+              <label htmlFor='dispute-justification-input' className='text-muted-foreground font-semibold'><UiText value={"Mandatory Resolution Justification *"} /></label>
+              <span className='text-[10px] text-muted-foreground'><UiText value={"Min 20 chars"} /></span>
             </div>
             <textarea
               id='dispute-justification-input'
@@ -484,7 +448,7 @@ function DisputeInvestigationDrawerContent({
               disabled={disputeCase.status === 'resolved'}
               className='w-full p-2 text-foreground text-xs border border-input rounded-lg bg-card focus:outline-none focus:ring-1 focus:ring-primary resize-none disabled:opacity-60 leading-relaxed'
               rows={2}
-              placeholder='Enter formal resolution rationale for audit recording...'
+              placeholder={uiCopy("Enter formal resolution rationale for audit recording...")}
             />
           </div>
 
@@ -498,7 +462,7 @@ function DisputeInvestigationDrawerContent({
               className='text-xs h-9 text-muted-foreground hover:text-foreground font-semibold flex items-center gap-1.5'
             >
               <Shield className='size-3.5' />
-              <span>Escalate to SecOps Legal</span>
+              <span><UiText value={"Escalate to SecOps Legal"} /></span>
             </Button>
 
             {disputeCase.status === 'resolved' ? (
@@ -507,9 +471,7 @@ function DisputeInvestigationDrawerContent({
                 disabled
                 className='bg-emerald-600 text-white text-xs h-9 font-semibold'
               >
-                <CheckCircle2 className='size-4 mr-1.5' />
-                Case Closed & Resolved
-              </Button>
+                <CheckCircle2 className='size-4 mr-1.5' /><UiText value={"Case Closed & Resolved"} /></Button>
             ) : (
               <Button
                 type='button'
@@ -517,7 +479,7 @@ function DisputeInvestigationDrawerContent({
                 className='bg-primary hover:bg-primary/90 text-primary-foreground text-xs h-9 font-semibold shadow-md flex items-center gap-2'
               >
                 <CheckCircle2 className='size-4' />
-                <span>Submit Case Resolution</span>
+                <span><UiText value={"Submit Case Resolution"} /></span>
               </Button>
             )}
           </div>
@@ -525,7 +487,7 @@ function DisputeInvestigationDrawerContent({
           {/* Compliance Subtext */}
           <div className='text-center text-[10px] text-muted-foreground flex items-center justify-center gap-1'>
             <Lock className='size-3 text-emerald-600' />
-            <span>All resolution decisions are cryptographically recorded into immutable SOC-2 audit logs.</span>
+            <span><UiText value={"All resolution decisions are cryptographically recorded into immutable SOC-2 audit logs."} /></span>
           </div>
         </div>
       </aside>

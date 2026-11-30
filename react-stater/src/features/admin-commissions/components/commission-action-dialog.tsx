@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -9,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { KeyRound, ShieldAlert } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useLanguage } from '@/features/landing/context/language-context';
 
 interface CommissionActionDialogProps {
@@ -106,13 +108,9 @@ export function CommissionActionDialog({
             <ShieldAlert className='size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5' />
             <span>
               {language === 'vi' ? (
-                <>
-                  Khóa phần cứng: <strong className='font-mono'>YubiKey-HSM-5C (Slot 0x02)</strong>. Chỉ áp dụng cho giao dịch tương lai, không tính lại lịch sử.
-                </>
+                <><UiText value={"Khóa phần cứng: "} /><strong className='font-mono'><UiText value={"YubiKey-HSM-5C (Slot 0x02)"} /></strong><UiText value={". Chỉ áp dụng cho giao dịch tương lai, không tính lại lịch sử."} /></>
               ) : (
-                <>
-                  Hardware Key: <strong className='font-mono'>YubiKey-HSM-5C (Slot 0x02)</strong>. Future transactions only; zero historical recalculation.
-                </>
+                <><UiText value={"Hardware Key: "} /><strong className='font-mono'><UiText value={"YubiKey-HSM-5C (Slot 0x02)"} /></strong><UiText value={". Future transactions only; zero historical recalculation."} /></>
               )}
             </span>
           </div>

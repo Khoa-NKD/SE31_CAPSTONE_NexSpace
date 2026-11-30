@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   Laptop,
@@ -106,7 +108,7 @@ export function ScheduleGanttMatrix({
           <div className="flex border-b border-border bg-muted/60 sticky top-0 z-20">
             {/* Sticky Left Resource Label Anchor */}
             <div className="w-[230px] shrink-0 px-4 py-3 bg-muted/80 border-r border-border font-bold text-xs text-muted-foreground tracking-wider uppercase flex items-center justify-between">
-              <span>Resource / Node</span>
+              <span><UiText value={"Resource / Node"} /></span>
               <UnfoldVertical className="w-3.5 h-3.5 text-muted-foreground opacity-60" />
             </div>
 
@@ -118,9 +120,7 @@ export function ScheduleGanttMatrix({
                 className="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-30 pointer-events-none flex flex-col items-center"
               >
                 <div className="w-2.5 h-2.5 rounded-full bg-rose-500 -mt-1 shadow-2xs" />
-                <div className="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded shadow-xs whitespace-nowrap mt-1 uppercase font-bold tracking-tight">
-                  11:45 AM NOW
-                </div>
+                <div className="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded shadow-xs whitespace-nowrap mt-1 uppercase font-bold tracking-tight"><UiText value={"11:45 AM NOW"} /></div>
               </div>
 
               {GANTT_TIMELINE_HOURS.map((hr, idx) => {

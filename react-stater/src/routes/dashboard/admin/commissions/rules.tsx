@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import PageContainer from '@/components/layout/page-container';
@@ -93,7 +95,7 @@ function CommissionRulesConfigurationPage() {
           </div>
           <div className='flex items-center gap-1.5 text-muted-foreground font-mono text-[11px] self-start sm:self-auto bg-muted/40 px-2.5 py-1 rounded-md border border-border/60'>
             <ShieldCheck className='size-3.5 text-emerald-600 dark:text-emerald-400' />
-            <span>HSM Guardrail v4.1 Active</span>
+            <span><UiText value={"HSM Guardrail v4.1 Active"} /></span>
           </div>
         </div>
 
@@ -196,9 +198,7 @@ function CommissionRulesConfigurationPage() {
               <span className='text-2xl font-extrabold text-foreground font-mono font-heading'>
                 v2.4.1
               </span>
-              <span className='text-[11px] text-primary font-mono font-semibold'>
-                Immutable Hash
-              </span>
+              <span className='text-[11px] text-primary font-mono font-semibold'><UiText value={"Immutable Hash"} /></span>
             </div>
           </div>
         </div>

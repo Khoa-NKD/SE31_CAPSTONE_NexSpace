@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import type { Column } from '@tanstack/react-table';
 import * as React from 'react';
 
@@ -143,9 +145,7 @@ export function DataTableSliderFilter<TData>({ column, title }: DataTableSliderF
             {title}
           </p>
           <div className='flex items-center gap-4'>
-            <Label htmlFor={`${id}-from`} className='sr-only'>
-              From
-            </Label>
+            <Label htmlFor={`${id}-from`} className='sr-only'><UiText value={"From"} /></Label>
             <div className='relative'>
               <Input
                 id={`${id}-from`}
@@ -193,8 +193,7 @@ export function DataTableSliderFilter<TData>({ column, title }: DataTableSliderF
             </div>
           </div>
           <Label htmlFor={`${id}-slider`} className='sr-only'>
-            {title} slider
-          </Label>
+            {title}<UiText value={" slider"} /></Label>
           <Slider
             id={`${id}-slider`}
             min={min}
@@ -204,9 +203,7 @@ export function DataTableSliderFilter<TData>({ column, title }: DataTableSliderF
             onValueChange={onSliderValueChange}
           />
         </div>
-        <Button aria-label={`Clear ${title} filter`} variant='outline' size='sm' onClick={onReset}>
-          Clear
-        </Button>
+        <Button aria-label={`Clear ${title} filter`} variant='outline' size='sm' onClick={onReset}><UiText value={"Clear"} /></Button>
       </PopoverContent>
     </Popover>
   );

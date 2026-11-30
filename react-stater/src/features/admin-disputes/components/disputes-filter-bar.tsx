@@ -1,6 +1,8 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { Search, Calendar, RefreshCw } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { DisputeSeverity, DisputeStatus, DisputesSummaryKpis } from '../data/mock-disputes';
 
 interface DisputesFilterBarProps {
@@ -32,27 +34,26 @@ export function DisputesFilterBar({
   kpis,
   onRefresh
 }: DisputesFilterBarProps) {
+  const uiCopy = useUiString();
   return (
     <div className='space-y-4 mb-4'>
       {/* Top Header Summary KPI Pills */}
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='text-xs text-muted-foreground'>
-          Investigate submitted evidence, verify terms of service violations, and record binding adjudication.
-        </div>
+        <div className='text-xs text-muted-foreground'><UiText value={"Investigate submitted evidence, verify terms of service violations, and record binding adjudication."} /></div>
 
         <div className='flex items-center gap-2 bg-card p-1.5 rounded-lg border border-border shadow-xs'>
           <div className='flex items-center gap-2 px-3 py-1 rounded bg-muted border border-border'>
-            <span className='text-muted-foreground text-xs'>Open Cases:</span>
+            <span className='text-muted-foreground text-xs'><UiText value={"Open Cases:"} /></span>
             <span className='font-bold text-foreground text-xs'>{kpis.openCases}</span>
           </div>
           <div className='flex items-center gap-2 px-3 py-1 rounded bg-amber-500/10 border border-amber-500/30'>
-            <span className='text-amber-700 dark:text-amber-400 text-xs'>Under Investigation:</span>
+            <span className='text-amber-700 dark:text-amber-400 text-xs'><UiText value={"Under Investigation:"} /></span>
             <span className='font-bold text-amber-800 dark:text-amber-300 text-xs'>
               {kpis.underInvestigation}
             </span>
           </div>
           <div className='flex items-center gap-2 px-3 py-1 rounded bg-red-500/10 border border-red-500/30'>
-            <span className='text-red-700 dark:text-red-400 text-xs'>High Priority:</span>
+            <span className='text-red-700 dark:text-red-400 text-xs'><UiText value={"High Priority:"} /></span>
             <span className='font-bold text-red-800 dark:text-red-300 text-xs'>
               {kpis.highPriority}
             </span>
@@ -73,7 +74,7 @@ export function DisputesFilterBar({
                 type='text'
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder='Filter cases by keyword...'
+                placeholder={uiCopy("Filter cases by keyword...")}
                 className='w-full pl-8 pr-9 py-1 bg-background border border-input rounded text-xs focus:outline-none focus:ring-1 focus:ring-primary'
               />
               <span className='absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[10px] text-muted-foreground px-1 bg-muted rounded border border-border pointer-events-none'>
@@ -93,9 +94,7 @@ export function DisputesFilterBar({
                     ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                All
-              </button>
+              ><UiText value={"All"} /></button>
               <button
                 type='button'
                 onClick={() => onCategoryChange('facility')}
@@ -104,9 +103,7 @@ export function DisputesFilterBar({
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                Facility Issue
-              </button>
+              ><UiText value={"Facility Issue"} /></button>
               <button
                 type='button'
                 onClick={() => onCategoryChange('noise')}
@@ -115,9 +112,7 @@ export function DisputesFilterBar({
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                Noise Complaint
-              </button>
+              ><UiText value={"Noise Complaint"} /></button>
               <button
                 type='button'
                 onClick={() => onCategoryChange('damage')}
@@ -126,9 +121,7 @@ export function DisputesFilterBar({
                     ? 'bg-background text-foreground shadow-xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                Damage Claim
-              </button>
+              ><UiText value={"Damage Claim"} /></button>
             </div>
 
             {/* Severity Select */}
@@ -136,13 +129,13 @@ export function DisputesFilterBar({
               <select
                 value={severityFilter}
                 onChange={(e) => onSeverityChange(e.target.value as 'all' | DisputeSeverity)}
-                aria-label='Filter by case severity'
+                aria-label={uiCopy("Filter by case severity")}
                 className='h-7.5 px-2.5 py-1 bg-background border border-input rounded text-xs text-foreground focus:ring-1 focus:ring-primary cursor-pointer'
               >
-                <option value='all'>Severity: All</option>
-                <option value='critical'>Critical / Urgent</option>
-                <option value='high'>High</option>
-                <option value='normal'>Normal</option>
+                <option value='all'><UiText value={"Severity: All"} /></option>
+                <option value='critical'><UiText value={"Critical / Urgent"} /></option>
+                <option value='high'><UiText value={"High"} /></option>
+                <option value='normal'><UiText value={"Normal"} /></option>
               </select>
             </div>
           </div>
@@ -154,12 +147,12 @@ export function DisputesFilterBar({
               <select
                 value={timeRange}
                 onChange={(e) => onTimeRangeChange(e.target.value)}
-                aria-label='Filter by time range'
+                aria-label={uiCopy("Filter by time range")}
                 className='h-7.5 pl-8 pr-6 text-xs bg-background border border-input rounded text-foreground font-medium focus:ring-1 focus:ring-primary appearance-none cursor-pointer'
               >
-                <option value='7d'>Past 7 Days (Jan 19 - 25)</option>
-                <option value='30d'>Past 30 Days</option>
-                <option value='all'>All Time</option>
+                <option value='7d'><UiText value={"Past 7 Days (Jan 19 - 25)"} /></option>
+                <option value='30d'><UiText value={"Past 30 Days"} /></option>
+                <option value='all'><UiText value={"All Time"} /></option>
               </select>
             </div>
 
@@ -169,9 +162,9 @@ export function DisputesFilterBar({
                 onRefresh();
                 toast.info('Cases Refreshed', { description: 'Dispute queue synchronized.' });
               }}
-              aria-label='Refresh dispute cases queue'
+              aria-label={uiCopy("Refresh dispute cases queue")}
               className='p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded border border-input transition-colors'
-              title='Refresh Queue'
+              title={uiCopy("Refresh Queue")}
             >
               <RefreshCw className='size-3.5' />
             </button>
@@ -181,7 +174,7 @@ export function DisputesFilterBar({
         {/* Secondary Lifecycle Status Row */}
         <div className='flex flex-wrap items-center justify-between border-t border-border pt-2.5 text-xs gap-2'>
           <div className='flex flex-wrap items-center gap-1.5'>
-            <span className='text-muted-foreground mr-1 font-medium'>Lifecycle State:</span>
+            <span className='text-muted-foreground mr-1 font-medium'><UiText value={"Lifecycle State:"} /></span>
             <button
               type='button'
               onClick={() => onStatusChange('all')}
@@ -190,9 +183,7 @@ export function DisputesFilterBar({
                   ? 'bg-primary text-primary-foreground font-bold'
                   : 'bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
-            >
-              All (5)
-            </button>
+            ><UiText value={"All (5)"} /></button>
             <button
               type='button'
               onClick={() => onStatusChange('open')}
@@ -201,9 +192,7 @@ export function DisputesFilterBar({
                   ? 'bg-blue-600 text-white font-bold'
                   : 'bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
-            >
-              Open (2)
-            </button>
+            ><UiText value={"Open (2)"} /></button>
             <button
               type='button'
               onClick={() => onStatusChange('under_investigation')}
@@ -212,9 +201,7 @@ export function DisputesFilterBar({
                   ? 'bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/40 font-bold'
                   : 'bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
-            >
-              Under Investigation (2)
-            </button>
+            ><UiText value={"Under Investigation (2)"} /></button>
             <button
               type='button'
               onClick={() => onStatusChange('resolved')}
@@ -223,9 +210,7 @@ export function DisputesFilterBar({
                   ? 'bg-emerald-600 text-white font-bold'
                   : 'bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
-            >
-              Resolved (38)
-            </button>
+            ><UiText value={"Resolved (38)"} /></button>
             <button
               type='button'
               onClick={() => onStatusChange('dismissed')}
@@ -234,12 +219,10 @@ export function DisputesFilterBar({
                   ? 'bg-slate-700 text-white font-bold'
                   : 'bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted'
               }`}
-            >
-              Dismissed (4)
-            </button>
+            ><UiText value={"Dismissed (4)"} /></button>
           </div>
 
-          <span className='text-[11px] text-muted-foreground'>Auto-refreshed 20s ago</span>
+          <span className='text-[11px] text-muted-foreground'><UiText value={"Auto-refreshed 20s ago"} /></span>
         </div>
       </div>
     </div>

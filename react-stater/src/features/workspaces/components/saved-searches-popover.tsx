@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React from 'react';
 import { Bookmark, Trash2, Check, MapPin, Sparkles, Tag, Star, DollarSign, Plus } from '@/components/ui/hugeicons';
@@ -28,6 +30,7 @@ export function SavedSearchesPopover({
   onOpenSaveModal,
   hasActiveFilters = false
 }: SavedSearchesPopoverProps) {
+  const uiCopy = useUiString();
   const [open, setOpen] = React.useState(false);
   const count = savedSearches.length;
 
@@ -42,10 +45,10 @@ export function SavedSearchesPopover({
               ? 'border-primary/40 bg-background text-foreground hover:bg-muted/50'
               : 'border-border bg-background text-muted-foreground hover:bg-muted/40 hover:text-foreground'
           )}
-          title="Xem các bộ lọc tìm kiếm đã lưu"
+          title={uiCopy("Xem các bộ lọc tìm kiếm đã lưu")}
         >
           <Bookmark className={cn('h-3.5 w-3.5', count > 0 ? 'text-primary fill-primary/20' : 'text-muted-foreground')} />
-          <span className="hidden sm:inline">Đã lưu</span>
+          <span className="hidden sm:inline"><UiText value={"Đã lưu"} /></span>
           {count > 0 && (
             <Badge className="h-4.5 px-1 bg-primary/20 text-primary hover:bg-primary/30 font-bold text-[10px] rounded-full border border-primary/30">
               {count}
@@ -59,7 +62,7 @@ export function SavedSearchesPopover({
         <div className="flex items-center justify-between border-b border-border/60 px-4 py-3 bg-muted/20">
           <div className="flex items-center gap-2">
             <Bookmark className="h-4 w-4 text-primary" />
-            <h4 className="text-xs font-bold text-foreground">Bộ lọc tìm kiếm đã lưu</h4>
+            <h4 className="text-xs font-bold text-foreground"><UiText value={"Bộ lọc tìm kiếm đã lưu"} /></h4>
             <span className="text-[11px] text-muted-foreground">({count})</span>
           </div>
 
@@ -71,11 +74,9 @@ export function SavedSearchesPopover({
               onOpenSaveModal();
             }}
             className="h-7 text-[11px] font-semibold text-primary hover:text-primary hover:bg-primary/10 gap-1 px-2 cursor-pointer"
-            title="Lưu các bộ lọc đang chọn"
+            title={uiCopy("Lưu các bộ lọc đang chọn")}
           >
-            <Plus className="h-3 w-3" />
-            Lưu hiện tại
-          </Button>
+            <Plus className="h-3 w-3" /><UiText value={"Lưu hiện tại"} /></Button>
         </div>
 
         {/* Content list */}
@@ -83,17 +84,15 @@ export function SavedSearchesPopover({
           {isLoading ? (
             <div className="flex items-center justify-center py-8 text-xs text-muted-foreground gap-2">
               <Loader2 className="h-4 w-4 text-primary" />
-              <span>Đang tải bộ lọc đã lưu...</span>
+              <span><UiText value={"Đang tải bộ lọc đã lưu..."} /></span>
             </div>
           ) : count === 0 ? (
             <div className="py-8 px-4 text-center space-y-2">
               <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
                 <Bookmark className="h-5 w-5 opacity-40" />
               </div>
-              <p className="text-xs font-medium text-foreground">Chưa có bộ lọc đã lưu</p>
-              <p className="text-[11px] text-muted-foreground leading-relaxed max-w-xs mx-auto">
-                Tùy chỉnh từ khóa, giá, vị trí hoặc tiện ích rồi bấm nút <strong>Lưu hiện tại</strong> để lưu bộ lọc nhanh.
-              </p>
+              <p className="text-xs font-medium text-foreground"><UiText value={"Chưa có bộ lọc đã lưu"} /></p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed max-w-xs mx-auto"><UiText value={"Tùy chỉnh từ khóa, giá, vị trí hoặc tiện ích rồi bấm nút "} /><strong><UiText value={"Lưu hiện tại"} /></strong><UiText value={" để lưu bộ lọc nhanh."} /></p>
               {hasActiveFilters && (
                 <Button
                   size="sm"
@@ -103,9 +102,7 @@ export function SavedSearchesPopover({
                   }}
                   className="mt-2 h-7 text-xs font-semibold"
                 >
-                  <Plus className="h-3.5 w-3.5 mr-1" />
-                  Lưu bộ lọc đang chọn
-                </Button>
+                  <Plus className="h-3.5 w-3.5 mr-1" /><UiText value={"Lưu bộ lọc đang chọn"} /></Button>
               )}
             </div>
           ) : (
@@ -133,8 +130,7 @@ export function SavedSearchesPopover({
                     </div>
 
                     {c.search && (
-                      <p className="text-[11px] text-muted-foreground truncate">
-                        Từ khóa: <span className="italic text-foreground">"{c.search}"</span>
+                      <p className="text-[11px] text-muted-foreground truncate"><UiText value={"Từ khóa: "} /><span className="italic text-foreground">"{c.search}"</span>
                       </p>
                     )}
 
@@ -167,16 +163,14 @@ export function SavedSearchesPopover({
                         setOpen(false);
                       }}
                       className="h-7 px-2.5 text-[11px] font-semibold cursor-pointer"
-                      title="Áp dụng cấu hình bộ lọc này"
-                    >
-                      Áp dụng
-                    </Button>
+                      title={uiCopy("Áp dụng cấu hình bộ lọc này")}
+                    ><UiText value={"Áp dụng"} /></Button>
                     <button
                       type="button"
                       onClick={() => onDelete(item.id)}
                       className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-                      title="Xóa bộ lọc này"
-                      aria-label="Xóa bộ lọc"
+                      title={uiCopy("Xóa bộ lọc này")}
+                      aria-label={uiCopy("Xóa bộ lọc")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

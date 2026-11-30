@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { getAmenityIcon } from '@/features/amenities/components/amenity-icons';
 import React from 'react';
 import { MapPin, CheckCircle2, ArrowRight, Timer } from '@/components/ui/hugeicons';
@@ -56,11 +58,10 @@ export function SeatCard({ seat, onSelect }: SeatCardProps) {
           </span>
           <span className='inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400'>
             <span className='h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse' />
-            {seat.statusLabel}
+            {<UiText value={seat.statusLabel} />}
           </span>
         </div>
-        <span className='bg-background/85 text-foreground backdrop-blur-xs absolute right-2 bottom-2 rounded px-1.5 py-0.5 text-[10px] font-medium border border-border/50'>
-          Level {seat.level} • {seat.code}
+        <span className='bg-background/85 text-foreground backdrop-blur-xs absolute right-2 bottom-2 rounded px-1.5 py-0.5 text-[10px] font-medium border border-border/50'><UiText value={"Level "} />{seat.level} • {seat.code}
         </span>
       </div>
 
@@ -79,8 +80,7 @@ export function SeatCard({ seat, onSelect }: SeatCardProps) {
           </div>
           <p className='text-muted-foreground mt-1.5 flex items-center gap-1.5 text-xs'>
             <MapPin className='text-primary h-3.5 w-3.5 shrink-0' />
-            <span>
-              Level {seat.level} — {seat.zone} ({seat.zoneDescription})
+            <span><UiText value={"Level "} />{seat.level} — {seat.zone} ({seat.zoneDescription})
             </span>
           </p>
         </div>
@@ -116,7 +116,7 @@ export function SeatCard({ seat, onSelect }: SeatCardProps) {
       <div className='border-border flex w-full shrink-0 flex-col justify-between border-t pt-4 md:w-52 md:border-t-0 md:border-l md:pt-0 md:pl-5'>
         <div className='space-y-1.5'>
           <div className='flex items-baseline justify-between md:flex-col md:items-start'>
-            <span className='text-muted-foreground text-xs font-medium'>Standard Rate</span>
+            <span className='text-muted-foreground text-xs font-medium'><UiText value={"Standard Rate"} /></span>
             <div className='flex items-baseline gap-1'>
               <span className='text-foreground font-sans text-2xl font-bold tracking-tight'>
                 {formatPrice(seat.pricePerHour)}
@@ -126,11 +126,11 @@ export function SeatCard({ seat, onSelect }: SeatCardProps) {
           </div>
           <div className='bg-muted/60 border-border/70 rounded-lg border p-2.5 text-xs space-y-1'>
             <div className='flex justify-between text-muted-foreground'>
-              <span>Duration ({durationHours} hrs):</span>
+              <span><UiText value={"Duration ("} />{durationHours}<UiText value={" hrs):"} /></span>
               <span>{formatPrice(totalPrice)}</span>
             </div>
             <div className='border-border/60 flex justify-between font-semibold text-foreground border-t pt-1'>
-              <span>Total:</span>
+              <span><UiText value={"Total:"} /></span>
               <span className='text-primary'>{formatPrice(totalPrice)}</span>
             </div>
           </div>

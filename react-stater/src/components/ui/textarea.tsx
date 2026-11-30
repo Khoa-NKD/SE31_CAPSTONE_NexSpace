@@ -1,8 +1,10 @@
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { useUiString } from '@/components/ui/ui-text';
 
 function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
+  const uiCopy = useUiString();
   return (
     <textarea
       data-slot='textarea'
@@ -11,6 +13,7 @@ function Textarea({ className, ...props }: React.ComponentProps<'textarea'>) {
         className
       )}
       {...props}
+      placeholder={uiCopy(props.placeholder)}
     />
   );
 }

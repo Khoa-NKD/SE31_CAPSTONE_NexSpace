@@ -7,7 +7,7 @@ import PageContainer from '@/components/layout/page-container';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { Button } from '@/components/ui/button';
 import { Download, SlidersHorizontal } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   INITIAL_REFUNDS_DATA,
   MOCK_REFUND_KPIS,

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { Users, AlertTriangle, ArrowRight, Building2, Sparkles } from '@/components/ui/hugeicons';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -80,9 +82,7 @@ export const RoomAvailabilityCard: React.FC<RoomAvailabilityCardProps> = ({
         {room.isCleaningInProgress && room.nextAvailableAt && (
           <div className="flex items-center gap-2 p-2 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-300 text-xs">
             <Sparkles className="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
-            <span>
-              Đang dọn dẹp vệ sinh. Khả dụng từ <strong>{new Date(room.nextAvailableAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</strong> (sau {room.cleaningBufferMinutes ?? 15} phút nữa).
-            </span>
+            <span><UiText value={"Đang dọn dẹp vệ sinh. Khả dụng từ "} /><strong>{new Date(room.nextAvailableAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</strong><UiText value={" (sau "} />{room.cleaningBufferMinutes ?? 15}<UiText value={" phút nữa)."} /></span>
           </div>
         )}
 
@@ -90,7 +90,7 @@ export const RoomAvailabilityCard: React.FC<RoomAvailabilityCardProps> = ({
         {room.hasConflictingDesks && (
           <div className="flex items-center gap-2 p-2 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-xs">
             <AlertTriangle className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-            <span>Có <strong>{room.occupiedChildDeskCount}</strong> ghế bên trong đang được sử dụng. Không thể đặt nguyên phòng.</span>
+            <span>Có <strong>{room.occupiedChildDeskCount}</strong><UiText value={" ghế bên trong đang được sử dụng. Không thể đặt nguyên phòng."} /></span>
           </div>
         )}
 
@@ -98,10 +98,10 @@ export const RoomAvailabilityCard: React.FC<RoomAvailabilityCardProps> = ({
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Users className="size-4 text-primary/70" />
-            <span>Tối đa {room.capacity} người</span>
+            <span><UiText value={"Tối đa "} />{room.capacity}<UiText value={" người"} /></span>
           </div>
           <div className="font-semibold text-primary">
-            {formattedPrice}<span className="text-xs font-normal text-muted-foreground">/giờ</span>
+            {formattedPrice}<span className="text-xs font-normal text-muted-foreground"><UiText value={"/giờ"} /></span>
           </div>
         </div>
       </CardContent>
@@ -120,9 +120,7 @@ export const RoomAvailabilityCard: React.FC<RoomAvailabilityCardProps> = ({
           {isSelected ? (
             'Đang chọn'
           ) : isAvailable ? (
-            <>
-              Chọn phòng này
-              <ArrowRight className="ml-1 size-3.5 transition-transform group-hover:translate-x-0.5" />
+            <><UiText value={"Chọn phòng này"} /><ArrowRight className="ml-1 size-3.5 transition-transform group-hover:translate-x-0.5" />
             </>
           ) : room.isOccupiedByMe ? (
             'Phòng của bạn'

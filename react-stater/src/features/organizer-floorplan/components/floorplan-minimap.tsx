@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { Minus, MapPin } from '@/components/ui/hugeicons';
 import { FloorplanNode, ZoneBoundary } from '../types';
@@ -17,6 +19,7 @@ export function FloorplanMinimap({
   zoom,
   onClose
 }: FloorplanMinimapProps) {
+  const uiCopy = useUiString();
   // Minimap dimensions: 176px × 120px (scale ratio 1:5 of the 880×600 canvas)
   const mapScale = 176 / 880;
 
@@ -26,12 +29,12 @@ export function FloorplanMinimap({
       <div className="h-7 px-2.5 bg-muted/50 border-b border-border/60 flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           <MapPin className="w-3 h-3 text-primary" />
-          <span>Radar View</span>
+          <span><UiText value={"Radar View"} /></span>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Minimize radar view"
+          aria-label={uiCopy("Minimize radar view")}
           className="text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors"
         >
           <Minus className="w-3 h-3" />

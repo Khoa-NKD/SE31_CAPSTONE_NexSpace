@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   User,
@@ -37,6 +39,7 @@ export function ResourceTableRow({
   onOpenPricing,
   onDelete
 }: ResourceTableRowProps) {
+  const uiCopy = useUiString();
   const isBookable = resource.status === 'BOOKABLE';
 
   // Zone dot color mapping
@@ -73,7 +76,7 @@ export function ResourceTableRow({
         <Checkbox
           checked={isSelected}
           onCheckedChange={(checked) => onSelect(!!checked)}
-          aria-label={`Select ${resource.code}`}
+          aria-label={uiCopy("Select ") + (resource.code) + ""}
         />
       </td>
 
@@ -127,7 +130,7 @@ export function ResourceTableRow({
       </td>
 
       {/* 6. Hourly / Daily Rate */}
-      <td className='px-4 py-3.5' aria-label={`Rates: $${resource.hourlyRate} per hour, $${resource.dailyRate} per day`}>
+      <td className='px-4 py-3.5' aria-label={uiCopy("Rates: $") + (resource.hourlyRate) + uiCopy(" per hour, $") + (resource.dailyRate) + uiCopy(" per day")}>
         <div className='flex flex-col'>
           <div className='flex items-baseline gap-1'>
             <span className={`font-semibold ${isBookable ? 'text-foreground' : 'text-muted-foreground'}`}>
@@ -136,8 +139,7 @@ export function ResourceTableRow({
             <span className='text-[11px] text-muted-foreground font-normal'>/ hr</span>
           </div>
           <span className='text-[11px] text-muted-foreground'>
-            ${resource.dailyRate.toFixed(2)} / day
-          </span>
+            ${resource.dailyRate.toFixed(2)}<UiText value={" / day"} /></span>
         </div>
       </td>
 
@@ -168,7 +170,7 @@ export function ResourceTableRow({
             className={`w-10 h-5.5 rounded-full p-0.5 transition-colors duration-200 relative flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               isBookable ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'
             }`}
-            aria-label={`Toggle status for ${resource.code}`}
+            aria-label={uiCopy("Toggle status for ") + (resource.code) + ""}
           >
             <div
               className={`size-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
@@ -183,7 +185,7 @@ export function ResourceTableRow({
                 : 'text-muted-foreground'
             }`}
           >
-            {isBookable ? 'Bookable' : 'Disabled'}
+            {isBookable ? (<UiText value={"Bookable"} />) : (<UiText value={"Disabled"} />)}
           </span>
         </div>
       </td>
@@ -196,8 +198,8 @@ export function ResourceTableRow({
             type='button'
             onClick={() => onQuickEdit(resource)}
             className='p-1.5 hover:bg-muted hover:text-foreground rounded-md transition-colors'
-            title='Quick Edit'
-            aria-label={`Edit ${resource.code}`}
+            title={uiCopy("Quick Edit")}
+            aria-label={uiCopy("Edit ") + (resource.code) + ""}
           >
             <Edit className='size-4' />
           </button>
@@ -207,8 +209,8 @@ export function ResourceTableRow({
             type='button'
             onClick={() => onOpenPricing(resource)}
             className='p-1.5 hover:bg-muted hover:text-foreground rounded-md transition-colors'
-            title='Custom Price Matrix'
-            aria-label={`Set pricing matrix for ${resource.code}`}
+            title={uiCopy("Custom Price Matrix")}
+            aria-label={uiCopy("Set pricing matrix for ") + (resource.code) + ""}
           >
             <Coins className='size-4' />
           </button>
@@ -219,7 +221,7 @@ export function ResourceTableRow({
               <button
                 type='button'
                 className='p-1.5 hover:bg-muted hover:text-foreground rounded-md transition-colors'
-                aria-label={`More options for ${resource.code}`}
+                aria-label={uiCopy("More options for ") + (resource.code) + ""}
               >
                 <MoreVertical className='size-4' />
               </button>
@@ -227,15 +229,15 @@ export function ResourceTableRow({
             <DropdownMenuContent align='end' className='w-44'>
               <DropdownMenuItem onClick={() => onQuickEdit(resource)} className='text-xs gap-2 py-2 cursor-pointer'>
                 <Edit className='size-3.5' />
-                <span>Edit Resource</span>
+                <span><UiText value={"Edit Resource"} /></span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onOpenPricing(resource)} className='text-xs gap-2 py-2 cursor-pointer'>
                 <Coins className='size-3.5' />
-                <span>Adjust Pricing</span>
+                <span><UiText value={"Adjust Pricing"} /></span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onToggleStatus(resource.id)} className='text-xs gap-2 py-2 cursor-pointer'>
                 <Wrench className='size-3.5' />
-                <span>{isBookable ? 'Flag Maintenance' : 'Set to Bookable'}</span>
+                <span>{isBookable ? (<UiText value={"Flag Maintenance"} />) : (<UiText value={"Set to Bookable"} />)}</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -243,7 +245,7 @@ export function ResourceTableRow({
                 className='text-xs gap-2 py-2 text-destructive focus:text-destructive cursor-pointer'
               >
                 <Trash2 className='size-3.5' />
-                <span>Delete Resource</span>
+                <span><UiText value={"Delete Resource"} /></span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

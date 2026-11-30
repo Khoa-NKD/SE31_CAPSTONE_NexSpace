@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useEffect } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { create } from 'zustand';
@@ -51,18 +53,12 @@ export function WizardSaveFeedback({ finalStep }: { finalStep: boolean }) {
           <span className='mb-2 flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary'>
             <CheckCircle2 className='size-5' />
           </span>
-          <DialogTitle>Đã ghi nhận bản chỉnh sửa</DialogTitle>
-          <DialogDescription>
-            Bản sửa được giữ tạm. Xem lại tại tổng quan và bấm “Lưu thay đổi” để áp dụng vào hệ
-            thống.
-          </DialogDescription>
+          <DialogTitle><UiText value={"Đã ghi nhận bản chỉnh sửa"} /></DialogTitle>
+          <DialogDescription><UiText value={"Bản sửa được giữ tạm. Xem lại tại tổng quan và bấm “Lưu thay đổi” để áp dụng vào hệ thống."} /></DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant='outline' onClick={close}>
-            Tiếp tục chỉnh sửa
-          </Button>
-          <Button onClick={overview}>
-            Đến tổng quan <ArrowRight className='size-4' />
+          <Button variant='outline' onClick={close}><UiText value={"Tiếp tục chỉnh sửa"} /></Button>
+          <Button onClick={overview}><UiText value={"Đến tổng quan "} /><ArrowRight className='size-4' />
           </Button>
         </DialogFooter>
       </DialogContent>

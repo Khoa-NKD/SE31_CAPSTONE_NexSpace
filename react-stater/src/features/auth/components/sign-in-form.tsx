@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React, { useRef, useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
@@ -14,7 +16,7 @@ import { useAuthStore } from '../store/auth-store';
 import { getRoleHomeUrl, getSignInReturnPath } from '../utils/role-guard';
 import { subscribeAuthSync } from '../utils/auth-sync';
 import { ApiError } from '@/lib/api-client';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 // Schema validation
 const signInSchema = z.object({
@@ -30,6 +32,7 @@ interface SignInFormProps {
 }
 
 export function SignInForm({ onSuccess }: SignInFormProps) {
+  const uiCopy = useUiString();
   const { t } = useLanguage();
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
@@ -195,9 +198,7 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
         >
           <MailCheck className='text-emerald-500 w-5 h-5 shrink-0 mt-0.5 stroke-[2]' />
           <div className='flex-1'>
-            <p className='font-label-base text-label-base font-semibold text-emerald-600 dark:text-emerald-400'>
-              Xác thực tài khoản thành công
-            </p>
+            <p className='font-label-base text-label-base font-semibold text-emerald-600 dark:text-emerald-400'><UiText value={"Xác thực tài khoản thành công"} /></p>
             <p className='font-body-sm text-body-sm text-emerald-700 dark:text-emerald-300 mt-0.5'>
               {successMessage}
             </p>
@@ -206,7 +207,7 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
             type='button'
             onClick={() => setSuccessMessage(null)}
             className='text-emerald-500/70 hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors outline-none cursor-pointer'
-            aria-label='Dismiss message'
+            aria-label={uiCopy("Dismiss message")}
           >
             <X className='w-4 h-4 stroke-[2.5]' />
           </button>
@@ -236,7 +237,7 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
               >
                 <MailCheck className='w-3.5 h-3.5' />
                 <span>
-                  {resendingVerification ? 'Đang gửi email xác thực...' : 'Gửi lại email xác thực'}
+                  {resendingVerification ? (<UiText value={"Đang gửi email xác thực..."} />) : (<UiText value={"Gửi lại email xác thực"} />)}
                 </span>
               </button>
             )}
@@ -248,7 +249,7 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
               form.clearErrors();
             }}
             className='text-error/70 hover:text-error transition-colors outline-none cursor-pointer'
-            aria-label='Dismiss alert'
+            aria-label={uiCopy("Dismiss alert")}
           >
             <X className='w-4 h-4 stroke-[2.5]' />
           </button>
@@ -276,7 +277,7 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
               type='text'
               autoComplete='username'
               {...form.register('email')}
-              placeholder='Nhập email hoặc tên đăng nhập...'
+              placeholder={uiCopy("Nhập email hoặc tên đăng nhập...")}
               className={cn(
                 'w-full h-11 px-4 bg-surface-card dark:bg-slate-900 border rounded-lg font-body-base text-body-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-all shadow-sm',
                 form.formState.errors.email
@@ -326,7 +327,7 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
               type='button'
               onClick={() => setShowPassword(!showPassword)}
               className='absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors focus:outline-none cursor-pointer'
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? (uiCopy("Hide password")) : (uiCopy("Show password"))}
             >
               {showPassword ? <EyeOff className='w-5 h-5' /> : <Eye className='w-5 h-5' />}
             </button>

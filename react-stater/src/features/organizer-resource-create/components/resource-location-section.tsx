@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { Lock } from '@/components/ui/hugeicons';
 import { Label } from '@/components/ui/label';
@@ -21,20 +23,14 @@ export function ResourceLocationSection({
   return (
     <section className='border-t border-border pt-6 space-y-4'>
       <div>
-        <h2 className='text-lg font-bold text-foreground'>
-          Location &amp; Spatial Hierarchy
-        </h2>
-        <p className='text-xs text-muted-foreground mt-0.5'>
-          Assign spatial placement in the facility
-        </p>
+        <h2 className='text-lg font-bold text-foreground'><UiText value={"Location & Spatial Hierarchy"} /></h2>
+        <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Assign spatial placement in the facility"} /></p>
       </div>
 
       <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
         {/* Workspace Hub (Locked) */}
         <div className='space-y-1.5'>
-          <Label className='text-xs font-semibold text-foreground'>
-            Workspace Hub
-          </Label>
+          <Label className='text-xs font-semibold text-foreground'><UiText value={"Workspace Hub"} /></Label>
           <div className='w-full h-10 px-3 bg-muted/60 border border-border rounded-lg flex items-center justify-between text-xs text-muted-foreground cursor-not-allowed select-none'>
             <span className='truncate font-medium text-foreground/80'>{workspaceHub}</span>
             <Lock className='size-3.5 text-muted-foreground shrink-0' aria-hidden='true' />
@@ -43,8 +39,7 @@ export function ResourceLocationSection({
 
         {/* Floor Level */}
         <div className='space-y-1.5'>
-          <Label htmlFor='floor-level' className='text-xs font-semibold text-foreground flex items-center gap-1'>
-            Floor Level <span className='text-destructive'>*</span>
+          <Label htmlFor='floor-level' className='text-xs font-semibold text-foreground flex items-center gap-1'><UiText value={"Floor Level "} /><span className='text-destructive'>*</span>
           </Label>
           <select
             id='floor-level'
@@ -62,8 +57,7 @@ export function ResourceLocationSection({
 
         {/* Zone / Section */}
         <div className='space-y-1.5'>
-          <Label htmlFor='zone-section' className='text-xs font-semibold text-foreground flex items-center gap-1'>
-            Zone / Section <span className='text-destructive'>*</span>
+          <Label htmlFor='zone-section' className='text-xs font-semibold text-foreground flex items-center gap-1'><UiText value={"Zone / Section "} /><span className='text-destructive'>*</span>
           </Label>
           <select
             id='zone-section'

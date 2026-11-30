@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { motion, useReducedMotion } from 'motion/react';
 import { Check, CheckCheck, Paperclip, Sparkles, Bot } from '@/components/ui/hugeicons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -61,6 +63,7 @@ function renderMessageContent(content: string, isMe: boolean, isAi: boolean) {
 }
 
 export function MessageBubble({ message, currentUserId }: MessageBubbleProps) {
+  const uiCopy = useUiString();
   const shouldReduceMotion = useReducedMotion();
   const isAi =
     message.messageType === 'AI_ASSISTANT' ||
@@ -81,7 +84,7 @@ export function MessageBubble({ message, currentUserId }: MessageBubbleProps) {
       transition={{ duration: 0.22, ease: 'easeOut' }}
       className={cn('flex items-end gap-2', isMe ? 'justify-end' : 'justify-start')}
       role='group'
-      aria-label={`${isAi ? 'NexSpace AI' : message.senderName} lúc ${timeStr}`}
+      aria-label={"" + (isAi ? 'NexSpace AI' : message.senderName) + uiCopy(" lúc ") + (timeStr) + ""}
     >
       {!isMe &&
         (isAi ? (
@@ -101,12 +104,9 @@ export function MessageBubble({ message, currentUserId }: MessageBubbleProps) {
         {!isMe &&
           (isAi ? (
             <div className='flex items-center gap-1.5 pl-1'>
-              <span className='text-[11px] font-semibold text-purple-600 dark:text-purple-400'>
-                NexSpace AI
-              </span>
+              <span className='text-[11px] font-semibold text-purple-600 dark:text-purple-400'><UiText value={"NexSpace AI"} /></span>
               <span className='inline-flex items-center gap-0.5 rounded-full bg-purple-500/10 px-1.5 py-0.2 text-[9px] font-medium text-purple-600 dark:text-purple-400 border border-purple-500/20'>
-                <Bot className='h-2.5 w-2.5' /> Trợ lý ảo
-              </span>
+                <Bot className='h-2.5 w-2.5' /><UiText value={" Trợ lý ảo"} /></span>
             </div>
           ) : (
             <p className='text-[11px] text-muted-foreground font-medium pl-1'>
@@ -135,7 +135,7 @@ export function MessageBubble({ message, currentUserId }: MessageBubbleProps) {
                 className='flex items-center gap-1.5 text-xs underline font-medium hover:opacity-80'
               >
                 <Paperclip className='h-3.5 w-3.5 shrink-0' />
-                <span className='truncate'>{message.attachmentName || 'Tệp đính kèm'}</span>
+                <span className='truncate'>{message.attachmentName || (<UiText value={"Tệp đính kèm"} />)}</span>
               </a>
             </div>
           )}
@@ -149,17 +149,15 @@ export function MessageBubble({ message, currentUserId }: MessageBubbleProps) {
         >
           <span>{timeStr}</span>
           {isAi && (
-            <span className='text-[9px] text-purple-500/80 font-medium ml-1'>
-              • Trả lời tự động
-            </span>
+            <span className='text-[9px] text-purple-500/80 font-medium ml-1'><UiText value={"• Trả lời tự động"} /></span>
           )}
           {isMe &&
             (message.isRead ? (
-              <span title='Đã đọc' className='text-emerald-500 flex items-center'>
+              <span title={uiCopy("Đã đọc")} className='text-emerald-500 flex items-center'>
                 <CheckCheck className='h-3 w-3' />
               </span>
             ) : (
-              <span title='Đã gửi' className='text-muted-foreground/60 flex items-center'>
+              <span title={uiCopy("Đã gửi")} className='text-muted-foreground/60 flex items-center'>
                 <Check className='h-3 w-3' />
               </span>
             ))}

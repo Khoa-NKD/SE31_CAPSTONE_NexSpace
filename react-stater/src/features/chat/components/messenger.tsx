@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MessageSquare } from '@/components/ui/hugeicons';
 import { useAuthStore } from '@/features/auth/store/auth-store';
@@ -170,11 +172,8 @@ export function Messenger({ initialConversationId }: MessengerProps) {
           <div className='h-16 w-16 rounded-3xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 shadow-xs'>
             <MessageSquare className='h-8 w-8' />
           </div>
-          <h3 className='font-bold text-base text-foreground mb-1'>Chọn một cuộc hội thoại</h3>
-          <p className='text-xs text-muted-foreground max-w-sm'>
-            Chọn khách hàng từ danh sách bên trái để xem lịch sử trao đổi và hỗ trợ dịch vụ trực
-            tiếp.
-          </p>
+          <h3 className='font-bold text-base text-foreground mb-1'><UiText value={"Chọn một cuộc hội thoại"} /></h3>
+          <p className='text-xs text-muted-foreground max-w-sm'><UiText value={"Chọn khách hàng từ danh sách bên trái để xem lịch sử trao đổi và hỗ trợ dịch vụ trực tiếp."} /></p>
         </div>
       )}
     </div>

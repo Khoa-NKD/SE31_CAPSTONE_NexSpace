@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { Wallet, Percent, Landmark, Receipt, TrendingUp } from '@/components/ui/hugeicons';
 import { FinancialSummaryKpis } from '../data/mock-transactions';
@@ -58,8 +60,7 @@ export function FinancialKpiGrid({ kpis, language = 'vi' }: FinancialKpiGridProp
           </div>
           <div className='flex items-center gap-1.5 text-[11px]'>
             <span className='inline-flex items-center px-1.5 py-0.2 rounded font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 text-[10px]'>
-              {kpis.avgTakeRate}% Take Rate
-            </span>
+              {kpis.avgTakeRate}<UiText value={"% Take Rate"} /></span>
             <span className='text-muted-foreground truncate'>
               {isVi ? 'thu nhập sàn' : 'net margin'}
             </span>

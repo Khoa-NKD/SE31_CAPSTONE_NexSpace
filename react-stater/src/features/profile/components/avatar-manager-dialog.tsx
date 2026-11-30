@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useState, useRef } from 'react';
 import {
@@ -23,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { UploadCloud, Link2, Trash2, Camera, AlertCircle, Check, Crop, Sparkles } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   useUploadAvatarFileMutation,
   useUpdateAvatarUrlMutation,
@@ -127,6 +129,7 @@ function formatFileSize(bytes: number): string {
 }
 
 export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerDialogProps) {
+  const uiCopy = useUiString();
   const [activeTab, setActiveTab] = useState<'upload' | 'url'>('upload');
 
   // File state
@@ -363,20 +366,18 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
           <DialogHeader>
             <DialogTitle className='text-lg font-bold flex items-center gap-2'>
               <Camera className='w-5 h-5 text-indigo-600 dark:text-indigo-400' />
-              <span>Quản lý ảnh đại diện</span>
+              <span><UiText value={"Quản lý ảnh đại diện"} /></span>
             </DialogTitle>
-            <DialogDescription>
-              Tải ảnh từ máy tính hoặc dán link online để cập nhật ảnh đại diện của bạn.
-            </DialogDescription>
+            <DialogDescription><UiText value={"Tải ảnh từ máy tính hoặc dán link online để cập nhật ảnh đại diện của bạn."} /></DialogDescription>
           </DialogHeader>
 
           {/* Preview Section */}
           <div className='flex flex-col items-center justify-center py-4 bg-muted/30 rounded-xl border border-dashed border-border/80'>
             <Avatar className='w-24 h-24 ring-4 ring-indigo-500/20 shadow-md'>
               {previewAvatar ? (
-                <AvatarImage src={previewAvatar} alt='Preview' className='object-cover' />
+                <AvatarImage src={previewAvatar} alt={uiCopy("Preview")} className='object-cover' />
               ) : currentAvatarUrl ? (
-                <AvatarImage src={currentAvatarUrl} alt='Current' className='object-cover' />
+                <AvatarImage src={currentAvatarUrl} alt={uiCopy("Current")} className='object-cover' />
               ) : null}
               <AvatarFallback className='text-2xl font-bold bg-indigo-600 text-white'>
                 {initial}
@@ -385,13 +386,12 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
 
             <div className='flex items-center gap-2 mt-2'>
               <p className='text-xs text-muted-foreground'>
-                {previewAvatar ? 'Xem trước ảnh mới' : 'Ảnh đại diện hiện tại'}
+                {previewAvatar ? (<UiText value={"Xem trước ảnh mới"} />) : (<UiText value={"Ảnh đại diện hiện tại"} />)}
               </p>
               {selectedFile && activeTab === 'upload' && (
                 <span className='inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-900'>
                   <Sparkles className='w-3 h-3' />
-                  {formatFileSize(selectedFile.size)} • Tối ưu siêu nhẹ
-                </span>
+                  {formatFileSize(selectedFile.size)}<UiText value={" • Tối ưu siêu nhẹ"} /></span>
               )}
             </div>
 
@@ -404,7 +404,7 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
                 className='mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 flex items-center gap-1.5 h-7 border-indigo-200 dark:border-indigo-900 cursor-pointer shadow-2xs'
               >
                 <Crop className='w-3.5 h-3.5' />
-                <span>Cắt lại ảnh này</span>
+                <span><UiText value={"Cắt lại ảnh này"} /></span>
               </Button>
             )}
           </div>
@@ -418,11 +418,11 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
             <TabsList className='grid grid-cols-2 w-full'>
               <TabsTrigger value='upload' className='flex items-center gap-2 text-xs'>
                 <UploadCloud className='w-3.5 h-3.5' />
-                <span>Tải ảnh từ máy</span>
+                <span><UiText value={"Tải ảnh từ máy"} /></span>
               </TabsTrigger>
               <TabsTrigger value='url' className='flex items-center gap-2 text-xs'>
                 <Link2 className='w-3.5 h-3.5' />
-                <span>Dán link ảnh</span>
+                <span><UiText value={"Dán link ảnh"} /></span>
               </TabsTrigger>
             </TabsList>
 
@@ -442,20 +442,16 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
               >
                 <UploadCloud className='w-8 h-8 mx-auto text-muted-foreground mb-2' />
                 <p className='text-sm font-medium text-foreground'>
-                  {selectedFile ? selectedFile.name : 'Nhấp để chọn ảnh từ máy tính'}
+                  {selectedFile ? (selectedFile.name) : (<UiText value={"Nhấp để chọn ảnh từ máy tính"} />)}
                 </p>
-                <p className='text-xs text-muted-foreground mt-1'>
-                  Hệ thống tự động cắt tròn & nén siêu tốc WebP (Tối đa 5MB)
-                </p>
+                <p className='text-xs text-muted-foreground mt-1'><UiText value={"Hệ thống tự động cắt tròn & nén siêu tốc WebP (Tối đa 5MB)"} /></p>
               </button>
             </TabsContent>
 
             {/* Tab 2: Online URL */}
             <TabsContent value='url' className='space-y-3 pt-3'>
               <div className='space-y-1.5'>
-                <Label htmlFor='avatar-url-input' className='text-xs font-medium'>
-                  Đường dẫn ảnh trực tuyến (URL)
-                </Label>
+                <Label htmlFor='avatar-url-input' className='text-xs font-medium'><UiText value={"Đường dẫn ảnh trực tuyến (URL)"} /></Label>
                 <div className='flex items-center gap-2'>
                   <Input
                     id='avatar-url-input'
@@ -477,12 +473,12 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
                       {isFetchingOnlineImage ? (
                         <>
                           <Loader2 className='w-3.5 h-3.5' />
-                          <span>Đang tải...</span>
+                          <span><UiText value={"Đang tải..."} /></span>
                         </>
                       ) : (
                         <>
                           <Crop className='w-3.5 h-3.5' />
-                          <span>Cắt ảnh</span>
+                          <span><UiText value={"Cắt ảnh"} /></span>
                         </>
                       )}
                     </Button>
@@ -491,7 +487,7 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
               </div>
               <p className='text-[11px] text-muted-foreground flex items-center gap-1.5'>
                 <AlertCircle className='w-3.5 h-3.5' />
-                <span>Đảm bảo liên kết ảnh truy cập được công khai qua internet.</span>
+                <span><UiText value={"Đảm bảo liên kết ảnh truy cập được công khai qua internet."} /></span>
               </p>
             </TabsContent>
           </Tabs>
@@ -508,7 +504,7 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
                 className='text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs flex items-center gap-1.5 cursor-pointer'
               >
                 <Trash2 className='w-3.5 h-3.5' />
-                <span>Xóa ảnh</span>
+                <span><UiText value={"Xóa ảnh"} /></span>
               </Button>
             ) : (
               <div />
@@ -522,9 +518,7 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
                 onClick={() => handleDialogClose(false)}
                 disabled={isPending}
                 className='text-xs cursor-pointer'
-              >
-                Hủy
-              </Button>
+              ><UiText value={"Hủy"} /></Button>
               <Button
                 type='button'
                 size='sm'
@@ -537,7 +531,7 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
                 ) : (
                   <>
                     <Check className='w-3.5 h-3.5' />
-                    <span>Áp dụng ảnh</span>
+                    <span><UiText value={"Áp dụng ảnh"} /></span>
                   </>
                 )}
               </Button>
@@ -550,20 +544,16 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
       <AlertDialog open={showConfirmDelete} onOpenChange={setShowConfirmDelete}>
         <AlertDialogContent size='sm'>
           <AlertDialogHeader>
-            <AlertDialogTitle>Xóa ảnh đại diện?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Ảnh đại diện sẽ quay về mặc định. Bạn có chắc chắn muốn xóa?
-            </AlertDialogDescription>
+            <AlertDialogTitle><UiText value={"Xóa ảnh đại diện?"} /></AlertDialogTitle>
+            <AlertDialogDescription><UiText value={"Ảnh đại diện sẽ quay về mặc định. Bạn có chắc chắn muốn xóa?"} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>Hủy</AlertDialogCancel>
+            <AlertDialogCancel disabled={isPending}><UiText value={"Hủy"} /></AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
               disabled={isPending}
               className='bg-red-600 hover:bg-red-700 text-white dark:bg-red-600 dark:hover:bg-red-500 dark:text-white font-medium shadow-sm transition-colors cursor-pointer'
-            >
-              Xóa ảnh
-            </AlertDialogAction>
+            ><UiText value={"Xóa ảnh"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

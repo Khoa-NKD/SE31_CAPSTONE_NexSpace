@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { z } from 'zod';
 import { zodValidator } from '@tanstack/zod-adapter';
 import PageContainer from '@/components/layout/page-container';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   INITIAL_DISPUTES_DATA,
   MOCK_DISPUTES_KPIS,

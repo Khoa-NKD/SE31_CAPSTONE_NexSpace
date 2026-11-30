@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { WorkspaceHolidaySelector } from './workspace-holiday-selector';
 import { useState } from 'react';
 import { useRouter, useLocation } from '@tanstack/react-router';
@@ -15,6 +17,7 @@ import { WizardStepper } from './wizard-stepper';
 import { WizardStepIntro } from './wizard-step-intro';
 const days = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
 export function StepOperatingHoursView() {
+  const uiCopy = useUiString();
   const router = useRouter(),
     editing = (useLocation().search as Record<string, unknown>).mode === 'edit';
   const state = useWizardStore(),
@@ -62,7 +65,7 @@ export function StepOperatingHoursView() {
       <WizardStepper currentStep={4} />
       <WizardStepIntro
         icon={Clock}
-        title='Giờ hoạt động'
+        title={uiCopy("Giờ hoạt động")}
         description='Đặt lịch mở cửa rõ ràng để khách chọn đúng khoảng thời gian phù hợp.'
       />
       <form onSubmit={submit} className='space-y-5'>
@@ -73,28 +76,24 @@ export function StepOperatingHoursView() {
                 <Clock className='size-5' />
               </span>
               <div>
-                <h2 className='text-sm font-semibold'>Mở cửa 24/7</h2>
-                <p className='mt-1 text-xs text-muted-foreground'>
-                  Liên tục cả tuần, bao gồm qua đêm.
-                </p>
+                <h2 className='text-sm font-semibold'><UiText value={"Mở cửa 24/7"} /></h2>
+                <p className='mt-1 text-xs text-muted-foreground'><UiText value={"Liên tục cả tuần, bao gồm qua đêm."} /></p>
               </div>
             </div>
             <Switch
               checked={hours.is247}
               onCheckedChange={(is247) => state.setOperatingHours({ is247 })}
-              aria-label='Mở cửa 24/7'
+              aria-label={uiCopy("Mở cửa 24/7")}
             />
           </div>
           {hours.is247 && (
             <div className='mt-5 flex items-center gap-2 rounded-xl border border-primary/15 bg-primary/5 p-4 text-sm text-primary'>
-              <CheckCircle2 className='size-4 shrink-0' />
-              24 giờ mỗi ngày · 7 ngày trong tuần
-            </div>
+              <CheckCircle2 className='size-4 shrink-0' /><UiText value={"24 giờ mỗi ngày · 7 ngày trong tuần"} /></div>
           )}
           {!hours.is247 && (
             <div className='mt-5 border-t'>
               <div className='flex flex-wrap items-center justify-between gap-2 py-3'>
-                <p className='text-xs font-medium text-muted-foreground'>Lịch mở cửa trong tuần</p>
+                <p className='text-xs font-medium text-muted-foreground'><UiText value={"Lịch mở cửa trong tuần"} /></p>
                 <Button
                   type='button'
                   variant='ghost'
@@ -112,9 +111,7 @@ export function StepOperatingHoursView() {
                     });
                   }}
                 >
-                  <Copy className='size-3.5' />
-                  Dùng giờ thứ Hai cho cả tuần
-                </Button>
+                  <Copy className='size-3.5' /><UiText value={"Dùng giờ thứ Hai cho cả tuần"} /></Button>
               </div>
               <div className='divide-y'>
                 {hours.schedule.map((day, index) => {
@@ -147,7 +144,7 @@ export function StepOperatingHoursView() {
                               value={time12To24(day.openTime)}
                               onChange={(e) => changeDay(index, { openTime: e.target.value })}
                             />
-                            <span className='text-xs text-muted-foreground'>đến</span>
+                            <span className='text-xs text-muted-foreground'><UiText value={"đến"} /></span>
                             <Input
                               type='time'
                               required
@@ -158,15 +155,11 @@ export function StepOperatingHoursView() {
                             />
                           </>
                         ) : (
-                          <span className='text-sm text-muted-foreground'>Không nhận đặt chỗ</span>
+                          <span className='text-sm text-muted-foreground'><UiText value={"Không nhận đặt chỗ"} /></span>
                         )}
                       </div>
                       <span className='text-xs text-muted-foreground'>
-                        {day.isOpen
-                          ? overnight
-                            ? 'Ngày hôm sau'
-                            : time12To24(day.openTime) + '–' + time12To24(day.closeTime)
-                          : 'Đóng cửa'}
+                        {day.isOpen ? (overnight ? (<UiText value={"Ngày hôm sau"} />) : (time12To24(day.openTime) + '–' + time12To24(day.closeTime))) : (<UiText value={"Đóng cửa"} />)}
                       </span>
                     </div>
                   );
@@ -184,9 +177,8 @@ export function StepOperatingHoursView() {
         />
         <div className='grid items-start gap-5 md:grid-cols-[minmax(0,1.5fr)_minmax(250px,1fr)]'>
           <section className='wizard-panel space-y-3'>
-            <label htmlFor='entry-instructions' className='text-sm font-medium'>
-              Hướng dẫn đến và nhận chỗ{' '}
-              <span className='font-normal text-muted-foreground'>(tùy chọn)</span>
+            <label htmlFor='entry-instructions' className='text-sm font-medium'><UiText value={"Hướng dẫn đến và nhận chỗ"} />{' '}
+              <span className='font-normal text-muted-foreground'><UiText value={"(tùy chọn)"} /></span>
             </label>
             <Textarea
               id='entry-instructions'
@@ -194,18 +186,13 @@ export function StepOperatingHoursView() {
               maxLength={1000}
               value={state.location.entryNotes}
               onChange={(e) => state.setLocation({ entryNotes: e.target.value })}
-              placeholder='Lối vào, tầng, hướng dẫn gặp lễ tân…'
+              placeholder={uiCopy("Lối vào, tầng, hướng dẫn gặp lễ tân…")}
             />
-            <p className='text-xs text-muted-foreground'>
-              Giúp khách tìm đến và nhận chỗ thuận tiện.
-            </p>
+            <p className='text-xs text-muted-foreground'><UiText value={"Giúp khách tìm đến và nhận chỗ thuận tiện."} /></p>
           </section>
           <div className='wizard-hint'>
-            <p className='mb-2 font-medium text-foreground'>Đặt theo ngày = 24 giờ liên tục</p>
-            <p>
-              Cả khoảng đặt phải nằm trong lịch mở cửa. Bật 24/7 nếu không gian nhận đặt liên tục
-              qua ngày.
-            </p>
+            <p className='mb-2 font-medium text-foreground'><UiText value={"Đặt theo ngày = 24 giờ liên tục"} /></p>
+            <p><UiText value={"Cả khoảng đặt phải nằm trong lịch mở cửa. Bật 24/7 nếu không gian nhận đặt liên tục qua ngày."} /></p>
           </div>
         </div>
         {error && (
@@ -220,13 +207,11 @@ export function StepOperatingHoursView() {
               variant='outline'
               disabled={isSaving}
               onClick={() => void saveDraftToServer()}
-            >
-              Lưu bản nháp
-            </Button>
+            ><UiText value={"Lưu bản nháp"} /></Button>
           )}
           <Button type='submit' disabled={isSaving}>
             {editing ? <Save className='size-4' /> : <ArrowRight className='size-4' />}
-            {isSaving ? 'Đang lưu…' : editing ? 'Xem lại thay đổi' : 'Tiếp tục'}
+            {isSaving ? (<UiText value={"Đang lưu…"} />) : (editing ? (<UiText value={"Xem lại thay đổi"} />) : (<UiText value={"Tiếp tục"} />))}
           </Button>
         </div>
       </form>

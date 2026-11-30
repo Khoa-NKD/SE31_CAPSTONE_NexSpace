@@ -1,3 +1,4 @@
+import { UiText } from '@/components/ui/ui-text';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { availabilityColors } from '@/features/organizer-resources/utils/availability';
 export const selectedResourceColor = '#6366f1';
@@ -26,7 +27,7 @@ export function ResourceStatusLegend({ className = '' }: { className?: string })
             className='size-2.5 rounded-sm border'
             style={{ borderColor: color, backgroundColor: color + '33' }}
           />
-          {label}
+          {<UiText value={label} />}
         </span>
       ))}
     </div>

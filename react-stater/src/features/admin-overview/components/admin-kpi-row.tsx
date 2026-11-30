@@ -1,3 +1,5 @@
+
+import { UiText, useUiString  } from '@/components/ui/ui-text';
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -27,10 +29,11 @@ function getKpiIcon(iconName?: string) {
 }
 
 export function AdminKpiRow({ kpis }: AdminKpiRowProps) {
+  const uiCopy = useUiString();
   if (!kpis || kpis.length === 0) return null;
 
   return (
-    <section className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5' aria-label='Core KPI Overview'>
+    <section className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5' aria-label={uiCopy("Core KPI Overview")}>
       {kpis.map((kpi) => (
         <Card
           key={kpi.id}
@@ -39,7 +42,7 @@ export function AdminKpiRow({ kpis }: AdminKpiRowProps) {
           <div>
             <div className='flex items-center justify-between text-muted-foreground mb-1.5'>
               <span className='text-[10px] font-semibold tracking-wider uppercase text-muted-foreground truncate'>
-                {kpi.label}
+                <UiText value={kpi.label} />
               </span>
               <div className='p-1 rounded-md bg-muted/50 shrink-0 ml-1'>
                 {getKpiIcon(kpi.icon)}
@@ -80,14 +83,14 @@ export function AdminKpiRow({ kpis }: AdminKpiRowProps) {
                       : 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800'
                   }`}
                 >
-                  {kpi.badgeText}
+                  <UiText value={kpi.badgeText} />
                 </Badge>
               )}
             </div>
           </div>
 
           <div className='mt-2 text-[10px] sm:text-[11px] text-muted-foreground flex items-center gap-1 border-t border-border/40 pt-1.5'>
-            <span className='truncate' title={kpi.subtext}>{kpi.subtext}</span>
+            <span className='truncate' title={uiCopy(kpi.subtext)}><UiText value={kpi.subtext} /></span>
           </div>
         </Card>
       ))}

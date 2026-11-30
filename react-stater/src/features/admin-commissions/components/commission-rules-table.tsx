@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
@@ -30,6 +32,7 @@ export function CommissionRulesTable({
   selectedRuleId,
   isConfigurationMode = false
 }: CommissionRulesTableProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const [filterType, setFilterType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -113,7 +116,7 @@ export function CommissionRulesTable({
               <button
                 type='button'
                 onClick={() => setSearchQuery('')}
-                aria-label='Clear search'
+                aria-label={uiCopy("Clear search")}
                 className='absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5 rounded cursor-pointer'
               >
                 <X className='size-3.5' />
@@ -142,8 +145,7 @@ export function CommissionRulesTable({
                   ? 'bg-card text-foreground shadow-2xs font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
-            >
-              Marketplace ({marketplaceCount})
+            ><UiText value={"Marketplace ("} />{marketplaceCount})
             </button>
             <button
               type='button'
@@ -374,9 +376,7 @@ export function CommissionRulesTable({
             ? `Hiển thị ${filteredRules.length} / ${MOCK_COMMISSION_RULES.length} quy tắc biểu phí đang có hiệu lực`
             : `Showing ${filteredRules.length} of ${MOCK_COMMISSION_RULES.length} active fee rules`}
         </span>
-        <span className='font-mono text-[10px] text-muted-foreground/80'>
-          Ledger Block: #8,421,902 • SHA-256 Verified
-        </span>
+        <span className='font-mono text-[10px] text-muted-foreground/80'><UiText value={"Ledger Block: #8,421,902 • SHA-256 Verified"} /></span>
       </div>
     </div>
   );

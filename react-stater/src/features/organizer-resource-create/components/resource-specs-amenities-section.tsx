@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   Check,
@@ -45,22 +47,18 @@ export function ResourceSpecsAmenitiesSection({
   onChangeSpecifications,
   onToggleAmenity
 }: ResourceSpecsAmenitiesSectionProps) {
+  const uiCopy = useUiString();
   return (
     <section className='border-t border-border pt-6 space-y-6'>
       <div>
-        <h2 className='text-lg font-bold text-foreground'>
-          Specifications &amp; Amenities
-        </h2>
-        <p className='text-xs text-muted-foreground mt-0.5'>
-          Provide dimensions and ergonomic details for discerning business tenants
-        </p>
+        <h2 className='text-lg font-bold text-foreground'><UiText value={"Specifications & Amenities"} /></h2>
+        <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Provide dimensions and ergonomic details for discerning business tenants"} /></p>
       </div>
 
       <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
         {/* Maximum Capacity */}
         <div className='md:col-span-1 space-y-1.5'>
-          <Label htmlFor='resource-capacity' className='text-xs font-semibold text-foreground flex items-center gap-1'>
-            Maximum Capacity <span className='text-destructive'>*</span>
+          <Label htmlFor='resource-capacity' className='text-xs font-semibold text-foreground flex items-center gap-1'><UiText value={"Maximum Capacity "} /><span className='text-destructive'>*</span>
           </Label>
           <div className='relative'>
             <Input
@@ -72,26 +70,22 @@ export function ResourceSpecsAmenitiesSection({
               onChange={(e) => onChangeCapacity(Math.max(1, parseInt(e.target.value) || 1))}
               className='h-10 pr-20 text-sm font-semibold text-foreground bg-background border-input focus-visible:ring-primary'
             />
-            <span className='absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground pointer-events-none'>
-              Person(s)
-            </span>
+            <span className='absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground pointer-events-none'><UiText value={"Person(s)"} /></span>
           </div>
           <p className='text-[11px] text-muted-foreground'>
-            {capacity === 1 ? 'Single Dedicated Station.' : `Supports group of up to ${capacity} people.`}
+            {capacity === 1 ? (<UiText value={"Single Dedicated Station."} />) : (<><UiText value={"Supports group of up to "} />{capacity}<UiText value={" people."} /></>)}
           </p>
         </div>
 
         {/* Room Description / Specifications */}
         <div className='md:col-span-2 space-y-1.5'>
-          <Label htmlFor='resource-specs' className='text-xs font-semibold text-foreground'>
-            Room Description / Specifications
-          </Label>
+          <Label htmlFor='resource-specs' className='text-xs font-semibold text-foreground'><UiText value={"Room Description / Specifications"} /></Label>
           <Textarea
             id='resource-specs'
             rows={3}
             value={specifications}
             onChange={(e) => onChangeSpecifications(e.target.value)}
-            placeholder='Detail motorized sit-stand desk, monitors, soundproofing, and window view...'
+            placeholder={uiCopy("Detail motorized sit-stand desk, monitors, soundproofing, and window view...")}
             className='text-xs text-foreground bg-background border-input focus-visible:ring-primary leading-relaxed resize-none'
           />
         </div>
@@ -99,9 +93,7 @@ export function ResourceSpecsAmenitiesSection({
 
       {/* Included Amenities Toggles */}
       <div className='space-y-2.5'>
-        <Label className='text-xs font-semibold text-foreground'>
-          Included Amenities
-        </Label>
+        <Label className='text-xs font-semibold text-foreground'><UiText value={"Included Amenities"} /></Label>
         <div className='flex flex-wrap gap-2'>
           {AVAILABLE_AMENITIES.map((amenity) => {
             const isSelected = selectedAmenities.includes(amenity.label);
@@ -125,7 +117,7 @@ export function ResourceSpecsAmenitiesSection({
                 ) : (
                   <Icon className='size-3.5 text-muted-foreground' aria-hidden='true' />
                 )}
-                <span>{amenity.label}</span>
+                <span>{<UiText value={amenity.label} />}</span>
               </button>
             );
           })}

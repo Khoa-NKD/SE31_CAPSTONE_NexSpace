@@ -1,6 +1,8 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Rocket, Save } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { CreateResourceHeader } from './create-resource-header';
@@ -235,7 +237,7 @@ export function CreateResourceView() {
               className='w-full sm:w-auto h-11 px-6 font-semibold text-xs border-border hover:bg-muted/80 gap-2'
             >
               <Save className='size-4 text-muted-foreground' aria-hidden='true' />
-              <span>Save as Draft</span>
+              <span><UiText value={"Save as Draft"} /></span>
             </Button>
 
             <Button
@@ -245,7 +247,7 @@ export function CreateResourceView() {
               className='w-full sm:w-auto h-11 px-7 font-bold text-xs bg-primary text-primary-foreground hover:bg-primary/90 shadow-md gap-2 transition-all duration-200 hover:-translate-y-0.5 active:scale-95'
             >
               <Rocket className='size-4' aria-hidden='true' />
-              <span>Publish Seat to Marketplace 🚀</span>
+              <span><UiText value={"Publish Seat to Marketplace 🚀"} /></span>
             </Button>
           </div>
         </div>

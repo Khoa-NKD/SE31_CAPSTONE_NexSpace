@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useEffect, useRef } from 'react';
 import {
   X,
@@ -7,7 +9,7 @@ import {
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import type { WorkspaceLeaderboardItemDTO } from '../api/types';
 import { useLanguage } from '@/features/landing/context/language-context';
 
@@ -18,6 +20,7 @@ interface HubBiDrawerProps {
 }
 
 export function HubBiDrawer({ hub, open, onClose }: HubBiDrawerProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -77,7 +80,7 @@ export function HubBiDrawer({ hub, open, onClose }: HubBiDrawerProps) {
 
       {/* Slide-over Panel */}
       <aside
-        aria-label='Hub Business Intelligence Panel'
+        aria-label={uiCopy("Hub Business Intelligence Panel")}
         className='ns-modal-shine fixed top-0 right-0 h-screen w-full sm:w-[540px] z-50 bg-card text-card-foreground border-l border-border shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300'
       >
         {/* Header */}
@@ -94,8 +97,7 @@ export function HubBiDrawer({ hub, open, onClose }: HubBiDrawerProps) {
                         ? 'bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-500/30'
                         : 'bg-muted text-muted-foreground border-border'
                 }`}
-              >
-                Rank #{hub.rank}
+              ><UiText value={"Rank #"} />{hub.rank}
               </span>
               <Badge
                 variant='outline'
@@ -118,7 +120,7 @@ export function HubBiDrawer({ hub, open, onClose }: HubBiDrawerProps) {
           <button
             type='button'
             onClick={handleClose}
-            aria-label='Close Panel (Esc)'
+            aria-label={uiCopy("Close Panel (Esc)")}
             className='p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors'
           >
             <X className='size-5' />
@@ -149,7 +151,7 @@ export function HubBiDrawer({ hub, open, onClose }: HubBiDrawerProps) {
                 {hub.averageOccupancyPercent}%
               </p>
               <span className='text-[11px] font-semibold text-emerald-600 dark:text-emerald-400'>
-                {language === 'vi' ? 'Trạng thái:' : 'Status:'} {hub.occupancyStatus}
+                {language === 'vi' ? 'Trạng thái:' : 'Status:'} <UiText value={hub.occupancyStatus} />
               </span>
             </div>
 

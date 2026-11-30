@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as LoaderCircle } from '@/components/ui/spinner';
 import {
   expandCanvasSelection,
@@ -26,7 +28,7 @@ import type { AiProposal } from '../api/floor-design';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   Chair,
   DoorOpen,
@@ -2316,11 +2318,10 @@ export function FloorCanvasWorkspace({
                           <summary className='cursor-pointer font-medium text-foreground'>
                             {c('Keyboard & navigation', 'Phím tắt & điều hướng')}
                           </summary>
-                          <p>
-                            Ctrl / ⌘ + {c('scroll', 'cuộn chuột')} · {c('Zoom', 'Thu/phóng')}
+                          <p><UiText value={"Ctrl / ⌘ + "} />{c('scroll', 'cuộn chuột')} · {c('Zoom', 'Thu/phóng')}
                           </p>
-                          <p>↑ ↓ ← → · 1 px / Shift · 10 px</p>
-                          <p>Ctrl / ⌘ + Z · {c('Undo', 'Hoàn tác')}</p>
+                          <p><UiText value={"↑ ↓ ← → · 1 px / Shift · 10 px"} /></p>
+                          <p><UiText value={"Ctrl / ⌘ + Z · "} />{c('Undo', 'Hoàn tác')}</p>
                           <p>
                             {c(
                               'Drag handles · Resize & rotate',

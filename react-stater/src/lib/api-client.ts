@@ -25,6 +25,7 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
   params?: Record<string, QueryParamValue>;
   signal?: AbortSignal;
   unwrapEnvelope?: boolean; // Default true: unwraps { success, data } envelope
+  skipSessionTransitionWait?: boolean;
 }
 
 type AuthHeaderProvider = () => string | null | Promise<string | null>;
@@ -32,6 +33,30 @@ let authHeaderProvider: AuthHeaderProvider | null = null;
 
 export type UnauthorizedHandler = (status: number, message?: string) => void;
 let unauthorizedHandler: UnauthorizedHandler | null = null;
+const sessionTransitions = new Map<string, { done: Promise<void>; release: () => void; count: number }>();
+
+/** Queue old-token 401s while a server-confirmed role upgrade installs its replacement session. */
+export function beginSessionTransition(authorization: string | null): () => void {
+  if (!authorization) return () => {};
+  let transition = sessionTransitions.get(authorization);
+  if (!transition) {
+    let release!: () => void;
+    const done = new Promise<void>((resolve) => { release = resolve; });
+    transition = { done, release, count: 0 };
+    sessionTransitions.set(authorization, transition);
+  }
+  const activeTransition = transition;
+  activeTransition.count++;
+  let completed = false;
+  return () => {
+    if (completed) return;
+    completed = true;
+    if (--activeTransition.count === 0) {
+      sessionTransitions.delete(authorization);
+      activeTransition.release();
+    }
+  };
+}
 
 /**
  * Configure dynamic authentication header integration point.
@@ -95,7 +120,8 @@ export async function request<T>(
   body?: unknown,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { params, headers: customHeaders, unwrapEnvelope = true, signal, baseUrl = getApiBaseUrl(), ...restOptions } = options;
+  const { params, headers: customHeaders, unwrapEnvelope = true, skipSessionTransitionWait = false,
+    signal, baseUrl = getApiBaseUrl(), ...restOptions } = options;
 
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const queryString = buildQueryString(params);
@@ -158,7 +184,16 @@ export async function request<T>(
   if (!response.ok) {
     if (response.status === 401 && unauthorizedHandler) {
       const errorPayload = responseData as { message?: string } | null;
-      unauthorizedHandler(response.status, errorPayload?.message);
+      if (!skipSessionTransitionWait) await sessionTransitions.get(headers['Authorization'])?.done;
+      // A response sent with the old role's JWT must not revoke a newer, valid session.
+      let currentAuthorization: string | null = headers['Authorization'] ?? null;
+      try {
+        if (authHeaderProvider) currentAuthorization = await authHeaderProvider();
+      } catch {
+        // Preserve normal unauthorized handling if the session provider itself is unavailable.
+      }
+      if ((headers['Authorization'] ?? null) === currentAuthorization)
+        unauthorizedHandler(response.status, errorPayload?.message);
     }
     throw new ApiError(response.status, response.statusText, responseData);
   }

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import {
   ArrowLeft,
@@ -53,9 +55,9 @@ const reviewDecisions = {
 function Field({ label, children }: { label: string; children?: ReactNode }) {
   return (
     <div className='min-w-0 space-y-1'>
-      <dt className='text-xs font-medium text-muted-foreground'>{label}</dt>
+      <dt className='text-xs font-medium text-muted-foreground'><UiText value={label} /></dt>
       <dd className='whitespace-pre-wrap break-words text-sm font-medium leading-6 [overflow-wrap:anywhere]'>
-        {children || 'Not provided'}
+        {children || <UiText value='Not provided' />}
       </dd>
     </div>
   );
@@ -87,26 +89,25 @@ export function ApplicationDetailsView({
   const back = (
     <Button variant='outline' className='rounded-xl text-xs shadow-none' asChild>
       <Link to='/dashboard/admin/organizers/queue' search={{ ...filters, appId: undefined }}>
-        <ArrowLeft className='size-3.5' aria-hidden='true' /> Back to applications
-      </Link>
+        <ArrowLeft className='size-3.5' aria-hidden='true' /><UiText value={" Back to applications"} /></Link>
     </Button>
   );
 
-  if (!mounted) return <p role='status'>Loading application details…</p>;
+  if (!mounted) return <p role='status'><UiText value={"Loading application details…"} /></p>;
   if (!allowed)
-    return <p role='alert'>Administrator access is required to view application details.</p>;
+    return <p role='alert'><UiText value={"Administrator access is required to view application details."} /></p>;
   if (!validId)
     return (
       <div className='space-y-4'>
         {back}
-        <p role='alert'>Invalid application ID.</p>
+        <p role='alert'><UiText value={"Invalid application ID."} /></p>
       </div>
     );
   if (query.isPending)
     return (
       <div className='space-y-4'>
         {back}
-        <p role='status'>Loading application details…</p>
+        <p role='status'><UiText value={"Loading application details…"} /></p>
       </div>
     );
   if (query.isError) {
@@ -122,9 +123,9 @@ export function ApplicationDetailsView({
     return (
       <div className='space-y-4'>
         {back}
-        <p role='alert'>{message}</p>
+        <p role='alert'><UiText value={message} /></p>
         {![400, 401, 403, 404].includes(status ?? 0) && (
-          <Button onClick={() => void query.refetch()}>Try again</Button>
+          <Button onClick={() => void query.refetch()}><UiText value={"Try again"} /></Button>
         )}
       </div>
     );
@@ -139,8 +140,7 @@ export function ApplicationDetailsView({
         {application.status === 'APPROVED' && (
           <Button asChild variant='outline' className='ml-auto'>
             <Link to='/dashboard/admin/organizer-partners' search={{ organizerId: String(application.applicant.id) }}>
-              <Building2 className='size-4' /> Xem đối tác
-            </Link>
+              <Building2 className='size-4' /><UiText value={" Xem đối tác"} /></Link>
           </Button>
         )}
         <Button
@@ -150,14 +150,12 @@ export function ApplicationDetailsView({
           onClick={() => void invalidateLifecycle(queryClient)}
         >
           {query.isFetching ? <Spinner
-            className={`size-3.5 `}
+            className={"size-3.5 "}
             aria-hidden='true'
           /> : <RefreshCw
-            className={`size-3.5 `}
+            className={"size-3.5 "}
             aria-hidden='true'
-          />}{' '}
-          Refresh details
-        </Button>
+          />}{' '}<UiText value={"Refresh details"} /></Button>
       </div>
       <AdminReviewActions
         key={applicationId}
@@ -175,8 +173,7 @@ export function ApplicationDetailsView({
           id='application-summary-heading'
           className='flex items-center gap-2 border-b pb-4 text-sm font-semibold'
         >
-          <ClipboardList className='size-4 text-primary' aria-hidden='true' /> Application summary
-        </h2>
+          <ClipboardList className='size-4 text-primary' aria-hidden='true' /><UiText value={" Application summary"} /></h2>
         <dl className='grid min-w-0 gap-4 sm:grid-cols-2'>
           <Field label='Application ID'>#{application.id}</Field>
           <Field label='Application status'>
@@ -189,7 +186,7 @@ export function ApplicationDetailsView({
                     : 'secondary'
               }
             >
-              {applicationStatusPresentation(application.status).label}
+              <UiText value={applicationStatusPresentation(application.status).label} />
             </Badge>
           </Field>
           <Field label='Submitted at'>{applicationTimestamp(application.submittedAt)}</Field>
@@ -203,9 +200,7 @@ export function ApplicationDetailsView({
           id='business-heading'
           className='flex items-center gap-2 border-b pb-4 text-sm font-semibold'
         >
-          <Building2 className='size-4 text-primary' aria-hidden='true' /> Business and legal
-          information
-        </h2>
+          <Building2 className='size-4 text-primary' aria-hidden='true' /><UiText value={" Business and legal information"} /></h2>
         <dl className='grid min-w-0 gap-4 sm:grid-cols-2'>
           <Field label='Legal business name'>{application.legalName}</Field>
           <Field label='Business type'>{businessTypes.label(application.businessType)}</Field>
@@ -224,8 +219,7 @@ export function ApplicationDetailsView({
           id='applicant-heading'
           className='flex items-center gap-2 border-b pb-4 text-sm font-semibold'
         >
-          <UserRound className='size-4 text-primary' aria-hidden='true' /> Applicant
-        </h2>
+          <UserRound className='size-4 text-primary' aria-hidden='true' /><UiText value={" Applicant"} /></h2>
         <dl className='grid min-w-0 gap-4 sm:grid-cols-2'>
           <Field label='Applicant ID'>#{application.applicant.id}</Field>
           <Field label='Full name'>{application.applicant.fullName}</Field>
@@ -241,26 +235,22 @@ export function ApplicationDetailsView({
           id='documents-heading'
           className='flex items-center gap-2 border-b pb-4 text-sm font-semibold'
         >
-          <Files className='size-4 text-primary' aria-hidden='true' /> Verification documents
-        </h2>
-        <p className='text-sm text-muted-foreground'>
-          View or download submitted documents securely. These actions do not change verification
-          status.
-        </p>
+          <Files className='size-4 text-primary' aria-hidden='true' /><UiText value={" Verification documents"} /></h2>
+        <p className='text-sm text-muted-foreground'><UiText value={"View or download submitted documents securely. These actions do not change verification status."} /></p>
         {!application.documents.length ? (
-          <p>No verification documents are available for this application.</p>
+          <p><UiText value={"No verification documents are available for this application."} /></p>
         ) : (
           <Table className='text-xs [&_td]:py-4 [&_th]:text-[11px]'>
             <TableHeader className='bg-muted/30'>
               <TableRow>
-                <TableHead>Document ID</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Original filename</TableHead>
-                <TableHead>Uploaded at</TableHead>
-                <TableHead>Verification status</TableHead>
-                <TableHead>Version</TableHead>
-                <TableHead>Document feedback</TableHead>
-                <TableHead className='text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>File actions</TableHead>
+                <TableHead><UiText value={"Document ID"} /></TableHead>
+                <TableHead><UiText value={"Type"} /></TableHead>
+                <TableHead><UiText value={"Original filename"} /></TableHead>
+                <TableHead><UiText value={"Uploaded at"} /></TableHead>
+                <TableHead><UiText value={"Verification status"} /></TableHead>
+                <TableHead><UiText value={"Version"} /></TableHead>
+                <TableHead><UiText value={"Document feedback"} /></TableHead>
+                <TableHead className='text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'><UiText value={"File actions"} /></TableHead>
               </TableRow>
             </TableHeader>
             {Array.from(new Set(application.documents.map((document) => document.documentType))).map((groupType) => {
@@ -270,7 +260,7 @@ export function ApplicationDetailsView({
               return <TableBody key={groupType}>
               <TableRow className='bg-muted/20'>
                 <TableCell colSpan={8} className='font-semibold'>
-                  {label} · {group.filter((document) => document.current).length} {businessTypes.language === 'vi' ? 'tệp hiện hành' : 'current files'}
+                  <UiText value={label} /> · {group.filter((document) => document.current).length} {businessTypes.language === 'vi' ? 'tệp hiện hành' : 'current files'}
                 </TableCell>
               </TableRow>
               {group.map((document) => (
@@ -287,24 +277,22 @@ export function ApplicationDetailsView({
                   <TableCell>{applicationTimestamp(document.uploadedAt)}</TableCell>
                   <TableCell>
                     <Badge variant={document.status === 'REJECTED' ? 'destructive' : 'secondary'}>
-                      {document.status === 'REPLACED'
+                      <UiText value={document.status === 'REPLACED'
                         ? 'Replaced'
                         : document.status === 'VERIFIED'
                           ? 'Verified'
                           : document.status === 'REJECTED'
                             ? 'Rejected'
-                            : 'Pending verification'}
+                            : 'Pending verification'} />
                     </Badge>
                   </TableCell>
-                  <TableCell>{document.current ? 'Current' : 'Previous version'}</TableCell>
+                  <TableCell><UiText value={document.current ? 'Current' : 'Previous version'} /></TableCell>
                   <TableCell className='max-w-72 whitespace-pre-wrap break-words [overflow-wrap:anywhere]'>
-                    {document.adminFeedback?.trim() || 'No document feedback recorded.'}
+                    {document.adminFeedback?.trim() || <UiText value='No document feedback recorded.' />}
                   </TableCell>
                   <TableCell className='text-right sticky right-0 z-10 bg-card group-hover:bg-muted/50 transition-colors border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
                     {document.status === 'REPLACED' ? (
-                      <span className='text-xs text-muted-foreground'>
-                        Historical record · file removed
-                      </span>
+                      <span className='text-xs text-muted-foreground'><UiText value={"Historical record · file removed"} /></span>
                     ) : (
                       <DocumentActions applicationId={applicationId} document={document} />
                     )}
@@ -324,11 +312,10 @@ export function ApplicationDetailsView({
           id='registration-reason-heading'
           className='flex items-center gap-2 border-b pb-4 text-sm font-semibold'
         >
-          <MessageSquare className='size-4 text-primary' aria-hidden='true' /> Registration reason
-        </h2>
+          <MessageSquare className='size-4 text-primary' aria-hidden='true' /><UiText value={" Registration reason"} /></h2>
         <p className='whitespace-pre-wrap break-words [overflow-wrap:anywhere]'>
           {application.registrationReason?.trim() ||
-            'No registration reason was recorded for this application.'}
+            <UiText value='No registration reason was recorded for this application.' />}
         </p>
       </section>
       {(reviewHistory.length > 0 || application.reviewedAt || application.reviewFeedback?.trim()) && (
@@ -340,21 +327,20 @@ export function ApplicationDetailsView({
           id='review-heading'
           className='flex items-center gap-2 border-b pb-4 text-sm font-semibold'
         >
-          <Clock3 className='size-4 text-primary' aria-hidden='true' /> Review history
-        </h2>
+          <Clock3 className='size-4 text-primary' aria-hidden='true' /><UiText value={" Review history"} /></h2>
         {reviewHistory.length > 0 ? (
           <ol className='space-y-3'>
             {reviewHistory.map((review) => (
               <li key={review.id} className='min-w-0 space-y-2 rounded-xl border bg-background/60 p-3'>
                 <div className='flex flex-wrap items-center justify-between gap-2'>
                   <Badge variant={review.decision === 'REJECTED' ? 'destructive' : 'secondary'}>
-                    {reviewDecisions[review.decision]}
+                    <UiText value={reviewDecisions[review.decision]} />
                   </Badge>
                   <time className='text-xs text-muted-foreground' dateTime={review.reviewedAt}>
                     {applicationTimestamp(review.reviewedAt)}
                   </time>
                 </div>
-                {review.reviewerName && <p className='text-xs text-muted-foreground'>Reviewed by {review.reviewerName}</p>}
+                {review.reviewerName && <p className='text-xs text-muted-foreground'><UiText value={"Reviewed by "} />{review.reviewerName}</p>}
                 {review.feedback?.trim() && (
                   <p className='whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]'>{review.feedback}</p>
                 )}
@@ -365,7 +351,7 @@ export function ApplicationDetailsView({
                       return (
                         <li key={documentId} className='min-w-0 text-xs [overflow-wrap:anywhere]'>
                           <p className='font-medium'>
-                            {document ? `${DOCUMENT_LABELS[document.documentType] ?? document.documentType} · ${document.fileName}` : `Document #${documentId}`}
+                            {document ? <><UiText value={DOCUMENT_LABELS[document.documentType] ?? document.documentType} /> · {document.fileName}</> : <><UiText value='Document' /> #{documentId}</>}
                           </p>
                           <p className='mt-1 whitespace-pre-wrap text-muted-foreground'>{feedback}</p>
                         </li>

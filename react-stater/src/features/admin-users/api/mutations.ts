@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { updateAdminUserStatus, updateAdminUserRole } from './service';
 import { adminUserKeys } from './queries';
 import type { AdminUserRecord, UserAccountStatus, BackendUserRole } from './types';

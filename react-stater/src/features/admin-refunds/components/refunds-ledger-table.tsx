@@ -1,6 +1,7 @@
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Copy, Check, ArrowUpRight } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -187,7 +188,7 @@ export function RefundsLedgerTable({
                       {formatVnd(refund.calculatedRefundVnd)}
                     </div>
                     <div className='mt-0.5 text-[10px] text-muted-foreground'>
-                      {refund.policyTierLabel}
+                      <UiText value={refund.policyTierLabel} />
                     </div>
                   </TableCell>
 

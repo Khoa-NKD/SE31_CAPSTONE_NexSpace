@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +48,7 @@ function getRouteForTriage(item: AdminTriageItemDTO): string {
 }
 
 export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const navigate = useNavigate();
   const [selectedItem, setSelectedItem] = useState<AdminTriageItemDTO | null>(null);
@@ -53,7 +56,7 @@ export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
   if (!items || items.length === 0) return null;
 
   return (
-    <section className='mb-6' aria-label='Operational Workload & Priority Triage'>
+    <section className='mb-6' aria-label={uiCopy("Operational Workload & Priority Triage")}>
       <div className='flex items-center justify-between mb-2.5'>
         <div className='flex items-center gap-1.5'>
           <AlertTriangle className='size-4 text-amber-500' />
@@ -98,10 +101,10 @@ export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
                     </div>
                     <div className='min-w-0'>
                       <h3 className='text-xs font-semibold text-foreground truncate leading-tight'>
-                        {item.title}
+                        <UiText value={item.title} />
                       </h3>
                       <span className='text-[10px] text-muted-foreground block truncate'>
-                        {item.waitingNotice}
+                        <UiText value={item.waitingNotice} />
                       </span>
                     </div>
                   </div>
@@ -116,7 +119,7 @@ export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
                           : 'bg-muted text-muted-foreground border-border'
                     }`}
                   >
-                    {item.statusBadge}
+                    <UiText value={item.statusBadge} />
                   </Badge>
                 </div>
 
@@ -134,7 +137,7 @@ export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
                     {item.count}
                   </span>
                   <span className='text-xs font-medium text-muted-foreground'>
-                    {item.countLabel} {language === 'vi' ? 'đang chờ' : 'pending'}
+                    <UiText value={item.countLabel} /> {language === 'vi' ? 'đang chờ' : 'pending'}
                   </span>
                 </div>
 
@@ -144,9 +147,9 @@ export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
                     <span
                       key={tag}
                       className='px-1.5 py-0.5 text-[10px] rounded bg-muted/60 text-muted-foreground border border-border/50 truncate max-w-full'
-                      title={tag}
+                      title={uiCopy(tag)}
                     >
-                      {tag}
+                      <UiText value={tag} />
                     </span>
                   ))}
                 </div>
@@ -164,7 +167,7 @@ export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
                       : 'hover:bg-accent'
                   }`}
                 >
-                  <span className='truncate'>{item.actionLabel}</span>
+                  <span className='truncate'><UiText value={item.actionLabel} /></span>
                   <ArrowRight className='size-3 shrink-0 ml-1' />
                 </Button>
               </div>
@@ -177,21 +180,21 @@ export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
       <Dialog open={!!selectedItem} onOpenChange={(open) => !open && setSelectedItem(null)}>
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>{selectedItem?.title}</DialogTitle>
+            <DialogTitle><UiText value={selectedItem?.title} /></DialogTitle>
             <DialogDescription>
-              {selectedItem?.targetScreenTitle} ({selectedItem?.targetScreenCode})
+              <UiText value={selectedItem?.targetScreenTitle} /> ({selectedItem?.targetScreenCode})
             </DialogDescription>
           </DialogHeader>
           <div className='space-y-3 py-2 text-sm'>
             <div className='flex items-center justify-between p-2.5 bg-muted rounded-md'>
-              <span className='text-xs text-muted-foreground'>Trạng thái:</span>
-              <Badge variant='outline'>{selectedItem?.statusBadge}</Badge>
+              <span className='text-xs text-muted-foreground'><UiText value={"Trạng thái:"} /></span>
+              <Badge variant='outline'><UiText value={selectedItem?.statusBadge} /></Badge>
             </div>
             <div className='space-y-1.5'>
-              <span className='text-xs font-medium'>Chi tiết phân loại:</span>
+              <span className='text-xs font-medium'><UiText value={"Chi tiết phân loại:"} /></span>
               <ul className='list-disc pl-5 space-y-1 text-xs text-muted-foreground'>
                 {selectedItem?.breakdown.map((b, idx) => (
-                  <li key={idx}>{b}</li>
+                  <li key={idx}><UiText value={b} /></li>
                 ))}
               </ul>
             </div>
@@ -210,7 +213,7 @@ export function PriorityTriageGrid({ items }: PriorityTriageGridProps) {
                 }
               }}
             >
-              {selectedItem?.actionLabel}
+              <UiText value={selectedItem?.actionLabel} />
             </Button>
           </DialogFooter>
         </DialogContent>

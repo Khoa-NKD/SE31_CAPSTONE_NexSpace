@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Calendar,
@@ -10,7 +12,7 @@ import {
   DoorOpen
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { BookingItem } from '../data/mock-bookings';
 
 interface BookingsLedgerTableProps {
@@ -34,6 +36,7 @@ export function BookingsLedgerTable({
   onPageChange,
   onPageSizeChange
 }: BookingsLedgerTableProps) {
+  const uiCopy = useUiString();
   const isVi = language === 'vi';
   const [internalPage, setInternalPage] = useState(1);
   const [internalPageSize, setInternalPageSize] = useState(15);
@@ -123,7 +126,7 @@ export function BookingsLedgerTable({
       <div className='overflow-x-auto min-w-0'>
         <table
           className='w-full min-w-[1050px] text-left border-collapse text-xs'
-          aria-label='Platform bookings management ledger table'
+          aria-label={uiCopy("Platform bookings management ledger table")}
         >
           <thead>
             <tr className='border-b border-border/80 bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground h-9'>
@@ -184,7 +187,7 @@ export function BookingsLedgerTable({
                         onClick={(e) => handleCopyId(e, booking.id)}
                         className='p-1 rounded text-muted-foreground/60 hover:text-foreground transition-colors'
                         title={isVi ? 'Sao chép mã đơn' : 'Copy Booking ID'}
-                        aria-label={`Copy Booking ID #${booking.id}`}
+                        aria-label={`${uiCopy("Copy Booking ID")} #${booking.id}`}
                       >
                         {copiedId === booking.id ? (
                           <Check className='size-3 text-emerald-600' />

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   User,
@@ -47,6 +49,7 @@ export function ScheduleSlotBookingDialog({
   defaultStartHour = 10,
   onBookSlot
 }: ScheduleSlotBookingDialogProps) {
+  const uiCopy = useUiString();
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [blockType, setBlockType] = useState<GanttBlockType>('CONFIRMED');
@@ -89,18 +92,15 @@ export function ScheduleSlotBookingDialog({
       <DialogContent className="sm:max-w-[500px] p-0 gap-0">
         <DialogHeader className="p-6 pb-4 border-b border-border bg-muted/20">
           <DialogTitle className="text-lg font-bold flex items-center gap-2">
-            <PlusCircle className="w-5 h-5 text-primary" /> Schedule Resource Slot
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-            Book an instant reservation or set a maintenance block directly on the Gantt timeline.
-          </DialogDescription>
+            <PlusCircle className="w-5 h-5 text-primary" /><UiText value={" Schedule Resource Slot"} /></DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground mt-0.5"><UiText value={"Book an instant reservation or set a maintenance block directly on the Gantt timeline."} /></DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Target Resource */}
           {resource && (
             <div className="flex items-center justify-between p-3 bg-muted/30 border border-border rounded-lg text-xs">
-              <span className="text-muted-foreground">Target Resource:</span>
+              <span className="text-muted-foreground"><UiText value={"Target Resource:"} /></span>
               <span className="font-bold text-foreground flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-primary" /> {resource.code} ({resource.zone})
               </span>
@@ -109,19 +109,19 @@ export function ScheduleSlotBookingDialog({
 
           {/* Block Type */}
           <div className="space-y-1.5">
-            <Label className="text-xs">Schedule Type</Label>
+            <Label className="text-xs"><UiText value={"Schedule Type"} /></Label>
             <Select
               value={blockType}
               onValueChange={(val: GanttBlockType) => setBlockType(val)}
             >
               <SelectTrigger className="h-9 text-xs bg-background">
-                <SelectValue placeholder="Select type" />
+                <SelectValue placeholder={uiCopy("Select type")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="CONFIRMED">Standard Confirmed Booking</SelectItem>
-                <SelectItem value="PENDING">Pending Hold (PayOS)</SelectItem>
-                <SelectItem value="VIP">VIP / Corporate Reservation</SelectItem>
-                <SelectItem value="MAINTENANCE">Sanitization & Facility Maintenance</SelectItem>
+                <SelectItem value="CONFIRMED"><UiText value={"Standard Confirmed Booking"} /></SelectItem>
+                <SelectItem value="PENDING"><UiText value={"Pending Hold (PayOS)"} /></SelectItem>
+                <SelectItem value="VIP"><UiText value={"VIP / Corporate Reservation"} /></SelectItem>
+                <SelectItem value="MAINTENANCE"><UiText value={"Sanitization & Facility Maintenance"} /></SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -129,13 +129,13 @@ export function ScheduleSlotBookingDialog({
           {/* Guest / Title */}
           <div className="space-y-1.5">
             <Label htmlFor="schedName" className="text-xs">
-              {blockType === 'MAINTENANCE' ? 'Maintenance Task Name *' : 'Guest / Host Full Name *'}
+              {blockType === 'MAINTENANCE' ? (<UiText value={"Maintenance Task Name *"} />) : (<UiText value={"Guest / Host Full Name *"} />)}
             </Label>
             <div className="relative">
               <User className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
               <Input
                 id="schedName"
-                placeholder={blockType === 'MAINTENANCE' ? 'e.g. Deep Sanitization & Desks Wipe' : 'e.g. Tran Minh Tuan'}
+                placeholder={blockType === 'MAINTENANCE' ? (uiCopy("e.g. Deep Sanitization & Desks Wipe")) : (uiCopy("e.g. Tran Minh Tuan"))}
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
                 className="pl-9 h-9 text-xs"
@@ -148,12 +148,12 @@ export function ScheduleSlotBookingDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="schedEmail" className="text-xs">
-                {blockType === 'MAINTENANCE' ? 'Team Lead' : 'Email Address'}
+                {blockType === 'MAINTENANCE' ? (<UiText value={"Team Lead"} />) : (<UiText value={"Email Address"} />)}
               </Label>
               <Input
                 id="schedEmail"
                 type={blockType === 'MAINTENANCE' ? 'text' : 'email'}
-                placeholder={blockType === 'MAINTENANCE' ? 'Facility Crew A' : 'guest@company.com'}
+                placeholder={blockType === 'MAINTENANCE' ? (uiCopy("Facility Crew A")) : (uiCopy("guest@company.com"))}
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
                 className="h-9 text-xs"
@@ -161,10 +161,10 @@ export function ScheduleSlotBookingDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="schedCompany" className="text-xs">Organization / Note</Label>
+              <Label htmlFor="schedCompany" className="text-xs"><UiText value={"Organization / Note"} /></Label>
               <Input
                 id="schedCompany"
-                placeholder="e.g. TechCorp Asia"
+                placeholder={uiCopy("e.g. TechCorp Asia")}
                 value={companyOrNote}
                 onChange={(e) => setCompanyOrNote(e.target.value)}
                 className="h-9 text-xs"
@@ -175,13 +175,13 @@ export function ScheduleSlotBookingDialog({
           {/* Time Slot Range */}
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="space-y-1.5">
-              <Label className="text-xs">Start Time (08:00 - 19:00)</Label>
+              <Label className="text-xs"><UiText value={"Start Time (08:00 - 19:00)"} /></Label>
               <Select
                 value={String(startHour)}
                 onValueChange={(val) => setStartHour(Number(val))}
               >
                 <SelectTrigger className="h-9 text-xs font-mono bg-background">
-                  <SelectValue placeholder="Start Time" />
+                  <SelectValue placeholder={uiCopy("Start Time")} />
                 </SelectTrigger>
                 <SelectContent>
                   {Array.from({ length: 12 }).map((_, i) => {
@@ -197,30 +197,29 @@ export function ScheduleSlotBookingDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Duration</Label>
+              <Label className="text-xs"><UiText value={"Duration"} /></Label>
               <Select
                 value={String(durationHours)}
                 onValueChange={(val) => setDurationHours(Number(val))}
               >
                 <SelectTrigger className="h-9 text-xs font-mono bg-background">
-                  <SelectValue placeholder="Duration" />
+                  <SelectValue placeholder={uiCopy("Duration")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">1 Hour</SelectItem>
-                  <SelectItem value="2">2 Hours</SelectItem>
-                  <SelectItem value="3">3 Hours</SelectItem>
-                  <SelectItem value="4">4 Hours (Half Day)</SelectItem>
-                  <SelectItem value="8">8 Hours (Full Day)</SelectItem>
+                  <SelectItem value="1"><UiText value={"1 Hour"} /></SelectItem>
+                  <SelectItem value="2"><UiText value={"2 Hours"} /></SelectItem>
+                  <SelectItem value="3"><UiText value={"3 Hours"} /></SelectItem>
+                  <SelectItem value="4"><UiText value={"4 Hours (Half Day)"} /></SelectItem>
+                  <SelectItem value="8"><UiText value={"8 Hours (Full Day)"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="p-3 bg-muted/40 border border-border rounded-lg text-xs flex items-center justify-between">
-            <span className="text-muted-foreground">Resulting Slot:</span>
+            <span className="text-muted-foreground"><UiText value={"Resulting Slot:"} /></span>
             <span className="font-mono font-bold text-foreground">
-              {formatHourString(startHour)} — {formatHourString(endHour)} ({durationHours} hrs)
-            </span>
+              {formatHourString(startHour)} — {formatHourString(endHour)} ({durationHours}<UiText value={" hrs)"} /></span>
           </div>
 
           <DialogFooter className="pt-3 border-t border-border flex items-center justify-end gap-2">
@@ -230,16 +229,13 @@ export function ScheduleSlotBookingDialog({
               size="sm"
               onClick={onClose}
               className="text-xs"
-            >
-              Cancel
-            </Button>
+            ><UiText value={"Cancel"} /></Button>
             <Button
               type="submit"
               size="sm"
               className="text-xs gap-1.5"
             >
-              <PlusCircle className="w-3.5 h-3.5" /> Confirm Schedule
-            </Button>
+              <PlusCircle className="w-3.5 h-3.5" /><UiText value={" Confirm Schedule"} /></Button>
           </DialogFooter>
         </form>
       </DialogContent>

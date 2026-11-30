@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -164,9 +166,9 @@ export const RequestAutoPayoutDialog: React.FC<RequestAutoPayoutDialogProps> = (
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
               <span>
                 {language === 'vi' ? (
-                  <>Hệ thống tự động kích hoạt tiến trình chuyển tiền vào đúng <strong>{formatHourString(hour)}:00 (GMT+7)</strong> mỗi ngày.</>
+                  <><UiText value={"Hệ thống tự động kích hoạt tiến trình chuyển tiền vào đúng "} /><strong>{formatHourString(hour)}<UiText value={":00 (GMT+7)"} /></strong><UiText value={" mỗi ngày."} /></>
                 ) : (
-                  <>The system automatically executes payout transfers at <strong>{formatHourString(hour)}:00 (GMT+7)</strong> daily.</>
+                  <><UiText value={"The system automatically executes payout transfers at "} /><strong>{formatHourString(hour)}<UiText value={":00 (GMT+7)"} /></strong><UiText value={" daily."} /></>
                 )}
               </span>
             </div>

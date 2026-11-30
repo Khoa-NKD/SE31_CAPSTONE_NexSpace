@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import * as React from 'react';
 import { useRouter, useLocation } from '@tanstack/react-router';
 import { useHotkey, useHotkeySequence, type HotkeySequence } from '@tanstack/react-hotkeys';
@@ -252,7 +254,7 @@ export default function CommandMenu({ children }: { children: React.ReactNode })
           }
         />
         <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandEmpty><UiText value={"No results found."} /></CommandEmpty>
 
           {/* Organizer specific: Quick Workspace Selection */}
           {isOrganizer && workspaces.length > 0 && (
@@ -339,7 +341,7 @@ export default function CommandMenu({ children }: { children: React.ReactNode })
               keywords={['DD', 'D D', 'dark', 'light', 'mode', 'theme']}
               onSelect={() => runAndClose(toggleDarkLight)}
             >
-              <span>Toggle Dark/Light Mode</span>
+              <span><UiText value={"Toggle Dark/Light Mode"} /></span>
               <CommandShortcut>DD</CommandShortcut>
             </CommandItem>
             <CommandItem
@@ -347,14 +349,14 @@ export default function CommandMenu({ children }: { children: React.ReactNode })
               keywords={['light', 'day', 'theme']}
               onSelect={() => runAndClose(() => setTheme('light'))}
             >
-              <span>Set Light Theme</span>
+              <span><UiText value={"Set Light Theme"} /></span>
             </CommandItem>
             <CommandItem
               value='Set Dark Theme dark mode night dim black'
               keywords={['dark', 'night', 'theme']}
               onSelect={() => runAndClose(() => setTheme('dark'))}
             >
-              <span>Set Dark Theme</span>
+              <span><UiText value={"Set Dark Theme"} /></span>
             </CommandItem>
           </CommandGroup>
         </CommandList>

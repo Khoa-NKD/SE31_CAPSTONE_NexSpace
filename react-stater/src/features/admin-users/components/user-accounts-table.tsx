@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React, { useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -14,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ChevronLeft, ChevronRight, CheckCircle2, Clock, HelpCircle, Phone, UserCog } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import type { AdminUserRecord } from '../api/types';
 import { getUserInitial } from '../api/service';
 import { ChangeRoleDialog } from './change-role-dialog';
@@ -40,6 +42,7 @@ export function UserAccountsTable({
   currentPage: propCurrentPage,
   onPageChange
 }: UserAccountsTableProps) {
+  const uiCopy = useUiString();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [internalPage, setInternalPage] = useState<number>(1);
   const [roleTargetUser, setRoleTargetUser] = useState<AdminUserRecord | null>(null);
@@ -77,10 +80,8 @@ export function UserAccountsTable({
       {/* Table Stats Header Toolbar */}
       <div className='px-4 py-3 bg-muted/60 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3'>
         <div className='flex items-center gap-3 text-xs text-muted-foreground'>
-          <span>
-            Hiển thị <strong className='text-foreground font-semibold'>{users.length}</strong> tài khoản
-            {resolvedTotalAccounts > users.length
-              ? ` (trên tổng số ${resolvedTotalAccounts.toLocaleString()} tài khoản hệ thống)`
+          <span><UiText value={"Hiển thị "} /><strong className='text-foreground font-semibold'>{users.length}</strong><UiText value={" tài khoản"} />{resolvedTotalAccounts > users.length
+              ? <> (<UiText value="out of" /> {resolvedTotalAccounts.toLocaleString()} <UiText value="system accounts" />)</>
               : ''}
           </span>
           <span className='inline-block size-1 rounded-full bg-border' />
@@ -93,9 +94,7 @@ export function UserAccountsTable({
               });
             }}
             className='text-primary font-semibold hover:underline cursor-pointer'
-          >
-            Chọn tất cả trang này
-          </button>
+          ><UiText value={"Chọn tất cả trang này"} /></button>
         </div>
 
         {/* Pagination indicators */}
@@ -106,13 +105,12 @@ export function UserAccountsTable({
             className='size-7'
             disabled={currentPage <= 1}
             onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-            aria-label='Trang trước'
+            aria-label={uiCopy("Trang trước")}
           >
             <ChevronLeft className='size-4' aria-hidden='true' />
           </Button>
 
-          <span className='font-mono text-xs font-semibold text-foreground px-2'>
-            Trang {currentPage} / {resolvedTotalPages || 1}
+          <span className='font-mono text-xs font-semibold text-foreground px-2'><UiText value={"Trang "} />{currentPage} / {resolvedTotalPages || 1}
           </span>
 
           <Button
@@ -121,7 +119,7 @@ export function UserAccountsTable({
             className='size-7'
             disabled={currentPage >= resolvedTotalPages}
             onClick={() => handlePageChange(currentPage + 1)}
-            aria-label='Trang tiếp'
+            aria-label={uiCopy("Trang tiếp")}
           >
             <ChevronRight className='size-4' aria-hidden='true' />
           </Button>
@@ -137,16 +135,16 @@ export function UserAccountsTable({
                 <Checkbox
                   checked={selectedIds.length === users.length && users.length > 0}
                   onCheckedChange={(checked) => handleSelectAll(!!checked)}
-                  aria-label='Select all users on current page'
+                  aria-label={uiCopy("Select all users on current page")}
                 />
               </th>
-              <th className='w-28 px-3 py-2 font-semibold'>User ID</th>
-              <th className='min-w-[200px] px-3 py-2 font-semibold'>Full Name &amp; Profile</th>
-              <th className='min-w-[160px] px-3 py-2 font-semibold'>Email Address</th>
-              <th className='w-32 px-3 py-2 font-semibold'>Role</th>
-              <th className='w-32 px-3 py-2 font-semibold'>Account Status</th>
-              <th className='w-32 px-3 py-2 font-semibold'>Verification</th>
-              <th className='w-36 px-3 py-2 font-semibold'>Số điện thoại</th>
+              <th className='w-28 px-3 py-2 font-semibold'><UiText value={"User ID"} /></th>
+              <th className='min-w-[200px] px-3 py-2 font-semibold'><UiText value={"Full Name & Profile"} /></th>
+              <th className='min-w-[160px] px-3 py-2 font-semibold'><UiText value={"Email Address"} /></th>
+              <th className='w-32 px-3 py-2 font-semibold'><UiText value={"Role"} /></th>
+              <th className='w-32 px-3 py-2 font-semibold'><UiText value={"Account Status"} /></th>
+              <th className='w-32 px-3 py-2 font-semibold'><UiText value={"Verification"} /></th>
+              <th className='w-36 px-3 py-2 font-semibold'><UiText value={"Số điện thoại"} /></th>
             </tr>
           </thead>
 
@@ -165,8 +163,8 @@ export function UserAccountsTable({
               const isOrg = rawRoleUpper === 'ORGANIZER';
               const isAdmin = rawRoleUpper === 'ADMIN' || rawRoleUpper === 'ADMINISTRATOR';
 
-              const displayName = user.name || user.fullName || user.userName || user.email || `User #${user.id}`;
-              const displayCompany = user.company || (isOrg ? 'Nhà tổ chức' : isAdmin ? 'Quản trị viên' : 'Thành viên');
+              const displayName = user.name || user.fullName || user.userName || user.email || `${uiCopy('User')} #${user.id}`;
+              const displayCompany = user.company || uiCopy(isOrg ? 'Nhà tổ chức' : isAdmin ? 'Quản trị viên' : 'Thành viên');
 
               return (
                 <tr
@@ -204,7 +202,7 @@ export function UserAccountsTable({
                         );
                       }}
                       onClick={(e) => e.stopPropagation()}
-                      aria-label={`Chọn ${displayName}`}
+                      aria-label={`${uiCopy("Select")} ${displayName}`}
                     />
                   </td>
 
@@ -250,7 +248,7 @@ export function UserAccountsTable({
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align='end' onClick={(event) => event.stopPropagation()}>
                               <DropdownMenuItem asChild>
-                                <Link to='/dashboard/admin/organizer-partners' search={{ organizerId: String(user.id) }}>Xem đối tác</Link>
+                                <Link to='/dashboard/admin/organizer-partners' search={{ organizerId: String(user.id) }}><UiText value={"Xem đối tác"} /></Link>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -298,7 +296,7 @@ export function UserAccountsTable({
                             : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-900 dark:text-slate-300 group-hover/role:border-slate-400'
                         }`}
                       >
-                        <span>{isAdmin ? 'Quản trị viên' : isOrg ? 'Nhà tổ chức' : 'Khách hàng'}</span>
+                        <span><UiText value={isAdmin ? 'Quản trị viên' : isOrg ? 'Nhà tổ chức' : 'Khách hàng'} /></span>
                         {!isDeleted && <UserCog className='size-2.5 opacity-60 group-hover/role:opacity-100 transition-opacity' />}
                       </Badge>
                     </button>
@@ -331,7 +329,7 @@ export function UserAccountsTable({
                             : 'bg-slate-400'
                         }`}
                       />
-                      {isActive
+                      <UiText value={isActive
                         ? 'Hoạt động'
                         : isLocked
                         ? 'Đã khóa'
@@ -339,7 +337,7 @@ export function UserAccountsTable({
                         ? 'Tạm ngưng'
                         : isDeleted
                         ? 'Đã xóa'
-                        : user.status}
+                        : user.status} />
                     </span>
                   </td>
 
@@ -347,17 +345,17 @@ export function UserAccountsTable({
                     {user.kycStatus === 'Verified KYC' || user.verified === true ? (
                       <span className='inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-medium'>
                         <CheckCircle2 className='size-3.5 text-emerald-600' />
-                        <span>Đã xác minh</span>
+                        <span><UiText value={"Đã xác minh"} /></span>
                       </span>
                     ) : user.kycStatus === 'Pending KYC' ? (
                       <span className='inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-medium'>
                         <Clock className='size-3.5 text-amber-500' />
-                        <span>Chờ KYC</span>
+                        <span><UiText value={"Chờ KYC"} /></span>
                       </span>
                     ) : (
                       <span className='inline-flex items-center gap-1 text-muted-foreground font-medium'>
                         <HelpCircle className='size-3.5 text-slate-400' />
-                        <span>Chưa xác minh</span>
+                        <span><UiText value={"Chưa xác minh"} /></span>
                       </span>
                     )}
                   </td>
@@ -369,7 +367,7 @@ export function UserAccountsTable({
                         <span>{user.phone}</span>
                       </span>
                     ) : (
-                      <span className='text-muted-foreground/60 italic'>Chưa cập nhật</span>
+                      <span className='text-muted-foreground/60 italic'><UiText value={"Chưa cập nhật"} /></span>
                     )}
                   </td>
                 </tr>
@@ -378,10 +376,10 @@ export function UserAccountsTable({
 
             {isLoading && (
               <tr>
-                <td colSpan={8} aria-label='Loading users from Mock API' className='py-12 text-center text-muted-foreground'>
+                <td colSpan={8} aria-label={uiCopy("Loading users from Mock API")} className='py-12 text-center text-muted-foreground'>
                   <div className='flex items-center justify-center gap-2'>
                     <Spinner className='size-4 ' />
-                    <span>Loading users from Mock API...</span>
+                    <span><UiText value={"Loading users from Mock API..."} /></span>
                   </div>
                 </td>
               </tr>
@@ -389,9 +387,7 @@ export function UserAccountsTable({
 
             {!isLoading && users.length === 0 && (
               <tr>
-                <td colSpan={8} className='py-8 text-center text-muted-foreground'>
-                  No accounts matching the search criteria.
-                </td>
+                <td colSpan={8} className='py-8 text-center text-muted-foreground'><UiText value={"No accounts matching the search criteria."} /></td>
               </tr>
             )}
           </tbody>
@@ -401,15 +397,14 @@ export function UserAccountsTable({
       {/* Footer Info */}
       <div className='px-4 py-3 bg-card border-t border-border flex flex-col sm:flex-row items-center justify-between text-xs text-muted-foreground gap-2'>
         <div>
-          <span>
-            Đang hiển thị {users.length} tài khoản{' '}
-            {resolvedTotalAccounts > users.length ? `trong tổng số ${resolvedTotalAccounts.toLocaleString()} tài khoản` : ''}
+          <span><UiText value={"Đang hiển thị "} />{users.length}<UiText value={" tài khoản"} />{' '}
+            {resolvedTotalAccounts > users.length ? <><UiText value="out of" /> {resolvedTotalAccounts.toLocaleString()} <UiText value="accounts" /></> : ''}
           </span>
         </div>
         <div className='flex items-center gap-1 font-mono text-[11px]'>
-          <span>Cơ sở dữ liệu NexSpace</span>
+          <span><UiText value={"Cơ sở dữ liệu NexSpace"} /></span>
           <span>•</span>
-          <span>Phân trang máy chủ</span>
+          <span><UiText value={"Phân trang máy chủ"} /></span>
         </div>
       </div>
 

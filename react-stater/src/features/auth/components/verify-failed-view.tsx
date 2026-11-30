@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React, { useState, useEffect, useTransition } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -23,10 +25,11 @@ import { useLanguage } from '../../landing/context/language-context';
 import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
 import { authService } from '../api/auth-service';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { subscribeAuthSync } from '../utils/auth-sync';
 
 export default function VerifyFailedViewPage() {
+  const uiCopy = useUiString();
   const { language, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const [emailInput, setEmailInput] = useState('');
@@ -84,7 +87,7 @@ export default function VerifyFailedViewPage() {
         {/* Background Asset */}
         <img
           src='https://lh3.googleusercontent.com/aida-public/AB6AXuCl4gF0jK0Fes5_FTSU4HUixywxC48EjhF5h9tIDRp3e372ESWNcR1f3ylN2GHs6xEwxcjwl_IYJ4-LPmSkKG4GAhE6If4amR4LlU4H-VyjYEpo32skeg6ZbvOhMY5yJFyS-cGkQebWtMwEhPAg-uDSkSygLkCB5mFSlD39rUScTTChB7BBnMOZiTsU7x3VzvDksxU-6Dq4OlMmlvJwTXuL5trZVjYAMH6JhLDgVh8M1KdF-G7B5ozqGQ'
-          alt='Workspace Security'
+          alt={uiCopy("Workspace Security")}
           className='absolute inset-0 h-full w-full object-cover object-center scale-105 motion-safe:transition-transform motion-safe:duration-1000'
           fetchPriority='high'
           decoding='async'
@@ -101,31 +104,23 @@ export default function VerifyFailedViewPage() {
             <Link
               to='/'
               className='inline-flex items-center outline-none transition-transform active:scale-95 cursor-pointer'
-              aria-label='Return to homepage'
+              aria-label={uiCopy("Return to homepage")}
             >
               <NexSpaceLogo variant='horizontal' inverted className='h-10 w-auto' />
             </Link>
             <div className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-sm'>
               <ShieldAlert className='w-3.5 h-3.5 text-amber-400' />
-              <span className='font-caption-code text-caption-code tracking-wider uppercase font-semibold text-white'>
-                Token Protection
-              </span>
+              <span className='font-caption-code text-caption-code tracking-wider uppercase font-semibold text-white'><UiText value={"Token Protection"} /></span>
             </div>
           </div>
 
           {/* Center Architectural Motif */}
           <div className='hidden lg:flex my-auto py-12 flex-col items-start opacity-70 hover:opacity-100 transition-opacity duration-300'>
             <div className='border-l-2 border-amber-400/40 pl-6 space-y-2'>
-              <div className='font-caption-code text-caption-code uppercase tracking-widest text-amber-400'>
-                Security Check • Invalidation
-              </div>
-              <div className='font-headline-sm text-headline-sm text-white font-semibold tracking-tight'>
-                Automated 24-Hour Expiration Window
-              </div>
+              <div className='font-caption-code text-caption-code uppercase tracking-widest text-amber-400'><UiText value={"Security Check • Invalidation"} /></div>
+              <div className='font-headline-sm text-headline-sm text-white font-semibold tracking-tight'><UiText value={"Automated 24-Hour Expiration Window"} /></div>
               <div className='flex items-center gap-3 pt-2 text-slate-300'>
-                <span className='font-label-sm text-label-sm text-slate-400'>
-                  Verification tokens expire automatically to prevent unauthorized access.
-                </span>
+                <span className='font-label-sm text-label-sm text-slate-400'><UiText value={"Verification tokens expire automatically to prevent unauthorized access."} /></span>
               </div>
             </div>
           </div>
@@ -136,12 +131,8 @@ export default function VerifyFailedViewPage() {
               <div className='font-display-hero text-white/30 leading-none select-none font-serif text-5xl'>
                 "
               </div>
-              <p className='font-headline-sm text-headline-sm lg:text-headline-md font-semibold text-white tracking-tight -mt-4 leading-snug'>
-                Security is our foundational pillar.
-              </p>
-              <p className='font-body-base text-body-base text-slate-300'>
-                Expired or invalid links protect your personal and corporate assets from intrusion.
-              </p>
+              <p className='font-headline-sm text-headline-sm lg:text-headline-md font-semibold text-white tracking-tight -mt-4 leading-snug'><UiText value={"Security is our foundational pillar."} /></p>
+              <p className='font-body-base text-body-base text-slate-300'><UiText value={"Expired or invalid links protect your personal and corporate assets from intrusion."} /></p>
             </div>
           </div>
         </div>
@@ -172,7 +163,7 @@ export default function VerifyFailedViewPage() {
               <DropdownMenuTrigger asChild>
                 <button
                   type='button'
-                  aria-label='Chuyển đổi ngôn ngữ / Switch Language'
+                  aria-label={uiCopy("Chuyển đổi ngôn ngữ / Switch Language")}
                   className='flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white transition-all duration-150 active:scale-95 outline-none'
                 >
                   <span className='text-sm leading-none'>{language === 'vi' ? '🇻🇳' : '🇺🇸'}</span>
@@ -192,7 +183,7 @@ export default function VerifyFailedViewPage() {
                 >
                   <div className='flex items-center gap-2'>
                     <span className='text-base leading-none'>🇻🇳</span>
-                    <span>Tiếng Việt (VI)</span>
+                    <span><UiText value={"Tiếng Việt (VI)"} /></span>
                   </div>
                   {language === 'vi' && (
                     <Check className='h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400' />
@@ -209,7 +200,7 @@ export default function VerifyFailedViewPage() {
                 >
                   <div className='flex items-center gap-2'>
                     <span className='text-base leading-none'>🇺🇸</span>
-                    <span>English (EN)</span>
+                    <span><UiText value={"English (EN)"} /></span>
                   </div>
                   {language === 'en' && (
                     <Check className='h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400' />
@@ -274,11 +265,9 @@ export default function VerifyFailedViewPage() {
                   <ArrowRight className='w-4 h-4 stroke-[2.5]' />
                 )}
                 <span>
-                  {resendCooldown > 0
-                    ? `Gửi lại sau (${resendCooldown}s)`
-                    : language === 'vi'
+                  {resendCooldown > 0 ? (<><UiText value={"Gửi lại sau ("} />{resendCooldown}{"s)"}</>) : (language === 'vi'
                       ? 'Gửi lại link xác thực mới'
-                      : 'Resend Verification Link'}
+                      : 'Resend Verification Link')}
                 </span>
               </button>
 

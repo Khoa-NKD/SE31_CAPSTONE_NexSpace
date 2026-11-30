@@ -1,3 +1,5 @@
+
+import { UiText, useUiString  } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
@@ -11,6 +13,7 @@ interface LiveSystemAlertsProps {
 }
 
 export function LiveSystemAlerts({ initialAlerts }: LiveSystemAlertsProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const [alerts, setAlerts] = useState<AdminLiveSystemAlertDTO[]>(initialAlerts || []);
 
@@ -53,7 +56,7 @@ export function LiveSystemAlerts({ initialAlerts }: LiveSystemAlertsProps) {
             <span>{language === 'vi' ? 'Không có cảnh báo phát sinh.' : 'No alerts recorded.'}</span>
           </div>
         ) : (
-          <ul className='space-y-2 list-none p-0 m-0 max-h-[340px] overflow-y-auto pr-1' aria-label='System alerts list'>
+          <ul className='space-y-2 list-none p-0 m-0 max-h-[340px] overflow-y-auto pr-1' aria-label={uiCopy("System alerts list")}>
             {alerts.slice(0, 6).map((alert) => {
               const isCritical = alert.severity === 'critical';
               const isWarning = alert.severity === 'warning';
@@ -88,10 +91,10 @@ export function LiveSystemAlerts({ initialAlerts }: LiveSystemAlertsProps) {
                       )}
                       <div className='min-w-0'>
                         <h4 className='font-semibold text-foreground text-[11px] leading-tight truncate'>
-                          {alert.title}
+                          <UiText value={alert.title} />
                         </h4>
                         <p className='text-muted-foreground text-[10px] mt-0.5 leading-normal line-clamp-2'>
-                          {alert.description}
+                          <UiText value={alert.description} />
                         </p>
                       </div>
                     </div>

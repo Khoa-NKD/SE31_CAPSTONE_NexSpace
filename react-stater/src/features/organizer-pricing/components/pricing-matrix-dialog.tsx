@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState, useMemo } from 'react';
 import {
   DollarSign,
@@ -77,6 +79,7 @@ interface PricingMatrixFormProps {
 }
 
 function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormProps) {
+  const uiCopy = useUiString();
   // Target Scope
   const [scope, setScope] = useState<PricingScope>(initialRule?.scope || 'RESOURCE_TYPE');
   const [targetCategory, setTargetCategory] = useState<ResourceTypeCategory>(
@@ -196,12 +199,8 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
             <DollarSign className="w-5 h-5" />
           </div>
           <div>
-            <DialogTitle className="text-lg font-bold text-foreground tracking-tight">
-              Resource Pricing Matrix
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-              Define standard rates, duration discounts, and surcharges
-            </DialogDescription>
+            <DialogTitle className="text-lg font-bold text-foreground tracking-tight"><UiText value={"Resource Pricing Matrix"} /></DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground mt-0.5"><UiText value={"Define standard rates, duration discounts, and surcharges"} /></DialogDescription>
           </div>
         </div>
 
@@ -210,7 +209,7 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
           variant="ghost"
           size="icon"
           onClick={onClose}
-          aria-label="Close modal"
+          aria-label={uiCopy("Close modal")}
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
         >
           <X className="w-4 h-4" />
@@ -221,9 +220,7 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
       <div className="px-6 py-5 space-y-5 overflow-y-auto max-h-[calc(88vh-140px)] select-none">
         {/* 1. Target Scope Selector */}
         <div className="space-y-2.5">
-          <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Pricing Target Scope
-          </Label>
+          <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><UiText value={"Pricing Target Scope"} /></Label>
 
           <div className="grid grid-cols-2 gap-3">
             {/* Option A: Resource Type */}
@@ -241,13 +238,9 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
                   className={`text-xs font-semibold leading-none ${
                     scope === 'RESOURCE_TYPE' ? 'text-primary' : 'text-foreground'
                   }`}
-                >
-                  Apply to Resource Type
-                </p>
+                ><UiText value={"Apply to Resource Type"} /></p>
                 <div className="inline-flex items-center">
-                  <span className="text-[11px] font-medium bg-primary/15 text-primary px-2 py-0.5 rounded-md">
-                    All Hot Desks (28 units)
-                  </span>
+                  <span className="text-[11px] font-medium bg-primary/15 text-primary px-2 py-0.5 rounded-md"><UiText value={"All Hot Desks (28 units)"} /></span>
                 </div>
               </div>
 
@@ -277,11 +270,8 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
                   className={`text-xs font-semibold leading-none ${
                     scope === 'SPECIFIC_RESOURCE' ? 'text-primary' : 'text-foreground'
                   }`}
-                >
-                  Apply to Specific Resource
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Single node (e.g. {targetResourceCode})
+                ><UiText value={"Apply to Specific Resource"} /></p>
+                <p className="text-[11px] text-muted-foreground"><UiText value={"Single node (e.g. "} />{targetResourceCode})
                 </p>
               </div>
 
@@ -300,14 +290,12 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
           {/* If specific resource scope is picked */}
           {scope === 'SPECIFIC_RESOURCE' ? (
             <div className="pt-2">
-              <Label htmlFor="specific-node-code" className="text-[11px] text-muted-foreground">
-                Target Node Code
-              </Label>
+              <Label htmlFor="specific-node-code" className="text-[11px] text-muted-foreground"><UiText value={"Target Node Code"} /></Label>
               <Input
                 id="specific-node-code"
                 value={targetResourceCode}
                 onChange={(e) => setTargetResourceCode(e.target.value)}
-                placeholder="e.g. DESK-A12"
+                placeholder={uiCopy("e.g. DESK-A12")}
                 className="h-8 font-mono text-xs mt-1"
               />
             </div>
@@ -318,13 +306,13 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
                 onValueChange={(val) => setTargetCategory(val as ResourceTypeCategory)}
               >
                 <SelectTrigger className="h-8 text-xs">
-                  <SelectValue placeholder="Select Category" />
+                  <SelectValue placeholder={uiCopy("Select Category")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="HOT_DESK">Hot Desks (28 units)</SelectItem>
-                  <SelectItem value="DEDICATED_DESK">Dedicated Desks (20 units)</SelectItem>
-                  <SelectItem value="MEETING_ROOM">Meeting Suites (6 units)</SelectItem>
-                  <SelectItem value="BOOTH">Acoustic Solo Booths (8 units)</SelectItem>
+                  <SelectItem value="HOT_DESK"><UiText value={"Hot Desks (28 units)"} /></SelectItem>
+                  <SelectItem value="DEDICATED_DESK"><UiText value={"Dedicated Desks (20 units)"} /></SelectItem>
+                  <SelectItem value="MEETING_ROOM"><UiText value={"Meeting Suites (6 units)"} /></SelectItem>
+                  <SelectItem value="BOOTH"><UiText value={"Acoustic Solo Booths (8 units)"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -334,24 +322,18 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
         {/* 2. Base Rate Cards (3-Column Input Grid) */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Standard Rate Tiers
-            </Label>
+            <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><UiText value={"Standard Rate Tiers"} /></Label>
             <button
               type="button"
               onClick={handleResetToDefault}
               className="text-xs text-primary font-medium hover:underline"
-            >
-              Reset to Default
-            </button>
+            ><UiText value={"Reset to Default"} /></button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Card 1: Hourly Rate */}
             <div className="bg-card border border-border rounded-xl p-3 shadow-2xs hover:border-primary/50 transition-colors">
-              <Label htmlFor="rate-hourly" className="block text-xs font-medium text-foreground mb-1.5">
-                Hourly Rate
-              </Label>
+              <Label htmlFor="rate-hourly" className="block text-xs font-medium text-foreground mb-1.5"><UiText value={"Hourly Rate"} /></Label>
               <div className="relative flex items-center rounded-lg border border-border bg-background px-2.5 py-1 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
                 <span className="text-muted-foreground font-medium text-xs mr-1">$</span>
                 <input
@@ -366,15 +348,13 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
               </div>
               <p className="text-[10px] text-muted-foreground mt-1.5 flex items-center gap-1">
                 <Info className="w-3 h-3 text-muted-foreground/80 shrink-0" />
-                <span>Min booking {minBookingHours} hr</span>
+                <span><UiText value={"Min booking "} />{minBookingHours} hr</span>
               </p>
             </div>
 
             {/* Card 2: Daily Rate (8 hrs) */}
             <div className="bg-card border border-border rounded-xl p-3 shadow-2xs hover:border-primary/50 transition-colors">
-              <Label htmlFor="rate-daily" className="block text-xs font-medium text-foreground mb-1.5">
-                Daily Rate (8 hrs)
-              </Label>
+              <Label htmlFor="rate-daily" className="block text-xs font-medium text-foreground mb-1.5"><UiText value={"Daily Rate (8 hrs)"} /></Label>
               <div className="relative flex items-center rounded-lg border border-border bg-background px-2.5 py-1 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
                 <span className="text-muted-foreground font-medium text-xs mr-1">$</span>
                 <input
@@ -385,19 +365,17 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
                   onChange={(e) => setDailyRate(Number(e.target.value))}
                   className="w-full border-0 p-0 text-foreground font-mono text-sm font-semibold focus:outline-hidden bg-transparent"
                 />
-                <span className="text-muted-foreground text-[11px] shrink-0 ml-1">/ day</span>
+                <span className="text-muted-foreground text-[11px] shrink-0 ml-1"><UiText value={"/ day"} /></span>
               </div>
               <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1.5 flex items-center gap-1">
                 <TrendingDown className="w-3 h-3 shrink-0" />
-                <span>Save {dailySavingsPercent}% vs hourly</span>
+                <span><UiText value={"Save "} />{dailySavingsPercent}<UiText value={"% vs hourly"} /></span>
               </p>
             </div>
 
             {/* Card 3: Monthly Pass */}
             <div className="bg-card border border-border rounded-xl p-3 shadow-2xs hover:border-primary/50 transition-colors">
-              <Label htmlFor="rate-monthly" className="block text-xs font-medium text-foreground mb-1.5">
-                Monthly Pass
-              </Label>
+              <Label htmlFor="rate-monthly" className="block text-xs font-medium text-foreground mb-1.5"><UiText value={"Monthly Pass"} /></Label>
               <div className="relative flex items-center rounded-lg border border-border bg-background px-2.5 py-1 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
                 <span className="text-muted-foreground font-medium text-xs mr-1">$</span>
                 <input
@@ -412,7 +390,7 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
               </div>
               <p className="text-[10px] text-muted-foreground mt-1.5 flex items-center gap-1">
                 <Lock className="w-3 h-3 text-muted-foreground/80 shrink-0" />
-                <span>Dedicated desk access</span>
+                <span><UiText value={"Dedicated desk access"} /></span>
               </p>
             </div>
           </div>
@@ -426,36 +404,32 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
                 <Percent className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-foreground">
-                  Duration-Based Volume Discount
-                </h4>
-                <p className="text-[11px] text-muted-foreground">
-                  Automatically scale rates for extended reservations
-                </p>
+                <h4 className="text-xs font-bold text-foreground"><UiText value={"Duration-Based Volume Discount"} /></h4>
+                <p className="text-[11px] text-muted-foreground"><UiText value={"Automatically scale rates for extended reservations"} /></p>
               </div>
             </div>
 
             <Switch
               checked={durationDiscountEnabled}
               onCheckedChange={setDurationDiscountEnabled}
-              aria-label="Toggle duration-based volume discount"
+              aria-label={uiCopy("Toggle duration-based volume discount")}
             />
           </div>
 
           {durationDiscountEnabled && (
             <div className="pt-3 border-t border-border/70 space-y-3">
               <div className="flex items-center flex-wrap gap-2 text-xs text-foreground">
-                <span>If booking duration is ≥</span>
+                <span><UiText value={"If booking duration is ≥"} /></span>
                 <input
                   type="number"
                   min="1"
                   max="24"
                   value={durationThresholdHours}
                   onChange={(e) => setDurationThresholdHours(Number(e.target.value))}
-                  aria-label="Minimum duration hours"
+                  aria-label={uiCopy("Minimum duration hours")}
                   className="w-14 text-center font-bold text-foreground border border-border rounded-lg py-1 px-1 bg-card focus:border-primary focus:outline-hidden"
                 />
-                <span>hours, apply</span>
+                <span><UiText value={"hours, apply"} /></span>
                 <div className="relative inline-flex items-center">
                   <input
                     type="number"
@@ -463,28 +437,26 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
                     max="90"
                     value={durationDiscountPercent}
                     onChange={(e) => setDurationDiscountPercent(Number(e.target.value))}
-                    aria-label="Discount percentage"
+                    aria-label={uiCopy("Discount percentage")}
                     className="w-16 text-center font-bold text-primary border border-border rounded-lg py-1 px-1 bg-card focus:border-primary focus:outline-hidden pr-5"
                   />
                   <span className="absolute right-1.5 font-bold text-primary text-[10px] pointer-events-none">
                     %
                   </span>
                 </div>
-                <span>discount automatically.</span>
+                <span><UiText value={"discount automatically."} /></span>
               </div>
 
               {/* Dynamic Live Calculation Preview Pill */}
               <div className="bg-primary/5 text-primary border border-primary/20 text-xs rounded-lg px-3 py-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Calculator className="w-4 h-4 text-primary shrink-0" />
-                  <span>
-                    Example: {discountPreview.testDurationHours}-hour reservation discount ={' '}
+                  <span><UiText value={"Example: "} />{discountPreview.testDurationHours}<UiText value={"-hour reservation discount ="} />{' '}
                     <strong>-${discountPreview.discountAmount.toFixed(2)}</strong>
                   </span>
                 </div>
                 <span className="font-bold bg-background/90 px-2 py-0.5 rounded text-foreground border border-border font-mono text-xs">
-                  ${discountPreview.netTotal.toFixed(2)} net total
-                </span>
+                  ${discountPreview.netTotal.toFixed(2)}<UiText value={" net total"} /></span>
               </div>
             </div>
           )}
@@ -497,19 +469,15 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
               <Sun className="w-4 h-4 text-amber-500" />
             </div>
             <div>
-              <span className="text-xs font-semibold text-foreground block">
-                Weekend Surcharge
-              </span>
-              <span className="text-[11px] text-muted-foreground">
-                Standard rate + ${weekendSurchargePerHour.toFixed(2)}/hr on Sat & Sun
-              </span>
+              <span className="text-xs font-semibold text-foreground block"><UiText value={"Weekend Surcharge"} /></span>
+              <span className="text-[11px] text-muted-foreground"><UiText value={"Standard rate + $"} />{weekendSurchargePerHour.toFixed(2)}<UiText value={"/hr on Sat & Sun"} /></span>
             </div>
           </div>
 
           <Switch
             checked={weekendSurchargeEnabled}
             onCheckedChange={setWeekendSurchargeEnabled}
-            aria-label="Toggle weekend surcharge"
+            aria-label={uiCopy("Toggle weekend surcharge")}
           />
         </div>
       </div>
@@ -518,7 +486,7 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
       <div className="border-t border-border px-6 py-4 bg-muted/40 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-b-2xl shrink-0">
         <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
           <RefreshCw className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Takes effect immediately across marketplace listings</span>
+          <span><UiText value={"Takes effect immediately across marketplace listings"} /></span>
         </div>
 
         <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
@@ -528,9 +496,7 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
             size="sm"
             onClick={onClose}
             className="h-9 px-4 text-xs font-medium"
-          >
-            Cancel
-          </Button>
+          ><UiText value={"Cancel"} /></Button>
 
           <Button
             type="submit"
@@ -538,7 +504,7 @@ function PricingMatrixForm({ initialRule, onClose, onSave }: PricingMatrixFormPr
             className="h-9 px-4 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm gap-1.5 transition-all duration-200 active:scale-95"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Save & Apply Pricing Rules</span>
+            <span><UiText value={"Save & Apply Pricing Rules"} /></span>
           </Button>
         </div>
       </div>

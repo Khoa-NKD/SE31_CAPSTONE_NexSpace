@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
@@ -6,7 +8,7 @@ import { categoryOptions } from '@/features/products/constants/product-options';
 import { productSchema, type ProductFormValues } from '@/features/products/schemas/product';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { createProductMutation, updateProductMutation } from '../api/mutations';
 import type { Product } from '../api/types';
 
@@ -17,6 +19,7 @@ export default function ProductForm({
   initialData: Product | null;
   pageTitle: string;
 }) {
+  const uiCopy = useUiString();
   const router = useRouter();
   const isEdit = !!initialData;
 
@@ -101,7 +104,7 @@ export default function ProductForm({
               <form.AppField
                 name='name'
                 children={(field) => (
-                  <field.TextField label='Product Name' required placeholder='Enter product name' />
+                  <field.TextField label='Product Name' required placeholder={uiCopy("Enter product name")} />
                 )}
               />
 
@@ -112,7 +115,7 @@ export default function ProductForm({
                     label='Category'
                     required
                     options={categoryOptions}
-                    placeholder='Select category'
+                    placeholder={uiCopy("Select category")}
                   />
                 )}
               />
@@ -126,7 +129,7 @@ export default function ProductForm({
                     type='number'
                     min={0}
                     step={0.01}
-                    placeholder='Enter price'
+                    placeholder={uiCopy("Enter price")}
                   />
                 )}
               />
@@ -138,7 +141,7 @@ export default function ProductForm({
                 <field.TextareaField
                   label='Description'
                   required
-                  placeholder='Enter product description'
+                  placeholder={uiCopy("Enter product description")}
                   maxLength={500}
                   rows={4}
                 />
@@ -147,9 +150,7 @@ export default function ProductForm({
           </FieldGroup>
 
           <div className='flex justify-end gap-2'>
-            <Button type='button' variant='outline' onClick={() => router.history.back()}>
-              Back
-            </Button>
+            <Button type='button' variant='outline' onClick={() => router.history.back()}><UiText value={"Back"} /></Button>
             <Button type='submit' disabled={isPending}>
               {isEdit ? 'Update Product' : 'Add Product'}
             </Button>

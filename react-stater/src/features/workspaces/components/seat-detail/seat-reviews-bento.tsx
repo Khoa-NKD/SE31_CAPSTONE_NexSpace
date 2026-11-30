@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import { Star, PenLine, ThumbsUp, BadgeCheck, MessageSquare } from '@/components/ui/hugeicons';
 import { usePublicWorkspaceReviewsQuery } from '../../api/queries';
@@ -98,13 +100,9 @@ export function SeatReviewsBento({
       {/* Header */}
       <div className='border-border/60 flex flex-col justify-between gap-4 border-b pb-5 md:flex-row md:items-center'>
         <div>
-          <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'>
-            Đánh giá thực tế từ khách hàng
-          </h2>
+          <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'><UiText value={"Đánh giá thực tế từ khách hàng"} /></h2>
           <p className='text-muted-foreground mt-0.5 text-xs'>
-            {resourceCode || resourceName
-              ? `Nhận xét thực tế từ khách hàng đã trải nghiệm tại ${resourceName || resourceCode}.`
-              : 'Trải nghiệm xác thực từ khách hàng tại không gian làm việc.'}
+            {resourceCode || resourceName ? (<><UiText value={"Nhận xét thực tế từ khách hàng đã trải nghiệm tại "} />{resourceName || resourceCode}{"."}</>) : (<UiText value={"Trải nghiệm xác thực từ khách hàng tại không gian làm việc."} />)}
           </p>
         </div>
         <button
@@ -112,7 +110,7 @@ export function SeatReviewsBento({
           className='border-border hover:bg-muted text-foreground flex cursor-pointer items-center gap-2 self-start rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all active:scale-95 md:self-auto'
         >
           <PenLine className='h-3.5 w-3.5' />
-          <span>Viết đánh giá</span>
+          <span><UiText value={"Viết đánh giá"} /></span>
         </button>
       </div>
 
@@ -136,9 +134,7 @@ export function SeatReviewsBento({
                 />
               ))}
             </div>
-            <span className='text-muted-foreground text-xs font-medium'>
-              Dựa trên {totalReviews} lượt đánh giá thực tế
-            </span>
+            <span className='text-muted-foreground text-xs font-medium'><UiText value={"Dựa trên "} />{totalReviews}<UiText value={" lượt đánh giá thực tế"} /></span>
           </div>
 
           {/* Right Sub-metrics Breakdown Bars */}
@@ -162,18 +158,14 @@ export function SeatReviewsBento({
                 );
               })
             ) : (
-              <p className='text-xs text-muted-foreground'>
-                Đánh giá tổng quan từ khách hàng đã trải nghiệm tại không gian.
-              </p>
+              <p className='text-xs text-muted-foreground'><UiText value={"Đánh giá tổng quan từ khách hàng đã trải nghiệm tại không gian."} /></p>
             )}
           </div>
         </div>
       ) : (
         <div className='rounded-xl border border-dashed border-border/80 p-8 text-center'>
-          <p className='text-sm font-medium text-foreground'>Chưa có đánh giá nào</p>
-          <p className='text-muted-foreground mt-1 text-xs'>
-            Hãy là người đầu tiên trải nghiệm không gian này và để lại nhận xét hữu ích cho cộng đồng!
-          </p>
+          <p className='text-sm font-medium text-foreground'><UiText value={"Chưa có đánh giá nào"} /></p>
+          <p className='text-muted-foreground mt-1 text-xs'><UiText value={"Hãy là người đầu tiên trải nghiệm không gian này và để lại nhận xét hữu ích cho cộng đồng!"} /></p>
         </div>
       )}
 
@@ -188,8 +180,7 @@ export function SeatReviewsBento({
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
             }`}
-          >
-            Tất cả ({reviews.length})
+          ><UiText value={"Tất cả ("} />{reviews.length})
           </button>
           <button
             type='button'
@@ -199,8 +190,7 @@ export function SeatReviewsBento({
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
             }`}
-          >
-            5 Sao ({reviews.filter((r) => r.rating === 5).length})
+          ><UiText value={"5 Sao ("} />{reviews.filter((r) => r.rating === 5).length})
           </button>
           <button
             type='button'
@@ -210,8 +200,7 @@ export function SeatReviewsBento({
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
             }`}
-          >
-            4 Sao ({reviews.filter((r) => r.rating === 4).length})
+          ><UiText value={"4 Sao ("} />{reviews.filter((r) => r.rating === 4).length})
           </button>
           <button
             type='button'
@@ -221,8 +210,7 @@ export function SeatReviewsBento({
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
             }`}
-          >
-            Có phản hồi ({reviews.filter((r) => Boolean(r.organizerReply)).length})
+          ><UiText value={"Có phản hồi ("} />{reviews.filter((r) => Boolean(r.organizerReply)).length})
           </button>
         </div>
       )}
@@ -231,7 +219,7 @@ export function SeatReviewsBento({
       {totalReviews > 0 && (
         <div className='border-border/60 divide-border/60 flex flex-col divide-y border-t'>
           {isLoading ? (
-            <div className='py-8 text-center text-xs text-muted-foreground'>Đang tải đánh giá từ hệ thống...</div>
+            <div className='py-8 text-center text-xs text-muted-foreground'><UiText value={"Đang tải đánh giá từ hệ thống..."} /></div>
           ) : filteredReviews.length > 0 ? (
             filteredReviews.map((review) => {
               const reactionState = localReactions[review.id] ?? {
@@ -258,9 +246,7 @@ export function SeatReviewsBento({
                         <div className='flex items-center gap-2'>
                           <h4 className='text-foreground text-xs font-bold sm:text-sm'>{review.authorName}</h4>
                           <span className='inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400'>
-                            <BadgeCheck className='h-3 w-3' />
-                            Đã xác thực đặt chỗ
-                          </span>
+                            <BadgeCheck className='h-3 w-3' /><UiText value={"Đã xác thực đặt chỗ"} /></span>
                         </div>
                         <p className='text-muted-foreground text-xs'>
                           {review.resourceName ? `${review.resourceName} • ` : review.resourceCode ? `${review.resourceCode} • ` : ''}
@@ -284,7 +270,7 @@ export function SeatReviewsBento({
                     <div className='bg-muted/40 border-border/70 mt-3 rounded-lg border p-3.5 text-xs'>
                       <div className='flex items-center gap-1.5 font-bold text-foreground'>
                         <MessageSquare className='h-3.5 w-3.5 text-primary' />
-                        <span>Phản hồi từ Ban Quản Lý Không Gian</span>
+                        <span><UiText value={"Phản hồi từ Ban Quản Lý Không Gian"} /></span>
                       </div>
                       <p className='text-muted-foreground mt-1 leading-relaxed'>{review.organizerReply}</p>
                     </div>
@@ -299,16 +285,14 @@ export function SeatReviewsBento({
                       }`}
                     >
                       <ThumbsUp className={`h-3.5 w-3.5 ${reactionState.reacted ? 'fill-primary' : ''}`} />
-                      <span>Hữu ích ({reactionState.count})</span>
+                      <span><UiText value={"Hữu ích ("} />{reactionState.count})</span>
                     </button>
                   </div>
                 </article>
               );
             })
           ) : (
-            <div className='py-8 text-center text-xs text-muted-foreground'>
-              Chưa có đánh giá nào phù hợp với bộ lọc đã chọn.
-            </div>
+            <div className='py-8 text-center text-xs text-muted-foreground'><UiText value={"Chưa có đánh giá nào phù hợp với bộ lọc đã chọn."} /></div>
           )}
         </div>
       )}
@@ -316,9 +300,7 @@ export function SeatReviewsBento({
       {/* Pagination / Summary Footer */}
       {reviews.length > 0 && (
         <div className='border-border/60 border-t pt-4 text-center'>
-          <span className='text-muted-foreground text-xs'>
-            Hiển thị {filteredReviews.length} trên tổng số {totalReviews} đánh giá thực tế
-          </span>
+          <span className='text-muted-foreground text-xs'><UiText value={"Hiển thị "} />{filteredReviews.length}<UiText value={" trên tổng số "} />{totalReviews}<UiText value={" đánh giá thực tế"} /></span>
         </div>
       )}
     </div>

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, BookOpen, Clock } from '@/components/ui/hugeicons';
@@ -39,7 +41,7 @@ export function ResourcesSection() {
                 {/* Meta info: Category & Read Time */}
                 <div className='mb-4 flex items-center justify-between text-xs'>
                   <span className='bg-indigo-50 border-indigo-200 text-[#4b41e1] dark:bg-indigo-950/60 dark:border-indigo-800 dark:text-indigo-300 rounded-full border px-2.5 py-0.5 font-semibold'>
-                    {article.category}
+                    {<UiText value={article.category} />}
                   </span>
                   <div className='text-muted-foreground flex items-center gap-1 font-medium'>
                     <Clock className='h-3.5 w-3.5' />
@@ -48,7 +50,7 @@ export function ResourcesSection() {
                 </div>
 
                 <h3 className='text-foreground group-hover:text-[#4b41e1] font-display text-lg font-bold tracking-tight transition-colors duration-150'>
-                  {article.title}
+                  {<UiText value={article.title} />}
                 </h3>
 
                 <p className='text-muted-foreground mt-3 text-xs leading-relaxed'>
@@ -62,7 +64,7 @@ export function ResourcesSection() {
                   href={article.href}
                   className='text-[#4b41e1] inline-flex items-center gap-1.5 text-xs font-bold transition-transform duration-150 group-hover:translate-x-1'
                 >
-                  <span>Read full analysis</span>
+                  <span><UiText value={"Read full analysis"} /></span>
                   <ArrowRight className='h-3.5 w-3.5' />
                 </a>
               </div>

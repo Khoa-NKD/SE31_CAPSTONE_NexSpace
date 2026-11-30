@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useMemo, useState } from 'react';
 import { Search, Inbox, Wifi } from '@/components/ui/hugeicons';
 import { motion } from 'motion/react';
@@ -28,6 +30,7 @@ export function ConversationList({
   isCustomer = false,
   className
 }: ConversationListProps) {
+  const uiCopy = useUiString();
   const [search, setSearch] = useState('');
 
   const filtered = useMemo(() => {
@@ -53,8 +56,8 @@ export function ConversationList({
       {/* List Header */}
       <div className='flex items-center justify-between gap-3'>
         <div>
-          <p className='text-foreground text-sm font-semibold'>Hội thoại & Hỗ trợ</p>
-          <p className='text-muted-foreground text-xs'>{conversations.length} cuộc hội thoại</p>
+          <p className='text-foreground text-sm font-semibold'><UiText value={"Hội thoại & Hỗ trợ"} /></p>
+          <p className='text-muted-foreground text-xs'>{conversations.length}<UiText value={" cuộc hội thoại"} /></p>
         </div>
         <Badge
           variant='outline'
@@ -66,14 +69,12 @@ export function ConversationList({
           )}
         >
           <Wifi className={cn('h-2.5 w-2.5', isConnected && 'animate-pulse text-emerald-500')} />
-          <span>{isConnected ? 'Trực tuyến' : 'Đang kết nối'}</span>
+          <span>{isConnected ? (<UiText value={"Trực tuyến"} />) : (<UiText value={"Đang kết nối"} />)}</span>
         </Badge>
       </div>
 
       {/* Search Input */}
-      <label htmlFor='messenger-search' className='sr-only'>
-        Tìm kiếm cuộc trò chuyện
-      </label>
+      <label htmlFor='messenger-search' className='sr-only'><UiText value={"Tìm kiếm cuộc trò chuyện"} /></label>
       <div className='relative'>
         <Search
           className='text-muted-foreground/70 pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2'
@@ -84,7 +85,7 @@ export function ConversationList({
           type='search'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder='Tìm theo mã đơn #BK, khách, chỗ...'
+          placeholder={uiCopy("Tìm theo mã đơn #BK, khách, chỗ...")}
           className='border-border/60 bg-background/80 text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-indigo-500/30 w-full rounded-xl pl-9 text-xs focus-visible:ring-2 h-9'
         />
       </div>
@@ -92,7 +93,7 @@ export function ConversationList({
       {/* Conversation Items */}
       <div
         className='flex-1 space-y-1.5 overflow-y-auto pr-1'
-        aria-label='Danh sách hội thoại'
+        aria-label={uiCopy("Danh sách hội thoại")}
         role='list'
       >
         {isLoading ? (
@@ -113,11 +114,9 @@ export function ConversationList({
         ) : filtered.length === 0 ? (
           <div className='flex flex-col items-center justify-center h-48 p-4 text-center text-muted-foreground'>
             <Inbox className='h-8 w-8 mb-2 text-muted-foreground/40' />
-            <p className='text-xs font-semibold text-foreground'>Không có cuộc hội thoại nào</p>
+            <p className='text-xs font-semibold text-foreground'><UiText value={"Không có cuộc hội thoại nào"} /></p>
             <p className='text-[11px] text-muted-foreground mt-0.5 max-w-[200px]'>
-              {search
-                ? 'Không tìm thấy kết quả phù hợp từ khóa'
-                : 'Hội thoại sẽ tự động xuất hiện khi có khách đặt chỗ cần hỗ trợ.'}
+              {search ? (<UiText value={"Không tìm thấy kết quả phù hợp từ khóa"} />) : (<UiText value={"Hội thoại sẽ tự động xuất hiện khi có khách đặt chỗ cần hỗ trợ."} />)}
             </p>
           </div>
         ) : (
@@ -161,7 +160,7 @@ export function ConversationList({
                       'border-background absolute right-0 bottom-0 inline-flex h-2.5 w-2.5 rounded-full border-2',
                       isConnected ? 'bg-emerald-500' : 'bg-muted-foreground/60'
                     )}
-                    aria-label={isConnected ? 'Trực tuyến' : 'Ngoại tuyến'}
+                    aria-label={isConnected ? (uiCopy("Trực tuyến")) : (uiCopy("Ngoại tuyến"))}
                   />
                 </div>
 
@@ -187,7 +186,7 @@ export function ConversationList({
                   </div>
 
                   <p className='text-muted-foreground line-clamp-1 text-xs mt-0.5'>
-                    {conversation.lastMessagePreview || 'Chưa có tin nhắn'}
+                    {conversation.lastMessagePreview || (<UiText value={"Chưa có tin nhắn"} />)}
                   </p>
                 </div>
 

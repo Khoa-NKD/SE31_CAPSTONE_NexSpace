@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import { Link } from '@tanstack/react-router';
@@ -59,9 +61,7 @@ export function InfoSidebar({ ...props }: React.ComponentProps<typeof Infobar>) 
                     )}
                     {section.links && section.links.length > 0 && (
                       <div className='flex flex-col gap-2'>
-                        <h4 className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
-                          Learn more
-                        </h4>
+                        <h4 className='text-muted-foreground text-xs font-medium tracking-wide uppercase'><UiText value={"Learn more"} /></h4>
                         <ul className='flex flex-col gap-1.5'>
                           {section.links.map((link) => (
                             <li key={link.title}>
@@ -82,9 +82,7 @@ export function InfoSidebar({ ...props }: React.ComponentProps<typeof Infobar>) 
                   </div>
                 ))
               ) : (
-                <div className='text-muted-foreground px-2 py-4 text-center text-sm'>
-                  No content available
-                </div>
+                <div className='text-muted-foreground px-2 py-4 text-center text-sm'><UiText value={"No content available"} /></div>
               )}
             </div>
           </InfobarGroupContent>

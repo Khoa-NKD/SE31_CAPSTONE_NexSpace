@@ -1,6 +1,8 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import * as React from 'react';
 import { revalidateLogic, useStore } from '@tanstack/react-form';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import * as z from 'zod';
 import { Icons } from '@/components/icons';
 import { FieldDescription, FieldGroup } from '@/components/ui/field';
@@ -53,19 +55,19 @@ function ReviewSummary({
       <Separator />
       <div className='grid gap-3'>
         <div>
-          <p className='text-muted-foreground text-xs font-medium uppercase'>Name</p>
+          <p className='text-muted-foreground text-xs font-medium uppercase'><UiText value={"Name"} /></p>
           <p className='text-sm'>{values.name || '—'}</p>
         </div>
         <div>
-          <p className='text-muted-foreground text-xs font-medium uppercase'>Category</p>
+          <p className='text-muted-foreground text-xs font-medium uppercase'><UiText value={"Category"} /></p>
           <p className='text-sm capitalize'>{values.category || '—'}</p>
         </div>
         <div>
-          <p className='text-muted-foreground text-xs font-medium uppercase'>Price</p>
+          <p className='text-muted-foreground text-xs font-medium uppercase'><UiText value={"Price"} /></p>
           <p className='text-sm'>{values.price != null ? `$${values.price}` : '—'}</p>
         </div>
         <div>
-          <p className='text-muted-foreground text-xs font-medium uppercase'>Description</p>
+          <p className='text-muted-foreground text-xs font-medium uppercase'><UiText value={"Description"} /></p>
           <p className='text-sm'>{values.description || '—'}</p>
         </div>
       </div>
@@ -83,6 +85,7 @@ type ProductFormValues = {
 };
 
 export default function MultiStepProductForm() {
+  const uiCopy = useUiString();
   const {
     currentValidator,
     step,
@@ -133,8 +136,7 @@ export default function MultiStepProductForm() {
     >
       <div className='flex flex-col gap-2 pt-3'>
         <div className='flex flex-col items-center justify-start gap-1'>
-          <span className='text-muted-foreground text-sm'>
-            Step {currentStep} of {totalSteps}
+          <span className='text-muted-foreground text-sm'><UiText value={"Step "} />{currentStep} of {totalSteps}
           </span>
           <Progress value={(currentStep / totalSteps) * 100} />
         </div>
@@ -150,8 +152,8 @@ export default function MultiStepProductForm() {
           >
             {currentStep === 1 && (
               <FieldGroup className='space-y-4'>
-                <h3 className='text-lg font-semibold'>Basic Info</h3>
-                <FieldDescription>Enter the product name, category, and price.</FieldDescription>
+                <h3 className='text-lg font-semibold'><UiText value={"Basic Info"} /></h3>
+                <FieldDescription><UiText value={"Enter the product name, category, and price."} /></FieldDescription>
 
                 <form.AppField
                   name='name'
@@ -159,7 +161,7 @@ export default function MultiStepProductForm() {
                     <field.TextField
                       label='Product Name'
                       required
-                      placeholder='Enter product name'
+                      placeholder={uiCopy("Enter product name")}
                     />
                   )}
                 />
@@ -171,7 +173,7 @@ export default function MultiStepProductForm() {
                       label='Category'
                       required
                       options={categoryOptions}
-                      placeholder='Select category'
+                      placeholder={uiCopy("Select category")}
                     />
                   )}
                 />
@@ -185,7 +187,7 @@ export default function MultiStepProductForm() {
                       type='number'
                       min={0}
                       step={0.01}
-                      placeholder='Enter price'
+                      placeholder={uiCopy("Enter price")}
                     />
                   )}
                 />
@@ -194,8 +196,8 @@ export default function MultiStepProductForm() {
 
             {currentStep === 2 && (
               <FieldGroup className='space-y-4'>
-                <h3 className='text-lg font-semibold'>Details</h3>
-                <FieldDescription>Add a detailed product description.</FieldDescription>
+                <h3 className='text-lg font-semibold'><UiText value={"Details"} /></h3>
+                <FieldDescription><UiText value={"Add a detailed product description."} /></FieldDescription>
 
                 <form.AppField
                   name='description'
@@ -203,7 +205,7 @@ export default function MultiStepProductForm() {
                     <field.TextareaField
                       label='Description'
                       required
-                      placeholder='Enter product description'
+                      placeholder={uiCopy("Enter product description")}
                       maxLength={500}
                       rows={5}
                     />
@@ -214,8 +216,8 @@ export default function MultiStepProductForm() {
 
             {currentStep === 3 && (
               <div className='space-y-4'>
-                <h3 className='text-lg font-semibold'>Review & Submit</h3>
-                <FieldDescription>Review the details below before submitting.</FieldDescription>
+                <h3 className='text-lg font-semibold'><UiText value={"Review & Submit"} /></h3>
+                <FieldDescription><UiText value={"Review the details below before submitting."} /></FieldDescription>
                 <ReviewSummary values={formValues} />
               </div>
             )}
@@ -230,8 +232,7 @@ export default function MultiStepProductForm() {
             disabled={isFirstStep}
             onClick={() => handleCancelOrBack({ onBack: () => {} })}
           >
-            <Icons.chevronLeft /> Previous
-          </Button>
+            <Icons.chevronLeft /><UiText value={" Previous"} /></Button>
           <div className='flex w-full items-center justify-end gap-3 pt-3'>
             {!isDefault && (
               <Button
@@ -240,15 +241,12 @@ export default function MultiStepProductForm() {
                 className='rounded-lg'
                 variant='outline'
                 size='sm'
-              >
-                Reset
-              </Button>
+              ><UiText value={"Reset"} /></Button>
             )}
             {step.isCompleted ? (
-              <Button type='submit'>Submit</Button>
+              <Button type='submit'><UiText value={"Submit"} /></Button>
             ) : (
-              <Button size='sm' variant='ghost' type='button' onClick={() => void handleNext()}>
-                Next <Icons.chevronRight />
+              <Button size='sm' variant='ghost' type='button' onClick={() => void handleNext()}><UiText value={"Next "} /><Icons.chevronRight />
               </Button>
             )}
           </div>

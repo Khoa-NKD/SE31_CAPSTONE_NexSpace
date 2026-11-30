@@ -1,8 +1,10 @@
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { useUiString } from '@/components/ui/ui-text';
 
 function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
+  const uiCopy = useUiString();
   return (
     <input
       type={type}
@@ -14,6 +16,7 @@ function Input({ className, type, ...props }: React.ComponentProps<'input'>) {
         className
       )}
       {...props}
+      placeholder={uiCopy(props.placeholder)}
     />
   );
 }

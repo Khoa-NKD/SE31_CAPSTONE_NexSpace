@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   ResponsiveContainer,
@@ -59,7 +61,7 @@ function MacroTrendTooltip({ active, payload, label, language }: MacroTooltipPro
 
   return (
     <div className='rounded-lg border bg-popover p-3 shadow-md text-xs text-popover-foreground space-y-1.5'>
-      <div className='font-bold text-[11px] pb-1 border-b border-border/50'>{label}</div>
+      <div className='font-bold text-[11px] pb-1 border-b border-border/50'><UiText value={label} /></div>
       <div className='flex items-center justify-between gap-4'>
         <span className='flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400'>
           <span className='size-2 rounded-full bg-indigo-600'></span>
@@ -83,10 +85,10 @@ function ResourceTooltip({ active, payload, label, language }: MacroTooltipProps
 
   return (
     <div className='rounded-lg border bg-popover p-3 shadow-md text-xs text-popover-foreground space-y-1'>
-      <div className='font-bold text-[11px] pb-1 border-b border-border/50'>{label}</div>
+      <div className='font-bold text-[11px] pb-1 border-b border-border/50'><UiText value={label} /></div>
       {payload.map((item, idx) => (
         <div key={idx} className='flex items-center justify-between gap-4'>
-          <span className='text-muted-foreground'>{item.name}:</span>
+          <span className='text-muted-foreground'><UiText value={item.name} />:</span>
           <strong className='font-mono'>{String(item.value)} {language === 'vi' ? 'lượt' : 'bk'}</strong>
         </div>
       ))}
@@ -103,6 +105,7 @@ export function AnalyticsMacroCharts({
   netRevenueUsd,
   grossRevenueChangePercent
 }: AnalyticsMacroChartsProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
 
   const totalGmvDisplay = grossRevenueVnd !== undefined
@@ -127,7 +130,7 @@ export function AnalyticsMacroCharts({
 
   return (
     <section
-      aria-label='Financial & Volume Macro Trends'
+      aria-label={uiCopy("Financial & Volume Macro Trends")}
       className='grid grid-cols-1 lg:grid-cols-2 gap-4'
     >
       {/* Left Card: Gross Booking Value vs Net Platform Fees (Real Area Chart) */}
@@ -195,7 +198,7 @@ export function AnalyticsMacroCharts({
                   <Area
                     type='monotone'
                     dataKey='gmvVnd'
-                    name='Tổng GMV'
+                    name={uiCopy('Tổng GMV')}
                     stroke='#4F46E5'
                     strokeWidth={2.5}
                     fillOpacity={1}
@@ -204,7 +207,7 @@ export function AnalyticsMacroCharts({
                   <Area
                     type='monotone'
                     dataKey='netRevenueVnd'
-                    name='Hoa hồng sàn'
+                    name={uiCopy('Hoa hồng sàn')}
                     stroke='#10B981'
                     strokeWidth={2}
                     fillOpacity={1}
@@ -222,8 +225,7 @@ export function AnalyticsMacroCharts({
 
         {/* Summary Footer */}
         <div className='mt-3.5 pt-2.5 border-t border-border/50 flex flex-wrap items-center justify-between text-xs bg-muted/30 p-2.5 rounded-lg gap-1.5'>
-          <span className='text-muted-foreground text-[11px]'>
-            Total GMV: <strong className='text-foreground font-bold font-mono'>{totalGmvDisplay}</strong>
+          <span className='text-muted-foreground text-[11px]'><UiText value={"Total GMV: "} /><strong className='text-foreground font-bold font-mono'>{totalGmvDisplay}</strong>
           </span>
           <span className='text-muted-foreground text-[11px]'>
             {language === 'vi' ? 'Hoa hồng sàn nhận:' : 'Net Commission:'}{' '}
@@ -252,15 +254,15 @@ export function AnalyticsMacroCharts({
             <div className='flex items-center gap-2.5 text-xs font-semibold shrink-0'>
               <div className='flex items-center gap-1'>
                 <span className='size-2.5 rounded-xs bg-indigo-600' />
-                <span className='text-foreground text-[11px]'>Hot Desks</span>
+                <span className='text-foreground text-[11px]'><UiText value={"Hot Desks"} /></span>
               </div>
               <div className='flex items-center gap-1'>
                 <span className='size-2.5 rounded-xs bg-sky-400' />
-                <span className='text-foreground text-[11px]'>Suites</span>
+                <span className='text-foreground text-[11px]'><UiText value={"Suites"} /></span>
               </div>
               <div className='flex items-center gap-1'>
                 <span className='size-2.5 rounded-xs bg-slate-700 dark:bg-slate-300' />
-                <span className='text-foreground text-[11px]'>Pods</span>
+                <span className='text-foreground text-[11px]'><UiText value={"Pods"} /></span>
               </div>
             </div>
           </div>
@@ -287,9 +289,9 @@ export function AnalyticsMacroCharts({
                     width={30}
                   />
                   <Tooltip content={<ResourceTooltip language={language} />} />
-                  <Bar dataKey='hotDesks' name='Hot Desks' fill='#4F46E5' radius={[3, 3, 0, 0]} />
-                  <Bar dataKey='meetingSuites' name='Meeting Suites' fill='#38BDF8' radius={[3, 3, 0, 0]} />
-                  <Bar dataKey='dedicatedPods' name='Dedicated Pods' fill='#64748B' radius={[3, 3, 0, 0]} />
+                  <Bar dataKey='hotDesks' name={uiCopy('Hot Desks')} fill='#4F46E5' radius={[3, 3, 0, 0]} />
+                  <Bar dataKey='meetingSuites' name={uiCopy('Meeting Suites')} fill='#38BDF8' radius={[3, 3, 0, 0]} />
+                  <Bar dataKey='dedicatedPods' name={uiCopy('Dedicated Pods')} fill='#64748B' radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -303,17 +305,17 @@ export function AnalyticsMacroCharts({
         {/* Footnote Proportional Breakdown */}
         <div className='mt-3.5 pt-2.5 border-t border-border/50 grid grid-cols-3 gap-2 text-center bg-muted/30 p-2 rounded-lg text-xs'>
           <div className='border-r border-border/60 pr-1'>
-            <span className='text-muted-foreground block text-[10px] uppercase font-bold'>Hot Desks</span>
+            <span className='text-muted-foreground block text-[10px] uppercase font-bold'><UiText value={"Hot Desks"} /></span>
             <strong className='text-foreground font-bold'>{hotDesksPct}%</strong>{' '}
             <span className='text-muted-foreground text-[10px]'>({language === 'vi' ? 'Linh hoạt' : 'Flex'})</span>
           </div>
           <div className='border-r border-border/60 pr-1'>
-            <span className='text-muted-foreground block text-[10px] uppercase font-bold'>Meeting Suites</span>
+            <span className='text-muted-foreground block text-[10px] uppercase font-bold'><UiText value={"Meeting Suites"} /></span>
             <strong className='text-foreground font-bold'>{suitesPct}%</strong>{' '}
             <span className='text-muted-foreground text-[10px]'>({language === 'vi' ? 'Phòng họp' : 'Meeting'})</span>
           </div>
           <div>
-            <span className='text-muted-foreground block text-[10px] uppercase font-bold'>Dedicated Pods</span>
+            <span className='text-muted-foreground block text-[10px] uppercase font-bold'><UiText value={"Dedicated Pods"} /></span>
             <strong className='text-foreground font-bold'>{podsPct}%</strong>{' '}
             <span className='text-muted-foreground text-[10px]'>({language === 'vi' ? 'Pod yên tĩnh' : 'Pods'})</span>
           </div>

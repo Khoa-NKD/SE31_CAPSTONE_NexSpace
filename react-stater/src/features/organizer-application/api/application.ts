@@ -103,6 +103,16 @@ export function saveApplicationDraft(input: ApplicationInput): Promise<Applicati
   return backendRequest<ApplicationDetails>('/organizer/applications/draft', 'PUT', input);
 }
 
+export function checkRepresentativeName(applicationId: number, representativeName: string, signal: AbortSignal) {
+  return backendRequest<{ valid: boolean; message: string | null }>(
+    '/organizer/applications/current/representative-name-check',
+    'POST',
+    { applicationId, representativeName },
+    true,
+    signal
+  );
+}
+
 export function submitApplicationDraft(): Promise<ApplicationReceipt> {
   return backendRequest<ApplicationReceipt>('/organizer/applications/submit', 'POST');
 }

@@ -1,10 +1,13 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { CalendarClock, CheckCircle, Receipt, Info, ArrowRight } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useLanguage } from '@/features/landing/context/language-context';
 
 export function StatutoryComplianceCard() {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
 
   function handleAuditLogClick() {
@@ -86,9 +89,7 @@ export function StatutoryComplianceCard() {
               {language === 'vi' ? 'Tuân thủ Thuế & Hóa đơn VAT' : 'Tax Compliance & Statutory VAT'}
             </h3>
           </div>
-          <span className='inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-muted text-muted-foreground border border-border'>
-            Nghị định 123/2020/NĐ-CP
-          </span>
+          <span className='inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-muted text-muted-foreground border border-border'><UiText value={"Nghị định 123/2020/NĐ-CP"} /></span>
         </div>
 
         <div className='grid grid-cols-2 gap-3 mb-3'>
@@ -106,9 +107,7 @@ export function StatutoryComplianceCard() {
             <span className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider block font-mono'>
               {language === 'vi' ? 'Đồng bộ Tổng cục Thuế' : 'GDT Sync Status'}
             </span>
-            <p className='text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 font-heading'>
-              Real-time
-            </p>
+            <p className='text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 font-heading'><UiText value={"Real-time"} /></p>
             <span className='text-[11px] text-muted-foreground'>
               {language === 'vi' ? 'Cổng truyền nhận T-VAN' : 'General Dept of Taxation'}
             </span>
@@ -127,7 +126,7 @@ export function StatutoryComplianceCard() {
           <button
             type='button'
             onClick={handleTaxInfoClick}
-            aria-label='View statutory tax compliance details'
+            aria-label={uiCopy("View statutory tax compliance details")}
             className='text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted cursor-pointer'
           >
             <Info className='size-4' />

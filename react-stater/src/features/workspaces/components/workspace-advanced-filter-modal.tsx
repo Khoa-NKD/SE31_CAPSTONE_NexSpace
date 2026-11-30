@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { getAmenityIcon } from '@/features/amenities/components/amenity-icons';
 import React, { useState } from 'react';
 import {
@@ -97,6 +99,7 @@ export function WorkspaceAdvancedFilterModal({
   onApply,
   onReset
 }: WorkspaceAdvancedFilterModalProps) {
+  const uiCopy = useUiString();
   const [draft, setDraft] = useState<AdvancedFilterValues>(filters);
   const [prevOpen, setPrevOpen] = useState(open);
 
@@ -195,16 +198,13 @@ export function WorkspaceAdvancedFilterModal({
                 <Sparkles className='h-5 w-5' />
               </div>
               <div>
-                <DialogTitle className='text-base font-bold'>Bộ lọc nâng cao</DialogTitle>
-                <p className='text-xs text-muted-foreground'>
-                  Tùy chỉnh tiêu chí để tìm không gian làm việc lý tưởng nhất
-                </p>
+                <DialogTitle className='text-base font-bold'><UiText value={"Bộ lọc nâng cao"} /></DialogTitle>
+                <p className='text-xs text-muted-foreground'><UiText value={"Tùy chỉnh tiêu chí để tìm không gian làm việc lý tưởng nhất"} /></p>
               </div>
             </div>
             {activeCount > 0 && (
               <Badge variant='secondary' className='bg-primary/10 text-primary font-bold text-xs'>
-                {activeCount} tiêu chí đang chọn
-              </Badge>
+                {activeCount}<UiText value={" tiêu chí đang chọn"} /></Badge>
             )}
           </div>
         </DialogHeader>
@@ -214,7 +214,7 @@ export function WorkspaceAdvancedFilterModal({
           <div className='space-y-3'>
             <div className='flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground'>
               <MapPin className='h-3.5 w-3.5 text-primary' />
-              <span>Vị trí địa lý</span>
+              <span><UiText value={"Vị trí địa lý"} /></span>
             </div>
             <div className='flex flex-wrap gap-2'>
               {VIETNAM_CITIES.map((c) => {
@@ -237,7 +237,7 @@ export function WorkspaceAdvancedFilterModal({
             </div>
             <div className='pt-1'>
               <Input
-                placeholder='Nhập quận, huyện hoặc khu vực (VD: Hải Châu, Cầu Giấy, Quận 1...)'
+                placeholder={uiCopy("Nhập quận, huyện hoặc khu vực (VD: Hải Châu, Cầu Giấy, Quận 1...)")}
                 value={draft.district || ''}
                 onChange={(e) => handleDistrictChange(e.target.value)}
                 className='text-xs sm:text-sm h-9'
@@ -252,7 +252,7 @@ export function WorkspaceAdvancedFilterModal({
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground'>
                 <DollarSign className='h-3.5 w-3.5 text-primary' />
-                <span>Khoảng giá khởi điểm (VNĐ / giờ)</span>
+                <span><UiText value={"Khoảng giá khởi điểm (VNĐ / giờ)"} /></span>
               </div>
               {(draft.minPrice !== undefined || draft.maxPrice !== undefined) && (
                 <button
@@ -261,9 +261,7 @@ export function WorkspaceAdvancedFilterModal({
                     setDraft((p) => ({ ...p, minPrice: undefined, maxPrice: undefined }))
                   }
                   className='text-[11px] font-medium text-primary hover:underline cursor-pointer'
-                >
-                  Xóa giá
-                </button>
+                ><UiText value={"Xóa giá"} /></button>
               )}
             </div>
 
@@ -282,7 +280,7 @@ export function WorkspaceAdvancedFilterModal({
                         : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50'
                     }`}
                   >
-                    {preset.label}
+                    {<UiText value={preset.label} />}
                   </button>
                 );
               })}
@@ -291,9 +289,7 @@ export function WorkspaceAdvancedFilterModal({
             {/* Custom Min / Max Input */}
             <div className='grid grid-cols-2 gap-3 pt-1'>
               <div>
-                <label htmlFor='adv-filter-min-price' className='text-[11px] font-semibold text-muted-foreground mb-1 block'>
-                  Giá tối thiểu (VNĐ)
-                </label>
+                <label htmlFor='adv-filter-min-price' className='text-[11px] font-semibold text-muted-foreground mb-1 block'><UiText value={"Giá tối thiểu (VNĐ)"} /></label>
                 <Input
                   id='adv-filter-min-price'
                   type='number'
@@ -309,13 +305,11 @@ export function WorkspaceAdvancedFilterModal({
                 />
               </div>
               <div>
-                <label htmlFor='adv-filter-max-price' className='text-[11px] font-semibold text-muted-foreground mb-1 block'>
-                  Giá tối đa (VNĐ)
-                </label>
+                <label htmlFor='adv-filter-max-price' className='text-[11px] font-semibold text-muted-foreground mb-1 block'><UiText value={"Giá tối đa (VNĐ)"} /></label>
                 <Input
                   id='adv-filter-max-price'
                   type='number'
-                  placeholder='Đến ... đ'
+                  placeholder={uiCopy("Đến ... đ")}
                   value={draft.maxPrice ?? ''}
                   onChange={(e) =>
                     setDraft((p) => ({
@@ -335,7 +329,7 @@ export function WorkspaceAdvancedFilterModal({
           <div className='space-y-3'>
             <div className='flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground'>
               <Layers className='h-3.5 w-3.5 text-primary' />
-              <span>Loại chỗ ngồi & Không gian</span>
+              <span><UiText value={"Loại chỗ ngồi & Không gian"} /></span>
             </div>
             <div className='grid grid-cols-1 sm:grid-cols-2 gap-2.5'>
               {SEAT_TYPE_OPTIONS.map((seat) => {
@@ -359,9 +353,9 @@ export function WorkspaceAdvancedFilterModal({
                     />
                     <div className='space-y-0.5'>
                       <p className='text-xs font-semibold text-foreground leading-tight'>
-                        {seat.label}
+                        {<UiText value={seat.label} />}
                       </p>
-                      <p className='text-[11px] text-muted-foreground'>{seat.desc}</p>
+                      <p className='text-[11px] text-muted-foreground'>{<UiText value={seat.desc} />}</p>
                     </div>
                   </label>
                 );
@@ -376,15 +370,14 @@ export function WorkspaceAdvancedFilterModal({
             <div className='flex items-center justify-between'>
               <div className='flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground'>
                 <Sparkles className='h-3.5 w-3.5 text-primary' />
-                <span>Tiện ích đi kèm</span>
+                <span><UiText value={"Tiện ích đi kèm"} /></span>
               </div>
               {draft.amenityIds.length > 0 && (
                 <button
                   type='button'
                   onClick={() => setDraft((p) => ({ ...p, amenityIds: [] }))}
                   className='text-[11px] font-medium text-primary hover:underline cursor-pointer'
-                >
-                  Bỏ chọn ({draft.amenityIds.length})
+                ><UiText value={"Bỏ chọn ("} />{draft.amenityIds.length})
                 </button>
               )}
             </div>
@@ -449,7 +442,7 @@ export function WorkspaceAdvancedFilterModal({
           <div className='space-y-3'>
             <div className='flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground'>
               <Star className='h-3.5 w-3.5 text-amber-500 fill-amber-500' />
-              <span>Điểm đánh giá từ khách hàng</span>
+              <span><UiText value={"Điểm đánh giá từ khách hàng"} /></span>
             </div>
             <div className='flex flex-wrap gap-2'>
               {RATING_OPTIONS.map((opt) => {
@@ -466,7 +459,7 @@ export function WorkspaceAdvancedFilterModal({
                     }`}
                   >
                     {opt.value && <Star className='h-3 w-3 fill-current' />}
-                    <span>{opt.label}</span>
+                    <span>{<UiText value={opt.label} />}</span>
                   </button>
                 );
               })}
@@ -483,7 +476,7 @@ export function WorkspaceAdvancedFilterModal({
             className='text-xs gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer'
           >
             <RotateCcw className='h-3.5 w-3.5' />
-            <span>Đặt lại bộ lọc</span>
+            <span><UiText value={"Đặt lại bộ lọc"} /></span>
           </Button>
 
           <div className='flex items-center gap-2'>
@@ -493,9 +486,7 @@ export function WorkspaceAdvancedFilterModal({
               size='sm'
               onClick={() => onOpenChange(false)}
               className='text-xs cursor-pointer'
-            >
-              Hủy
-            </Button>
+            ><UiText value={"Hủy"} /></Button>
             <Button
               type='button'
               variant='default'
@@ -504,7 +495,7 @@ export function WorkspaceAdvancedFilterModal({
               className='text-xs font-bold gap-1.5 cursor-pointer shadow-xs'
             >
               <Check className='h-3.5 w-3.5' />
-              <span>Áp dụng bộ lọc {activeCount > 0 && `(${activeCount})`}</span>
+              <span><UiText value={"Áp dụng bộ lọc "} />{activeCount > 0 && `(${activeCount})`}</span>
             </Button>
           </div>
         </DialogFooter>

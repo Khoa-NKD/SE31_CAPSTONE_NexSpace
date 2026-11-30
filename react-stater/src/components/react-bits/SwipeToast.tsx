@@ -1,4 +1,6 @@
 'use client';
+import { useUiString } from '@/components/ui/ui-text';
+
 
 import React, { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
@@ -93,6 +95,7 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
   dismissible = true,
   className = ''
 }) => {
+  const uiCopy = useUiString();
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<SwipeToastPhase>('open');
   const [instant, setInstant] = useState(false);
@@ -359,7 +362,7 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
               </button>
             ) : null}
             {closeButton ? (
-              <button type="button" className="swipe-toast__close" aria-label="Close" onClick={() => close('close')}>
+              <button type="button" className="swipe-toast__close" aria-label={uiCopy("Close")} onClick={() => close('close')}>
                 <X size={12} strokeWidth={2.5} />
               </button>
             ) : null}

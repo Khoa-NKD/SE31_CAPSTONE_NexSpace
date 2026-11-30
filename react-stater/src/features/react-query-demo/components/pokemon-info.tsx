@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { pokemonOptions } from '../api/queries';
@@ -24,11 +26,8 @@ export function PokemonInfo() {
       {/* Pokemon selector */}
       <Card>
         <CardHeader>
-          <CardTitle>Pick a Pokemon</CardTitle>
-          <CardDescription>
-            Each selection triggers <code>useSuspenseQuery</code> — cached results are instant, new
-            fetches show the Suspense fallback.
-          </CardDescription>
+          <CardTitle><UiText value={"Pick a Pokemon"} /></CardTitle>
+          <CardDescription><UiText value={"Each selection triggers "} /><code>useSuspenseQuery</code><UiText value={" — cached results are instant, new fetches show the Suspense fallback."} /></CardDescription>
         </CardHeader>
         <CardContent>
           <div className='flex flex-wrap gap-2'>
@@ -59,8 +58,7 @@ export function PokemonInfo() {
               ))}
             </div>
           </div>
-          <CardDescription>
-            Height: {data.height / 10}m &middot; Weight: {data.weight / 10}kg
+          <CardDescription><UiText value={"Height: "} />{data.height / 10}<UiText value={"m · Weight: "} />{data.weight / 10}kg
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -87,9 +85,7 @@ export function PokemonInfo() {
           </div>
         </CardContent>
         <CardFooter>
-          <p className='text-muted-foreground text-xs'>
-            Data from PokeAPI &middot; Prefetched on server, hydrated on client
-          </p>
+          <p className='text-muted-foreground text-xs'><UiText value={"Data from PokeAPI · Prefetched on server, hydrated on client"} /></p>
         </CardFooter>
       </Card>
     </div>

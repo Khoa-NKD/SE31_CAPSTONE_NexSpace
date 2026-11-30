@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useState } from 'react';
 import { useRouter } from '@tanstack/react-router';
@@ -39,7 +41,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useWizardStore } from '../store/wizard-store';
 import type { FloorItem, ZoneItem } from '../types/wizard';
 
@@ -53,6 +55,7 @@ const ZONE_COLORS = [
 ];
 
 export function StepFloorPlanView() {
+  const uiCopy = useUiString();
   const router = useRouter();
   const {
     basicInfo,
@@ -214,19 +217,19 @@ export function StepFloorPlanView() {
       {/* Sub-Header / Breadcrumbs & Live Status */}
       <div className='px-4 sm:px-8 pt-4 pb-2 border-b border-border bg-card/60 backdrop-blur-xs'>
         <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs'>
-          <nav aria-label='Breadcrumb' className='flex items-center gap-1.5 text-muted-foreground truncate'>
-            <span className='hover:text-foreground transition-colors'>Workspaces</span>
+          <nav aria-label={uiCopy("Breadcrumb")} className='flex items-center gap-1.5 text-muted-foreground truncate'>
+            <span className='hover:text-foreground transition-colors'><UiText value={"Workspaces"} /></span>
             <span>&gt;</span>
-            <span className='truncate'>{location.district || 'District 1, HCMC'}</span>
+            <span className='truncate'>{location.district || (<UiText value={"District 1, HCMC"} />)}</span>
             <span>&gt;</span>
             <span className='font-medium text-foreground truncate'>{basicInfo.name}</span>
             <span>&gt;</span>
-            <span className='font-bold text-indigo-600 dark:text-indigo-400'>Floor Plan &amp; Zones (O10)</span>
+            <span className='font-bold text-indigo-600 dark:text-indigo-400'><UiText value={"Floor Plan & Zones (O10)"} /></span>
           </nav>
           <div className='flex items-center gap-2'>
             <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-medium'>
               <span className='size-1.5 rounded-full bg-emerald-500 animate-pulse' />
-              <span>Live Sync Active</span>
+              <span><UiText value={"Live Sync Active"} /></span>
             </span>
           </div>
         </div>
@@ -246,7 +249,7 @@ export function StepFloorPlanView() {
                 <Layers className='size-4 text-indigo-600 dark:text-indigo-400 shrink-0' />
                 <div className='flex flex-col text-left'>
                   <span className='font-semibold text-foreground leading-tight truncate max-w-[160px] sm:max-w-[240px]'>
-                    {activeFloor?.name || 'Select Floor'}
+                    {activeFloor?.name || (<UiText value={"Select Floor"} />)}
                   </span>
                   <span className='text-[10px] text-muted-foreground leading-tight'>
                     {activeFloor?.subtitle || `${activeFloor?.usableAreaSqm || 0} m² Usable`}
@@ -282,7 +285,7 @@ export function StepFloorPlanView() {
                           setDeletingFloorId(fl.id);
                         }}
                         className='p-1 hover:text-red-600 text-muted-foreground'
-                        title='Delete Floor'
+                        title={uiCopy("Delete Floor")}
                       >
                         <Trash2 className='size-3.5' />
                       </button>
@@ -309,8 +312,7 @@ export function StepFloorPlanView() {
                     ? 'bg-card text-indigo-600 dark:text-indigo-400 shadow-2xs font-bold'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                Floor {fl.number}
+              ><UiText value={"Floor "} />{fl.number}
               </button>
             ))}
           </div>
@@ -323,7 +325,7 @@ export function StepFloorPlanView() {
             className='h-9 px-2.5 text-xs border-dashed border-border hover:border-indigo-500 hover:text-indigo-600 gap-1.5'
           >
             <Plus className='size-3.5' />
-            <span>New Floor</span>
+            <span><UiText value={"New Floor"} /></span>
           </Button>
         </div>
 
@@ -339,10 +341,10 @@ export function StepFloorPlanView() {
                   ? 'bg-card text-foreground font-semibold shadow-2xs'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
-              title='Toggle Grid Snapping'
+              title={uiCopy("Toggle Grid Snapping")}
             >
               <Grid className='size-3.5 text-indigo-600 dark:text-indigo-400' />
-              <span className='hidden sm:inline'>Grid Snap</span>
+              <span className='hidden sm:inline'><UiText value={"Grid Snap"} /></span>
             </button>
             <button
               type='button'
@@ -352,10 +354,10 @@ export function StepFloorPlanView() {
                   ? 'bg-card text-foreground font-semibold shadow-2xs'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
-              title='Toggle Dimension Labels'
+              title={uiCopy("Toggle Dimension Labels")}
             >
               <Ruler className='size-3.5' />
-              <span className='hidden sm:inline'>Dimensions</span>
+              <span className='hidden sm:inline'><UiText value={"Dimensions"} /></span>
             </button>
           </div>
 
@@ -365,7 +367,7 @@ export function StepFloorPlanView() {
               type='button'
               onClick={() => handleZoom(-10)}
               className='p-1 text-muted-foreground hover:text-foreground'
-              title='Zoom Out'
+              title={uiCopy("Zoom Out")}
             >
               <ZoomOut className='size-3.5' />
             </button>
@@ -376,7 +378,7 @@ export function StepFloorPlanView() {
               type='button'
               onClick={() => handleZoom(10)}
               className='p-1 text-muted-foreground hover:text-foreground'
-              title='Zoom In'
+              title={uiCopy("Zoom In")}
             >
               <ZoomIn className='size-3.5' />
             </button>
@@ -385,7 +387,7 @@ export function StepFloorPlanView() {
               type='button'
               onClick={() => setFloorPlanSettings({ zoomLevel: 100 })}
               className='p-1 text-muted-foreground hover:text-foreground'
-              title='Reset Zoom'
+              title={uiCopy("Reset Zoom")}
             >
               <Maximize2 className='size-3.5' />
             </button>
@@ -399,7 +401,7 @@ export function StepFloorPlanView() {
             className='h-9 px-3 text-xs gap-1.5 border-border hover:bg-muted font-medium'
           >
             <Upload className='size-3.5 text-muted-foreground' />
-            <span className='hidden sm:inline'>Upload CAD / SVG</span>
+            <span className='hidden sm:inline'><UiText value={"Upload CAD / SVG"} /></span>
           </Button>
         </div>
       </div>
@@ -412,14 +414,11 @@ export function StepFloorPlanView() {
           <div className='p-4 sm:p-5 border-b border-border flex items-start justify-between bg-card shrink-0'>
             <div>
               <div className='flex items-center gap-2'>
-                <h2 className='text-sm sm:text-base font-bold text-foreground'>Floor Zones</h2>
+                <h2 className='text-sm sm:text-base font-bold text-foreground'><UiText value={"Floor Zones"} /></h2>
                 <Badge variant='outline' className='bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800 text-[11px] font-semibold'>
-                  {activeFloorZones.length} Configured
-                </Badge>
+                  {activeFloorZones.length}<UiText value={" Configured"} /></Badge>
               </div>
-              <p className='text-xs text-muted-foreground mt-0.5'>
-                Define spatial boundaries and baseline rates
-              </p>
+              <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Define spatial boundaries and baseline rates"} /></p>
             </div>
             <Button
               type='button'
@@ -440,7 +439,7 @@ export function StepFloorPlanView() {
               className='h-8 px-2.5 text-xs bg-indigo-600 hover:bg-indigo-700 text-white gap-1 shadow-2xs font-medium'
             >
               <Plus className='size-3.5' />
-              <span>Add Zone</span>
+              <span><UiText value={"Add Zone"} /></span>
             </Button>
           </div>
 
@@ -449,10 +448,8 @@ export function StepFloorPlanView() {
             {activeFloorZones.length === 0 ? (
               <div className='p-8 text-center flex flex-col items-center justify-center text-muted-foreground border-2 border-dashed border-border rounded-xl'>
                 <Layers className='size-8 text-muted-foreground/60 mb-2' />
-                <p className='font-semibold text-sm text-foreground'>No zones created on this floor</p>
-                <p className='text-xs mt-1 max-w-[200px]'>
-                  Add functional zones (e.g. Quiet Focus, Team Hub) to organize your workspace layout.
-                </p>
+                <p className='font-semibold text-sm text-foreground'><UiText value={"No zones created on this floor"} /></p>
+                <p className='text-xs mt-1 max-w-[200px]'><UiText value={"Add functional zones (e.g. Quiet Focus, Team Hub) to organize your workspace layout."} /></p>
               </div>
             ) : (
               activeFloorZones.map((zone) => {
@@ -486,25 +483,24 @@ export function StepFloorPlanView() {
                         </span>
                       </div>
                       <Badge variant='secondary' className='text-[10px] font-semibold shrink-0'>
-                        {zone.capacity} Desks / Seats
-                      </Badge>
+                        {zone.capacity}<UiText value={" Desks / Seats"} /></Badge>
                     </div>
 
                     {/* Metrics Matrix Grid */}
                     <div className='grid grid-cols-3 gap-2 py-2 my-2 border-y border-border/70 bg-muted/40 rounded-lg px-2.5 text-center'>
                       <div>
-                        <span className='block text-[10px] text-muted-foreground'>Base Rate</span>
+                        <span className='block text-[10px] text-muted-foreground'><UiText value={"Base Rate"} /></span>
                         <span className='text-xs font-bold text-foreground'>
                           ${zone.baseHourlyRate.toFixed(2)}
                           <span className='text-muted-foreground font-normal text-[10px]'>/hr</span>
                         </span>
                       </div>
                       <div>
-                        <span className='block text-[10px] text-muted-foreground'>Floor Area</span>
+                        <span className='block text-[10px] text-muted-foreground'><UiText value={"Floor Area"} /></span>
                         <span className='text-xs font-bold text-foreground'>{zone.areaSqm} m²</span>
                       </div>
                       <div>
-                        <span className='block text-[10px] text-muted-foreground'>Capacity</span>
+                        <span className='block text-[10px] text-muted-foreground'><UiText value={"Capacity"} /></span>
                         <span className='text-xs font-bold text-emerald-600 dark:text-emerald-400'>
                           {zone.occupiedCount || 0}/{zone.capacity}
                         </span>
@@ -527,8 +523,7 @@ export function StepFloorPlanView() {
 
                     {/* Actions Row */}
                     <div className='flex items-center justify-between pt-1 text-muted-foreground text-xs'>
-                      <span className='font-mono text-[11px] font-medium'>
-                        Code: {zone.code}
+                      <span className='font-mono text-[11px] font-medium'><UiText value={"Code: "} />{zone.code}
                       </span>
                       <div className='flex items-center gap-1'>
                         <button
@@ -538,7 +533,7 @@ export function StepFloorPlanView() {
                             handleOpenEditZone(zone);
                           }}
                           className='p-1.5 hover:text-indigo-600 hover:bg-card rounded transition-colors'
-                          title='Edit Zone Details'
+                          title={uiCopy("Edit Zone Details")}
                         >
                           <Settings2 className='size-3.5' />
                         </button>
@@ -549,7 +544,7 @@ export function StepFloorPlanView() {
                             setDeletingZoneId(zone.id);
                           }}
                           className='p-1.5 hover:text-red-600 hover:bg-card rounded transition-colors'
-                          title='Delete Zone'
+                          title={uiCopy("Delete Zone")}
                         >
                           <Trash2 className='size-3.5' />
                         </button>
@@ -688,39 +683,31 @@ export function StepFloorPlanView() {
                   <g transform='translate(570, 50)'>
                     <rect x='0' y='0' width='240' height='120' rx='4' fill='#F5F3FF' stroke='#7C3AED' strokeWidth='2' />
                     <rect x='50' y='35' width='140' height='50' rx='12' fill='#EDE9FE' stroke='#8B5CF6' strokeWidth='1.5' />
-                    <text x='15' y='22' fill='#6D28D9' fontSize='11' fontWeight='700' fontFamily='inherit'>
-                      CR-01: Executive Boardroom
-                    </text>
+                    <text x='15' y='22' fill='#6D28D9' fontSize='11' fontWeight='700' fontFamily='inherit'><UiText value={"CR-01: Executive Boardroom"} /></text>
                   </g>
                   <g transform='translate(570, 190)'>
                     <rect x='0' y='0' width='240' height='120' rx='4' fill='#F5F3FF' stroke='#7C3AED' strokeWidth='2' />
                     <rect x='60' y='35' width='120' height='50' rx='10' fill='#EDE9FE' stroke='#8B5CF6' strokeWidth='1.5' />
-                    <text x='15' y='22' fill='#6D28D9' fontSize='11' fontWeight='700' fontFamily='inherit'>
-                      CR-02: Strategy Room
-                    </text>
+                    <text x='15' y='22' fill='#6D28D9' fontSize='11' fontWeight='700' fontFamily='inherit'><UiText value={"CR-02: Strategy Room"} /></text>
                   </g>
                   <g transform='translate(570, 330)'>
                     <rect x='0' y='0' width='240' height='120' rx='4' fill='#F5F3FF' stroke='#7C3AED' strokeWidth='2' />
                     <rect x='70' y='35' width='100' height='50' rx='8' fill='#EDE9FE' stroke='#8B5CF6' strokeWidth='1.5' />
-                    <text x='15' y='22' fill='#6D28D9' fontSize='11' fontWeight='700' fontFamily='inherit'>
-                      CR-03: Media Studio
-                    </text>
+                    <text x='15' y='22' fill='#6D28D9' fontSize='11' fontWeight='700' fontFamily='inherit'><UiText value={"CR-03: Media Studio"} /></text>
                   </g>
                 </g>
 
                 {/* Central Corridor Marker */}
                 <path d='M 180 260 L 530 260' stroke='#94A3B8' strokeWidth='1.5' strokeDasharray='5 5' />
-                <text x='280' y='264' fill='#64748B' fontSize='10' fontWeight='700' letterSpacing='1'>
-                  MAIN CIRCULATION CORRIDOR
-                </text>
+                <text x='280' y='264' fill='#64748B' fontSize='10' fontWeight='700' letterSpacing='1'><UiText value={"MAIN CIRCULATION CORRIDOR"} /></text>
 
                 {/* Dimension markers if enabled */}
                 {showDimensions && (
                   <g fill='#64748B' fontSize='10' fontFamily='inherit'>
                     <line x1='20' y1='20' x2='830' y2='20' stroke='#64748B' strokeWidth='1' markerEnd='url(#arrow)' />
-                    <text x='410' y='16' textAnchor='middle'>38.5 meters Usable Span</text>
+                    <text x='410' y='16' textAnchor='middle'><UiText value={"38.5 meters Usable Span"} /></text>
                     <line x1='15' y1='30' x2='15' y2='490' stroke='#64748B' strokeWidth='1' />
-                    <text x='8' y='260' textAnchor='middle' transform='rotate(-90 8 260)'>24.0 meters</text>
+                    <text x='8' y='260' textAnchor='middle' transform='rotate(-90 8 260)'><UiText value={"24.0 meters"} /></text>
                   </g>
                 )}
               </svg>
@@ -728,33 +715,27 @@ export function StepFloorPlanView() {
               {/* Floating Readability Badges on Blueprint */}
               <div className='absolute top-6 left-8 bg-card/95 backdrop-blur-xs px-2.5 py-1 rounded-md border border-blue-300 dark:border-blue-800 shadow-2xs flex items-center gap-1.5 text-xs pointer-events-none'>
                 <span className='size-2 rounded-full bg-blue-600' />
-                <span className='font-bold text-foreground'>Zone A: Quiet Focus</span>
-                <span className='text-[10px] bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded'>
-                  28 Desks
-                </span>
+                <span className='font-bold text-foreground'><UiText value={"Zone A: Quiet Focus"} /></span>
+                <span className='text-[10px] bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded'><UiText value={"28 Desks"} /></span>
               </div>
 
               <div className='absolute top-6 left-[280px] bg-card/95 backdrop-blur-xs px-2.5 py-1 rounded-md border border-amber-300 dark:border-amber-800 shadow-2xs flex items-center gap-1.5 text-xs pointer-events-none'>
                 <span className='size-2 rounded-full bg-amber-500' />
-                <span className='font-bold text-foreground'>Zone B: Team Hub</span>
-                <span className='text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 px-1 rounded'>
-                  16 Desks
-                </span>
+                <span className='font-bold text-foreground'><UiText value={"Zone B: Team Hub"} /></span>
+                <span className='text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 px-1 rounded'><UiText value={"16 Desks"} /></span>
               </div>
 
               <div className='absolute top-6 right-8 bg-card/95 backdrop-blur-xs px-2.5 py-1 rounded-md border border-purple-300 dark:border-purple-800 shadow-2xs flex items-center gap-1.5 text-xs pointer-events-none'>
                 <span className='size-2 rounded-full bg-purple-600' />
-                <span className='font-bold text-foreground'>Zone C: Suites</span>
-                <span className='text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-1 rounded'>
-                  3 Suites
-                </span>
+                <span className='font-bold text-foreground'><UiText value={"Zone C: Suites"} /></span>
+                <span className='text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-1 rounded'><UiText value={"3 Suites"} /></span>
               </div>
             </div>
 
             {/* Bottom-Left: Mini-map Overview */}
             <div className='absolute bottom-4 left-4 bg-card/95 backdrop-blur-xs border border-border p-2 rounded-lg shadow-sm w-28 hidden sm:flex flex-col gap-1'>
               <div className='flex items-center justify-between text-[9px] font-bold text-muted-foreground uppercase'>
-                <span>Overview</span>
+                <span><UiText value={"Overview"} /></span>
                 <span className='text-indigo-600 dark:text-indigo-400'>1:200</span>
               </div>
               <div className='w-full h-12 bg-muted/60 border border-border rounded relative flex items-center justify-center overflow-hidden'>
@@ -771,7 +752,7 @@ export function StepFloorPlanView() {
             <div className='absolute bottom-4 right-4 bg-card/95 backdrop-blur-xs border border-border px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-3 text-xs text-muted-foreground'>
               <div className='flex items-center gap-1.5'>
                 <Ruler className='size-3.5 text-foreground' />
-                <span>1 Grid = 1.0 m</span>
+                <span><UiText value={"1 Grid = 1.0 m"} /></span>
               </div>
               <div className='h-3 w-[1px] bg-border' />
               <div className='flex items-center gap-1'>
@@ -794,7 +775,7 @@ export function StepFloorPlanView() {
             className='h-10 px-3 sm:px-4 text-xs sm:text-sm font-medium border-border hover:bg-muted gap-1.5'
           >
             <ArrowLeft className='size-4' />
-            <span className='hidden sm:inline'>Back to Photos</span>
+            <span className='hidden sm:inline'><UiText value={"Back to Photos"} /></span>
           </Button>
           <Button
             type='button'
@@ -803,19 +784,16 @@ export function StepFloorPlanView() {
             className='h-10 px-3 sm:px-4 text-xs sm:text-sm font-medium border-border hover:bg-muted gap-1.5'
           >
             <Download className='size-4 text-muted-foreground' />
-            <span className='hidden md:inline'>Export Blueprint (PDF/DXF)</span>
+            <span className='hidden md:inline'><UiText value={"Export Blueprint (PDF/DXF)"} /></span>
           </Button>
         </div>
 
         {/* Right Step Progression & Primary CTA */}
         <div className='flex items-center gap-3 sm:gap-4'>
           <div className='text-right hidden sm:block'>
-            <div className='text-xs text-muted-foreground font-medium'>
-              Next Step: Pre-submission Review
-            </div>
+            <div className='text-xs text-muted-foreground font-medium'><UiText value={"Next Step: Pre-submission Review"} /></div>
             <div className='text-[11px] text-foreground font-semibold'>
-              {zones.reduce((acc, z) => acc + z.capacity, 0)} Desks &amp; Suites mapped
-            </div>
+              {zones.reduce((acc, z) => acc + z.capacity, 0)}<UiText value={" Desks & Suites mapped"} /></div>
           </div>
 
           <Button
@@ -826,7 +804,7 @@ export function StepFloorPlanView() {
             className='h-11 px-4 rounded-lg border-border hover:bg-muted font-medium text-xs sm:text-sm flex items-center gap-1.5'
           >
             {isSaving ? <Loader2 className='size-4' /> : <Save className='size-4' />}
-            <span>{isSaving ? 'Saving...' : 'Save Draft'}</span>
+            <span>{isSaving ? (<UiText value={"Saving..."} />) : (<UiText value={"Save Draft"} />)}</span>
           </Button>
 
           <Button
@@ -835,7 +813,7 @@ export function StepFloorPlanView() {
             onClick={handleProceedToReview}
             className='h-11 px-5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-all'
           >
-            <span>Next Step: Pre-submission Review</span>
+            <span><UiText value={"Next Step: Pre-submission Review"} /></span>
             {isSaving ? <Loader2 className='size-4' /> : <ArrowRight className='size-4' />}
           </Button>
         </div>
@@ -845,15 +823,14 @@ export function StepFloorPlanView() {
       <Dialog open={isNewFloorOpen} onOpenChange={setIsNewFloorOpen}>
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>Add New Workspace Floor</DialogTitle>
-            <DialogDescription>
-              Configure an additional structural floor level for {basicInfo.name}.
+            <DialogTitle><UiText value={"Add New Workspace Floor"} /></DialogTitle>
+            <DialogDescription><UiText value={"Configure an additional structural floor level for "} />{basicInfo.name}.
             </DialogDescription>
           </DialogHeader>
           <div className='space-y-4 py-3'>
             <div className='grid grid-cols-3 gap-3'>
               <div>
-                <Label htmlFor='floor-num' className='text-xs font-semibold'>Floor Number</Label>
+                <Label htmlFor='floor-num' className='text-xs font-semibold'><UiText value={"Floor Number"} /></Label>
                 <Input
                   id='floor-num'
                   type='number'
@@ -863,10 +840,10 @@ export function StepFloorPlanView() {
                 />
               </div>
               <div className='col-span-2'>
-                <Label htmlFor='floor-name' className='text-xs font-semibold'>Floor Name</Label>
+                <Label htmlFor='floor-name' className='text-xs font-semibold'><UiText value={"Floor Name"} /></Label>
                 <Input
                   id='floor-name'
-                  placeholder='e.g. Executive Suites or Terrace'
+                  placeholder={uiCopy("e.g. Executive Suites or Terrace")}
                   value={floorForm.name}
                   onChange={(e) => setFloorForm({ ...floorForm, name: e.target.value })}
                   className='mt-1 text-xs'
@@ -875,7 +852,7 @@ export function StepFloorPlanView() {
             </div>
             <div className='grid grid-cols-2 gap-3'>
               <div>
-                <Label htmlFor='floor-area' className='text-xs font-semibold'>Usable Area (m²)</Label>
+                <Label htmlFor='floor-area' className='text-xs font-semibold'><UiText value={"Usable Area (m²)"} /></Label>
                 <Input
                   id='floor-area'
                   type='number'
@@ -885,7 +862,7 @@ export function StepFloorPlanView() {
                 />
               </div>
               <div>
-                <Label htmlFor='floor-cap' className='text-xs font-semibold'>Capacity (persons)</Label>
+                <Label htmlFor='floor-cap' className='text-xs font-semibold'><UiText value={"Capacity (persons)"} /></Label>
                 <Input
                   id='floor-cap'
                   type='number'
@@ -897,10 +874,8 @@ export function StepFloorPlanView() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant='outline' onClick={() => setIsNewFloorOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreateFloor} className='bg-indigo-600 hover:bg-indigo-700 text-white'>
-              Create Floor
-            </Button>
+            <Button variant='outline' onClick={() => setIsNewFloorOpen(false)}><UiText value={"Cancel"} /></Button>
+            <Button onClick={handleCreateFloor} className='bg-indigo-600 hover:bg-indigo-700 text-white'><UiText value={"Create Floor"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -909,25 +884,23 @@ export function StepFloorPlanView() {
       <Dialog open={isNewZoneOpen} onOpenChange={setIsNewZoneOpen}>
         <DialogContent className='sm:max-w-lg'>
           <DialogHeader>
-            <DialogTitle>{editingZone ? 'Edit Zone Configuration' : 'Add Functional Floor Zone'}</DialogTitle>
-            <DialogDescription>
-              Define the boundaries, baseline hourly rate, and target occupancy for this zone.
-            </DialogDescription>
+            <DialogTitle>{editingZone ? (<UiText value={"Edit Zone Configuration"} />) : (<UiText value={"Add Functional Floor Zone"} />)}</DialogTitle>
+            <DialogDescription><UiText value={"Define the boundaries, baseline hourly rate, and target occupancy for this zone."} /></DialogDescription>
           </DialogHeader>
           <div className='space-y-4 py-3'>
             <div className='grid grid-cols-2 gap-3'>
               <div>
-                <Label htmlFor='zone-name' className='text-xs font-semibold'>Zone Public Name</Label>
+                <Label htmlFor='zone-name' className='text-xs font-semibold'><UiText value={"Zone Public Name"} /></Label>
                 <Input
                   id='zone-name'
-                  placeholder='e.g. Zone D — Quiet Nook'
+                  placeholder={uiCopy("e.g. Zone D — Quiet Nook")}
                   value={zoneForm.name || ''}
                   onChange={(e) => setZoneForm({ ...zoneForm, name: e.target.value })}
                   className='mt-1 text-xs'
                 />
               </div>
               <div>
-                <Label htmlFor='zone-code' className='text-xs font-semibold'>Zone Code / ID</Label>
+                <Label htmlFor='zone-code' className='text-xs font-semibold'><UiText value={"Zone Code / ID"} /></Label>
                 <Input
                   id='zone-code'
                   placeholder='e.g. ZD-12'
@@ -940,7 +913,7 @@ export function StepFloorPlanView() {
 
             <div className='grid grid-cols-3 gap-3'>
               <div>
-                <Label htmlFor='zone-rate' className='text-xs font-semibold'>Base Rate ($/hr)</Label>
+                <Label htmlFor='zone-rate' className='text-xs font-semibold'><UiText value={"Base Rate ($/hr)"} /></Label>
                 <Input
                   id='zone-rate'
                   type='number'
@@ -951,7 +924,7 @@ export function StepFloorPlanView() {
                 />
               </div>
               <div>
-                <Label htmlFor='zone-area' className='text-xs font-semibold'>Floor Area (m²)</Label>
+                <Label htmlFor='zone-area' className='text-xs font-semibold'><UiText value={"Floor Area (m²)"} /></Label>
                 <Input
                   id='zone-area'
                   type='number'
@@ -961,7 +934,7 @@ export function StepFloorPlanView() {
                 />
               </div>
               <div>
-                <Label htmlFor='zone-cap' className='text-xs font-semibold'>Capacity (Desks)</Label>
+                <Label htmlFor='zone-cap' className='text-xs font-semibold'><UiText value={"Capacity (Desks)"} /></Label>
                 <Input
                   id='zone-cap'
                   type='number'
@@ -974,7 +947,7 @@ export function StepFloorPlanView() {
 
             {/* Color Palette Selector */}
             <div>
-              <Label className='text-xs font-semibold block mb-1.5'>Zone Color Representation</Label>
+              <Label className='text-xs font-semibold block mb-1.5'><UiText value={"Zone Color Representation"} /></Label>
               <div className='flex items-center gap-2.5'>
                 {ZONE_COLORS.map((col) => (
                   <button
@@ -994,9 +967,9 @@ export function StepFloorPlanView() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant='outline' onClick={() => setIsNewZoneOpen(false)}>Cancel</Button>
+            <Button variant='outline' onClick={() => setIsNewZoneOpen(false)}><UiText value={"Cancel"} /></Button>
             <Button onClick={handleSaveZone} className='bg-indigo-600 hover:bg-indigo-700 text-white'>
-              {editingZone ? 'Save Changes' : 'Create Zone'}
+              {editingZone ? (<UiText value={"Save Changes"} />) : (<UiText value={"Create Zone"} />)}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1008,14 +981,12 @@ export function StepFloorPlanView() {
           <DialogHeader>
             <DialogTitle className='text-red-600 flex items-center gap-2'>
               <AlertTriangle className='size-5' />
-              <span>Confirm Zone Removal</span>
+              <span><UiText value={"Confirm Zone Removal"} /></span>
             </DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this zone from Floor {activeFloor?.number}? This action cannot be undone.
-            </DialogDescription>
+            <DialogDescription><UiText value={"Are you sure you want to delete this zone from Floor "} />{activeFloor?.number}<UiText value={"? This action cannot be undone."} /></DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant='outline' onClick={() => setDeletingZoneId(null)}>Cancel</Button>
+            <Button variant='outline' onClick={() => setDeletingZoneId(null)}><UiText value={"Cancel"} /></Button>
             <Button
               variant='destructive'
               onClick={() => {
@@ -1025,9 +996,7 @@ export function StepFloorPlanView() {
                   setDeletingZoneId(null);
                 }
               }}
-            >
-              Delete Zone
-            </Button>
+            ><UiText value={"Delete Zone"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1038,14 +1007,12 @@ export function StepFloorPlanView() {
           <DialogHeader>
             <DialogTitle className='text-red-600 flex items-center gap-2'>
               <AlertTriangle className='size-5' />
-              <span>Confirm Floor Deletion</span>
+              <span><UiText value={"Confirm Floor Deletion"} /></span>
             </DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this floor? All functional zones configured on this floor will also be removed from the draft.
-            </DialogDescription>
+            <DialogDescription><UiText value={"Are you sure you want to delete this floor? All functional zones configured on this floor will also be removed from the draft."} /></DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant='outline' onClick={() => setDeletingFloorId(null)}>Cancel</Button>
+            <Button variant='outline' onClick={() => setDeletingFloorId(null)}><UiText value={"Cancel"} /></Button>
             <Button
               variant='destructive'
               onClick={() => {
@@ -1055,9 +1022,7 @@ export function StepFloorPlanView() {
                   setDeletingFloorId(null);
                 }
               }}
-            >
-              Delete Floor
-            </Button>
+            ><UiText value={"Delete Floor"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1066,15 +1031,13 @@ export function StepFloorPlanView() {
       <Dialog open={isCadModalOpen} onOpenChange={setIsCadModalOpen}>
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>Upload Architectural CAD / SVG</DialogTitle>
-            <DialogDescription>
-              Import structural vector blueprints in .DWG, .DXF, or layered .SVG format.
-            </DialogDescription>
+            <DialogTitle><UiText value={"Upload Architectural CAD / SVG"} /></DialogTitle>
+            <DialogDescription><UiText value={"Import structural vector blueprints in .DWG, .DXF, or layered .SVG format."} /></DialogDescription>
           </DialogHeader>
           <div className='border-2 border-dashed border-border rounded-xl p-8 flex flex-col items-center justify-center text-center bg-muted/30 my-2'>
             <Upload className='size-10 text-indigo-500 mb-2' />
-            <p className='text-xs font-semibold text-foreground'>Drag &amp; drop CAD blueprint file here</p>
-            <p className='text-[11px] text-muted-foreground mt-1'>Supports AutoCAD DXF 2020+, SVG Layers (Max 25MB)</p>
+            <p className='text-xs font-semibold text-foreground'><UiText value={"Drag & drop CAD blueprint file here"} /></p>
+            <p className='text-[11px] text-muted-foreground mt-1'><UiText value={"Supports AutoCAD DXF 2020+, SVG Layers (Max 25MB)"} /></p>
             <Button
               variant='outline'
               onClick={() => {
@@ -1084,12 +1047,10 @@ export function StepFloorPlanView() {
                 setIsCadModalOpen(false);
               }}
               className='mt-4 h-8 text-xs'
-            >
-              Select Local File
-            </Button>
+            ><UiText value={"Select Local File"} /></Button>
           </div>
           <DialogFooter>
-            <Button variant='outline' onClick={() => setIsCadModalOpen(false)}>Close</Button>
+            <Button variant='outline' onClick={() => setIsCadModalOpen(false)}><UiText value={"Close"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

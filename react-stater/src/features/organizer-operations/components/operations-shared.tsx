@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import { useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,7 +66,7 @@ export function OperationsHeader({
           disabled={disabled}
           onClick={() => void state.invalidate()}
         >
-          {state.pricing.isFetching ? <Spinner className={`size-4 `} /> : <RefreshCw className={`size-4 `} />}
+          {state.pricing.isFetching ? <Spinner className={"size-4 "} /> : <RefreshCw className={"size-4 "} />}
         </Button>
       </OrganizerPageHeader>
       <div className='organizer-toolbar justify-between'>
@@ -85,7 +87,7 @@ export function OperationsHeader({
             )}
             {state.workspaces.data?.map((w) => (
               <option key={w.id} value={w.id}>
-                {w.name || `Workspace #${w.id}`}
+                {w.name || (<><UiText value={"Workspace #"} />{w.id}</>)}
               </option>
             ))}
           </select>

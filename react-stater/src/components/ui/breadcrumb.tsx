@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import * as React from 'react';
 import { ChevronRight, MoreHorizontal } from '@/components/ui/hugeicons';
 import { Slot } from 'radix-ui';
@@ -5,7 +7,8 @@ import { Slot } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
 function Breadcrumb({ ...props }: React.ComponentProps<'nav'>) {
-  return <nav aria-label='breadcrumb' data-slot='breadcrumb' {...props} />;
+  const uiCopy = useUiString();
+  return <nav aria-label={uiCopy("breadcrumb")} data-slot='breadcrumb' {...props} />;
 }
 
 function BreadcrumbList({ className, ...props }: React.ComponentProps<'ol'>) {
@@ -86,7 +89,7 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<'span'
       {...props}
     >
       <MoreHorizontal className='size-4' />
-      <span className='sr-only'>More</span>
+      <span className='sr-only'><UiText value={"More"} /></span>
     </span>
   );
 }

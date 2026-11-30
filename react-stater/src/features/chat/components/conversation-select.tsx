@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Badge } from '@/components/ui/badge';
 import { Wifi } from '@/components/ui/hugeicons';
 import { cn } from '@/lib/utils';
@@ -22,10 +24,9 @@ export function ConversationSelect({
     <div className='border-border/60 bg-card/90 flex flex-col gap-2.5 rounded-2xl border p-3 shadow-xs lg:hidden'>
       <div className='flex items-center justify-between gap-2 sm:gap-3'>
         <div>
-          <p className='text-foreground text-xs font-semibold sm:text-sm'>Hội thoại & Hỗ trợ</p>
+          <p className='text-foreground text-xs font-semibold sm:text-sm'><UiText value={"Hội thoại & Hỗ trợ"} /></p>
           <p className='text-muted-foreground text-[0.65rem] sm:text-xs'>
-            {conversations.length} cuộc hội thoại
-          </p>
+            {conversations.length}<UiText value={" cuộc hội thoại"} /></p>
         </div>
         <Badge
           variant='outline'
@@ -37,7 +38,7 @@ export function ConversationSelect({
           )}
         >
           <Wifi className={cn('h-2 w-2', isConnected && 'animate-pulse text-emerald-500')} />
-          <span>{isConnected ? 'Trực tuyến' : 'Đang kết nối'}</span>
+          <span>{isConnected ? (<UiText value={"Trực tuyến"} />) : (<UiText value={"Đang kết nối"} />)}</span>
         </Badge>
       </div>
 
@@ -45,9 +46,7 @@ export function ConversationSelect({
         <label
           htmlFor='messenger-conversation'
           className='text-muted-foreground text-[0.65rem] font-medium sm:text-xs'
-        >
-          Chọn cuộc trò chuyện:
-        </label>
+        ><UiText value={"Chọn cuộc trò chuyện:"} /></label>
         <select
           id='messenger-conversation'
           value={selectedId ?? ''}

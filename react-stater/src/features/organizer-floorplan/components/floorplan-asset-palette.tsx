@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   Layers,
@@ -52,9 +54,7 @@ export function FloorplanAssetPalette({ onAddAsset, onDragStart }: FloorplanAsse
       <div className="h-10 px-3.5 border-b border-border/80 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Layers className="w-4 h-4 text-primary" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Asset Library
-          </span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"><UiText value={"Asset Library"} /></span>
         </div>
         <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
           {ASSET_TEMPLATES.length}
@@ -68,7 +68,7 @@ export function FloorplanAssetPalette({ onAddAsset, onDragStart }: FloorplanAsse
           return (
             <div key={cat.key} className="space-y-1.5">
               <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider px-1">
-                {cat.label}
+                {<UiText value={cat.label} />}
               </h2>
               <div className="space-y-1">
                 {items.map((asset) => (
@@ -86,7 +86,7 @@ export function FloorplanAssetPalette({ onAddAsset, onDragStart }: FloorplanAsse
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-medium text-foreground truncate leading-tight">
-                          {asset.name}
+                          {<UiText value={asset.name} />}
                         </p>
                         <p className="text-[10px] text-muted-foreground font-mono truncate">
                           {asset.dimensions}
@@ -107,9 +107,7 @@ export function FloorplanAssetPalette({ onAddAsset, onDragStart }: FloorplanAsse
         <div className="flex items-start gap-2 text-[11px] text-muted-foreground leading-relaxed">
           <Info className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
           <p>
-            <strong className="text-foreground font-medium">Pro Tip:</strong> Click or drag cards
-            onto canvas. Shift+Click to clone.
-          </p>
+            <strong className="text-foreground font-medium"><UiText value={"Pro Tip:"} /></strong><UiText value={" Click or drag cards onto canvas. Shift+Click to clone."} /></p>
         </div>
       </div>
     </aside>

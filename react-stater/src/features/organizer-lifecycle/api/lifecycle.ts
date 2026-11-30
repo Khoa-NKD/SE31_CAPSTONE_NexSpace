@@ -210,7 +210,7 @@ export function checkIdentityPhoto(
   payload.append('applicationId', String(applicationId));
   payload.append('documentType', type);
   payload.append('file', file);
-  return backendRequest<{ valid: boolean }>(
+  return backendRequest<{ valid: boolean; holderName: string | null }>(
     '/organizer/applications/current/identity-photo-check',
     'POST',
     payload,
@@ -244,10 +244,11 @@ export function checkIdentityPair(
   second: File,
   signal: AbortSignal
 ) {
-  return backendRequest<{ firstIsFront: boolean }>(
+  const payload = identityPairPayload(applicationId, first, second);
+  return backendRequest<{ firstIsFront: boolean; holderName: string }>(
     '/organizer/applications/current/identity-photo-pair-check',
     'POST',
-    identityPairPayload(applicationId, first, second),
+    payload,
     true,
     signal
   );

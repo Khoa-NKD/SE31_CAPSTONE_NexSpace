@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import { CheckCircle2, Copy, Check, Clock } from '@/components/ui/hugeicons';
 
@@ -16,6 +18,7 @@ export function CelebratoryBanner({
   dateStr = 'Today',
   status = 'CONFIRMED'
 }: CelebratoryBannerProps) {
+  const uiCopy = useUiString();
   const [copied, setCopied] = useState(false);
 
   const cleanOrderRef = orderRef.replace('#', '');
@@ -45,13 +48,11 @@ export function CelebratoryBanner({
       )}
 
       <h1 className='text-foreground font-sans text-2xl sm:text-3xl font-bold tracking-tight'>
-        {isHold ? 'Seat Held & Pass Issued!' : isApproval ? 'Booking Request Submitted!' : 'Booking Confirmed!'}
+        {isHold ? (<UiText value={"Seat Held & Pass Issued!"} />) : (isApproval ? (<UiText value={"Booking Request Submitted!"} />) : (<UiText value={"Booking Confirmed!"} />))}
       </h1>
 
       <p className='text-muted-foreground mt-1.5 max-w-[460px] text-xs sm:text-sm leading-relaxed'>
-        {isHold
-          ? 'Your temporary seat reservation is active. Digital access pass is ready for check-in upon payment.'
-          : `Your digital access pass has been generated. Confirmation receipt sent to `}
+        {isHold ? (<UiText value={"Your temporary seat reservation is active. Digital access pass is ready for check-in upon payment."} />) : (<UiText value={"Your digital access pass has been generated. Confirmation receipt sent to "} />)}
         <span className='text-foreground underline decoration-primary/40 underline-offset-2 font-medium'>
           {email}
         </span>
@@ -63,9 +64,9 @@ export function CelebratoryBanner({
           type='button'
           onClick={handleCopyOrder}
           className='text-foreground hover:text-primary flex cursor-pointer items-center gap-1 font-mono font-semibold transition-colors active:scale-95'
-          title='Copy order reference'
+          title={uiCopy("Copy order reference")}
         >
-          <span>Order #{cleanOrderRef}</span>
+          <span><UiText value={"Order #"} />{cleanOrderRef}</span>
           {copied ? (
             <Check className='h-3 w-3 text-emerald-600' />
           ) : (

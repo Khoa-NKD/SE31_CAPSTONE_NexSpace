@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -86,7 +88,7 @@ export function MaintenanceStatusBadge({ status }: { status: MaintenanceStatus }
           className='bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 flex items-center gap-1 font-medium'
         >
           <CheckCircle2 className='w-3 h-3 text-emerald-600 dark:text-emerald-400' />
-          <span>Hoàn thành</span>
+          <span><UiText value={"Hoàn thành"} /></span>
         </Badge>
       );
     case 'CANCELLED':
@@ -130,7 +132,7 @@ export function MaintenanceTypeBadge({ type }: { type: MaintenanceType }) {
   const config = map[type] || { label: type, color: '' };
   return (
     <Badge variant='outline' className={`${config.color} font-medium text-xs`}>
-      {config.label}
+      {<UiText value={config.label} />}
     </Badge>
   );
 }

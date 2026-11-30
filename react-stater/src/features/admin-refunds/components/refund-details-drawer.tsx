@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -34,6 +36,7 @@ export function RefundDetailsDrawer({
   onReject,
   language = 'vi'
 }: RefundDetailsDrawerProps) {
+  const uiCopy = useUiString();
   const isVi = language === 'vi';
   const [adminNote, setAdminNote] = useState<string>(
     refund?.adminResolutionNote ||
@@ -125,8 +128,7 @@ export function RefundDetailsDrawer({
 
           <div className='flex items-center gap-2 text-xs text-muted-foreground'>
             <span className='text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1'>
-              <Timer className='size-3.5' />
-              SLA: {refund.slaRemaining}
+              <Timer className='size-3.5' /><UiText value={"SLA: "} />{refund.slaRemaining}
             </span>
             <span>•</span>
             <span>{formatDateLabel(refund.triggeredAt)}</span>
@@ -216,13 +218,13 @@ export function RefundDetailsDrawer({
                     <button
                       type='button'
                       onClick={() => setPhotoZoomOpen(true)}
-                      aria-label='Zoom incident photograph'
+                      aria-label={uiCopy("Zoom incident photograph")}
                       className='relative size-20 rounded-lg overflow-hidden bg-muted border border-border shrink-0 group cursor-pointer text-left p-0'
-                      title='Click to zoom photograph'
+                      title={uiCopy("Click to zoom photograph")}
                     >
                       <img
                         src={refund.evidence.thumbnailUrl}
-                        alt='Customer incident evidence'
+                        alt={uiCopy("Customer incident evidence")}
                         className='w-full h-full object-cover'
                       />
                       <div className='absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white'>
@@ -237,8 +239,7 @@ export function RefundDetailsDrawer({
                         <CheckCircle2 className='size-3' />
                         {refund.evidence.verificationBadge}
                       </span>
-                      <span className='text-[10px] text-muted-foreground'>
-                        EXIF: {formatDateLabel(refund.evidence.exifTimestamp)}
+                      <span className='text-[10px] text-muted-foreground'><UiText value={"EXIF: "} />{formatDateLabel(refund.evidence.exifTimestamp)}
                       </span>
                     </div>
 
@@ -293,7 +294,7 @@ export function RefundDetailsDrawer({
                     {formatVnd(refund.calculatedRefundVnd)}
                   </div>
                   <div className='text-[10px] text-muted-foreground mt-0.5'>
-                    {refund.policyTierLabel}
+                    <UiText value={refund.policyTierLabel} />
                   </div>
                 </div>
               </div>
@@ -330,7 +331,7 @@ export function RefundDetailsDrawer({
                   <div className='flex items-center justify-between'>
                     <span className='text-muted-foreground'>{isVi ? 'Ngân hàng:' : 'Bank:'}</span>
                     <span className='font-semibold text-foreground'>
-                      {refund.bankName || 'Ngân hàng nội địa'} {refund.bankBin ? `(BIN: ${refund.bankBin})` : ''}
+                      {refund.bankName || <UiText value='Ngân hàng nội địa' />} {refund.bankBin ? `(BIN: ${refund.bankBin})` : ''}
                     </span>
                   </div>
                   <div className='flex items-center justify-between'>
@@ -365,7 +366,7 @@ export function RefundDetailsDrawer({
               className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center justify-between'
             >
               <span>{isVi ? 'Ghi chú thẩm định của Quản trị viên' : 'Admin Resolution Note'}</span>
-              <span className='text-[10px] text-muted-foreground'>Audit Trail</span>
+              <span className='text-[10px] text-muted-foreground'><UiText value={"Audit Trail"} /></span>
             </label>
             <textarea
               id='refund-admin-note'
@@ -405,7 +406,7 @@ export function RefundDetailsDrawer({
           ) : (
             <div className='p-2.5 rounded-xl bg-muted/50 border border-border text-center text-xs text-muted-foreground'>
               {isVi ? 'Yêu cầu hoàn tiền này đã ở trạng thái ' : 'This refund record is marked as '}
-              <strong className='text-foreground'>{refund.statusBadge}</strong>.
+              <strong className='text-foreground'><UiText value={refund.statusBadge} /></strong>.
             </div>
           )}
 
@@ -443,7 +444,7 @@ export function RefundDetailsDrawer({
             <div className='rounded-xl overflow-hidden'>
               <img
                 src={refund.evidence.thumbnailUrl}
-                alt='High resolution evidence inspect'
+                alt={uiCopy("High resolution evidence inspect")}
                 className='w-full h-auto max-h-[70vh] object-contain'
               />
               <div className='p-3 bg-card border-t border-border text-xs'>

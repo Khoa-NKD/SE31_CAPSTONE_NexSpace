@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   WifiOff,
@@ -56,22 +58,20 @@ export function DisputesTable({
         <table className='w-full text-left border-collapse'>
           <thead>
             <tr className='bg-muted/60 h-9 border-b border-border text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-              <th scope='col' className='px-4 w-24'>Case ID</th>
-              <th scope='col' className='px-4'>Type</th>
-              <th scope='col' className='px-4'>Reporter</th>
-              <th scope='col' className='px-4'>Related Workspace</th>
-              <th scope='col' className='px-3'>Severity</th>
-              <th scope='col' className='px-3'>Status</th>
-              <th scope='col' className='px-4'>Submitted At</th>
-              <th scope='col' className='px-4 text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>Action</th>
+              <th scope='col' className='px-4 w-24'><UiText value={"Case ID"} /></th>
+              <th scope='col' className='px-4'><UiText value={"Type"} /></th>
+              <th scope='col' className='px-4'><UiText value={"Reporter"} /></th>
+              <th scope='col' className='px-4'><UiText value={"Related Workspace"} /></th>
+              <th scope='col' className='px-3'><UiText value={"Severity"} /></th>
+              <th scope='col' className='px-3'><UiText value={"Status"} /></th>
+              <th scope='col' className='px-4'><UiText value={"Submitted At"} /></th>
+              <th scope='col' className='px-4 text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'><UiText value={"Action"} /></th>
             </tr>
           </thead>
           <tbody className='divide-y divide-border text-xs'>
             {pagedCases.length === 0 ? (
               <tr>
-                <td colSpan={8} className='py-8 text-center text-muted-foreground'>
-                  No dispute cases match your filter criteria.
-                </td>
+                <td colSpan={8} className='py-8 text-center text-muted-foreground'><UiText value={"No dispute cases match your filter criteria."} /></td>
               </tr>
             ) : (
               pagedCases.map((c) => {
@@ -98,7 +98,7 @@ export function DisputesTable({
                     <td className='px-4'>
                       <span className='inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-muted border border-border'>
                         {getCaseTypeIcon(c.caseType)}
-                        <span className='text-foreground'>{c.caseType}</span>
+                        <span className='text-foreground'><UiText value={c.caseType} /></span>
                       </span>
                     </td>
 
@@ -136,18 +136,18 @@ export function DisputesTable({
                       {c.severity === 'critical' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/30'>
                           <span className='size-1.5 rounded-full bg-red-500' />
-                          {c.severityLabel}
+                          <UiText value={c.severityLabel} />
                         </span>
                       )}
                       {c.severity === 'high' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'>
                           <span className='size-1.5 rounded-full bg-amber-500' />
-                          {c.severityLabel}
+                          <UiText value={c.severityLabel} />
                         </span>
                       )}
                       {c.severity === 'normal' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground border border-border'>
-                          {c.severityLabel}
+                          <UiText value={c.severityLabel} />
                         </span>
                       )}
                     </td>
@@ -157,40 +157,40 @@ export function DisputesTable({
                       {c.status === 'under_investigation' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'>
                           <span className='size-1.5 rounded-full bg-amber-500 animate-pulse' />
-                          {c.statusLabel}
+                          <UiText value={c.statusLabel} />
                         </span>
                       )}
                       {c.status === 'under_review' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border border-indigo-500/30'>
-                          {c.statusLabel}
+                          <UiText value={c.statusLabel} />
                         </span>
                       )}
                       {c.status === 'evidence_attached' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30'>
-                          {c.statusLabel}
+                          <UiText value={c.statusLabel} />
                         </span>
                       )}
                       {c.status === 'open' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30'>
-                          {c.statusLabel}
+                          <UiText value={c.statusLabel} />
                         </span>
                       )}
                       {c.status === 'resolved' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'>
                           <span className='size-1.5 rounded-full bg-emerald-500' />
-                          {c.statusLabel}
+                          <UiText value={c.statusLabel} />
                         </span>
                       )}
                       {c.status === 'dismissed' && (
                         <span className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-muted text-muted-foreground border border-border'>
-                          {c.statusLabel}
+                          <UiText value={c.statusLabel} />
                         </span>
                       )}
                     </td>
 
                     {/* Submitted At */}
                     <td className='px-4 font-mono text-[11px] text-muted-foreground whitespace-nowrap'>
-                      {c.relativeTime} <span className='text-muted-foreground/60'>• Jan 25</span>
+                      {c.relativeTime} <span className='text-muted-foreground/60'><UiText value={"• Jan 25"} /></span>
                     </td>
 
                     {/* Action */}
@@ -204,7 +204,7 @@ export function DisputesTable({
                           }}
                           className='inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary text-primary-foreground font-semibold text-[11px] shadow-xs'
                         >
-                          <span>Investigating</span>
+                          <span><UiText value={"Investigating"} /></span>
                           <ArrowRight className='size-3' />
                         </button>
                       ) : (
@@ -216,7 +216,7 @@ export function DisputesTable({
                           }}
                           className='inline-flex items-center gap-1 px-2.5 py-1 rounded bg-background border border-input text-muted-foreground hover:text-foreground hover:bg-muted font-medium text-[11px] transition-colors'
                         >
-                          <span>Investigate</span>
+                          <span><UiText value={"Investigate"} /></span>
                           <ChevronRight className='size-3' />
                         </button>
                       )}
@@ -231,13 +231,11 @@ export function DisputesTable({
 
       {/* Pagination Footer */}
       <div className='flex flex-wrap items-center justify-between px-4 py-3 bg-muted/40 border-t border-border text-xs text-muted-foreground gap-3'>
-        <p>
-          Showing <span className='font-semibold text-foreground'>{cases.length === 0 ? 0 : (page - 1) * pageSize + 1}</span> to{' '}
+        <p><UiText value={"Showing "} /><span className='font-semibold text-foreground'>{cases.length === 0 ? 0 : (page - 1) * pageSize + 1}</span> to{' '}
           <span className='font-semibold text-foreground'>
             {Math.min(page * pageSize, cases.length)}
           </span>{' '}
-          of <span className='font-semibold text-foreground'>{totalRecordsCount}</span> dispute records
-        </p>
+          of <span className='font-semibold text-foreground'>{totalRecordsCount}</span><UiText value={" dispute records"} /></p>
 
         <div className='flex items-center gap-1'>
           <button
@@ -245,9 +243,7 @@ export function DisputesTable({
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
             className='px-2 py-1 rounded border border-input bg-background hover:bg-muted disabled:opacity-40 transition-colors'
-          >
-            Previous
-          </button>
+          ><UiText value={"Previous"} /></button>
 
           {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((p) => (
             <button
@@ -271,9 +267,7 @@ export function DisputesTable({
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
             className='px-2 py-1 rounded border border-input bg-background hover:bg-muted disabled:opacity-40 transition-colors'
-          >
-            Next
-          </button>
+          ><UiText value={"Next"} /></button>
         </div>
       </div>
     </div>

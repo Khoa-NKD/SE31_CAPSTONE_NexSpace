@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import { useMemo, useRef, useState } from 'react';
 import Floor3dPreview from '@/features/organizer-resources/components/floor-3d-preview';
 import type { FloorLayout, AvailabilityState } from '@/features/organizer-resources/api/resources';
@@ -19,6 +21,7 @@ export default function CustomerFloor3d({
   filterCategory: SpaceFilterType;
   onSelect: (resource: MapResource) => void;
 }) {
+  const uiCopy = useUiString();
   const host = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const layout = useMemo<FloorLayout>(
@@ -79,7 +82,7 @@ export default function CustomerFloor3d({
       />
       <div
         className='flex flex-wrap gap-2 border-t bg-card p-2'
-        aria-label='Chọn chỗ trên sơ đồ 3D'
+        aria-label={uiCopy("Chọn chỗ trên sơ đồ 3D")}
       >
         {floor.resources
           .filter((r) => matchesSpaceCategory(r, filterCategory))

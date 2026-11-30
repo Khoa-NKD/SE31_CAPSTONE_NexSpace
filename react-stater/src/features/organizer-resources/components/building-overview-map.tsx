@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useId, useState } from 'react';
 import { ArrowUpRight, Building2, Compass, Layers3, MapPin, Minus, Plus, X } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
@@ -424,7 +426,7 @@ export function BuildingOverviewMap({
                 <Layers3 className='text-primary size-3.5' />
                 {active.building.floors.length} {c('floors', 'tầng')}
               </span>
-              <span>{workspaceCount} workspace</span>
+              <span>{workspaceCount}<UiText value={" workspace"} /></span>
               {active.approximate && <span>{c('Approximate location', 'Vị trí ước lượng')}</span>}
             </div>
             {selected === active.building.id && (

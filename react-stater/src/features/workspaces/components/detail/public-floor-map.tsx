@@ -1,3 +1,4 @@
+import { UiText } from '@/components/ui/ui-text';
 import { ResourceStatusLegend, selectedResourceColor } from './resource-status-legend';
 import { availabilityColors } from '@/features/organizer-resources/utils/availability';
 import { customerResourceStatus } from '../../utils/customer-resource-status';
@@ -18,7 +19,7 @@ import {
   CheckCircle2
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { useCurrency } from '@/features/landing/context/currency-context';
 import { backendRequest } from '@/features/auth/api/session';
@@ -674,7 +675,7 @@ export function PublicFloorMap({
               fontSize={headerFontSize}
               className='fill-foreground font-bold tracking-wide'
             >
-              {isOffice ? 'OFFICE' : 'ROOM'} • {capacityText}P
+              {isOffice ? (<UiText value={"OFFICE"} />) : (<UiText value={"ROOM"} />)} • {capacityText}P
             </text>
           </g>
         )}
@@ -905,7 +906,7 @@ export function PublicFloorMap({
                     }`}
                   >
                     <Icon className='size-3.5' />
-                    <span>{btn.label}</span>
+                    <span>{<UiText value={btn.label} />}</span>
                     <span
                       className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                         isActive

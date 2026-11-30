@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDateLabel } from '@/lib/format';
 import { customerResourceStatus } from '../../utils/customer-resource-status';
@@ -37,7 +39,7 @@ import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { useCurrency } from '@/features/landing/context/currency-context';
 import { useAuthStore } from '@/features/auth/store/auth-store';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   PublicFloorMap,
   type MapResource,
@@ -677,16 +679,14 @@ export function SeatsPage({
             <div className='flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-5'>
               <div>
                 <nav className='text-xs text-muted-foreground flex items-center gap-1.5 mb-1.5'>
-                  <Link to='/workspaces' className='hover:text-primary transition-colors'>
-                    Workspaces
-                  </Link>
+                  <Link to='/workspaces' className='hover:text-primary transition-colors'><UiText value={"Workspaces"} /></Link>
                   <span>/</span>
                   <Link
                     to='/workspaces/$workspaceId'
                     params={{ workspaceId: String(workspaceId) }}
                     className='hover:text-primary transition-colors font-medium text-foreground'
                   >
-                    {workspace?.name || `Workspace #${workspaceId}`}
+                    {workspace?.name || (<><UiText value={"Workspace #"} />{workspaceId}</>)}
                   </Link>
                   <span>/</span>
                   <span>{c('Select Seat / Space', 'Chọn chỗ ngồi / Phòng')}</span>
@@ -785,7 +785,7 @@ export function SeatsPage({
                       }`}
                     >
                       <Icon className='size-3.5' />
-                      <span>{tab.label}</span>
+                      <span>{<UiText value={tab.label} />}</span>
                       <span
                         className={`ml-0.5 rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                           isActive

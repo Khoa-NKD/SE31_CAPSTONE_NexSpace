@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { BookingAddonSelector } from './booking-addon-selector';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { useState, useEffect, useRef } from 'react';
@@ -38,7 +40,7 @@ import {
 } from '@/features/payments/api';
 import type { PaymentCheckoutResponse } from '@/features/payments/api/types';
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Link, useNavigate } from '@tanstack/react-router';
 
 interface PriceBreakdownCardProps {
@@ -299,12 +301,10 @@ export function PriceBreakdownCard({
       <div className='bg-card border-border shadow-md sticky top-24 space-y-5 rounded-2xl border p-6'>
         {/* Header */}
         <div className='border-border/60 flex items-center justify-between border-b pb-4'>
-          <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'>
-            Chi tiết thanh toán
-          </h2>
+          <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'><UiText value={"Chi tiết thanh toán"} /></h2>
           <div className='text-muted-foreground flex items-center gap-1.5 text-xs font-medium'>
             <span className='h-2 w-2 rounded-full bg-emerald-500' />
-            <span>Giá từ hệ thống</span>
+            <span><UiText value={"Giá từ hệ thống"} /></span>
           </div>
         </div>
 
@@ -330,7 +330,7 @@ export function PriceBreakdownCard({
               {!isAuthenticated && (
                 <div className='mt-2'>
                   <Button size='sm' asChild className='h-7 text-xs'>
-                    <Link to='/auth/sign-in'>Đăng nhập vào tài khoản</Link>
+                    <Link to='/auth/sign-in'><UiText value={"Đăng nhập vào tài khoản"} /></Link>
                   </Button>
                 </div>
               )}
@@ -339,18 +339,16 @@ export function PriceBreakdownCard({
         )}
 
         {!effectiveBooking && priceError && (
-          <p role='alert' className='text-sm text-destructive'>
-            Không tải được giá. Vui lòng kiểm tra thời gian hoặc thử lại.
-          </p>
+          <p role='alert' className='text-sm text-destructive'><UiText value={"Không tải được giá. Vui lòng kiểm tra thời gian hoặc thử lại."} /></p>
         )}
         {/* Frozen booking amounts are itemized without repricing the held order. */}
         <div className='space-y-4 rounded-xl border border-border/60 bg-muted/15 p-4 text-sm'>
           <div className='flex items-start justify-between gap-4'>
             <div className='space-y-1'>
-              <p className='font-medium text-foreground'>Tiền thuê không gian</p>
+              <p className='font-medium text-foreground'><UiText value={"Tiền thuê không gian"} /></p>
               <p className='text-xs text-muted-foreground'>
-                {formatQuantity(billingUnits)} {dailyRate ? 'ngày' : 'giờ'} ×{' '}
-                {formatPrice(unitPrice)}/{dailyRate ? 'ngày' : 'giờ'}
+                {formatQuantity(billingUnits)} {dailyRate ? (<UiText value={"ngày"} />) : (<UiText value={"giờ"} />)} ×{' '}
+                {formatPrice(unitPrice)}/{dailyRate ? (<UiText value={"ngày"} />) : (<UiText value={"giờ"} />)}
               </p>
             </div>
             <span className='shrink-0 font-semibold tabular-nums'>
@@ -363,8 +361,7 @@ export function PriceBreakdownCard({
           </div>
           {addonAmount > 0 && (
             <div className='space-y-3 border-t border-border/50 pt-4'>
-              <p className='text-xs font-medium text-muted-foreground'>
-                Tiện ích bổ sung{addonLines.length > 0 ? ' (' + addonLines.length + ')' : ''}
+              <p className='text-xs font-medium text-muted-foreground'><UiText value={"Tiện ích bổ sung"} />{addonLines.length > 0 ? ' (' + addonLines.length + ')' : ''}
               </p>
               {addonLines.length > 0 ? (
                 addonLines.map((item) => (
@@ -372,8 +369,7 @@ export function PriceBreakdownCard({
                     <div className='min-w-0 space-y-1'>
                       <p className='break-words font-medium'>{item.name}</p>
                       <p className='text-xs text-muted-foreground'>
-                        {formatQuantity(durationHours)} giờ × {formatPrice(item.hourlyRate)}/giờ
-                      </p>
+                        {formatQuantity(durationHours)}<UiText value={" giờ × "} />{formatPrice(item.hourlyRate)}<UiText value={"/giờ"} /></p>
                     </div>
                     <span className='shrink-0 font-semibold tabular-nums'>
                       {formatPrice(item.amount)}
@@ -382,7 +378,7 @@ export function PriceBreakdownCard({
                 ))
               ) : (
                 <div className='flex justify-between gap-4'>
-                  <span>Tiện ích đã chọn</span>
+                  <span><UiText value={"Tiện ích đã chọn"} /></span>
                   <span className='font-semibold tabular-nums'>{formatPrice(addonAmount)}</span>
                 </div>
               )}
@@ -390,13 +386,13 @@ export function PriceBreakdownCard({
           )}
           {surcharge > 0 && (
             <div className='flex justify-between gap-4'>
-              <span className='text-muted-foreground'>Phụ thu</span>
+              <span className='text-muted-foreground'><UiText value={"Phụ thu"} /></span>
               <span className='font-medium tabular-nums'>{formatPrice(surcharge)}</span>
             </div>
           )}
           {discount > 0 && (
             <div className='flex justify-between gap-4'>
-              <span className='text-muted-foreground'>Giảm giá</span>
+              <span className='text-muted-foreground'><UiText value={"Giảm giá"} /></span>
               <span className='font-medium tabular-nums text-emerald-500'>
                 −{formatPrice(discount)}
               </span>
@@ -404,13 +400,13 @@ export function PriceBreakdownCard({
           )}
           {legacyCustomerFee > 0 && (
             <div className='flex justify-between gap-4'>
-              <span className='text-muted-foreground'>Phí khách đã chốt trên đơn cũ</span>
+              <span className='text-muted-foreground'><UiText value={"Phí khách đã chốt trên đơn cũ"} /></span>
               <span className='font-medium tabular-nums'>{formatPrice(legacyCustomerFee)}</span>
             </div>
           )}
           <div className='space-y-3 border-t border-border/60 pt-4'>
             <div className='flex justify-between gap-4'>
-              <span className='font-medium'>Tạm tính trước VAT</span>
+              <span className='font-medium'><UiText value={"Tạm tính trước VAT"} /></span>
               <span className='font-semibold tabular-nums'>{formatPrice(subtotal)}</span>
             </div>
             <div className='flex justify-between gap-4 text-muted-foreground'>
@@ -424,13 +420,9 @@ export function PriceBreakdownCard({
         <div className='py-1'>
           <div className='flex items-baseline justify-between'>
             <div>
-              <span className='text-foreground font-sans text-base font-bold sm:text-lg'>
-                Khách cần thanh toán
-              </span>
+              <span className='text-foreground font-sans text-base font-bold sm:text-lg'><UiText value={"Khách cần thanh toán"} /></span>
               <p className='text-muted-foreground text-xs'>
-                {totalAmountVnd == null
-                  ? 'Số tiền chính thức được xác nhận khi tạo thanh toán PayOS.'
-                  : `${sourceCurrency === 'USD' ? 'Quy đổi thanh toán: ' : ''}${formatBookingMoney(totalAmountVnd, 'VND')}`}
+                {totalAmountVnd == null ? (<UiText value={"Số tiền chính thức được xác nhận khi tạo thanh toán PayOS."} />) : (`${sourceCurrency === 'USD' ? 'Quy đổi thanh toán: ' : ''}${formatBookingMoney(totalAmountVnd, 'VND')}`)}
               </p>
             </div>
             <div className='text-right'>
@@ -475,7 +467,7 @@ export function PriceBreakdownCard({
                   className='h-12 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-md bg-destructive hover:bg-destructive/90 text-destructive-foreground flex items-center justify-center gap-2'
                 >
                   <Ban className='size-4' />
-                  <span>Phiên giữ chỗ đã hết hạn - Quay lại chọn chỗ</span>
+                  <span><UiText value={"Phiên giữ chỗ đã hết hạn - Quay lại chọn chỗ"} /></span>
                 </Button>
               </div>
             );
@@ -498,13 +490,13 @@ export function PriceBreakdownCard({
                 {createBookingMutation.isPending || createPaymentMutation.isPending ? (
                   <>
                     <Loader2 className='size-4 animate-spin' />
-                    <span>Đang xử lý xác nhận...</span>
+                    <span><UiText value={"Đang xử lý xác nhận..."} /></span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className='size-4' />
                     <span>
-                      {effectiveBooking ? `Xác nhận (${effectiveBooking.bookingCode})` : 'Xác nhận'}
+                      {effectiveBooking ? (<><UiText value={"Xác nhận ("} />{effectiveBooking.bookingCode}{")"}</>) : (<UiText value={"Xác nhận"} />)}
                     </span>
                   </>
                 )}
@@ -525,7 +517,7 @@ export function PriceBreakdownCard({
                   className='h-10 w-full text-xs font-semibold'
                 >
                   <CheckCircle2 className='size-3.5 mr-1.5' />
-                  <span>Xem vé điện tử ({effectiveBooking.bookingCode})</span>
+                  <span><UiText value={"Xem vé điện tử ("} />{effectiveBooking.bookingCode})</span>
                 </Button>
               )}
 
@@ -539,10 +531,10 @@ export function PriceBreakdownCard({
                   {cancelBookingMutation.isPending ? (
                     <>
                       <Loader2 className='size-3.5 animate-spin mr-1.5' />
-                      <span>Đang hủy giữ chỗ...</span>
+                      <span><UiText value={"Đang hủy giữ chỗ..."} /></span>
                     </>
                   ) : (
-                    <span>Hủy giữ chỗ &amp; chọn vị trí khác</span>
+                    <span><UiText value={"Hủy giữ chỗ & chọn vị trí khác"} /></span>
                   )}
                 </Button>
               )}
@@ -555,24 +547,20 @@ export function PriceBreakdownCard({
           <div className='flex items-center gap-2.5'>
             <Wallet className='text-primary h-4 w-4 shrink-0' />
             <span>
-              <strong className='text-foreground'>Cổng VietQR PayOS:</strong> Quét bằng app MB, VCB,
-              TCB, MoMo...
-            </span>
+              <strong className='text-foreground'><UiText value={"Cổng VietQR PayOS:"} /></strong><UiText value={" Quét bằng app MB, VCB, TCB, MoMo..."} /></span>
           </div>
           <div className='flex items-center gap-2.5'>
             <Lock className='text-emerald-600 dark:text-emerald-400 h-4 w-4 shrink-0' />
-            <span>Khóa giữ chỗ bi quan (Pessimistic) • Chống đặt trùng tuyệt đối</span>
+            <span><UiText value={"Khóa giữ chỗ bi quan (Pessimistic) • Chống đặt trùng tuyệt đối"} /></span>
           </div>
           <div className='flex items-center gap-2.5'>
             <FileText className='text-muted-foreground h-4 w-4 shrink-0' />
-            <span>Hóa đơn điện tử PDF tự động gửi về email &amp; Cloudinary</span>
+            <span><UiText value={"Hóa đơn điện tử PDF tự động gửi về email & Cloudinary"} /></span>
           </div>
         </div>
 
         {/* Reassurance pill */}
-        <div className='bg-muted/70 text-muted-foreground rounded-lg p-2.5 text-center text-xs'>
-          Miễn phí hủy trong thời gian giữ chỗ tạm thời
-        </div>
+        <div className='bg-muted/70 text-muted-foreground rounded-lg p-2.5 text-center text-xs'><UiText value={"Miễn phí hủy trong thời gian giữ chỗ tạm thời"} /></div>
       </div>
 
       <PayOSCheckoutDialog
@@ -611,60 +599,42 @@ export function PriceBreakdownCard({
           <AlertDialogHeader>
             <AlertDialogTitle className='flex items-center gap-2 text-destructive dark:text-rose-400'>
               <AlertTriangle className='h-5 w-5 text-destructive dark:text-rose-400' />
-              <span>Xác nhận hủy phiên giữ chỗ</span>
+              <span><UiText value={"Xác nhận hủy phiên giữ chỗ"} /></span>
             </AlertDialogTitle>
             <AlertDialogDescription className='space-y-2 text-sm text-foreground/90 leading-relaxed pt-2'>
               <div className='rounded-lg border border-amber-200 bg-amber-50/80 p-3 text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200'>
-                <p className='font-medium'>
-                  Bạn hiện còn{' '}
+                <p className='font-medium'><UiText value={"Bạn hiện còn"} />{' '}
                   <span className='font-bold text-amber-900 underline dark:text-amber-100'>
-                    {remainingAttempts} lần
-                  </span>{' '}
-                  hủy giữ chỗ.
-                </p>
+                    {remainingAttempts}<UiText value={" lần"} /></span>{' '}<UiText value={"hủy giữ chỗ."} /></p>
                 {remainingAttempts <= 1 ? (
-                  <div className='mt-2 rounded-md bg-destructive/15 border border-destructive/30 p-2 text-xs font-semibold text-destructive'>
-                    ⚠️ CẢNH BÁO: Đây là lần hủy cuối cùng của bạn! Nếu bấm hủy, bạn sẽ dùng hết{' '}
-                    {maxAttempts} lần và tài khoản sẽ lập tức bị tạm khóa quyền đặt chỗ trong vòng{' '}
-                    {penaltyMinutes} phút.
-                  </div>
+                  <div className='mt-2 rounded-md bg-destructive/15 border border-destructive/30 p-2 text-xs font-semibold text-destructive'><UiText value={"⚠️ CẢNH BÁO: Đây là lần hủy cuối cùng của bạn! Nếu bấm hủy, bạn sẽ dùng hết"} />{' '}
+                    {maxAttempts}<UiText value={" lần và tài khoản sẽ lập tức bị tạm khóa quyền đặt chỗ trong vòng"} />{' '}
+                    {penaltyMinutes}<UiText value={" phút."} /></div>
                 ) : (
-                  <p className='mt-1 text-xs text-amber-800 dark:text-amber-300'>
-                    Nếu xác nhận hủy phiên này, bạn sẽ chỉ còn{' '}
+                  <p className='mt-1 text-xs text-amber-800 dark:text-amber-300'><UiText value={"Nếu xác nhận hủy phiên này, bạn sẽ chỉ còn"} />{' '}
                     <span className='font-bold text-amber-950 underline dark:text-amber-100'>
-                      {Math.max(0, remainingAttempts - 1)} lần
-                    </span>
+                      {Math.max(0, remainingAttempts - 1)}<UiText value={" lần"} /></span>
                     .
                   </p>
                 )}
               </div>
               <p className='text-xs text-muted-foreground pt-1'>
-                <span className='font-semibold text-destructive'>Lưu ý:</span> Nếu bạn hủy hoặc để
-                phiên giữ chỗ hết hạn quá <span className='font-semibold'>{maxAttempts} lần</span>{' '}
-                mà không hoàn tất thanh toán, tài khoản sẽ bị{' '}
-                <span className='font-bold text-destructive'>
-                  TẠM KHÓA đặt chỗ trong vòng {penaltyMinutes} phút
-                </span>{' '}
-                (tức là không thể đặt bất kỳ chỗ nào trong {penaltyMinutes} phút tới).
-              </p>
-              <p className='font-medium text-foreground pt-1'>
-                Bạn có chắc chắn muốn hủy phiên giữ chỗ này không?
-              </p>
+                <span className='font-semibold text-destructive'><UiText value={"Lưu ý:"} /></span><UiText value={" Nếu bạn hủy hoặc để phiên giữ chỗ hết hạn quá "} /><span className='font-semibold'>{maxAttempts}<UiText value={" lần"} /></span>{' '}<UiText value={"mà không hoàn tất thanh toán, tài khoản sẽ bị"} />{' '}
+                <span className='font-bold text-destructive'><UiText value={"TẠM KHÓA đặt chỗ trong vòng "} />{penaltyMinutes}<UiText value={" phút"} /></span>{' '}<UiText value={"(tức là không thể đặt bất kỳ chỗ nào trong "} />{penaltyMinutes}<UiText value={" phút tới)."} /></p>
+              <p className='font-medium text-foreground pt-1'><UiText value={"Bạn có chắc chắn muốn hủy phiên giữ chỗ này không?"} /></p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className='gap-2 sm:gap-0 pt-2'>
             <AlertDialogCancel
               disabled={cancelBookingMutation.isPending}
               className='cursor-pointer'
-            >
-              Không, tiếp tục giữ chỗ
-            </AlertDialogCancel>
+            ><UiText value={"Không, tiếp tục giữ chỗ"} /></AlertDialogCancel>
             <AlertDialogAction
               onClick={handleCancelHold}
               disabled={cancelBookingMutation.isPending}
               className='bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer'
             >
-              {cancelBookingMutation.isPending ? 'Đang hủy...' : 'Đồng ý hủy'}
+              {cancelBookingMutation.isPending ? (<UiText value={"Đang hủy..."} />) : (<UiText value={"Đồng ý hủy"} />)}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

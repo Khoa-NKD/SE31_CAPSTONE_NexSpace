@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import React, { useState } from 'react';
 import { Search, History } from '@/components/ui/hugeicons';
@@ -9,6 +11,7 @@ interface ModeratedWorkspacesTableProps {
 }
 
 export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTableProps) {
+  const uiCopy = useUiString();
   const [activeFilter, setActiveFilter] = useState<'all' | 'approved' | 'pending' | 'maintenance' | 'suspended'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedRecord, setSelectedRecord] = useState<ModerationDecisionRecord | null>(null);
@@ -39,16 +42,12 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
 
   return (
     <>
-      <section aria-label='Workspaces & Booking Activity' className='bg-card rounded-xl border border-border shadow-2xs p-6'>
+      <section aria-label={uiCopy("Workspaces & Booking Activity")} className='bg-card rounded-xl border border-border shadow-2xs p-6'>
         {/* Table Header & Controls */}
         <div className='flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border'>
           <div>
-            <h2 className='text-base font-bold font-heading text-foreground'>
-              Workspaces Status &amp; Booking Activity
-            </h2>
-            <p className='text-xs text-muted-foreground mt-0.5'>
-              Live workspace statuses, booking counts per workspace, and administrative logs.
-            </p>
+            <h2 className='text-base font-bold font-heading text-foreground'><UiText value={"Workspaces Status & Booking Activity"} /></h2>
+            <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Live workspace statuses, booking counts per workspace, and administrative logs."} /></p>
           </div>
 
           <div className='flex flex-wrap items-center gap-3'>
@@ -59,8 +58,8 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                 type='text'
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder='Search workspace or zone...'
-                aria-label='Search workspace or zone'
+                placeholder={uiCopy("Search workspace or zone...")}
+                aria-label={uiCopy("Search workspace or zone")}
                 className='w-full h-8 pl-8 pr-3 text-xs rounded-lg border border-border bg-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary'
               />
             </div>
@@ -77,8 +76,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                     ? 'bg-card text-foreground shadow-2xs border border-border'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                All ({records.length})
+              ><UiText value={"All ("} />{records.length})
               </button>
               <button
                 type='button'
@@ -90,8 +88,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                     ? 'bg-card text-foreground shadow-2xs border border-border'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                Active ({approvedCount})
+              ><UiText value={"Active ("} />{approvedCount})
               </button>
               <button
                 type='button'
@@ -103,8 +100,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                     ? 'bg-card text-amber-600 dark:text-amber-400 shadow-2xs border border-border'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                Pending ({pendingCount})
+              ><UiText value={"Pending ("} />{pendingCount})
               </button>
               <button
                 type='button'
@@ -116,8 +112,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                     ? 'bg-card text-indigo-600 dark:text-indigo-400 shadow-2xs border border-border'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                Maintenance ({maintenanceCount})
+              ><UiText value={"Maintenance ("} />{maintenanceCount})
               </button>
               <button
                 type='button'
@@ -129,8 +124,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                     ? 'bg-card text-rose-600 dark:text-rose-400 shadow-2xs border border-border'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
-              >
-                Suspended ({suspendedCount})
+              ><UiText value={"Suspended ("} />{suspendedCount})
               </button>
             </div>
           </div>
@@ -141,15 +135,13 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
           <table className='w-full text-left border-collapse'>
             <thead>
               <tr className='border-b border-border text-muted-foreground text-[11px] font-semibold tracking-wider uppercase bg-muted/40 h-9'>
-                <th scope='col' className='py-2.5 px-4'>Workspace Name &amp; Unit</th>
-                <th scope='col' className='py-2.5 px-4'>Organizer / Legal Entity</th>
-                <th scope='col' className='py-2.5 px-4'>Status</th>
-                <th scope='col' className='py-2.5 px-4 text-right'>Bookings</th>
-                <th scope='col' className='py-2.5 px-4'>Handler</th>
-                <th scope='col' className='py-2.5 px-4 text-right'>Timestamp</th>
-                <th scope='col' className='py-2.5 px-4 text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
-                  Audit Trail
-                </th>
+                <th scope='col' className='py-2.5 px-4'><UiText value={"Workspace Name & Unit"} /></th>
+                <th scope='col' className='py-2.5 px-4'><UiText value={"Organizer / Legal Entity"} /></th>
+                <th scope='col' className='py-2.5 px-4'><UiText value={"Status"} /></th>
+                <th scope='col' className='py-2.5 px-4 text-right'><UiText value={"Bookings"} /></th>
+                <th scope='col' className='py-2.5 px-4'><UiText value={"Handler"} /></th>
+                <th scope='col' className='py-2.5 px-4 text-right'><UiText value={"Timestamp"} /></th>
+                <th scope='col' className='py-2.5 px-4 text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'><UiText value={"Audit Trail"} /></th>
               </tr>
             </thead>
             <tbody className='divide-y divide-border text-xs'>
@@ -158,18 +150,14 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                   <td colSpan={7} className='py-12 text-center text-muted-foreground'>
                     <div className='flex flex-col items-center justify-center gap-2'>
                       <History className='size-8 text-muted-foreground/40' aria-hidden='true' />
-                      <p className='font-semibold text-foreground text-sm'>No Workspaces Recorded</p>
-                      <p className='text-xs text-muted-foreground max-w-sm'>
-                        No workspaces have been registered yet.
-                      </p>
+                      <p className='font-semibold text-foreground text-sm'><UiText value={"No Workspaces Recorded"} /></p>
+                      <p className='text-xs text-muted-foreground max-w-sm'><UiText value={"No workspaces have been registered yet."} /></p>
                     </div>
                   </td>
                 </tr>
               ) : filteredRecords.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className='py-8 text-center text-muted-foreground'>
-                    No workspace records match your search or filter.
-                  </td>
+                  <td colSpan={7} className='py-8 text-center text-muted-foreground'><UiText value={"No workspace records match your search or filter."} /></td>
                 </tr>
               ) : (
                 filteredRecords.map((rec) => (
@@ -229,7 +217,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                           }`}
                           aria-hidden='true'
                         ></span>
-                        {rec.action}
+                        <UiText value={rec.action} />
                       </span>
                     </td>
                     <td className='py-3.5 px-4 text-right font-mono font-bold text-foreground'>
@@ -251,9 +239,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
                         type='button'
                         onClick={() => setSelectedRecord(rec)}
                         className='text-xs text-primary hover:text-indigo-700 font-semibold transition-colors'
-                      >
-                        Inspect Log →
-                      </button>
+                      ><UiText value={"Inspect Log →"} /></button>
                     </td>
                   </tr>
                 ))
@@ -264,9 +250,9 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
 
         {/* Table Footer */}
         <div className='pt-4 mt-2 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted-foreground'>
-          <span>Showing <strong>{filteredRecords.length}</strong> of <strong>{records.length}</strong> recent administrative actions</span>
+          <span><UiText value={"Showing "} /><strong>{filteredRecords.length}</strong> of <strong>{records.length}</strong><UiText value={" recent administrative actions"} /></span>
           <span className='text-muted-foreground italic flex items-center gap-1'>
-            <span>Displays latest recorded review decisions. Full event history stored in system audit log.</span>
+            <span><UiText value={"Displays latest recorded review decisions. Full event history stored in system audit log."} /></span>
           </span>
         </div>
       </section>

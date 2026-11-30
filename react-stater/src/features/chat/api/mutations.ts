@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { bookingChatService } from './service';
 import { chatKeys } from './queries';
 import type { AiToneAdjustmentPayload, SendChatMessagePayload } from './types';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useGetOrCreateBookingConversationMutation() {
   const queryClient = useQueryClient();

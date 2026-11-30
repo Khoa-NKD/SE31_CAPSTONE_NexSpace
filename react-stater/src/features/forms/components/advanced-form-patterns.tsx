@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import * as React from 'react';
 import { useStore } from '@tanstack/react-form';
 import { z } from 'zod';
@@ -8,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAppForm } from '@/lib/form';
 
 // ---------------------------------------------------------------------------
@@ -87,6 +89,7 @@ const advancedSchema = z.object({
 // ---------------------------------------------------------------------------
 
 export default function AdvancedFormPatterns() {
+  const uiCopy = useUiString();
   const form = useAppForm({
     defaultValues: {
       username: '',
@@ -116,11 +119,8 @@ export default function AdvancedFormPatterns() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className='text-2xl font-bold'>Team Registration</CardTitle>
-        <p className='text-muted-foreground'>
-          Demonstrates async validation, linked fields, nested objects, dynamic arrays, and listener
-          side effects.
-        </p>
+        <CardTitle className='text-2xl font-bold'><UiText value={"Team Registration"} /></CardTitle>
+        <p className='text-muted-foreground'><UiText value={"Demonstrates async validation, linked fields, nested objects, dynamic arrays, and listener side effects."} /></p>
       </CardHeader>
       <CardContent>
         <form
@@ -132,8 +132,8 @@ export default function AdvancedFormPatterns() {
         >
           {/* ─── Section 1: Account ─── */}
           <div className='space-y-1'>
-            <h3 className='text-lg font-semibold'>Account</h3>
-            <p className='text-muted-foreground text-sm'>Async validation, linked fields</p>
+            <h3 className='text-lg font-semibold'><UiText value={"Account"} /></h3>
+            <p className='text-muted-foreground text-sm'><UiText value={"Async validation, linked fields"} /></p>
           </div>
 
           <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -152,7 +152,7 @@ export default function AdvancedFormPatterns() {
                 }
               }}
               children={(field) => (
-                <field.TextField label='Username' required placeholder='Choose a username' />
+                <field.TextField label='Username' required placeholder={uiCopy("Choose a username")} />
               )}
             />
 
@@ -175,7 +175,7 @@ export default function AdvancedFormPatterns() {
                   label='Password'
                   required
                   type='password'
-                  placeholder='Min 8 characters'
+                  placeholder={uiCopy("Min 8 characters")}
                 />
               )}
             />
@@ -198,7 +198,7 @@ export default function AdvancedFormPatterns() {
                   label='Confirm Password'
                   required
                   type='password'
-                  placeholder='Confirm password'
+                  placeholder={uiCopy("Confirm password")}
                 />
               )}
             />
@@ -208,15 +208,15 @@ export default function AdvancedFormPatterns() {
 
           {/* ─── Section 2: Team Info (nested objects) ─── */}
           <div className='space-y-1'>
-            <h3 className='text-lg font-semibold'>Team Info</h3>
-            <p className='text-muted-foreground text-sm'>Nested objects with dot-notation paths</p>
+            <h3 className='text-lg font-semibold'><UiText value={"Team Info"} /></h3>
+            <p className='text-muted-foreground text-sm'><UiText value={"Nested objects with dot-notation paths"} /></p>
           </div>
 
           <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
             <form.AppField
               name='team.name'
               children={(field) => (
-                <field.TextField label='Team Name' required placeholder='e.g. Alpha Squad' />
+                <field.TextField label='Team Name' required placeholder={uiCopy("e.g. Alpha Squad")} />
               )}
             />
             <form.AppField
@@ -238,8 +238,8 @@ export default function AdvancedFormPatterns() {
 
           {/* ─── Section 3: Members (dynamic array rows — raw form.Field) ─── */}
           <div className='space-y-1'>
-            <h3 className='text-lg font-semibold'>Members</h3>
-            <p className='text-muted-foreground text-sm'>Dynamic array rows with add / remove</p>
+            <h3 className='text-lg font-semibold'><UiText value={"Members"} /></h3>
+            <p className='text-muted-foreground text-sm'><UiText value={"Dynamic array rows with add / remove"} /></p>
           </div>
 
           <form.Field
@@ -259,7 +259,7 @@ export default function AdvancedFormPatterns() {
                             <Input
                               id={`member-name-${i}`}
                               name={subField.name}
-                              placeholder='Member name'
+                              placeholder={uiCopy("Member name")}
                               value={subField.state.value}
                               onChange={(e) => subField.handleChange(e.target.value)}
                               onBlur={subField.handleBlur}
@@ -287,7 +287,7 @@ export default function AdvancedFormPatterns() {
                             <Input
                               id={`member-role-${i}`}
                               name={subField.name}
-                              placeholder='Role'
+                              placeholder={uiCopy("Role")}
                               value={subField.state.value}
                               onChange={(e) => subField.handleChange(e.target.value)}
                               onBlur={subField.handleBlur}
@@ -322,8 +322,7 @@ export default function AdvancedFormPatterns() {
                   size='sm'
                   onClick={() => field.pushValue({ name: '', role: '' })}
                 >
-                  <Icons.add className='mr-2 h-4 w-4' /> Add Member
-                </Button>
+                  <Icons.add className='mr-2 h-4 w-4' /><UiText value={" Add Member"} /></Button>
                 {field.state.value.length > 0 && (
                   <div className='flex flex-wrap gap-1'>
                     {field.state.value
@@ -344,10 +343,8 @@ export default function AdvancedFormPatterns() {
 
           {/* ─── Section 4: Preferences (listeners / side effects) ─── */}
           <div className='space-y-1'>
-            <h3 className='text-lg font-semibold'>Preferences</h3>
-            <p className='text-muted-foreground text-sm'>
-              Listener side effects — country resets state
-            </p>
+            <h3 className='text-lg font-semibold'><UiText value={"Preferences"} /></h3>
+            <p className='text-muted-foreground text-sm'><UiText value={"Listener side effects — country resets state"} /></p>
           </div>
 
           <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
@@ -363,7 +360,7 @@ export default function AdvancedFormPatterns() {
                   label='Country'
                   required
                   options={countryOptions}
-                  placeholder='Select a country'
+                  placeholder={uiCopy("Select a country")}
                 />
               )}
             />
@@ -384,11 +381,9 @@ export default function AdvancedFormPatterns() {
 
           {/* ─── Submit ─── */}
           <div className='flex gap-4 pt-2'>
-            <Button type='button' variant='outline' onClick={() => form.reset()} className='flex-1'>
-              Reset
-            </Button>
+            <Button type='button' variant='outline' onClick={() => form.reset()} className='flex-1'><UiText value={"Reset"} /></Button>
             <form.AppForm>
-              <form.SubmitButton className='flex-1'>Register Team</form.SubmitButton>
+              <form.SubmitButton className='flex-1'><UiText value={"Register Team"} /></form.SubmitButton>
             </form.AppForm>
           </div>
         </form>

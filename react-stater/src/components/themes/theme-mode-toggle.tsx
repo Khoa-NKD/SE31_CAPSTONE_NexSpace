@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Moon, Sun } from '@/components/ui/hugeicons';
 import { useTheme } from '@/components/themes/theme-provider';
 import * as React from 'react';
@@ -14,6 +16,7 @@ export interface ThemeModeToggleProps {
 const subscribeToMount = () => () => {};
 
 export function ThemeModeToggle({ className, compact = false }: ThemeModeToggleProps = {}) {
+  const uiCopy = useUiString();
   const { setTheme, resolvedTheme } = useTheme();
   const mounted = React.useSyncExternalStore(
     subscribeToMount,
@@ -53,7 +56,7 @@ export function ThemeModeToggle({ className, compact = false }: ThemeModeToggleP
           variant='ghost'
           size='icon'
           type='button'
-          aria-label='Toggle theme mode'
+          aria-label={uiCopy("Toggle theme mode")}
           className={cn(
             'group/toggle cursor-pointer text-foreground transition-all duration-200 active:scale-95',
             compact
@@ -78,7 +81,7 @@ export function ThemeModeToggle({ className, compact = false }: ThemeModeToggleP
               )}
             />
           )}
-          <span className='sr-only'>Toggle theme</span>
+          <span className='sr-only'><UiText value={"Toggle theme"} /></span>
         </Button>
       </TooltipTrigger>
       <TooltipContent side='bottom' className='text-xs font-medium'>

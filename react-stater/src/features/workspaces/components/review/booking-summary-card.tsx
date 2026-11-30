@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDateLabel } from '@/lib/format';
 import { formatDate as formatDisplayDate } from '@/lib/format';
@@ -46,7 +48,7 @@ export function BookingSummaryCard({
       <section className='bg-card border-border shadow-xs flex min-h-[300px] items-center justify-center rounded-2xl border p-6'>
         <div className='flex items-center gap-3 text-sm text-muted-foreground'>
           <Loader2 className='size-5 text-primary' />
-          <span>Loading workspace &amp; station specifications...</span>
+          <span><UiText value={"Loading workspace & station specifications..."} /></span>
         </div>
       </section>
     );
@@ -72,9 +74,7 @@ export function BookingSummaryCard({
       <div className='border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-4'>
         <div className='flex items-center gap-2.5'>
           <BadgeCheck className='text-primary h-5 w-5' />
-          <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'>
-            Booking Summary &amp; Space Information
-          </h2>
+          <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'><UiText value={"Booking Summary & Space Information"} /></h2>
         </div>
         <span className='bg-primary/10 border-primary/20 text-primary rounded-full border px-2.5 py-0.5 text-xs font-semibold'>
           {categoryLabel}
@@ -86,16 +86,14 @@ export function BookingSummaryCard({
         <div className='bg-muted border-border/80 relative h-32 w-full shrink-0 overflow-hidden rounded-xl border sm:h-28 sm:w-36'>
           <img alt={workspaceName} className='h-full w-full object-cover' src={workspaceImage} />
           <span className='bg-background/90 text-foreground border-border/60 absolute top-2 left-2 rounded border px-1.5 py-0.5 text-[10px] font-bold backdrop-blur-xs'>
-            {floorName || 'VERIFIED'}
+            {floorName || (<UiText value={"VERIFIED"} />)}
           </span>
         </div>
 
         <div className='flex-grow space-y-1.5'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <h3 className='text-foreground font-sans text-base font-bold'>{workspaceName}</h3>
-            <span className='inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400'>
-              Instant Access
-            </span>
+            <span className='inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400'><UiText value={"Instant Access"} /></span>
           </div>
 
           <div className='text-muted-foreground flex items-start gap-1.5 text-xs'>
@@ -105,7 +103,7 @@ export function BookingSummaryCard({
 
           <div className='text-muted-foreground flex items-center gap-1.5 text-xs'>
             <Layers className='text-primary h-3.5 w-3.5 shrink-0' />
-            <span>{floorName || 'Main Level'} • Dedicated Quiet &amp; Focus Area</span>
+            <span>{floorName || (<UiText value={"Main Level"} />)}<UiText value={" • Dedicated Quiet & Focus Area"} /></span>
           </div>
         </div>
       </div>
@@ -120,14 +118,12 @@ export function BookingSummaryCard({
             <div className='text-primary text-xs font-semibold sm:text-sm'>
               {seatName} ({seatCode})
             </div>
-            <p className='text-muted-foreground text-xs'>
-              Ergonomic workspace station with high-bandwidth power &amp; data connection
-            </p>
+            <p className='text-muted-foreground text-xs'><UiText value={"Ergonomic workspace station with high-bandwidth power & data connection"} /></p>
           </div>
         </div>
         <div className='text-amber-600 dark:text-amber-400 flex items-center gap-1 text-xs font-bold uppercase tracking-wider'>
           <Lock className='h-3.5 w-3.5' />
-          <span>Locked for Hold</span>
+          <span><UiText value={"Locked for Hold"} /></span>
         </div>
       </div>
 
@@ -143,10 +139,7 @@ export function BookingSummaryCard({
             </div>
             <p className='text-muted-foreground flex items-center gap-1.5 text-xs'>
               <QrCode className='text-primary h-3.5 w-3.5 shrink-0' />
-              <span>
-                Contactless Digital Pass generated upon booking. Check-in opens 15 minutes before
-                reserved slot.
-              </span>
+              <span><UiText value={"Contactless Digital Pass generated upon booking. Check-in opens 15 minutes before reserved slot."} /></span>
             </p>
           </div>
         </div>

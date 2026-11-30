@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import React, { useState } from 'react';
@@ -45,7 +47,7 @@ import { useCustomerBookings } from '@/features/payments/api/queries';
 import { paymentService } from '@/features/payments/api/service';
 import type { CustomerBookingItemResponse, BookingStatus } from '@/features/payments/api/types';
 import { useLanguage } from '@/features/landing/context/language-context';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { NexSpaceMark } from '@/components/brand/logo';
 
 function formatCurrency(val: number) {
@@ -65,6 +67,7 @@ const POPULAR_BANKS = [
 ];
 
 export function MyBookingsPage() {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const navigate = useNavigate();
   const isVi = language === 'vi';
@@ -284,9 +287,7 @@ export function MyBookingsPage() {
             {isVi ? 'Trang chủ' : 'Home'}
           </Link>
           <ChevronRight className='h-3.5 w-3.5' />
-          <Link to='/workspaces' className='hover:text-foreground transition-colors'>
-            Workspaces
-          </Link>
+          <Link to='/workspaces' className='hover:text-foreground transition-colors'><UiText value={"Workspaces"} /></Link>
           <ChevronRight className='h-3.5 w-3.5' />
           <span className='font-medium text-foreground'>
             {isVi ? 'Đơn đặt chỗ của tôi' : 'My Bookings'}
@@ -476,9 +477,7 @@ export function MyBookingsPage() {
                       <div className='bg-muted/40 border-border/80 flex items-center justify-between gap-3 rounded-xl border px-3 py-1.5 text-xs w-full sm:w-auto'>
                         <div className='flex items-center gap-2'>
                           <Lock className='h-3.5 w-3.5 text-primary shrink-0' />
-                          <span className='text-muted-foreground text-[11px] font-medium'>
-                            Smart PIN:
-                          </span>
+                          <span className='text-muted-foreground text-[11px] font-medium'><UiText value={"Smart PIN:"} /></span>
                           <span className='font-mono font-bold text-foreground tracking-wider'>
                             {pinRevealed ? b.pinCode || '8492' : '••••'}
                           </span>
@@ -488,7 +487,7 @@ export function MyBookingsPage() {
                             type='button'
                             onClick={() => togglePinReveal(b.bookingId)}
                             className='hover:text-foreground text-muted-foreground p-1 cursor-pointer transition-colors'
-                            title={pinRevealed ? 'Mask PIN' : 'Reveal PIN'}
+                            title={pinRevealed ? (uiCopy("Mask PIN")) : (uiCopy("Reveal PIN"))}
                           >
                             {pinRevealed ? <EyeOff className='h-3.5 w-3.5' /> : <Eye className='h-3.5 w-3.5' />}
                           </button>
@@ -496,7 +495,7 @@ export function MyBookingsPage() {
                             type='button'
                             onClick={() => handleCopyPin(b.bookingId, b.pinCode || '8492')}
                             className='hover:text-primary text-muted-foreground p-1 cursor-pointer transition-colors'
-                            title='Copy PIN'
+                            title={uiCopy("Copy PIN")}
                           >
                             {copiedPinId === b.bookingId ? (
                               <Check className='h-3.5 w-3.5 text-emerald-600' />
@@ -920,7 +919,7 @@ export function MyBookingsPage() {
                           type='text'
                           value={bankAccountName}
                           onChange={(e) => setBankAccountName(e.target.value)}
-                          placeholder='VD: NGUYEN VAN A'
+                          placeholder={uiCopy("VD: NGUYEN VAN A")}
                           className='w-full rounded-lg border border-border bg-background p-2 text-xs uppercase text-foreground focus:outline-none focus:ring-1 focus:ring-primary'
                           required
                         />

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -50,9 +52,7 @@ export function TagsField({
           aria-invalid={isInvalid}
           aria-describedby={isInvalid ? `${field.name}-error` : undefined}
         />
-        <Button type='button' variant='secondary' onClick={addTag}>
-          Add
-        </Button>
+        <Button type='button' variant='secondary' onClick={addTag}><UiText value={"Add"} /></Button>
       </div>
       {values.length > 0 && (
         <div className='flex flex-wrap gap-2'>

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useAppForm } from '@/lib/form';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -29,6 +31,7 @@ const categoryOptions = [
 ];
 
 export default function SheetProductForm() {
+  const uiCopy = useUiString();
   const [open, setOpen] = useState(false);
 
   const form = useAppForm({
@@ -52,14 +55,12 @@ export default function SheetProductForm() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button>
-          <Icons.add className='mr-2 h-4 w-4' />
-          Add Product
-        </Button>
+          <Icons.add className='mr-2 h-4 w-4' /><UiText value={"Add Product"} /></Button>
       </SheetTrigger>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>New Product</SheetTitle>
-          <SheetDescription>Fill in the details to create a new product.</SheetDescription>
+          <SheetTitle><UiText value={"New Product"} /></SheetTitle>
+          <SheetDescription><UiText value={"Fill in the details to create a new product."} /></SheetDescription>
         </SheetHeader>
 
         <div className='flex-1 overflow-auto'>
@@ -75,7 +76,7 @@ export default function SheetProductForm() {
               <form.AppField
                 name='name'
                 children={(field) => (
-                  <field.TextField label='Product Name' required placeholder='Enter product name' />
+                  <field.TextField label='Product Name' required placeholder={uiCopy("Enter product name")} />
                 )}
               />
 
@@ -86,7 +87,7 @@ export default function SheetProductForm() {
                     label='Category'
                     required
                     options={categoryOptions}
-                    placeholder='Select category'
+                    placeholder={uiCopy("Select category")}
                   />
                 )}
               />
@@ -100,7 +101,7 @@ export default function SheetProductForm() {
                     type='number'
                     min={0}
                     step='0.01'
-                    placeholder='Enter price'
+                    placeholder={uiCopy("Enter price")}
                   />
                 )}
               />
@@ -111,7 +112,7 @@ export default function SheetProductForm() {
                   <field.TextareaField
                     label='Description'
                     required
-                    placeholder='Enter product description'
+                    placeholder={uiCopy("Enter product description")}
                     maxLength={500}
                     rows={4}
                     showCount
@@ -123,12 +124,8 @@ export default function SheetProductForm() {
         </div>
 
         <SheetFooter>
-          <Button type='button' variant='outline' onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-          <Button type='submit' form='sheet-product-form'>
-            Create Product
-          </Button>
+          <Button type='button' variant='outline' onClick={() => setOpen(false)}><UiText value={"Cancel"} /></Button>
+          <Button type='submit' form='sheet-product-form'><UiText value={"Create Product"} /></Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

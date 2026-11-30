@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Calendar,
@@ -58,6 +60,7 @@ export function ManualReservationDialog({
   onClose,
   onCreateBooking
 }: ManualReservationDialogProps) {
+  const uiCopy = useUiString();
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -121,27 +124,23 @@ export function ManualReservationDialog({
       <DialogContent className="sm:max-w-[560px] max-h-[92vh] overflow-y-auto p-0 gap-0">
         <DialogHeader className="p-6 pb-4 border-b border-border bg-muted/20">
           <DialogTitle className="text-lg font-bold flex items-center gap-2">
-            <PlusCircle className="w-5 h-5 text-primary" /> Create Walk-in / Manual Reservation
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-            Book an instant workspace slot for on-site clients with integrated PayOS gateway verification.
-          </DialogDescription>
+            <PlusCircle className="w-5 h-5 text-primary" /><UiText value={" Create Walk-in / Manual Reservation"} /></DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground mt-0.5"><UiText value={"Book an instant workspace slot for on-site clients with integrated PayOS gateway verification."} /></DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Customer info */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-primary" /> Customer Contact
-            </h4>
+              <User className="w-3.5 h-3.5 text-primary" /><UiText value={" Customer Contact"} /></h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1 sm:col-span-2">
-                <Label htmlFor="custName" className="text-xs">Full Name *</Label>
+                <Label htmlFor="custName" className="text-xs"><UiText value={"Full Name *"} /></Label>
                 <div className="relative">
                   <User className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
                   <Input
                     id="custName"
-                    placeholder="e.g. Alex Nguyen"
+                    placeholder={uiCopy("e.g. Alex Nguyen")}
                     className="pl-9 h-9 text-xs"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
@@ -151,7 +150,7 @@ export function ManualReservationDialog({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="custEmail" className="text-xs">Email Address *</Label>
+                <Label htmlFor="custEmail" className="text-xs"><UiText value={"Email Address *"} /></Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
                   <Input
@@ -167,7 +166,7 @@ export function ManualReservationDialog({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="custPhone" className="text-xs">Phone Number</Label>
+                <Label htmlFor="custPhone" className="text-xs"><UiText value={"Phone Number"} /></Label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-2.5 w-4 h-4 text-muted-foreground" />
                   <Input
@@ -185,16 +184,15 @@ export function ManualReservationDialog({
           {/* Resource Selection */}
           <div className="space-y-3 pt-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Laptop className="w-3.5 h-3.5 text-primary" /> Resource & Space
-            </h4>
+              <Laptop className="w-3.5 h-3.5 text-primary" /><UiText value={" Resource & Space"} /></h4>
             <div className="space-y-1">
-              <Label className="text-xs">Select Available Workspace Unit</Label>
+              <Label className="text-xs"><UiText value={"Select Available Workspace Unit"} /></Label>
               <Select
                 value={selectedResourceIdx}
                 onValueChange={(val) => setSelectedResourceIdx(val)}
               >
                 <SelectTrigger className="h-9 text-xs bg-background">
-                  <SelectValue placeholder="Choose resource" />
+                  <SelectValue placeholder={uiCopy("Choose resource")} />
                 </SelectTrigger>
                 <SelectContent>
                   {AVAILABLE_RESOURCES.map((r, i) => (
@@ -210,11 +208,10 @@ export function ManualReservationDialog({
           {/* Time & Schedule */}
           <div className="space-y-3 pt-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-primary" /> Date & Time Slot
-            </h4>
+              <Clock className="w-3.5 h-3.5 text-primary" /><UiText value={" Date & Time Slot"} /></h4>
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1">
-                <Label htmlFor="bookingDate" className="text-xs">Date</Label>
+                <Label htmlFor="bookingDate" className="text-xs"><UiText value={"Date"} /></Label>
                 <div className="relative">
                   <Calendar className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-muted-foreground" />
                   <Input
@@ -227,7 +224,7 @@ export function ManualReservationDialog({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="startTime" className="text-xs">Start Time</Label>
+                <Label htmlFor="startTime" className="text-xs"><UiText value={"Start Time"} /></Label>
                 <Input
                   id="startTime"
                   type="time"
@@ -238,7 +235,7 @@ export function ManualReservationDialog({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="endTime" className="text-xs">End Time</Label>
+                <Label htmlFor="endTime" className="text-xs"><UiText value={"End Time"} /></Label>
                 <Input
                   id="endTime"
                   type="time"
@@ -250,36 +247,35 @@ export function ManualReservationDialog({
             </div>
 
             <div className="flex items-center justify-between text-xs text-muted-foreground bg-muted/30 p-2.5 rounded-lg border border-border">
-              <span>Duration Estimated:</span>
-              <span className="font-semibold text-foreground">{durationHours} Hours</span>
+              <span><UiText value={"Duration Estimated:"} /></span>
+              <span className="font-semibold text-foreground">{durationHours}<UiText value={" Hours"} /></span>
             </div>
           </div>
 
           {/* Payment & Settlement */}
           <div className="space-y-3 pt-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <CreditCard className="w-3.5 h-3.5 text-primary" /> Settlement & Fee
-            </h4>
+              <CreditCard className="w-3.5 h-3.5 text-primary" /><UiText value={" Settlement & Fee"} /></h4>
             <div className="grid grid-cols-2 gap-3 items-center">
               <div className="space-y-1">
-                <Label className="text-xs">Payment Method</Label>
+                <Label className="text-xs"><UiText value={"Payment Method"} /></Label>
                 <Select
                   value={paymentGateway}
                   onValueChange={(val: PaymentGateway) => setPaymentGateway(val)}
                 >
                   <SelectTrigger className="h-9 text-xs bg-background">
-                    <SelectValue placeholder="Payment method" />
+                    <SelectValue placeholder={uiCopy("Payment method")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="PAYOS_QR">PayOS Banking QR (Instant)</SelectItem>
-                    <SelectItem value="PAYOS_CARD">Credit / Debit Card</SelectItem>
-                    <SelectItem value="PAYOS_MOMO">MoMo / E-Wallet</SelectItem>
+                    <SelectItem value="PAYOS_QR"><UiText value={"PayOS Banking QR (Instant)"} /></SelectItem>
+                    <SelectItem value="PAYOS_CARD"><UiText value={"Credit / Debit Card"} /></SelectItem>
+                    <SelectItem value="PAYOS_MOMO"><UiText value={"MoMo / E-Wallet"} /></SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg text-right">
-                <span className="text-[11px] text-muted-foreground block">Total Amount Due</span>
+                <span className="text-[11px] text-muted-foreground block"><UiText value={"Total Amount Due"} /></span>
                 <span className="text-base font-extrabold text-foreground font-mono">
                   ${calculatedTotal.toFixed(2)}
                 </span>
@@ -289,10 +285,10 @@ export function ManualReservationDialog({
 
           {/* Notes */}
           <div className="space-y-1 pt-2">
-            <Label htmlFor="notes" className="text-xs">Special Requests or Notes</Label>
+            <Label htmlFor="notes" className="text-xs"><UiText value={"Special Requests or Notes"} /></Label>
             <Textarea
               id="notes"
-              placeholder="e.g. VIP guest, requested dual 4K monitors and USB-C dock"
+              placeholder={uiCopy("e.g. VIP guest, requested dual 4K monitors and USB-C dock")}
               className="text-xs min-h-[60px]"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -306,16 +302,13 @@ export function ManualReservationDialog({
               size="sm"
               onClick={onClose}
               className="text-xs"
-            >
-              Cancel
-            </Button>
+            ><UiText value={"Cancel"} /></Button>
             <Button
               type="submit"
               size="sm"
               className="text-xs gap-1.5"
             >
-              <PlusCircle className="w-3.5 h-3.5" /> Confirm & Issue Pass
-            </Button>
+              <PlusCircle className="w-3.5 h-3.5" /><UiText value={" Confirm & Issue Pass"} /></Button>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import { DateInput } from '@/components/ui/date-input';
 import React, { useState } from 'react';
@@ -23,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Save, Lock, AlertCircle, RotateCcw } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { profileFormSchema, type ProfileFormValues } from '../schemas/profile-schema';
 import { useUpdateProfileMutation } from '../api/mutations';
 import { ApiError } from '@/lib/api-client';
@@ -34,6 +36,7 @@ interface ProfileFormProps {
 }
 
 export function ProfileForm({ user }: ProfileFormProps) {
+  const uiCopy = useUiString();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -142,10 +145,8 @@ export function ProfileForm({ user }: ProfileFormProps) {
     <>
       <Card className='border border-border/80'>
         <CardHeader>
-          <CardTitle className='text-lg font-bold'>Thông tin hồ sơ người dùng</CardTitle>
-          <CardDescription>
-            Xem và cập nhật thông tin định danh cá nhân của bạn trong hệ sinh thái NexSpace.
-          </CardDescription>
+          <CardTitle className='text-lg font-bold'><UiText value={"Thông tin hồ sơ người dùng"} /></CardTitle>
+          <CardDescription><UiText value={"Xem và cập nhật thông tin định danh cá nhân của bạn trong hệ sinh thái NexSpace."} /></CardDescription>
         </CardHeader>
 
         <form onSubmit={handleSubmitForm}>
@@ -153,8 +154,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
             {/* Row 1: Name fields */}
             <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
               <div className='space-y-1.5'>
-                <Label htmlFor='first-name-input' className='text-xs font-medium'>
-                  Họ đệm (First Name) <span className='text-red-500'>*</span>
+                <Label htmlFor='first-name-input' className='text-xs font-medium'><UiText value={"Họ đệm (First Name) "} /><span className='text-red-500'>*</span>
                 </Label>
                 <Input
                   id='first-name-input'
@@ -166,7 +166,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
                       setFieldErrors((prev) => ({ ...prev, firstName: '' }));
                     }
                   }}
-                  placeholder='Nguyễn Văn'
+                  placeholder={uiCopy("Nguyễn Văn")}
                   className={fieldErrors.firstName ? 'border-red-500 focus-visible:ring-red-500' : ''}
                 />
                 {fieldErrors.firstName && (
@@ -178,9 +178,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
               </div>
 
               <div className='space-y-1.5'>
-                <Label htmlFor='last-name-input' className='text-xs font-medium'>
-                  Tên (Last Name)
-                </Label>
+                <Label htmlFor='last-name-input' className='text-xs font-medium'><UiText value={"Tên (Last Name)"} /></Label>
                 <Input
                   id='last-name-input'
                   type='text'
@@ -206,9 +204,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
             {/* Row 2: Phone, Gender, BirthDate */}
             <div className='grid grid-cols-1 sm:grid-cols-3 gap-4'>
               <div className='space-y-1.5'>
-                <Label htmlFor='phone-input' className='text-xs font-medium'>
-                  Số điện thoại
-                </Label>
+                <Label htmlFor='phone-input' className='text-xs font-medium'><UiText value={"Số điện thoại"} /></Label>
                 <Input
                   id='phone-input'
                   type='tel'
@@ -231,26 +227,24 @@ export function ProfileForm({ user }: ProfileFormProps) {
               </div>
 
               <div className='space-y-1.5'>
-                <Label className='text-xs font-medium'>Giới tính</Label>
+                <Label className='text-xs font-medium'><UiText value={"Giới tính"} /></Label>
                 <Select
                   value={gender}
                   onValueChange={(val) => setGender(val as UserGender)}
                 >
                   <SelectTrigger className='w-full'>
-                    <SelectValue placeholder='Chọn giới tính' />
+                    <SelectValue placeholder={uiCopy("Chọn giới tính")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='MALE'>Nam (Male)</SelectItem>
-                    <SelectItem value='FEMALE'>Nữ (Female)</SelectItem>
-                    <SelectItem value='OTHER'>Khác (Other)</SelectItem>
+                    <SelectItem value='MALE'><UiText value={"Nam (Male)"} /></SelectItem>
+                    <SelectItem value='FEMALE'><UiText value={"Nữ (Female)"} /></SelectItem>
+                    <SelectItem value='OTHER'><UiText value={"Khác (Other)"} /></SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className='space-y-1.5'>
-                <Label htmlFor='birth-date-input' className='text-xs font-medium'>
-                  Ngày sinh
-                </Label>
+                <Label htmlFor='birth-date-input' className='text-xs font-medium'><UiText value={"Ngày sinh"} /></Label>
                 <DateInput
                   id='birth-date-input'
                   type='date'
@@ -277,14 +271,12 @@ export function ProfileForm({ user }: ProfileFormProps) {
             <div className='pt-4 border-t border-border/80'>
               <h3 className='text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5'>
                 <Lock className='w-3.5 h-3.5' />
-                <span>Thông tin tài khoản định danh (Không thể chỉnh sửa)</span>
+                <span><UiText value={"Thông tin tài khoản định danh (Không thể chỉnh sửa)"} /></span>
               </h3>
 
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                 <div className='space-y-1.5'>
-                  <Label className='text-xs font-medium text-muted-foreground'>
-                    Tên đăng nhập (Username):
-                  </Label>
+                  <Label className='text-xs font-medium text-muted-foreground'><UiText value={"Tên đăng nhập (Username):"} /></Label>
                   <Input
                     type='text'
                     value={user?.userName || ''}
@@ -294,9 +286,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
                 </div>
 
                 <div className='space-y-1.5'>
-                  <Label className='text-xs font-medium text-muted-foreground'>
-                    Email tài khoản:
-                  </Label>
+                  <Label className='text-xs font-medium text-muted-foreground'><UiText value={"Email tài khoản:"} /></Label>
                   <Input
                     type='email'
                     value={user?.email || ''}
@@ -318,7 +308,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
               className='text-xs text-muted-foreground hover:text-foreground flex items-center gap-1.5'
             >
               <RotateCcw className='w-3.5 h-3.5' />
-              <span>Khôi phục</span>
+              <span><UiText value={"Khôi phục"} /></span>
             </Button>
 
             <Button
@@ -332,7 +322,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
               ) : (
                 <>
                   <Save className='w-3.5 h-3.5' />
-                  <span>Lưu thông tin</span>
+                  <span><UiText value={"Lưu thông tin"} /></span>
                 </>
               )}
             </Button>
@@ -344,20 +334,16 @@ export function ProfileForm({ user }: ProfileFormProps) {
       <AlertDialog open={showConfirmSave} onOpenChange={setShowConfirmSave}>
         <AlertDialogContent size='sm'>
           <AlertDialogHeader>
-            <AlertDialogTitle>Lưu thay đổi hồ sơ?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Bạn có chắc muốn cập nhật thông tin cá nhân không?
-            </AlertDialogDescription>
+            <AlertDialogTitle><UiText value={"Lưu thay đổi hồ sơ?"} /></AlertDialogTitle>
+            <AlertDialogDescription><UiText value={"Bạn có chắc muốn cập nhật thông tin cá nhân không?"} /></AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>Hủy</AlertDialogCancel>
+            <AlertDialogCancel disabled={isPending}><UiText value={"Hủy"} /></AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmSave}
               disabled={isPending}
               className='bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-600 dark:hover:bg-indigo-500 dark:text-white font-medium shadow-sm transition-colors cursor-pointer'
-            >
-              Lưu thay đổi
-            </AlertDialogAction>
+            ><UiText value={"Lưu thay đổi"} /></AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

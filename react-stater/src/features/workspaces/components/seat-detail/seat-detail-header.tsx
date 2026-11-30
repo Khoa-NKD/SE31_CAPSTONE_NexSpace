@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight, Share2, Bookmark, Check } from '@/components/ui/hugeicons';
@@ -11,6 +13,7 @@ export interface SeatDetailHeaderProps {
 }
 
 export function SeatDetailHeader({ resource, workspace, floor }: SeatDetailHeaderProps) {
+  const uiCopy = useUiString();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -37,15 +40,13 @@ export function SeatDetailHeader({ resource, workspace, floor }: SeatDetailHeade
       <div className='mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 lg:px-8'>
         {/* Breadcrumb Navigation */}
         <nav
-          aria-label='Breadcrumb'
+          aria-label={uiCopy("Breadcrumb")}
           className='text-muted-foreground flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-xs font-medium'
         >
           <Link
             to='/workspaces'
             className='hover:text-primary transition-colors duration-150'
-          >
-            Workspaces
-          </Link>
+          ><UiText value={"Workspaces"} /></Link>
           <ChevronRight className='text-muted-foreground/60 h-3.5 w-3.5 shrink-0' />
           <Link
             to='/workspaces'
@@ -87,7 +88,7 @@ export function SeatDetailHeader({ resource, workspace, floor }: SeatDetailHeade
             ) : (
               <Share2 className='h-3.5 w-3.5' />
             )}
-            <span>{copied ? 'Đã sao chép' : 'Chia sẻ'}</span>
+            <span>{copied ? (<UiText value={"Đã sao chép"} />) : (<UiText value={"Chia sẻ"} />)}</span>
           </button>
           <button
             type='button'
@@ -99,7 +100,7 @@ export function SeatDetailHeader({ resource, workspace, floor }: SeatDetailHeade
             }`}
           >
             <Bookmark className={`h-3.5 w-3.5 ${saved ? 'fill-primary' : ''}`} />
-            <span>{saved ? 'Đã lưu' : 'Lưu'}</span>
+            <span>{saved ? (<UiText value={"Đã lưu"} />) : (<UiText value={"Lưu"} />)}</span>
           </button>
         </div>
       </div>

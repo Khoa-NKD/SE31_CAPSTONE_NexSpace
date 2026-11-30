@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueries } from '@tanstack/react-query';
@@ -122,9 +124,7 @@ export function OrganizerOverview() {
         />
         <div className='relative'>
           <p className='flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary'>
-            <span className='size-1.5 rounded-full bg-primary' />
-            NexSpace Organizer
-          </p>
+            <span className='size-1.5 rounded-full bg-primary' /><UiText value={"NexSpace Organizer"} /></p>
           <h1 className='mt-2 text-2xl font-semibold tracking-tight sm:text-3xl'>
             {c('Operations overview', 'Tổng quan hoạt động')}
           </h1>
@@ -145,7 +145,7 @@ export function OrganizerOverview() {
             <option value=''>{c('All workspaces', 'Tất cả workspace')}</option>
             {workspaces.data?.map((w) => (
               <option key={w.id} value={w.id}>
-                {w.name || `Workspace #${w.id}`}
+                {w.name || (<><UiText value={"Workspace #"} />{w.id}</>)}
               </option>
             ))}
           </select>

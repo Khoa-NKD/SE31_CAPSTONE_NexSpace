@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { LoadingPlaceholder } from '@/components/ui/loading-placeholder';
 import { Spinner, Spinner as LoaderCircle } from '@/components/ui/spinner';
 import { OrganizerPageHeader } from '@/components/layout/organizer-page-header';
@@ -16,7 +18,7 @@ import {
   Search,
   X
 } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuthStore } from '@/features/auth/store/auth-store';
@@ -539,7 +541,7 @@ export function BuildingManagementView({
           )}
         </div>
         <Button variant='outline' disabled={query.isFetching} onClick={() => void query.refetch()}>
-          {query.isFetching ? <Spinner className={`size-4 `} /> : <RefreshCw className={`size-4 `} />}
+          {query.isFetching ? <Spinner className={"size-4 "} /> : <RefreshCw className={"size-4 "} />}
           {c('Refresh', 'Làm mới')}
         </Button>
       </div>
@@ -649,7 +651,7 @@ export function BuildingManagementView({
                           key={id}
                           className='bg-primary/10 text-primary max-w-full truncate rounded-lg px-2 py-1 text-xs'
                         >
-                          {workspace || `Workspace #${id}`}
+                          {workspace || (<><UiText value={"Workspace #"} />{id}</>)}
                         </span>
                       ))
                     ) : (

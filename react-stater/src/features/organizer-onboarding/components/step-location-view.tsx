@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useState } from 'react';
 import { useRouter } from '@tanstack/react-router';
@@ -21,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { WizardHeader } from './wizard-header';
 import { WizardStepper } from './wizard-stepper';
 import { RealInteractiveMap } from './real-interactive-map';
@@ -36,6 +38,7 @@ import {
 } from '../data/vietnam-locations';
 
 export function StepLocationView() {
+  const uiCopy = useUiString();
   const router = useRouter();
   const basicInfo = useWizardStore((state) => state.basicInfo);
   const location = useWizardStore((state) => state.location);
@@ -217,27 +220,22 @@ export function StepLocationView() {
           <section className='lg:col-span-5 bg-card rounded-xl border border-border p-5 sm:p-6 shadow-2xs flex flex-col justify-between'>
             {/* Panel Header */}
             <div className='pb-4 border-b border-border'>
-              <h1 className='text-lg sm:text-xl font-bold font-heading text-foreground tracking-tight'>
-                Address &amp; Geographic Coordinates
-              </h1>
-              <p className='text-xs text-muted-foreground mt-1'>
-                Pinpoint your venue&apos;s precise location for tenant GPS discovery and map search.
-              </p>
+              <h1 className='text-lg sm:text-xl font-bold font-heading text-foreground tracking-tight'><UiText value={"Address & Geographic Coordinates"} /></h1>
+              <p className='text-xs text-muted-foreground mt-1'><UiText value={"Pinpoint your venue's precise location for tenant GPS discovery and map search."} /></p>
             </div>
 
             {/* Auto-sync Banner */}
             <div className='mt-3.5 mb-4 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/60 border border-border text-muted-foreground text-xs'>
               <span className='size-2 rounded-full bg-emerald-500' />
-              <span className='font-medium text-foreground'>Draft automatically synced</span>
-              <span className='text-muted-foreground ml-auto text-[11px]'>just now</span>
+              <span className='font-medium text-foreground'><UiText value={"Draft automatically synced"} /></span>
+              <span className='text-muted-foreground ml-auto text-[11px]'><UiText value={"just now"} /></span>
             </div>
 
             {/* Address Form */}
             <form onSubmit={handleContinue} className='space-y-4'>
               {/* Street Address */}
               <div>
-                <label htmlFor='street-address' className='block text-xs font-semibold text-foreground mb-1.5'>
-                  Street Address <span className='text-destructive'>*</span>
+                <label htmlFor='street-address' className='block text-xs font-semibold text-foreground mb-1.5'><UiText value={"Street Address "} /><span className='text-destructive'>*</span>
                 </label>
                 <div className='relative'>
                   <div className='absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-muted-foreground'>
@@ -251,19 +249,18 @@ export function StepLocationView() {
                       setStreetAddress(e.target.value);
                       if (errors.streetAddress) setErrors((prev) => ({ ...prev, streetAddress: '' }));
                     }}
-                    placeholder='Enter building name and street address'
+                    placeholder={uiCopy("Enter building name and street address")}
                     className={`pl-9 h-10 text-xs sm:text-sm ${errors.streetAddress ? 'border-destructive' : ''}`}
                   />
                 </div>
-                <p className='text-[11px] text-muted-foreground mt-1'>Building name, street number, and tower</p>
+                <p className='text-[11px] text-muted-foreground mt-1'><UiText value={"Building name, street number, and tower"} /></p>
                 {errors.streetAddress && <p className='text-xs text-destructive mt-1 font-medium'>{errors.streetAddress}</p>}
               </div>
 
               {/* Two Column: Ward/District + City */}
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                 <div className='min-w-0 w-full'>
-                  <label htmlFor='ward-district-trigger' className='block text-xs font-semibold text-foreground mb-1.5'>
-                    Ward / District <span className='text-destructive'>*</span>
+                  <label htmlFor='ward-district-trigger' className='block text-xs font-semibold text-foreground mb-1.5'><UiText value={"Ward / District "} /><span className='text-destructive'>*</span>
                   </label>
                   <Select
                     value={district}
@@ -272,9 +269,9 @@ export function StepLocationView() {
                     <SelectTrigger
                       id='ward-district-trigger'
                       className='w-full min-w-0 h-10 text-xs sm:text-sm justify-between gap-2 overflow-hidden [&>span]:truncate [&>span]:min-w-0 [&>span]:block'
-                      aria-label='Select ward or district'
+                      aria-label={uiCopy("Select ward or district")}
                     >
-                      <SelectValue placeholder='Select district' />
+                      <SelectValue placeholder={uiCopy("Select district")} />
                     </SelectTrigger>
                     <SelectContent>
                       {availableWards.map((w) => (
@@ -288,8 +285,7 @@ export function StepLocationView() {
                 </div>
 
                 <div className='min-w-0 w-full'>
-                  <label htmlFor='city-select-trigger' className='block text-xs font-semibold text-foreground mb-1.5'>
-                    City <span className='text-destructive'>*</span>
+                  <label htmlFor='city-select-trigger' className='block text-xs font-semibold text-foreground mb-1.5'><UiText value={"City "} /><span className='text-destructive'>*</span>
                   </label>
                   <Select
                     value={city}
@@ -298,9 +294,9 @@ export function StepLocationView() {
                     <SelectTrigger
                       id='city-select-trigger'
                       className='w-full min-w-0 h-10 text-xs sm:text-sm justify-between gap-2 overflow-hidden [&>span]:truncate [&>span]:min-w-0 [&>span]:block'
-                      aria-label='Select city'
+                      aria-label={uiCopy("Select city")}
                     >
-                      <SelectValue placeholder='Select city' />
+                      <SelectValue placeholder={uiCopy("Select city")} />
                     </SelectTrigger>
                     <SelectContent>
                       {VIETNAM_CITIES.map((c) => (
@@ -316,15 +312,13 @@ export function StepLocationView() {
 
               {/* Building Floor & Suite */}
               <div>
-                <label htmlFor='floor-suite' className='block text-xs font-semibold text-foreground mb-1.5'>
-                  Postal Code / Building Floor &amp; Suite
-                </label>
+                <label htmlFor='floor-suite' className='block text-xs font-semibold text-foreground mb-1.5'><UiText value={"Postal Code / Building Floor & Suite"} /></label>
                 <Input
                   id='floor-suite'
                   type='text'
                   value={floorSuite}
                   onChange={(e) => setFloorSuite(e.target.value)}
-                  placeholder='e.g. Suite 1204, 700000'
+                  placeholder={uiCopy("e.g. Suite 1204, 700000")}
                   className='h-10 text-xs sm:text-sm'
                 />
               </div>
@@ -334,14 +328,11 @@ export function StepLocationView() {
                 <div className='flex items-center justify-between'>
                   {verification.isMatch ? (
                     <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold'>
-                      <CheckCircle2 className='size-3.5 text-emerald-500' />
-                      Geolocation Verified &amp; Matched ({city})
+                      <CheckCircle2 className='size-3.5 text-emerald-500' /><UiText value={"Geolocation Verified & Matched ("} />{city})
                     </span>
                   ) : (
                     <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-semibold'>
-                      <AlertCircle className='size-3.5 text-amber-500' />
-                      Pin Recalibrated
-                    </span>
+                      <AlertCircle className='size-3.5 text-amber-500' /><UiText value={"Pin Recalibrated"} /></span>
                   )}
                   <button
                     type='button'
@@ -349,16 +340,14 @@ export function StepLocationView() {
                     className='text-indigo-600 dark:text-indigo-400 hover:underline text-xs font-medium inline-flex items-center gap-1'
                   >
                     <Sliders className='size-3' />
-                    <span>{isManualCoords ? 'Lock Coordinates' : 'Adjust manually'}</span>
+                    <span>{isManualCoords ? (<UiText value={"Lock Coordinates"} />) : (<UiText value={"Adjust manually"} />)}</span>
                   </button>
                 </div>
 
                 {isManualCoords ? (
                   <div className='grid grid-cols-2 gap-2 pt-1'>
                     <div>
-                      <label htmlFor='manual-lat' className='text-[10px] text-muted-foreground uppercase font-mono'>
-                        Latitude
-                      </label>
+                      <label htmlFor='manual-lat' className='text-[10px] text-muted-foreground uppercase font-mono'><UiText value={"Latitude"} /></label>
                       <Input
                         id='manual-lat'
                         type='number'
@@ -369,9 +358,7 @@ export function StepLocationView() {
                       />
                     </div>
                     <div>
-                      <label htmlFor='manual-lng' className='text-[10px] text-muted-foreground uppercase font-mono'>
-                        Longitude
-                      </label>
+                      <label htmlFor='manual-lng' className='text-[10px] text-muted-foreground uppercase font-mono'><UiText value={"Longitude"} /></label>
                       <Input
                         id='manual-lng'
                         type='number'
@@ -384,9 +371,7 @@ export function StepLocationView() {
                   </div>
                 ) : (
                   <div className='flex items-baseline justify-between pt-0.5'>
-                    <div className='font-mono text-xs font-medium text-foreground bg-card px-2.5 py-1 rounded border border-border'>
-                      Lat: <span className='font-semibold text-indigo-600 dark:text-indigo-400'>{typeof latitude === 'number' ? `${latitude.toFixed(4)}° N` : '—'}</span>{' '}
-                      | Long:{' '}
+                    <div className='font-mono text-xs font-medium text-foreground bg-card px-2.5 py-1 rounded border border-border'><UiText value={"Lat: "} /><span className='font-semibold text-indigo-600 dark:text-indigo-400'>{typeof latitude === 'number' ? `${latitude.toFixed(4)}° N` : '—'}</span>{' '}<UiText value={"| Long:"} />{' '}
                       <span className='font-semibold text-indigo-600 dark:text-indigo-400'>{typeof longitude === 'number' ? `${longitude.toFixed(4)}° E` : '—'}</span>
                     </div>
                   </div>
@@ -395,29 +380,23 @@ export function StepLocationView() {
                 <div className='flex items-center gap-1.5 text-muted-foreground text-xs'>
                   <Navigation className='size-3 text-emerald-500' />
                   <span>
-                    {verification.isMatch
-                      ? `Precision: High (Exact Rooftop Level, ±2m) • ${city}`
-                      : verification.message}
+                    {verification.isMatch ? (<><UiText value={"Precision: High (Exact Rooftop Level, ±2m) • "} />{city}</>) : (verification.message)}
                   </span>
                 </div>
               </div>
 
               {/* Parking & Entry Instructions */}
               <div>
-                <label htmlFor='entry-notes' className='block text-xs font-semibold text-foreground mb-1.5'>
-                  Parking &amp; Entry Instructions
-                </label>
+                <label htmlFor='entry-notes' className='block text-xs font-semibold text-foreground mb-1.5'><UiText value={"Parking & Entry Instructions"} /></label>
                 <Textarea
                   id='entry-notes'
                   rows={3}
                   value={entryNotes}
                   onChange={(e) => setEntryNotes(e.target.value)}
-                  placeholder='Parking details, elevator banks, reception floor...'
+                  placeholder={uiCopy("Parking details, elevator banks, reception floor...")}
                   className='text-xs sm:text-sm leading-relaxed resize-none'
                 />
-                <p className='text-[11px] text-muted-foreground mt-1'>
-                  Provide clear arrival tips for first-time guests and couriers.
-                </p>
+                <p className='text-[11px] text-muted-foreground mt-1'><UiText value={"Provide clear arrival tips for first-time guests and couriers."} /></p>
               </div>
             </form>
           </section>
@@ -450,7 +429,7 @@ export function StepLocationView() {
           className='gap-2 text-xs sm:text-sm text-muted-foreground hover:text-foreground'
         >
           <ArrowLeft className='size-4' />
-          <span>Back to Basic Info</span>
+          <span><UiText value={"Back to Basic Info"} /></span>
         </Button>
 
         {/* Right: Save Draft & Continue */}
@@ -463,7 +442,7 @@ export function StepLocationView() {
             className='gap-1.5 text-xs sm:text-sm border-border hover:bg-muted'
           >
             {isSaving ? <Loader2 className='size-4' /> : <Save className='size-4' />}
-            <span>{isSaving ? 'Saving...' : 'Save Draft'}</span>
+            <span>{isSaving ? (<UiText value={"Saving..."} />) : (<UiText value={"Save Draft"} />)}</span>
           </Button>
 
           <Button
@@ -472,7 +451,7 @@ export function StepLocationView() {
             onClick={handleContinue}
             className='h-11 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs sm:text-sm gap-2 shadow-2xs'
           >
-            <span>Continue to Operating Hours</span>
+            <span><UiText value={"Continue to Operating Hours"} /></span>
             {isSaving ? <Loader2 className='size-4' /> : <ArrowRight className='size-4' />}
           </Button>
         </div>

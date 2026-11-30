@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -152,21 +154,15 @@ export const AutoPayoutSettingsCard: React.FC<AutoPayoutSettingsCardProps> = ({ 
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {language === 'vi' ? (
-                  <>
-                    Hệ thống tự động chuyển toàn bộ số dư khả dụng về ngân hàng vào{' '}
+                  <><UiText value={"Hệ thống tự động chuyển toàn bộ số dư khả dụng về ngân hàng vào"} />{' '}
                     <strong className="text-indigo-600 dark:text-indigo-400">
                       {formatHour(settings.autoPayoutHour)}
-                    </strong>{' '}
-                    mỗi ngày mà không cần thao tác tay.
-                  </>
+                    </strong>{' '}<UiText value={"mỗi ngày mà không cần thao tác tay."} /></>
                 ) : (
-                  <>
-                    Automatically transfers all available balance to your bank at{' '}
+                  <><UiText value={"Automatically transfers all available balance to your bank at"} />{' '}
                     <strong className="text-indigo-600 dark:text-indigo-400">
                       {formatHour(settings.autoPayoutHour)}
-                    </strong>{' '}
-                    daily without manual effort.
-                  </>
+                    </strong>{' '}<UiText value={"daily without manual effort."} /></>
                 )}
               </p>
             </div>

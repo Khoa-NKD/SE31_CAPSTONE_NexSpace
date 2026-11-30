@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import {
   Layers,
@@ -37,12 +39,8 @@ export function SeatsFloorPlan({ seats }: SeatsFloorPlanProps) {
       <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4'>
         <div className='space-y-0.5'>
           <h2 className='text-foreground flex items-center gap-2 text-base font-bold'>
-            <Layers className='h-4 w-4 text-primary' />
-            Interactive 2D Floor Plan
-          </h2>
-          <p className='text-muted-foreground text-xs'>
-            Click any available workstation node to inspect specs and reserve.
-          </p>
+            <Layers className='h-4 w-4 text-primary' /><UiText value={"Interactive 2D Floor Plan"} /></h2>
+          <p className='text-muted-foreground text-xs'><UiText value={"Click any available workstation node to inspect specs and reserve."} /></p>
         </div>
 
         {/* Level Switcher */}
@@ -55,9 +53,7 @@ export function SeatsFloorPlan({ seats }: SeatsFloorPlanProps) {
                 ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Level 14 (Hot Desks &amp; Pods)
-          </button>
+          ><UiText value={"Level 14 (Hot Desks & Pods)"} /></button>
           <button
             type='button'
             onClick={() => setActiveFloor(15)}
@@ -66,9 +62,7 @@ export function SeatsFloorPlan({ seats }: SeatsFloorPlanProps) {
                 ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Level 15 (Executive Suites)
-          </button>
+          ><UiText value={"Level 15 (Executive Suites)"} /></button>
         </div>
       </div>
 
@@ -76,19 +70,19 @@ export function SeatsFloorPlan({ seats }: SeatsFloorPlanProps) {
       <div className='flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-1'>
         <div className='flex items-center gap-1.5'>
           <span className='h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20' />
-          <span>Hot Desk Available</span>
+          <span><UiText value={"Hot Desk Available"} /></span>
         </div>
         <div className='flex items-center gap-1.5'>
           <span className='h-3 w-3 rounded-full bg-primary ring-2 ring-primary/20' />
-          <span>Dedicated Desk Available</span>
+          <span><UiText value={"Dedicated Desk Available"} /></span>
         </div>
         <div className='flex items-center gap-1.5'>
           <span className='h-3 w-3 rounded-full bg-indigo-500 ring-2 ring-indigo-500/20' />
-          <span>Meeting Pod Available</span>
+          <span><UiText value={"Meeting Pod Available"} /></span>
         </div>
         <div className='flex items-center gap-1.5'>
           <span className='h-3 w-3 rounded-full bg-muted-foreground/30' />
-          <span>Reserved / Private</span>
+          <span><UiText value={"Reserved / Private"} /></span>
         </div>
       </div>
 
@@ -118,32 +112,24 @@ export function SeatsFloorPlan({ seats }: SeatsFloorPlanProps) {
             <>
               {/* Zone A: Quiet Zone (Left) */}
               <div className='absolute top-4 left-4 w-[36%] bottom-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 pointer-events-none'>
-                <span className='text-[11px] font-bold tracking-wider text-emerald-700 dark:text-emerald-400 uppercase'>
-                  Zone A — Quiet Zone &amp; Window View
-                </span>
+                <span className='text-[11px] font-bold tracking-wider text-emerald-700 dark:text-emerald-400 uppercase'><UiText value={"Zone A — Quiet Zone & Window View"} /></span>
               </div>
 
               {/* Zone B: Collaboration (Center) */}
               <div className='absolute top-4 left-[42%] w-[38%] bottom-4 rounded-xl border border-primary/30 bg-primary/5 p-3 pointer-events-none'>
-                <span className='text-[11px] font-bold tracking-wider text-primary uppercase'>
-                  Zone B — Collaborative &amp; Cafe
-                </span>
+                <span className='text-[11px] font-bold tracking-wider text-primary uppercase'><UiText value={"Zone B — Collaborative & Cafe"} /></span>
               </div>
 
               {/* Media Corridor: Meeting Pods (Right) */}
               <div className='absolute top-4 right-4 w-[16%] bottom-4 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3 pointer-events-none'>
-                <span className='text-[11px] font-bold tracking-wider text-indigo-600 dark:text-indigo-400 uppercase'>
-                  Pods
-                </span>
+                <span className='text-[11px] font-bold tracking-wider text-indigo-600 dark:text-indigo-400 uppercase'><UiText value={"Pods"} /></span>
               </div>
             </>
           ) : (
             <>
               {/* Executive Wing Level 15 */}
               <div className='absolute inset-4 rounded-xl border border-primary/40 bg-primary/5 p-3 pointer-events-none'>
-                <span className='text-[11px] font-bold tracking-wider text-primary uppercase'>
-                  Level 15 — Executive Wing (Deep Focus Suites &amp; 4K Workstations)
-                </span>
+                <span className='text-[11px] font-bold tracking-wider text-primary uppercase'><UiText value={"Level 15 — Executive Wing (Deep Focus Suites & 4K Workstations)"} /></span>
               </div>
             </>
           )}
@@ -200,7 +186,7 @@ export function SeatsFloorPlan({ seats }: SeatsFloorPlanProps) {
                 </div>
                 <p className='text-xs text-muted-foreground flex items-center gap-1'>
                   <MapPin className='h-3 w-3 text-primary' />
-                  <span>Level {selectedSeat.level} — {selectedSeat.zone}</span>
+                  <span><UiText value={"Level "} />{selectedSeat.level} — {selectedSeat.zone}</span>
                 </p>
                 <p className='text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1'>
                   <CheckCircle2 className='h-3 w-3' />
@@ -211,7 +197,7 @@ export function SeatsFloorPlan({ seats }: SeatsFloorPlanProps) {
 
             <div className='flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-3 sm:pt-0'>
               <div className='text-left sm:text-right'>
-                <div className='text-xs text-muted-foreground'>Total (4 hrs)</div>
+                <div className='text-xs text-muted-foreground'><UiText value={"Total (4 hrs)"} /></div>
                 <div className='text-lg font-bold text-foreground'>
                   {formatPrice(selectedSeat.pricePerHour * 4)}
                 </div>
@@ -220,7 +206,7 @@ export function SeatsFloorPlan({ seats }: SeatsFloorPlanProps) {
                 onClick={() => handleBookNow(selectedSeat)}
                 className='cursor-pointer text-xs font-semibold px-4 h-10 shadow-xs'
               >
-                <span>Select &amp; Reserve</span>
+                <span><UiText value={"Select & Reserve"} /></span>
                 <ArrowRight className='h-3.5 w-3.5 ml-1.5' />
               </Button>
             </div>

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import React from 'react';
 import {
@@ -71,7 +73,7 @@ export function BlockoutScheduledList({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-bold text-foreground">Upcoming Scheduled Blocks</h2>
+          <h2 className="text-sm font-bold text-foreground"><UiText value={"Upcoming Scheduled Blocks"} /></h2>
           <Badge variant="secondary" className="font-mono text-xs px-2 py-0.5">
             {scheduledBlocks.length}
           </Badge>
@@ -82,7 +84,7 @@ export function BlockoutScheduledList({
           size="sm"
           className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1 border-border"
         >
-          <span>All Floors</span>
+          <span><UiText value={"All Floors"} /></span>
           <Filter className="w-3 h-3 text-muted-foreground/70" />
         </Button>
       </div>
@@ -128,22 +130,20 @@ export function BlockoutScheduledList({
               size="sm"
               onClick={() => onUnblock(block.id)}
               className="text-xs font-semibold text-primary hover:text-primary hover:bg-primary/10 px-2 py-1 h-7 shrink-0"
-            >
-              Unblock
-            </Button>
+            ><UiText value={"Unblock"} /></Button>
           </div>
         ))}
       </div>
 
       {/* Audit Log Footer */}
       <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-        <span>Last audit sync 4 mins ago</span>
+        <span><UiText value={"Last audit sync 4 mins ago"} /></span>
         <button
           type="button"
           onClick={onViewHistory}
           className="text-primary hover:underline font-semibold flex items-center gap-0.5"
         >
-          <span>View Full Blockout History</span>
+          <span><UiText value={"View Full Blockout History"} /></span>
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>

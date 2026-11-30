@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -34,6 +36,7 @@ interface ResourceFormContentProps {
 }
 
 function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormContentProps) {
+  const uiCopy = useUiString();
   const isEditing = !!resourceToEdit;
 
   const [code, setCode] = useState(resourceToEdit?.code ?? '');
@@ -97,12 +100,10 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
       {/* Row 1: Code & SubLabel */}
       <div className='grid grid-cols-2 gap-3'>
         <div className='space-y-1.5'>
-          <Label htmlFor='res-code' className='text-xs font-semibold'>
-            Resource Code *
-          </Label>
+          <Label htmlFor='res-code' className='text-xs font-semibold'><UiText value={"Resource Code *"} /></Label>
           <Input
             id='res-code'
-            placeholder='e.g. DESK-A09'
+            placeholder={uiCopy("e.g. DESK-A09")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             required
@@ -110,12 +111,10 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
           />
         </div>
         <div className='space-y-1.5'>
-          <Label htmlFor='res-sublabel' className='text-xs font-semibold'>
-            Sub-label / Hardware RFID
-          </Label>
+          <Label htmlFor='res-sublabel' className='text-xs font-semibold'><UiText value={"Sub-label / Hardware RFID"} /></Label>
           <Input
             id='res-sublabel'
-            placeholder='e.g. RFID #88225'
+            placeholder={uiCopy("e.g. RFID #88225")}
             value={subLabel}
             onChange={(e) => setSubLabel(e.target.value)}
             className='h-9 text-xs'
@@ -126,40 +125,28 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
       {/* Row 2: Type & Zone */}
       <div className='grid grid-cols-2 gap-3'>
         <div className='space-y-1.5'>
-          <Label className='text-xs font-semibold'>Resource Type</Label>
+          <Label className='text-xs font-semibold'><UiText value={"Resource Type"} /></Label>
           <Select value={type} onValueChange={(val) => setType(val as ResourceType)}>
             <SelectTrigger className='h-9 text-xs'>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value='HOT_DESK' className='text-xs'>
-                Hot Desk
-              </SelectItem>
-              <SelectItem value='DEDICATED_DESK' className='text-xs'>
-                Dedicated Desk
-              </SelectItem>
-              <SelectItem value='MEETING_ROOM' className='text-xs'>
-                Meeting Room
-              </SelectItem>
+              <SelectItem value='HOT_DESK' className='text-xs'><UiText value={"Hot Desk"} /></SelectItem>
+              <SelectItem value='DEDICATED_DESK' className='text-xs'><UiText value={"Dedicated Desk"} /></SelectItem>
+              <SelectItem value='MEETING_ROOM' className='text-xs'><UiText value={"Meeting Room"} /></SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className='space-y-1.5'>
-          <Label className='text-xs font-semibold'>Zone &amp; Location</Label>
+          <Label className='text-xs font-semibold'><UiText value={"Zone & Location"} /></Label>
           <Select value={zone} onValueChange={(val) => setZone(val as ZoneId)}>
             <SelectTrigger className='h-9 text-xs'>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value='ZONE_A' className='text-xs'>
-                Zone A — Quiet Focus
-              </SelectItem>
-              <SelectItem value='ZONE_B' className='text-xs'>
-                Zone B — Collaborative Hub
-              </SelectItem>
-              <SelectItem value='ZONE_C' className='text-xs'>
-                Zone C — Executive Suites
-              </SelectItem>
+              <SelectItem value='ZONE_A' className='text-xs'><UiText value={"Zone A — Quiet Focus"} /></SelectItem>
+              <SelectItem value='ZONE_B' className='text-xs'><UiText value={"Zone B — Collaborative Hub"} /></SelectItem>
+              <SelectItem value='ZONE_C' className='text-xs'><UiText value={"Zone C — Executive Suites"} /></SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -168,9 +155,7 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
       {/* Row 3: Capacity, Hourly & Daily Rates */}
       <div className='grid grid-cols-3 gap-3'>
         <div className='space-y-1.5'>
-          <Label htmlFor='res-cap' className='text-xs font-semibold'>
-            Capacity (People)
-          </Label>
+          <Label htmlFor='res-cap' className='text-xs font-semibold'><UiText value={"Capacity (People)"} /></Label>
           <Input
             id='res-cap'
             type='number'
@@ -182,9 +167,7 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
           />
         </div>
         <div className='space-y-1.5'>
-          <Label htmlFor='res-hourly' className='text-xs font-semibold'>
-            Hourly Rate ($)
-          </Label>
+          <Label htmlFor='res-hourly' className='text-xs font-semibold'><UiText value={"Hourly Rate ($)"} /></Label>
           <Input
             id='res-hourly'
             type='number'
@@ -196,9 +179,7 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
           />
         </div>
         <div className='space-y-1.5'>
-          <Label htmlFor='res-daily' className='text-xs font-semibold'>
-            Daily Rate ($)
-          </Label>
+          <Label htmlFor='res-daily' className='text-xs font-semibold'><UiText value={"Daily Rate ($)"} /></Label>
           <Input
             id='res-daily'
             type='number'
@@ -213,12 +194,10 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
 
       {/* Row 4: Amenities Tags */}
       <div className='space-y-1.5'>
-        <Label htmlFor='res-amenities' className='text-xs font-semibold'>
-          Amenities &amp; Hardware (Comma separated)
-        </Label>
+        <Label htmlFor='res-amenities' className='text-xs font-semibold'><UiText value={"Amenities & Hardware (Comma separated)"} /></Label>
         <Input
           id='res-amenities'
-          placeholder='e.g. Ergonomic Chair, Dual 27" 4K, Motorized Desk'
+          placeholder={uiCopy("e.g. Ergonomic Chair, Dual 27\" 4K, Motorized Desk")}
           value={amenitiesInput}
           onChange={(e) => setAmenitiesInput(e.target.value)}
           className='h-9 text-xs'
@@ -227,12 +206,10 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
 
       {/* Row 5: Warning / Maintenance Note */}
       <div className='space-y-1.5'>
-        <Label htmlFor='res-warning' className='text-xs font-semibold'>
-          Maintenance Note (Optional)
-        </Label>
+        <Label htmlFor='res-warning' className='text-xs font-semibold'><UiText value={"Maintenance Note (Optional)"} /></Label>
         <Input
           id='res-warning'
-          placeholder='e.g. Port damaged, Pending hardware check'
+          placeholder={uiCopy("e.g. Port damaged, Pending hardware check")}
           value={warningNote}
           onChange={(e) => setWarningNote(e.target.value)}
           className='h-9 text-xs'
@@ -242,24 +219,20 @@ function ResourceFormContent({ resourceToEdit, onSave, onClose }: ResourceFormCo
       {/* Row 6: Bookable Status Toggle */}
       <div className='flex items-center justify-between p-3 rounded-lg border border-border bg-muted/40'>
         <div>
-          <p className='text-xs font-semibold text-foreground'>Bookable Status</p>
-          <p className='text-[11px] text-muted-foreground'>
-            Enable to permit instant booking by coworking members.
-          </p>
+          <p className='text-xs font-semibold text-foreground'><UiText value={"Bookable Status"} /></p>
+          <p className='text-[11px] text-muted-foreground'><UiText value={"Enable to permit instant booking by coworking members."} /></p>
         </div>
         <Switch
           checked={isBookable}
           onCheckedChange={setIsBookable}
-          aria-label='Toggle bookable status'
+          aria-label={uiCopy("Toggle bookable status")}
         />
       </div>
 
       <DialogFooter className='pt-2 gap-2'>
-        <Button type='button' variant='outline' size='sm' onClick={onClose} className='text-xs'>
-          Cancel
-        </Button>
+        <Button type='button' variant='outline' size='sm' onClick={onClose} className='text-xs'><UiText value={"Cancel"} /></Button>
         <Button type='submit' size='sm' className='text-xs font-semibold'>
-          {isEditing ? 'Save Changes' : 'Create Resource'}
+          {isEditing ? (<UiText value={"Save Changes"} />) : (<UiText value={"Create Resource"} />)}
         </Button>
       </DialogFooter>
     </form>
@@ -279,12 +252,10 @@ export function ResourceFormDialog({
       <DialogContent className='sm:max-w-[520px] max-h-[90vh] overflow-y-auto p-5'>
         <DialogHeader>
           <DialogTitle className='text-lg font-bold'>
-            {isEditing ? `Edit Resource: ${resourceToEdit.code}` : 'Add New Resource'}
+            {isEditing ? (<><UiText value={"Edit Resource: "} />{resourceToEdit.code}</>) : (<UiText value={"Add New Resource"} />)}
           </DialogTitle>
           <DialogDescription className='text-xs'>
-            {isEditing
-              ? 'Update specifications, pricing, hardware tags and operational status.'
-              : 'Add a new bookable desk, private cabin, pod, or meeting room to Floor 12.'}
+            {isEditing ? (<UiText value={"Update specifications, pricing, hardware tags and operational status."} />) : (<UiText value={"Add a new bookable desk, private cabin, pod, or meeting room to Floor 12."} />)}
           </DialogDescription>
         </DialogHeader>
 

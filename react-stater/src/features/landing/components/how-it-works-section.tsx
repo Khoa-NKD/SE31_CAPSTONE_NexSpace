@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useLanguage } from '../context/language-context';
 import { LandingReveal } from './landing-effects';
 import { lazy, useRef } from 'react';
@@ -59,7 +61,7 @@ export function HowItWorksSection() {
           </figure>
         </LandingReveal>
         <LandingReveal className='ns-how-copy'>
-          <p className='ns-eyebrow'>NEXSPACE, YOUR WAY</p>
+          <p className='ns-eyebrow'><UiText value={"NEXSPACE, YOUR WAY"} /></p>
           <h2>{t('how.title')}</h2>
           <p>{t('how.subtitle')}</p>
           {[1, 2, 3].map((step) => (

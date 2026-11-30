@@ -1,9 +1,12 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Building2, ArrowRight } from '@/components/ui/hugeicons';
 import { MOCK_RECENT_OVERVIEW_SUBMISSIONS } from '../data/mock-organizers';
 
 export function RecentSubmissionsTable() {
+  const uiCopy = useUiString();
   const [activeTab, setActiveTab] = useState<'all' | 'initial' | 'resubmission'>('all');
 
   const filteredItems = MOCK_RECENT_OVERVIEW_SUBMISSIONS.filter((item) => {
@@ -13,18 +16,13 @@ export function RecentSubmissionsTable() {
   });
 
   return (
-    <section aria-label='Recent Verification Submissions' className='bg-card rounded-xl border border-border shadow-2xs p-6 flex flex-col gap-4'>
+    <section aria-label={uiCopy("Recent Verification Submissions")} className='bg-card rounded-xl border border-border shadow-2xs p-6 flex flex-col gap-4'>
       {/* Table Header & Filter Tabs */}
       <div className='flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2'>
         <div>
-          <h2 className='text-base font-bold font-heading text-foreground'>
-            Recent Submissions Awaiting Action
-          </h2>
-          <p className='text-xs text-muted-foreground mt-0.5'>
-            Overview only. Approvals, rejections, and legal doc audit must be executed inside the{' '}
-            <Link to='/dashboard/admin/organizers/queue' className='text-primary font-semibold hover:underline'>
-              Verification Queue (Screen A05)
-            </Link>
+          <h2 className='text-base font-bold font-heading text-foreground'><UiText value={"Recent Submissions Awaiting Action"} /></h2>
+          <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Overview only. Approvals, rejections, and legal doc audit must be executed inside the"} />{' '}
+            <Link to='/dashboard/admin/organizers/queue' className='text-primary font-semibold hover:underline'><UiText value={"Verification Queue (Screen A05)"} /></Link>
             .
           </p>
         </div>
@@ -41,9 +39,7 @@ export function RecentSubmissionsTable() {
                 ? 'bg-card text-foreground shadow-2xs border border-border'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            All (17)
-          </button>
+          ><UiText value={"All (17)"} /></button>
           <button
             type='button'
             role='tab'
@@ -54,9 +50,7 @@ export function RecentSubmissionsTable() {
                 ? 'bg-card text-foreground shadow-2xs border border-border'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Initial Review (12)
-          </button>
+          ><UiText value={"Initial Review (12)"} /></button>
           <button
             type='button'
             role='tab'
@@ -67,9 +61,7 @@ export function RecentSubmissionsTable() {
                 ? 'bg-card text-foreground shadow-2xs border border-border'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Re-submission (5)
-          </button>
+          ><UiText value={"Re-submission (5)"} /></button>
         </div>
       </div>
 
@@ -78,21 +70,11 @@ export function RecentSubmissionsTable() {
         <table className='w-full text-left border-collapse'>
           <thead>
             <tr className='bg-muted/60 border-b border-border h-9'>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                ORGANIZER &amp; LEGAL ENTITY
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                TAX ID / REGISTRATION
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                SUBMITTED TIME
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                CURRENT STATE
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
-                ACTION
-              </th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"ORGANIZER & LEGAL ENTITY"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"TAX ID / REGISTRATION"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"SUBMITTED TIME"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"CURRENT STATE"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'><UiText value={"ACTION"} /></th>
             </tr>
           </thead>
           <tbody className='divide-y divide-border text-xs'>
@@ -136,7 +118,7 @@ export function RecentSubmissionsTable() {
                       }`}
                       aria-hidden='true'
                     ></span>
-                    {item.status}
+                    <UiText value={item.status} />
                   </span>
                 </td>
                 <td className='py-3 px-4 text-right sticky right-0 z-10 bg-card group-hover:bg-muted/50 transition-colors border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
@@ -145,7 +127,7 @@ export function RecentSubmissionsTable() {
                     search={{ appId: item.appId }}
                     className='inline-flex items-center gap-1 text-primary hover:text-indigo-700 font-semibold transition-colors group'
                   >
-                    <span>Review in Queue</span>
+                    <span><UiText value={"Review in Queue"} /></span>
                     <ArrowRight className='size-3.5 group-hover:translate-x-0.5 transition-transform' aria-hidden='true' />
                   </Link>
                 </td>

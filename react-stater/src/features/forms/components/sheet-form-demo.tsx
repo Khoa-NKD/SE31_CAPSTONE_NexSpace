@@ -1,7 +1,9 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import { useAppForm } from '@/lib/form';
 import * as z from 'zod';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import {
@@ -53,6 +55,7 @@ const categoryOptions = [
 // ---------------------------------------------------------------------------
 
 function SheetFormSection() {
+  const uiCopy = useUiString();
   const [open, setOpen] = useState(false);
 
   const form = useAppForm({
@@ -77,27 +80,20 @@ function SheetFormSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sheet Form</CardTitle>
-        <CardDescription>
-          A product creation form inside a Sheet. The submit button lives in the SheetFooter,
-          outside the form element, connected via the HTML{' '}
-          <code className='bg-muted rounded px-1 text-sm'>form</code> attribute.
-        </CardDescription>
+        <CardTitle><UiText value={"Sheet Form"} /></CardTitle>
+        <CardDescription><UiText value={"A product creation form inside a Sheet. The submit button lives in the SheetFooter, outside the form element, connected via the HTML"} />{' '}
+          <code className='bg-muted rounded px-1 text-sm'>form</code><UiText value={" attribute."} /></CardDescription>
       </CardHeader>
       <CardContent>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button>
-              <Icons.add className='mr-2 h-4 w-4' />
-              Add Product
-            </Button>
+              <Icons.add className='mr-2 h-4 w-4' /><UiText value={"Add Product"} /></Button>
           </SheetTrigger>
           <SheetContent className='flex flex-col'>
             <SheetHeader>
-              <SheetTitle>New Product</SheetTitle>
-              <SheetDescription>
-                Fill in the details below to create a new product.
-              </SheetDescription>
+              <SheetTitle><UiText value={"New Product"} /></SheetTitle>
+              <SheetDescription><UiText value={"Fill in the details below to create a new product."} /></SheetDescription>
             </SheetHeader>
 
             <form
@@ -115,7 +111,7 @@ function SheetFormSection() {
                     <field.TextField
                       label='Product Name'
                       required
-                      placeholder='Enter product name'
+                      placeholder={uiCopy("Enter product name")}
                     />
                   )}
                 />
@@ -127,7 +123,7 @@ function SheetFormSection() {
                       label='Category'
                       required
                       options={categoryOptions}
-                      placeholder='Select a category'
+                      placeholder={uiCopy("Select a category")}
                     />
                   )}
                 />
@@ -152,7 +148,7 @@ function SheetFormSection() {
                     <field.TextareaField
                       label='Description'
                       required
-                      placeholder='Enter product description'
+                      placeholder={uiCopy("Enter product description")}
                       maxLength={500}
                       rows={4}
                     />
@@ -162,12 +158,8 @@ function SheetFormSection() {
             </form>
 
             <SheetFooter className='pt-4'>
-              <Button type='button' variant='outline' onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
-              <Button type='submit' form='sheet-form-id'>
-                Create Product
-              </Button>
+              <Button type='button' variant='outline' onClick={() => setOpen(false)}><UiText value={"Cancel"} /></Button>
+              <Button type='submit' form='sheet-form-id'><UiText value={"Create Product"} /></Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>
@@ -181,6 +173,7 @@ function SheetFormSection() {
 // ---------------------------------------------------------------------------
 
 function DialogFormSection() {
+  const uiCopy = useUiString();
   const [open, setOpen] = useState(false);
 
   const form = useAppForm({
@@ -203,23 +196,19 @@ function DialogFormSection() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Dialog Form</CardTitle>
-        <CardDescription>
-          A quick feedback form inside a Dialog with the submit button in the DialogFooter.
-        </CardDescription>
+        <CardTitle><UiText value={"Dialog Form"} /></CardTitle>
+        <CardDescription><UiText value={"A quick feedback form inside a Dialog with the submit button in the DialogFooter."} /></CardDescription>
       </CardHeader>
       <CardContent>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant='outline'>
-              <Icons.send className='mr-2 h-4 w-4' />
-              Send Feedback
-            </Button>
+              <Icons.send className='mr-2 h-4 w-4' /><UiText value={"Send Feedback"} /></Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Quick Feedback</DialogTitle>
-              <DialogDescription>Rate your experience and leave a comment.</DialogDescription>
+              <DialogTitle><UiText value={"Quick Feedback"} /></DialogTitle>
+              <DialogDescription><UiText value={"Rate your experience and leave a comment."} /></DialogDescription>
             </DialogHeader>
 
             <form
@@ -250,7 +239,7 @@ function DialogFormSection() {
                     <field.TextareaField
                       label='Feedback'
                       required
-                      placeholder='Tell us what you think...'
+                      placeholder={uiCopy("Tell us what you think...")}
                       maxLength={300}
                       rows={3}
                     />
@@ -260,12 +249,8 @@ function DialogFormSection() {
             </form>
 
             <DialogFooter>
-              <Button type='button' variant='outline' onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
-              <Button type='submit' form='dialog-form-id'>
-                Submit Feedback
-              </Button>
+              <Button type='button' variant='outline' onClick={() => setOpen(false)}><UiText value={"Cancel"} /></Button>
+              <Button type='submit' form='dialog-form-id'><UiText value={"Submit Feedback"} /></Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -282,31 +267,19 @@ function ToastDemoSection() {
   return (
     <Card className='md:col-span-2'>
       <CardHeader>
-        <CardTitle>Toast Notifications</CardTitle>
-        <CardDescription>
-          Trigger different toast variants to preview notification styles.
-        </CardDescription>
+        <CardTitle><UiText value={"Toast Notifications"} /></CardTitle>
+        <CardDescription><UiText value={"Trigger different toast variants to preview notification styles."} /></CardDescription>
       </CardHeader>
       <CardContent className='flex flex-wrap gap-2'>
-        <Button variant='outline' onClick={() => toast('Default toast notification')}>
-          Default
-        </Button>
+        <Button variant='outline' onClick={() => toast('Default toast notification')}><UiText value={"Default"} /></Button>
         <Button variant='outline' onClick={() => toast.success('Action completed successfully!')}>
-          <Icons.circleCheck className='mr-2 h-4 w-4' />
-          Success
-        </Button>
+          <Icons.circleCheck className='mr-2 h-4 w-4' /><UiText value={"Success"} /></Button>
         <Button variant='outline' onClick={() => toast.error('Something went wrong.')}>
-          <Icons.circleX className='mr-2 h-4 w-4' />
-          Error
-        </Button>
+          <Icons.circleX className='mr-2 h-4 w-4' /><UiText value={"Error"} /></Button>
         <Button variant='outline' onClick={() => toast.warning('Please review before continuing.')}>
-          <Icons.warning className='mr-2 h-4 w-4' />
-          Warning
-        </Button>
+          <Icons.warning className='mr-2 h-4 w-4' /><UiText value={"Warning"} /></Button>
         <Button variant='outline' onClick={() => toast.info('Here is some useful information.')}>
-          <Icons.info className='mr-2 h-4 w-4' />
-          Info
-        </Button>
+          <Icons.info className='mr-2 h-4 w-4' /><UiText value={"Info"} /></Button>
         <Button
           variant='outline'
           onClick={() =>
@@ -317,9 +290,7 @@ function ToastDemoSection() {
             })
           }
         >
-          <Icons.spinner className='mr-2 h-4 w-4' />
-          Promise
-        </Button>
+          <Icons.spinner className='mr-2 h-4 w-4' /><UiText value={"Promise"} /></Button>
       </CardContent>
     </Card>
   );

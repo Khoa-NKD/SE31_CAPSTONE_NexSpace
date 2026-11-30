@@ -1,7 +1,9 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Icons } from '@/components/icons';
 import * as React from 'react';
 import Dropzone, { type DropzoneProps, type FileRejection } from 'react-dropzone';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -201,7 +203,7 @@ export function FileUploader(props: FileUploaderProps) {
                 <div className='rounded-full border border-dashed p-3'>
                   <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
                 </div>
-                <p className='text-muted-foreground font-medium'>Drop the files here</p>
+                <p className='text-muted-foreground font-medium'><UiText value={"Drop the files here"} /></p>
               </div>
             ) : (
               <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
@@ -209,12 +211,8 @@ export function FileUploader(props: FileUploaderProps) {
                   <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
                 </div>
                 <div className='space-y-px'>
-                  <p className='text-muted-foreground font-medium'>
-                    Drag {`'n'`} drop files here, or click to select files
-                  </p>
-                  <p className='text-muted-foreground/70 text-sm'>
-                    You can upload
-                    {maxFiles > 1
+                  <p className='text-muted-foreground font-medium'><UiText value={"Drag "} />{`'n'`}<UiText value={" drop files here, or click to select files"} /></p>
+                  <p className='text-muted-foreground/70 text-sm'><UiText value={"You can upload"} />{maxFiles > 1
                       ? ` ${maxFiles === Infinity ? 'multiple' : maxFiles}
                       files (up to ${formatBytes(maxSize)} each)`
                       : ` a file with ${formatBytes(maxSize)}`}
@@ -281,7 +279,7 @@ function FileCard({ file, progress, onRemove }: FileCardProps) {
           className='size-8 rounded-full'
         >
           <Icons.close className='text-muted-foreground' />
-          <span className='sr-only'>Remove file</span>
+          <span className='sr-only'><UiText value={"Remove file"} /></span>
         </Button>
       </div>
     </div>

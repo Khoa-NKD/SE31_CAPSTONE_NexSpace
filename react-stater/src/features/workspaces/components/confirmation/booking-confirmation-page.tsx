@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import React from 'react';
@@ -26,6 +28,7 @@ export function BookingConfirmationPage({
   orderRef: propOrderRef,
   bookingId
 }: BookingConfirmationPageProps) {
+  const uiCopy = useUiString();
   const user = useAuthStore((state) => state.user);
   const code = (bookingCode || propOrderRef?.replace('#', '') || '').trim();
 
@@ -81,9 +84,7 @@ export function BookingConfirmationPage({
         {isLoading && (
           <div className='flex min-h-[400px] flex-col items-center justify-center gap-3 text-center'>
             <Loader2 className='size-8 text-primary' />
-            <p className='text-sm text-muted-foreground'>
-              Đang tải thông tin vé điện tử và xác thực mã đặt chỗ...
-            </p>
+            <p className='text-sm text-muted-foreground'><UiText value={"Đang tải thông tin vé điện tử và xác thực mã đặt chỗ..."} /></p>
           </div>
         )}
 
@@ -91,12 +92,11 @@ export function BookingConfirmationPage({
         {!isLoading && (error || (!booking && (code || bookingId))) && (
           <div className='mx-auto max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-xs'>
             <TicketX className='mx-auto size-12 text-muted-foreground mb-4' />
-            <h2 className='text-lg font-bold'>Booking Not Found</h2>
-            <p className='mt-2 text-xs text-muted-foreground'>
-              We could not find a booking matching {code ? `code ${code}` : `ID ${bookingId}`}.
+            <h2 className='text-lg font-bold'><UiText value={"Booking Not Found"} /></h2>
+            <p className='mt-2 text-xs text-muted-foreground'><UiText value={"We could not find a booking matching "} />{code ? (<><UiText value={"code "} />{code}</>) : (<><UiText value={"ID "} />{bookingId}</>)}.
             </p>
             <Button asChild className='mt-6 w-full'>
-              <Link to='/workspaces'>Explore Available Workspaces</Link>
+              <Link to='/workspaces'><UiText value={"Explore Available Workspaces"} /></Link>
             </Button>
           </div>
         )}
@@ -110,18 +110,18 @@ export function BookingConfirmationPage({
               email={email}
               paymentMethod={
                 booking.status === 'CONFIRMED'
-                  ? 'Đã thanh toán qua PayOS (VietQR)'
+                  ? uiCopy("Đã thanh toán qua PayOS (VietQR)")
                   : booking.status === 'COMPLETED'
-                  ? 'Đơn đặt chỗ đã hoàn tất'
+                  ? uiCopy("Đơn đặt chỗ đã hoàn tất")
                   : booking.status === 'PENDING_PAYMENT'
-                  ? 'Đang giữ chỗ (Chờ thanh toán)'
+                  ? uiCopy("Đang giữ chỗ (Chờ thanh toán)")
                   : booking.status === 'CANCELLED'
                   ? (booking.refundStatus === 'PROCESSED' || booking.refundStatus === 'APPROVED'
-                      ? `Đã hoàn tiền (${new Intl.NumberFormat('vi-VN').format(booking.refundAmount || 0)} ₫ qua PayOS)`
+                      ? `${uiCopy("Đã hoàn tiền (")}${new Intl.NumberFormat('vi-VN').format(booking.refundAmount || 0)} ${uiCopy("₫ qua PayOS)")}`
                       : booking.refundStatus === 'PENDING'
-                      ? 'Đang chờ duyệt hoàn tiền'
-                      : 'Đơn đã hủy')
-                  : `Trạng thái: ${booking.status}`
+                      ? uiCopy("Đang chờ duyệt hoàn tiền")
+                      : uiCopy("Đơn đã hủy"))
+                  : `${uiCopy("Trạng thái:")} ${uiCopy(booking.status)}`
               }
               dateStr={dateStr}
               status={booking.status}
@@ -157,9 +157,7 @@ export function BookingConfirmationPage({
             <ConciergeSupportCard />
 
             {/* Footprint Identity String */}
-            <div className='text-muted-foreground mt-8 text-center text-[11px] pb-4'>
-              © 2026 NexSpace Technologies Inc. All rights reserved. Commercial Real Estate Cloud &amp; Marketplace.
-            </div>
+            <div className='text-muted-foreground mt-8 text-center text-[11px] pb-4'><UiText value={"© 2026 NexSpace Technologies Inc. All rights reserved. Commercial Real Estate Cloud & Marketplace."} /></div>
           </div>
         )}
 

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- Read-only agreement regions need keyboard focus for scrolling to consent. */
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -15,7 +17,7 @@ import {
   RefreshCw,
   ShieldCheck
 } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { VerificationCode } from '@/components/ui/verification-code';
@@ -29,7 +31,6 @@ import {
 } from '@/components/ui/dialog';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { useAuthStore } from '@/features/auth/store/auth-store';
-import { currentUser } from '@/features/auth/api/session';
 import { getUserRole } from '@/features/auth/utils/role-guard';
 import { invalidateLifecycle } from '@/features/organizer-lifecycle/api/lifecycle';
 import { applicationTimestamp } from '@/features/organizer-application-status/api/status';
@@ -37,10 +38,13 @@ import {
   contractQueryOptions,
   fetchContractPdf,
   requestContractOtp,
+  confirmContractRead,
   signContract
 } from '../api/contract';
 import { ContractAddenda } from './contract-addenda';
 import { agreementReadComplete } from '../utils/agreement-reading';
+import { completeOrganizerSigning } from '../utils/complete-signing';
+import { beginSessionTransition } from '@/lib/api-client';
 
 const PdfViewer = lazy(() =>
   import('@/features/admin-organizers/components/pdf-document-viewer').then((m) => ({
@@ -126,18 +130,17 @@ export function ContractPanel({
   useEffect(() => () => downloadController.current?.abort(), []);
   const cooldown = Math.max(0, Math.ceil((utc(contract?.resendAvailableAt ?? null) - now) / 1000));
   async function execute(action: 'otp' | 'sign') {
-    if (!contract || operation.current || !hasRead || !consent) return;
+    if (!contract || !actor || operation.current || !hasRead || !consent) return;
     operation.current = true;
     setBusy(action);
     const signingToken = useAuthStore.getState().accessToken;
     try {
-      const result =
-        action === 'otp'
-          ? await requestContractOtp(contract)
-          : await signContract(contract, otp, consent);
-      client.setQueryData(options.queryKey, result);
-      setNow(+new Date());
+      // Acknowledgement precedes OTP issuance; signing retries retain the server's existing idempotency.
+      if (action === 'otp') await confirmContractRead(contract);
       if (action === 'otp') {
+        const result = await requestContractOtp(contract);
+        client.setQueryData(options.queryKey, result);
+        setNow(+new Date());
         setOtp('');
         toast.success(
           t(
@@ -146,52 +149,39 @@ export function ContractPanel({
           )
         );
       } else {
-        setOtp('');
-        setConsent(false);
-        setPdfUrl(null);
-        toast.success(
-          t(
-            'Đã xác nhận hợp đồng. Tài khoản Organizer đã được kích hoạt.',
-            'Agreement confirmed. Organizer access is now active.'
-          )
-        );
-        let organizerReady = false;
-        // Confirm the upgraded role before the dashboard guard runs. A failed
-        // refresh must not turn a committed signature into a signing error.
+        const finishTransition = beginSessionTransition(signingToken ? `Bearer ${signingToken}` : null);
         try {
-          const user = await currentUser();
-          const session = useAuthStore.getState();
-          if (
-            session.user?.id === actor?.id &&
-            user.id === actor?.id &&
-            session.accessToken === signingToken
-          ) {
-            session.setUser(user);
-            organizerReady = getUserRole(user) === 'ORGANIZER';
+          const result = await signContract(contract, otp, consent);
+          await completeOrganizerSigning(result, actor.id, signingToken, {
+          getSession: useAuthStore.getState,
+          setAuth: (session) => {
+            useAuthStore.getState().setAuth(session);
+            finishTransition();
+          },
+          onConfirmed: (confirmed) => {
+            client.setQueryData(options.queryKey, confirmed);
+            setOtp('');
+            setConsent(false);
+            setPdfUrl(null);
+            toast.success(t(
+              'Đã xác nhận hợp đồng. Tài khoản Organizer đã được kích hoạt.',
+              'Agreement confirmed. Organizer access is now active.'
+            ));
+            void invalidateLifecycle(client).catch(() => undefined);
+            onSigned?.();
+          },
+          navigate: async () => {
+            if (applicationId || presentation !== 'onboarding') return;
+            try {
+              await router.navigate({ to: '/dashboard/organizer', replace: true });
+            } catch {
+              // The new session is already persisted; a full navigation preserves the same route guards.
+              window.location.replace('/dashboard/organizer');
+            }
           }
-        } catch {
-          toast.info(
-            t(
-              'Hợp đồng đã lưu. Vui lòng đăng nhập lại để cập nhật quyền.',
-              'Agreement saved. Sign in again to refresh your access.'
-            )
-          );
-        }
-        // Refresh archived records in the background; navigation does not need
-        // to wait for every onboarding query to finish refetching.
-        void invalidateLifecycle(client).catch(() => undefined);
-        onSigned?.();
-        if (organizerReady && !applicationId && presentation === 'onboarding') {
-          try {
-            await router.navigate({ to: '/dashboard/organizer', replace: true });
-          } catch {
-            toast.info(
-              t(
-                'Hợp đồng đã lưu. Bạn có thể mở Dashboard Organizer từ menu.',
-                'Agreement saved. Open the Organizer dashboard from the menu.'
-              )
-            );
-          }
+          });
+        } finally {
+          finishTransition();
         }
       }
     } catch (error) {
@@ -369,9 +359,9 @@ export function ContractPanel({
                 onClick={() => void invalidateLifecycle(client)}
               >
                 {query.isFetching ? (
-                  <Spinner className={'size-4'} />
+                  <Spinner className={"size-4"} />
                 ) : (
-                  <RefreshCw className={'size-4'} />
+                  <RefreshCw className={"size-4"} />
                 )}
               </Button>
             </div>
@@ -393,8 +383,7 @@ export function ContractPanel({
               <ChevronRight className='size-4 text-muted-foreground transition-transform group-open:rotate-90' />
             </summary>
             <div className='space-y-4 border-t p-4'>
-              <p className='break-all font-mono text-[11px] text-muted-foreground'>
-                SHA-256 · {contract.contentHash}
+              <p className='break-all font-mono text-[11px] text-muted-foreground'><UiText value={"SHA-256 · "} />{contract.contentHash}
               </p>
               <div
                 tabIndex={0}
@@ -419,9 +408,7 @@ export function ContractPanel({
             <FileSignature className='size-6' />
           </span>
           <div>
-            <p className='mb-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary'>
-              NexSpace Partners
-            </p>
+            <p className='mb-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary'><UiText value={"NexSpace Partners"} /></p>
             <h2 className='text-xl font-semibold tracking-tight'>
               {t('Hợp đồng hợp tác', 'Cooperation agreement')}
             </h2>
@@ -521,7 +508,7 @@ export function ContractPanel({
             <summary className='cursor-pointer'>
               {t('Thông tin kiểm tra nội dung', 'Content integrity details')}
             </summary>
-            <p className='mt-2 break-all font-mono'>SHA-256 · {contract.contentHash}</p>
+            <p className='mt-2 break-all font-mono'><UiText value={"SHA-256 · "} />{contract.contentHash}</p>
             <p className='mt-1'>
               {contract.templateVersion} · {applicationTimestamp(contract.issuedAt)}
             </p>
@@ -675,9 +662,9 @@ export function ContractPanel({
             onClick={() => void invalidateLifecycle(client)}
           >
             {query.isFetching ? (
-              <Spinner className={`size-3.5 `} />
+              <Spinner className={"size-3.5 "} />
             ) : (
-              <RefreshCw className={`size-3.5 `} />
+              <RefreshCw className={"size-3.5 "} />
             )}
             {t('Làm mới hợp đồng', 'Refresh agreement')}
           </Button>

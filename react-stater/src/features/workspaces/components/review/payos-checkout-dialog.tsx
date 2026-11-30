@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
@@ -30,7 +32,7 @@ import { Button } from '@/components/ui/button';
 import { useNavigate } from '@tanstack/react-router';
 import type { PaymentCheckoutResponse } from '@/features/payments/api/types';
 import { usePaymentStatus, useCancelPayment, paymentService } from '@/features/payments/api';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface PayOSCheckoutDialogProps {
   open: boolean;
@@ -59,6 +61,7 @@ export function PayOSCheckoutDialog({
   onRetry,
   onCancelCheckoutSuccess
 }: PayOSCheckoutDialogProps) {
+  const uiCopy = useUiString();
   const navigate = useNavigate();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isManualSuccess, setIsManualSuccess] = useState(false);
@@ -270,20 +273,17 @@ export function PayOSCheckoutDialog({
             className='text-muted-foreground hover:text-foreground inline-flex cursor-pointer items-center gap-1.5 font-medium transition-colors group'
           >
             <ArrowLeft className='h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5' />
-            <span>
-              Quay lại <strong className='text-foreground font-mono'>({displayOrderRef})</strong>
+            <span><UiText value={"Quay lại "} /><strong className='text-foreground font-mono'>({displayOrderRef})</strong>
             </span>
           </button>
           <div className='flex items-center gap-2'>
             <div className='flex items-center gap-1.5'>
               <span className='h-2 w-2 rounded-full bg-emerald-500 animate-pulse' />
-              <span className='font-mono text-[10px] font-semibold text-muted-foreground tracking-wider uppercase'>
-                Cổng VietQR Live
-              </span>
+              <span className='font-mono text-[10px] font-semibold text-muted-foreground tracking-wider uppercase'><UiText value={"Cổng VietQR Live"} /></span>
             </div>
             <DialogClose asChild>
               <button
-                aria-label='Close dialog'
+                aria-label={uiCopy("Close dialog")}
                 className='text-muted-foreground hover:bg-muted hover:text-foreground flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors'
                 type='button'
               >
@@ -298,12 +298,8 @@ export function PayOSCheckoutDialog({
           {isLoading ? (
             <div className='py-16 text-center space-y-3'>
               <Loader2 className='h-8 w-8 mx-auto text-primary' />
-              <div className='text-sm font-semibold text-foreground'>
-                Đang khởi tạo mã VietQR từ cổng PayOS...
-              </div>
-              <p className='text-xs text-muted-foreground'>
-                Vui lòng đợi giây lát, hệ thống đang giữ chỗ cho bạn.
-              </p>
+              <div className='text-sm font-semibold text-foreground'><UiText value={"Đang khởi tạo mã VietQR từ cổng PayOS..."} /></div>
+              <p className='text-xs text-muted-foreground'><UiText value={"Vui lòng đợi giây lát, hệ thống đang giữ chỗ cho bạn."} /></p>
             </div>
           ) : isConfirmed ? (
             /* --- SUCCESS STATE --- */
@@ -314,12 +310,8 @@ export function PayOSCheckoutDialog({
 
               <div className='space-y-1 pb-2'>
                 <DialogHeader className='p-0 text-center'>
-                  <DialogTitle className='text-foreground text-lg font-bold tracking-tight'>
-                    Thanh Toán Đã Được Xác Nhận!
-                  </DialogTitle>
-                  <DialogDescription className='text-muted-foreground text-xs'>
-                    Hệ thống đã nhận thanh toán qua PayOS • Chỗ ngồi đã được giữ chính thức
-                  </DialogDescription>
+                  <DialogTitle className='text-foreground text-lg font-bold tracking-tight'><UiText value={"Thanh Toán Đã Được Xác Nhận!"} /></DialogTitle>
+                  <DialogDescription className='text-muted-foreground text-xs'><UiText value={"Hệ thống đã nhận thanh toán qua PayOS • Chỗ ngồi đã được giữ chính thức"} /></DialogDescription>
                 </DialogHeader>
               </div>
 
@@ -336,7 +328,7 @@ export function PayOSCheckoutDialog({
                   ) : (
                     <FileText className='mr-1.5 h-3.5 w-3.5 text-primary' />
                   )}
-                  {isDownloadingInvoice ? 'Đang tải...' : 'Tải Hóa Đơn (PDF)'}
+                  {isDownloadingInvoice ? (<UiText value={"Đang tải..."} />) : (<UiText value={"Tải Hóa Đơn (PDF)"} />)}
                 </Button>
                 <Button
                   onClick={() => {
@@ -348,9 +340,7 @@ export function PayOSCheckoutDialog({
                     });
                   }}
                   className='w-1/2 cursor-pointer h-10 text-xs font-semibold shadow-md'
-                >
-                  Xem Chi Tiết Đặt Chỗ
-                </Button>
+                ><UiText value={"Xem Chi Tiết Đặt Chỗ"} /></Button>
               </div>
             </div>
           ) : (
@@ -363,15 +353,14 @@ export function PayOSCheckoutDialog({
                   <ArrowRight className='h-3.5 w-3.5 text-muted-foreground/60' />
                   <div className='flex items-center gap-1.5 bg-slate-900 text-white px-2 py-0.5 rounded-md shadow-xs'>
                     <span className='h-1.5 w-1.5 rounded-full bg-cyan-400' />
-                    <span className='font-sans text-xs font-bold tracking-tight text-white'>
-                      pay<span className='text-cyan-400'>OS</span>
+                    <span className='font-sans text-xs font-bold tracking-tight text-white'><UiText value={"pay"} /><span className='text-cyan-400'>OS</span>
                     </span>
                   </div>
                 </div>
 
                 <div className='inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-medium'>
                   <Lock className='h-3 w-3 text-emerald-600 dark:text-emerald-400' />
-                  <span>VietQR Tự Động</span>
+                  <span><UiText value={"VietQR Tự Động"} /></span>
                 </div>
               </div>
 
@@ -380,12 +369,12 @@ export function PayOSCheckoutDialog({
                 <div className='flex items-center justify-between gap-3'>
                   <div className='space-y-1.5'>
                     <div className='flex items-center gap-1.5'>
-                      <span className='text-muted-foreground text-[11px]'>Mã đơn:</span>
+                      <span className='text-muted-foreground text-[11px]'><UiText value={"Mã đơn:"} /></span>
                       <button
                         type='button'
                         onClick={() => handleCopy(displayOrderRef.replace('#', ''), 'orderRef')}
                         className='bg-card border-border/80 hover:border-primary/50 flex cursor-pointer items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground transition-colors active:scale-95'
-                        title='Sao chép mã đơn'
+                        title={uiCopy("Sao chép mã đơn")}
                       >
                         <span>{displayOrderRef}</span>
                         {copiedField === 'orderRef' ? (
@@ -405,15 +394,13 @@ export function PayOSCheckoutDialog({
                     >
                       <Spinner className='h-3 w-3 [animation-duration:3s]' />
                       <span>
-                        {secondsRemaining > 0 ? `Giữ chỗ: ${timeFormatted}` : 'Hết hạn giữ chỗ'}
+                        {secondsRemaining > 0 ? (<><UiText value={"Giữ chỗ: "} />{timeFormatted}</>) : (<UiText value={"Hết hạn giữ chỗ"} />)}
                       </span>
                     </div>
                   </div>
 
                   <div className='text-right'>
-                    <span className='text-muted-foreground text-[10px] block'>
-                      Số tiền thanh toán
-                    </span>
+                    <span className='text-muted-foreground text-[10px] block'><UiText value={"Số tiền thanh toán"} /></span>
                     <span className='text-foreground font-sans text-base sm:text-lg font-bold tracking-tight text-primary'>
                       {displayVndAmount}
                     </span>
@@ -426,12 +413,8 @@ export function PayOSCheckoutDialog({
                 <div className='relative flex flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-indigo-100 bg-white p-3 shadow-xs'>
                   {/* Top VietQR Badges */}
                   <div className='z-10 flex w-full items-center justify-between px-1 mb-1.5'>
-                    <span className='rounded border border-blue-200 bg-blue-50 px-1.5 py-0.25 text-[10px] font-bold tracking-tighter text-blue-900'>
-                      VietQR
-                    </span>
-                    <span className='rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.25 text-[9px] font-bold tracking-tight text-emerald-800'>
-                      NAPAS 24/7
-                    </span>
+                    <span className='rounded border border-blue-200 bg-blue-50 px-1.5 py-0.25 text-[10px] font-bold tracking-tighter text-blue-900'><UiText value={"VietQR"} /></span>
+                    <span className='rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.25 text-[9px] font-bold tracking-tight text-emerald-800'><UiText value={"NAPAS 24/7"} /></span>
                   </div>
 
                   {/* Dynamic VietQR Matrix */}
@@ -462,7 +445,7 @@ export function PayOSCheckoutDialog({
                     ) : (
                       <div className='flex flex-col items-center justify-center gap-2 text-muted-foreground text-xs'>
                         <Spinner className='h-6 w-6 text-primary' />
-                        <span>Đang nạp mã QR...</span>
+                        <span><UiText value={"Đang nạp mã QR..."} /></span>
                       </div>
                     )}
 
@@ -472,12 +455,8 @@ export function PayOSCheckoutDialog({
                         <div className='h-11 w-11 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mb-1.5 ring-4 ring-destructive/10'>
                           <AlertTriangle className='h-5 w-5' />
                         </div>
-                        <span className='text-xs font-bold text-destructive leading-tight'>
-                          Mã QR đã hết hạn
-                        </span>
-                        <span className='text-[10px] text-muted-foreground mt-1 line-clamp-2 px-1 leading-snug'>
-                          Thời gian giữ chỗ đã kết thúc. Vị trí đã được giải phóng tự động.
-                        </span>
+                        <span className='text-xs font-bold text-destructive leading-tight'><UiText value={"Mã QR đã hết hạn"} /></span>
+                        <span className='text-[10px] text-muted-foreground mt-1 line-clamp-2 px-1 leading-snug'><UiText value={"Thời gian giữ chỗ đã kết thúc. Vị trí đã được giải phóng tự động."} /></span>
                       </div>
                     )}
                   </div>
@@ -487,16 +466,12 @@ export function PayOSCheckoutDialog({
                     {isExpired ? (
                       <>
                         <span className='bg-destructive h-1.5 w-1.5 rounded-full' />
-                        <span className='font-mono text-[10px] font-semibold text-destructive'>
-                          Phiên giao dịch đã đóng
-                        </span>
+                        <span className='font-mono text-[10px] font-semibold text-destructive'><UiText value={"Phiên giao dịch đã đóng"} /></span>
                       </>
                     ) : (
                       <>
                         <span className='pulse-glow bg-indigo-600 h-1.5 w-1.5 rounded-full' />
-                        <span className='font-mono text-[10px] font-semibold text-indigo-600'>
-                          Đang chờ tín hiệu chuyển khoản...
-                        </span>
+                        <span className='font-mono text-[10px] font-semibold text-indigo-600'><UiText value={"Đang chờ tín hiệu chuyển khoản..."} /></span>
                       </>
                     )}
                   </div>
@@ -507,18 +482,11 @@ export function PayOSCheckoutDialog({
                   <div className='mt-2.5 px-2.5 py-1.5 rounded-lg bg-destructive/10 border border-destructive/20 text-center w-full'>
                     <p className='text-destructive text-[11px] font-medium leading-tight flex items-center justify-center gap-1.5'>
                       <Ban className='h-3.5 w-3.5 shrink-0' />
-                      <span>Vui lòng không quét mã hoặc chuyển tiền cho đơn đã hết hạn.</span>
+                      <span><UiText value={"Vui lòng không quét mã hoặc chuyển tiền cho đơn đã hết hạn."} /></span>
                     </p>
                   </div>
                 ) : (
-                  <p className='text-muted-foreground mt-2 px-1 text-center text-[11px] leading-tight'>
-                    Mở ứng dụng ngân hàng (
-                    <strong className='text-foreground font-medium'>
-                      Vietcombank, MB, Techcombank
-                    </strong>
-                    ) hoặc <strong className='text-foreground font-medium'>MoMo</strong> quét mã để
-                    thanh toán tự động.
-                  </p>
+                  <p className='text-muted-foreground mt-2 px-1 text-center text-[11px] leading-tight'><UiText value={"Mở ứng dụng ngân hàng ("} /><strong className='text-foreground font-medium'><UiText value={"Vietcombank, MB, Techcombank"} /></strong><UiText value={") hoặc "} /><strong className='text-foreground font-medium'><UiText value={"MoMo"} /></strong><UiText value={" quét mã để thanh toán tự động."} /></p>
                 )}
               </div>
 
@@ -529,21 +497,21 @@ export function PayOSCheckoutDialog({
                 }`}
               >
                 <div className='text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center justify-between'>
-                  <span>Thông tin chuyển khoản thủ công</span>
+                  <span><UiText value={"Thông tin chuyển khoản thủ công"} /></span>
                   <span className='text-[10px] text-emerald-600 font-normal lowercase'>
-                    {isExpired ? 'Đã vô hiệu hóa' : 'Tự động đối soát 24/7'}
+                    {isExpired ? (<UiText value={"Đã vô hiệu hóa"} />) : (<UiText value={"Tự động đối soát 24/7"} />)}
                   </span>
                 </div>
 
                 <div className='grid grid-cols-2 gap-2 pt-1'>
                   <div>
-                    <span className='text-[10px] text-muted-foreground block'>Ngân hàng</span>
+                    <span className='text-[10px] text-muted-foreground block'><UiText value={"Ngân hàng"} /></span>
                     <span className='font-semibold text-foreground text-xs'>
                       {checkoutData?.bankName || 'MBBank'}
                     </span>
                   </div>
                   <div>
-                    <span className='text-[10px] text-muted-foreground block'>Số tài khoản</span>
+                    <span className='text-[10px] text-muted-foreground block'><UiText value={"Số tài khoản"} /></span>
                     <div className='flex items-center gap-1'>
                       <span className='font-mono font-bold text-foreground text-xs'>
                         {checkoutData?.accountNumber || '0987654321'}
@@ -554,7 +522,7 @@ export function PayOSCheckoutDialog({
                           handleCopy(checkoutData?.accountNumber || '0987654321', 'accountNumber')
                         }
                         className='text-muted-foreground hover:text-foreground cursor-pointer'
-                        title='Sao chép số tài khoản'
+                        title={uiCopy("Sao chép số tài khoản")}
                       >
                         {copiedField === 'accountNumber' ? (
                           <Check className='h-3 w-3 text-emerald-600' />
@@ -568,13 +536,13 @@ export function PayOSCheckoutDialog({
 
                 <div className='grid grid-cols-2 gap-2 pt-1.5 border-t border-border/40'>
                   <div>
-                    <span className='text-[10px] text-muted-foreground block'>Chủ tài khoản</span>
+                    <span className='text-[10px] text-muted-foreground block'><UiText value={"Chủ tài khoản"} /></span>
                     <span className='font-semibold text-foreground text-xs uppercase'>
                       {checkoutData?.accountName || 'NEXSPACE TECHNOLOGIES'}
                     </span>
                   </div>
                   <div>
-                    <span className='text-[10px] text-muted-foreground block'>Số tiền</span>
+                    <span className='text-[10px] text-muted-foreground block'><UiText value={"Số tiền"} /></span>
                     <div className='flex items-center gap-1'>
                       <span className='font-mono font-bold text-primary text-xs'>
                         {displayVndAmount}
@@ -583,7 +551,7 @@ export function PayOSCheckoutDialog({
                         type='button'
                         onClick={() => handleCopy(String(checkoutData?.amount || 255000), 'amount')}
                         className='text-muted-foreground hover:text-foreground cursor-pointer'
-                        title='Sao chép số tiền'
+                        title={uiCopy("Sao chép số tiền")}
                       >
                         {copiedField === 'amount' ? (
                           <Check className='h-3 w-3 text-emerald-600' />
@@ -596,9 +564,7 @@ export function PayOSCheckoutDialog({
                 </div>
 
                 <div className='pt-1.5 border-t border-border/40'>
-                  <span className='text-[10px] text-muted-foreground block'>
-                    Nội dung chuyển khoản (bắt buộc)
-                  </span>
+                  <span className='text-[10px] text-muted-foreground block'><UiText value={"Nội dung chuyển khoản (bắt buộc)"} /></span>
                   <div className='flex items-center justify-between bg-amber-500/10 border border-amber-500/20 rounded-md px-2 py-1 mt-0.5'>
                     <span className='font-mono font-bold text-amber-700 dark:text-amber-400 text-xs'>
                       {checkoutData?.description || 'NX8821'}
@@ -609,7 +575,7 @@ export function PayOSCheckoutDialog({
                         handleCopy(checkoutData?.description || 'NX8821', 'description')
                       }
                       className='text-amber-700 dark:text-amber-400 hover:opacity-80 cursor-pointer'
-                      title='Sao chép nội dung'
+                      title={uiCopy("Sao chép nội dung")}
                     >
                       {copiedField === 'description' ? (
                         <Check className='h-3 w-3 text-emerald-600' />
@@ -618,10 +584,7 @@ export function PayOSCheckoutDialog({
                       )}
                     </button>
                   </div>
-                  <p className='text-[10px] text-amber-600 dark:text-amber-400 mt-1 leading-tight'>
-                    * Vui lòng giữ nguyên nội dung chuyển khoản để hệ thống tự động xác nhận đơn tức
-                    thì.
-                  </p>
+                  <p className='text-[10px] text-amber-600 dark:text-amber-400 mt-1 leading-tight'><UiText value={"* Vui lòng giữ nguyên nội dung chuyển khoản để hệ thống tự động xác nhận đơn tức thì."} /></p>
                 </div>
               </div>
 
@@ -636,7 +599,7 @@ export function PayOSCheckoutDialog({
                     }}
                     className='w-full cursor-pointer h-10 text-xs font-semibold shadow-md bg-destructive text-destructive-foreground hover:bg-destructive/90 flex items-center justify-center gap-2'
                   >
-                    <span>Xem danh sách đơn đặt chỗ của tôi</span>
+                    <span><UiText value={"Xem danh sách đơn đặt chỗ của tôi"} /></span>
                   </Button>
                 </div>
               )}
@@ -645,9 +608,7 @@ export function PayOSCheckoutDialog({
               <div className='border-border/60 flex items-center justify-center gap-2 border-t pt-2 text-[11px] text-muted-foreground'>
                 <ShieldCheck className='h-3.5 w-3.5 text-emerald-600 shrink-0' />
                 <span>
-                  <strong className='text-foreground font-medium'>Mã hóa 256-bit SSL</strong> • Xác
-                  nhận đơn tự động qua Webhook
-                </span>
+                  <strong className='text-foreground font-medium'><UiText value={"Mã hóa 256-bit SSL"} /></strong><UiText value={" • Xác nhận đơn tự động qua Webhook"} /></span>
               </div>
             </>
           )}
@@ -657,7 +618,7 @@ export function PayOSCheckoutDialog({
         <div className='bg-muted/40 border-border/60 shrink-0 space-y-1 border-t px-4 py-2.5 text-center'>
           <div className='text-muted-foreground flex items-center justify-center gap-1 text-[10px]'>
             <Shield className='h-3 w-3' />
-            <span>Được bảo vệ bởi PayOS &amp; Napas 24/7 • Đạt chứng nhận SOC-2 Type II</span>
+            <span><UiText value={"Được bảo vệ bởi PayOS & Napas 24/7 • Đạt chứng nhận SOC-2 Type II"} /></span>
           </div>
         </div>
       </DialogContent>

@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 
 export function DraftVerificationDocuments({
   businessType,
+  representativeName,
   actorId,
   disabled,
   onBusyChange
 }: {
   businessType?: ApplicationInput['businessType'];
+  representativeName?: string;
   actorId: number;
   disabled: boolean;
   onBusyChange: (busy: boolean) => void;
@@ -31,6 +33,7 @@ export function DraftVerificationDocuments({
   return (
     <CorrectionDocuments
       businessType={businessType}
+      representativeName={representativeName}
       actorId={actorId}
       context={query.data}
       disabled={disabled}

@@ -1,3 +1,4 @@
+import { UiText } from '@/components/ui/ui-text';
 import { WorkspaceHolidayNotice } from './workspace-holiday-notice';
 import { LoadingPlaceholder } from '@/components/ui/loading-placeholder';
 import { useState, useMemo, useEffect, useCallback } from 'react';
@@ -25,7 +26,7 @@ import { AlertCircle, ArrowLeft } from '@/components/ui/hugeicons';
 import { cn } from '@/lib/utils';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { backendRequest } from '@/features/auth/api/session';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useCurrentPendingBooking } from '@/features/payments/api';
 import { useRealtimeResourceStatus } from '@/features/resource-availability';
 
@@ -435,7 +436,7 @@ export function WorkspaceDetailPage({
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                       )}
                     >
-                      {item.label}
+                      {<UiText value={item.label} />}
                     </button>
                   );
                 })}

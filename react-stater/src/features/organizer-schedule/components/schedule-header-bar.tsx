@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   Building2,
@@ -38,22 +40,21 @@ export function ScheduleHeaderBar({
   selectedWorkspaceId,
   onSelectWorkspace
 }: ScheduleHeaderBarProps) {
+  const uiCopy = useUiString();
   const currentWorkspaceName =
     workspaces.find((w) => String(w.id) === String(selectedWorkspaceId))?.name ||
     (workspaces.length > 0 ? workspaces[0].name : 'NexSpace Saigon Prime Hub');
   return (
     <div className="space-y-4 select-none">
       {/* 1. Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground whitespace-nowrap overflow-x-auto">
-        <Link to="/dashboard/organizer/workspaces" className="hover:text-foreground transition-colors">
-          Workspaces
-        </Link>
+      <nav aria-label={uiCopy("Breadcrumb")} className="flex items-center gap-2 text-xs text-muted-foreground whitespace-nowrap overflow-x-auto">
+        <Link to="/dashboard/organizer/workspaces" className="hover:text-foreground transition-colors"><UiText value={"Workspaces"} /></Link>
         <span className="text-border">/</span>
-        <span className="hover:text-foreground transition-colors">District 1, HCMC</span>
+        <span className="hover:text-foreground transition-colors"><UiText value={"District 1, HCMC"} /></span>
         <span className="text-border">/</span>
-        <span className="font-medium text-foreground">NexSpace Saigon Prime Hub</span>
+        <span className="font-medium text-foreground"><UiText value={"NexSpace Saigon Prime Hub"} /></span>
         <span className="text-border">/</span>
-        <span className="font-semibold text-primary">Resource Schedule (Gantt View)</span>
+        <span className="font-semibold text-primary"><UiText value={"Resource Schedule (Gantt View)"} /></span>
       </nav>
 
       {/* 2. Main Top Header Bar */}
@@ -83,9 +84,7 @@ export function ScheduleHeaderBar({
                   </DropdownMenuItem>
                 ))
               ) : (
-                <DropdownMenuItem className="text-xs font-semibold">
-                  NexSpace Saigon Prime Hub (Level 1-4)
-                </DropdownMenuItem>
+                <DropdownMenuItem className="text-xs font-semibold"><UiText value={"NexSpace Saigon Prime Hub (Level 1-4)"} /></DropdownMenuItem>
               )}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -98,7 +97,7 @@ export function ScheduleHeaderBar({
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span className="font-semibold">Live Gantt Feed: Active</span>
+            <span className="font-semibold"><UiText value={"Live Gantt Feed: Active"} /></span>
           </div>
         </div>
 
@@ -108,8 +107,7 @@ export function ScheduleHeaderBar({
           <div className="hidden xl:flex items-center gap-2.5 bg-muted/50 border border-border px-3.5 py-1.5 rounded-lg text-xs">
             <CalendarCheck className="w-4 h-4 text-muted-foreground" />
             <span className="font-semibold text-foreground">
-              {bookedCount}/{totalCount} Resources Booked Today
-            </span>
+              {bookedCount}/{totalCount}<UiText value={" Resources Booked Today"} /></span>
             <Badge variant="secondary" className="font-bold text-xs bg-primary/10 text-primary border-primary/20">
               {occupancyPercent}%
             </Badge>
@@ -124,7 +122,7 @@ export function ScheduleHeaderBar({
           >
             <Link to="/dashboard/organizer/bookings">
               <TableProperties className="w-3.5 h-3.5 text-primary" />
-              <span>Table Ledger</span>
+              <span><UiText value={"Table Ledger"} /></span>
             </Link>
           </Button>
 
@@ -136,7 +134,7 @@ export function ScheduleHeaderBar({
             className="h-9 px-3.5 text-xs gap-1.5 bg-card hover:bg-muted text-foreground border-border shadow-2xs font-medium"
           >
             <Download className="w-3.5 h-3.5 text-muted-foreground" />
-            <span>Export (PDF/iCal)</span>
+            <span><UiText value={"Export (PDF/iCal)"} /></span>
           </Button>
 
           {/* New Reservation Action */}
@@ -146,7 +144,7 @@ export function ScheduleHeaderBar({
             className="h-9 px-4 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>New Reservation</span>
+            <span><UiText value={"New Reservation"} /></span>
           </Button>
         </div>
       </div>

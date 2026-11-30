@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { DateInput } from '@/components/ui/date-input';
 import React, { useState } from 'react';
 import {
@@ -39,6 +41,7 @@ export function LockUserDialog({
   onOpenChange,
   onSuccess
 }: LockUserDialogProps) {
+  const uiCopy = useUiString();
   const [reason, setReason] = useState('');
   const [durationMode, setDurationMode] = useState<'indefinite' | 'temporary'>('indefinite');
   const [lockedUntilInput, setLockedUntilInput] = useState('');
@@ -131,36 +134,31 @@ export function LockUserDialog({
               <div className='p-2 rounded-full bg-destructive/10 text-destructive'>
                 <Lock className='size-5' />
               </div>
-              <DialogTitle className='text-lg font-heading text-foreground'>
-                Khóa tài khoản người dùng
-              </DialogTitle>
+              <DialogTitle className='text-lg font-heading text-foreground'><UiText value={"Khóa tài khoản người dùng"} /></DialogTitle>
             </div>
-            <DialogDescription className='text-xs text-muted-foreground'>
-              Tài khoản <strong className='text-foreground'>{user.name}</strong> ({user.email}) sẽ bị đình chỉ hoạt động và thu hồi toàn bộ phiên đăng nhập hiện tại.
-            </DialogDescription>
+            <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Tài khoản "} /><strong className='text-foreground'>{user.name}</strong> ({user.email}<UiText value={") sẽ bị đình chỉ hoạt động và thu hồi toàn bộ phiên đăng nhập hiện tại."} /></DialogDescription>
           </DialogHeader>
 
           <div className='py-4 space-y-4 text-xs'>
             {errorMessage && (
               <div className='p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-2 text-xs'>
                 <AlertTriangle className='size-4 shrink-0' />
-                <span>{errorMessage}</span>
+                <span><UiText value={errorMessage} /></span>
               </div>
             )}
 
             <div className='p-2.5 rounded-lg bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 flex items-start gap-2 text-[11px]'>
               <AlertTriangle className='size-4 text-blue-600 shrink-0 mt-0.5' />
               <div className='space-y-0.5'>
-                <p>• Tự động gửi email thông báo kèm lý do đến <strong>{user.email}</strong>.</p>
-                <p>• Đăng xuất ngay lập tức tài khoản trên tất cả thiết bị.</p>
+                <p><UiText value={"• Tự động gửi email thông báo kèm lý do đến "} /><strong>{user.email}</strong>.</p>
+                <p><UiText value={"• Đăng xuất ngay lập tức tài khoản trên tất cả thiết bị."} /></p>
               </div>
             </div>
 
             {/* Lý do khóa (Bắt buộc) */}
             <div className='space-y-1.5'>
               <div className='flex items-center justify-between'>
-                <Label htmlFor='lock-reason' className='text-xs font-semibold text-foreground'>
-                  Lý do khóa tài khoản <span className='text-destructive'>*</span>
+                <Label htmlFor='lock-reason' className='text-xs font-semibold text-foreground'><UiText value={"Lý do khóa tài khoản "} /><span className='text-destructive'>*</span>
                 </Label>
                 <span className='text-[10px] text-muted-foreground'>{reason.length}/255</span>
               </div>
@@ -171,7 +169,7 @@ export function LockUserDialog({
                   setReason(e.target.value);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                placeholder='Nhập lý do đình chỉ tài khoản (bắt buộc theo quy chuẩn kiểm toán BR-31)...'
+                placeholder={uiCopy("Nhập lý do đình chỉ tài khoản (bắt buộc theo quy chuẩn kiểm toán BR-31)...")}
                 rows={3}
                 maxLength={255}
                 className='text-xs resize-none'
@@ -183,7 +181,7 @@ export function LockUserDialog({
             <div className='space-y-2 pt-1 border-t border-border'>
               <Label className='text-xs font-semibold text-foreground flex items-center gap-1.5'>
                 <Clock className='size-3.5 text-muted-foreground' />
-                <span>Thời hạn khóa tài khoản</span>
+                <span><UiText value={"Thời hạn khóa tài khoản"} /></span>
               </Label>
 
               <RadioGroup
@@ -203,9 +201,7 @@ export function LockUserDialog({
                   }`}
                 >
                   <RadioGroupItem value='indefinite' id='lock-indefinite' />
-                  <span className='text-xs font-medium'>
-                    Khóa vĩnh viễn
-                  </span>
+                  <span className='text-xs font-medium'><UiText value={"Khóa vĩnh viễn"} /></span>
                 </label>
 
                 <label
@@ -217,9 +213,7 @@ export function LockUserDialog({
                   }`}
                 >
                   <RadioGroupItem value='temporary' id='lock-temporary' />
-                  <span className='text-xs font-medium'>
-                    Khóa có thời hạn
-                  </span>
+                  <span className='text-xs font-medium'><UiText value={"Khóa có thời hạn"} /></span>
                 </label>
               </RadioGroup>
 
@@ -227,7 +221,7 @@ export function LockUserDialog({
               {durationMode === 'temporary' && (
                 <div className='p-3 rounded-lg border border-border bg-muted/30 space-y-2.5 mt-2 animate-in fade-in-50 duration-150'>
                   <div className='flex items-center justify-between text-[11px] text-muted-foreground'>
-                    <span>Mốc thời gian nhanh:</span>
+                    <span><UiText value={"Mốc thời gian nhanh:"} /></span>
                     <div className='flex items-center gap-1'>
                       <Button
                         type='button'
@@ -235,43 +229,35 @@ export function LockUserDialog({
                         size='sm'
                         onClick={() => handleApplyPreset(1)}
                         className='h-6 text-[10px] px-2 py-0'
-                      >
-                        +1 Ngày
-                      </Button>
+                      ><UiText value={"+1 Ngày"} /></Button>
                       <Button
                         type='button'
                         variant='outline'
                         size='sm'
                         onClick={() => handleApplyPreset(3)}
                         className='h-6 text-[10px] px-2 py-0'
-                      >
-                        +3 Ngày
-                      </Button>
+                      ><UiText value={"+3 Ngày"} /></Button>
                       <Button
                         type='button'
                         variant='outline'
                         size='sm'
                         onClick={() => handleApplyPreset(7)}
                         className='h-6 text-[10px] px-2 py-0'
-                      >
-                        +7 Ngày
-                      </Button>
+                      ><UiText value={"+7 Ngày"} /></Button>
                       <Button
                         type='button'
                         variant='outline'
                         size='sm'
                         onClick={() => handleApplyPreset(30)}
                         className='h-6 text-[10px] px-2 py-0'
-                      >
-                        +30 Ngày
-                      </Button>
+                      ><UiText value={"+30 Ngày"} /></Button>
                     </div>
                   </div>
 
                   <div className='space-y-1'>
                     <Label htmlFor='locked-until-picker' className='text-[11px] text-foreground font-medium flex items-center gap-1'>
                       <CalendarIcon className='size-3 text-primary' />
-                      <span>Chọn ngày và giờ mở khóa tự động:</span>
+                      <span><UiText value={"Chọn ngày và giờ mở khóa tự động:"} /></span>
                     </Label>
                     <DateInput
                       id='locked-until-picker'
@@ -285,9 +271,7 @@ export function LockUserDialog({
                       min={getMinDateTimeLocal()}
                       required={durationMode === 'temporary'}
                     />
-                    <p className='text-[10px] text-muted-foreground'>
-                      Mốc thời gian mở khóa được máy chủ (Server) kiểm soát theo chuẩn Giờ Việt Nam (GMT+7 / UTC+7). Khách hàng không thể thay đổi ngày giờ máy tính để mở khóa trước hạn.
-                    </p>
+                    <p className='text-[10px] text-muted-foreground'><UiText value={"Mốc thời gian mở khóa được máy chủ (Server) kiểm soát theo chuẩn Giờ Việt Nam (GMT+7 / UTC+7). Khách hàng không thể thay đổi ngày giờ máy tính để mở khóa trước hạn."} /></p>
                   </div>
                 </div>
               )}
@@ -301,9 +285,7 @@ export function LockUserDialog({
               size='sm'
               onClick={handleClose}
               disabled={updateStatusMutation.isPending}
-            >
-              Hủy bỏ
-            </Button>
+            ><UiText value={"Hủy bỏ"} /></Button>
             <Button
               type='submit'
               variant='destructive'
@@ -312,7 +294,7 @@ export function LockUserDialog({
               className='gap-1.5'
             >
               <Lock className='size-3.5' />
-              <span>{updateStatusMutation.isPending ? 'Đang khóa...' : 'Xác nhận khóa tài khoản'}</span>
+              <span><UiText value={updateStatusMutation.isPending ? 'Đang khóa...' : 'Xác nhận khóa tài khoản'} /></span>
             </Button>
           </DialogFooter>
         </form>

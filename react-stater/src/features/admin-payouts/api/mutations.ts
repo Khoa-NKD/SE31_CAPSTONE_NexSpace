@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { adminPayoutService } from './service';
 import { adminPayoutKeys } from './queries';
 import type { ReviewPayoutRequestDto } from './types';

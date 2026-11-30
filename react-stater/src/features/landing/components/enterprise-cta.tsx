@@ -1,6 +1,8 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Calculator, Headphones, Sparkles, TrendingDown, Users } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -87,12 +89,9 @@ export function EnterpriseCta() {
           <DialogHeader>
             <DialogTitle className='font-display flex items-center gap-2 text-xl font-bold'>
               <Calculator className='h-5 w-5 text-[#4b41e1]' />
-              <span>Commercial Lease ROI Calculator</span>
+              <span><UiText value={"Commercial Lease ROI Calculator"} /></span>
             </DialogTitle>
-            <DialogDescription className='text-xs text-muted-foreground'>
-              Simulate enterprise savings by transitioning fixed square footage to flexible desk
-              credits.
-            </DialogDescription>
+            <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Simulate enterprise savings by transitioning fixed square footage to flexible desk credits."} /></DialogDescription>
           </DialogHeader>
 
           <div className='mt-2 space-y-5'>
@@ -100,9 +99,8 @@ export function EnterpriseCta() {
             <div className='space-y-1.5'>
               <div className='flex justify-between text-xs font-semibold'>
                 <span className='text-foreground flex items-center gap-1'>
-                  <Users className='h-3.5 w-3.5' /> Total Workforce Headcount:
-                </span>
-                <span className='text-[#4b41e1] font-bold'>{teamSize} Employees</span>
+                  <Users className='h-3.5 w-3.5' /><UiText value={" Total Workforce Headcount:"} /></span>
+                <span className='text-[#4b41e1] font-bold'>{teamSize}<UiText value={" Employees"} /></span>
               </div>
               <input
                 type='range'
@@ -118,8 +116,8 @@ export function EnterpriseCta() {
             {/* Input 2: Current Desk Cost */}
             <div className='space-y-1.5'>
               <div className='flex justify-between text-xs font-semibold'>
-                <span className='text-foreground'>Average Monthly Lease / Desk ($):</span>
-                <span className='text-[#4b41e1] font-bold'>${currentLeasePerDesk} / desk / mo</span>
+                <span className='text-foreground'><UiText value={"Average Monthly Lease / Desk ($):"} /></span>
+                <span className='text-[#4b41e1] font-bold'>${currentLeasePerDesk}<UiText value={" / desk / mo"} /></span>
               </div>
               <input
                 type='range'
@@ -135,23 +133,19 @@ export function EnterpriseCta() {
             {/* Simulated Live Results Card */}
             <div className='border-border/80 bg-muted/40 rounded-2xl border p-5 space-y-3'>
               <div className='flex items-center justify-between text-xs'>
-                <span className='text-muted-foreground'>Current Annual Lease Spend:</span>
+                <span className='text-muted-foreground'><UiText value={"Current Annual Lease Spend:"} /></span>
                 <span className='font-bold text-foreground'>
-                  ${(monthlyTraditionalCost * 12).toLocaleString()} / year
-                </span>
+                  ${(monthlyTraditionalCost * 12).toLocaleString()}<UiText value={" / year"} /></span>
               </div>
               <div className='flex items-center justify-between text-xs'>
-                <span className='text-muted-foreground'>Estimated NexSpace Flex Spend:</span>
+                <span className='text-muted-foreground'><UiText value={"Estimated NexSpace Flex Spend:"} /></span>
                 <span className='font-bold text-[#4b41e1]'>
-                  ${((monthlyTraditionalCost - monthlySavings) * 12).toLocaleString()} / year
-                </span>
+                  ${((monthlyTraditionalCost - monthlySavings) * 12).toLocaleString()}<UiText value={" / year"} /></span>
               </div>
               <div className='border-border/60 flex items-center justify-between border-t pt-3'>
                 <div className='flex items-center gap-1.5'>
                   <TrendingDown className='h-4 w-4 text-emerald-500' />
-                  <span className='text-sm font-bold text-foreground'>
-                    Projected Annual Savings:
-                  </span>
+                  <span className='text-sm font-bold text-foreground'><UiText value={"Projected Annual Savings:"} /></span>
                 </div>
                 <span className='font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400'>
                   ${annualSavings.toLocaleString()}
@@ -161,18 +155,14 @@ export function EnterpriseCta() {
           </div>
 
           <DialogFooter className='mt-4 flex gap-2 sm:justify-end'>
-            <Button variant='outline' onClick={() => setIsRoiModalOpen(false)}>
-              Close
-            </Button>
+            <Button variant='outline' onClick={() => setIsRoiModalOpen(false)}><UiText value={"Close"} /></Button>
             <Button
               onClick={() => {
                 setIsRoiModalOpen(false);
                 handleTalkAdvisor();
               }}
               className='bg-[#4b41e1] hover:bg-[#4338CA] text-white cursor-pointer'
-            >
-              Get Custom Proposal
-            </Button>
+            ><UiText value={"Get Custom Proposal"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

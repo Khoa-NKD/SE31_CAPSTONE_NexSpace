@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState, useMemo } from 'react';
 import {
   Search,
@@ -31,6 +33,7 @@ export function PricingMatrixTable({
   onConfigureResource,
   onResetResource
 }: PricingMatrixTableProps) {
+  const uiCopy = useUiString();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | ResourceTypeCategory>('ALL');
 
@@ -72,7 +75,7 @@ export function PricingMatrixTable({
                   : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
               }`}
             >
-              {tab.label}
+              {<UiText value={tab.label} />}
             </button>
           ))}
         </div>
@@ -83,7 +86,7 @@ export function PricingMatrixTable({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search code or room..."
+            placeholder={uiCopy("Search code or room...")}
             className="h-8 pl-8 text-xs bg-card"
           />
         </div>
@@ -94,22 +97,20 @@ export function PricingMatrixTable({
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50 text-[11px] uppercase tracking-wider font-semibold">
-              <TableHead className="w-[120px]">Resource ID</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead className="text-right">Base Hourly</TableHead>
-              <TableHead className="text-right">Daily Pass (8h)</TableHead>
-              <TableHead className="text-right">Monthly Pass</TableHead>
-              <TableHead>Applied Rule</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right pr-4 sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]">Actions</TableHead>
+              <TableHead className="w-[120px]"><UiText value={"Resource ID"} /></TableHead>
+              <TableHead><UiText value={"Category"} /></TableHead>
+              <TableHead className="text-right"><UiText value={"Base Hourly"} /></TableHead>
+              <TableHead className="text-right"><UiText value={"Daily Pass (8h)"} /></TableHead>
+              <TableHead className="text-right"><UiText value={"Monthly Pass"} /></TableHead>
+              <TableHead><UiText value={"Applied Rule"} /></TableHead>
+              <TableHead><UiText value={"Status"} /></TableHead>
+              <TableHead className="text-right pr-4 sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]"><UiText value={"Actions"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody className="text-xs">
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
-                  No pricing resources matching filter.
-                </TableCell>
+                <TableCell colSpan={8} className="h-32 text-center text-muted-foreground"><UiText value={"No pricing resources matching filter."} /></TableCell>
               </TableRow>
             ) : (
               filtered.map((row) => (
@@ -160,7 +161,7 @@ export function PricingMatrixTable({
                         className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-1 w-fit"
                       >
                         <AlertCircle className="w-2.5 h-2.5" />
-                        <span>Custom Overwrite</span>
+                        <span><UiText value={"Custom Overwrite"} /></span>
                       </Badge>
                     ) : (
                       <Badge
@@ -168,7 +169,7 @@ export function PricingMatrixTable({
                         className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-1 w-fit"
                       >
                         <CheckCircle2 className="w-2.5 h-2.5" />
-                        <span>Tier Standard</span>
+                        <span><UiText value={"Tier Standard"} /></span>
                       </Badge>
                     )}
                   </TableCell>
@@ -181,7 +182,7 @@ export function PricingMatrixTable({
                           variant="ghost"
                           size="icon"
                           onClick={() => onResetResource(row.id)}
-                          aria-label={`Reset ${row.code} to tier standard`}
+                          aria-label={uiCopy("Reset ") + (row.code) + uiCopy(" to tier standard")}
                           className="h-7 w-7 text-muted-foreground hover:text-foreground"
                         >
                           <RotateCcw className="w-3 h-3" />
@@ -195,7 +196,7 @@ export function PricingMatrixTable({
                         className="h-7 px-2.5 text-xs font-medium gap-1"
                       >
                         <SlidersHorizontal className="w-3 h-3" />
-                        <span>Edit</span>
+                        <span><UiText value={"Edit"} /></span>
                       </Button>
                     </div>
                   </TableCell>

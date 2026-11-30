@@ -14,7 +14,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { copyDisplayName, copyResourceCode } from '../utils/copy-names';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import {
   resourceDraftForm,

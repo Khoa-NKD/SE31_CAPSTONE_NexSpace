@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -31,6 +33,7 @@ export function DeleteUserDialog({
   onOpenChange,
   onSuccess
 }: DeleteUserDialogProps) {
+  const uiCopy = useUiString();
   const [reason, setReason] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -84,36 +87,31 @@ export function DeleteUserDialog({
               <div className='p-2 rounded-full bg-destructive/10 text-destructive'>
                 <Trash2 className='size-5' />
               </div>
-              <DialogTitle className='text-lg font-heading text-foreground'>
-                Xóa mềm tài khoản người dùng
-              </DialogTitle>
+              <DialogTitle className='text-lg font-heading text-foreground'><UiText value={"Xóa mềm tài khoản người dùng"} /></DialogTitle>
             </div>
-            <DialogDescription className='text-xs text-muted-foreground'>
-              Tài khoản <strong className='text-foreground'>{user.name}</strong> ({user.email}) sẽ được chuyển sang trạng thái{' '}
-              <strong className='text-destructive'>DELETED</strong>, thu hồi toàn bộ phiên đăng nhập và không thể đăng nhập lại (dữ liệu giao dịch lịch sử vẫn được giữ nguyên).
-            </DialogDescription>
+            <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Tài khoản "} /><strong className='text-foreground'>{user.name}</strong> ({user.email}<UiText value={") sẽ được chuyển sang trạng thái"} />{' '}
+              <strong className='text-destructive'><UiText value={"DELETED"} /></strong><UiText value={", thu hồi toàn bộ phiên đăng nhập và không thể đăng nhập lại (dữ liệu giao dịch lịch sử vẫn được giữ nguyên)."} /></DialogDescription>
           </DialogHeader>
 
           <div className='py-4 space-y-4 text-xs'>
             {errorMessage && (
               <div className='p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-2 text-xs'>
                 <AlertTriangle className='size-4 shrink-0' />
-                <span>{errorMessage}</span>
+                <span><UiText value={errorMessage} /></span>
               </div>
             )}
 
             <div className='p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 flex items-start gap-2'>
               <AlertTriangle className='size-4 text-amber-600 shrink-0 mt-0.5' />
               <div className='space-y-1'>
-                <p>Thao tác này chỉ xóa mềm (*Soft Delete*). Bạn vẫn có thể khôi phục tài khoản về trạng thái hoạt động nếu cần thiết sau này.</p>
-                <p className='text-[11px] text-amber-800 dark:text-amber-300'>Hệ thống sẽ tự động gửi email thông báo kèm lý do đến <strong>{user.email}</strong> và đăng xuất mọi phiên đăng nhập ngay lập tức.</p>
+                <p><UiText value={"Thao tác này chỉ xóa mềm (*Soft Delete*). Bạn vẫn có thể khôi phục tài khoản về trạng thái hoạt động nếu cần thiết sau này."} /></p>
+                <p className='text-[11px] text-amber-800 dark:text-amber-300'><UiText value={"Hệ thống sẽ tự động gửi email thông báo kèm lý do đến "} /><strong>{user.email}</strong><UiText value={" và đăng xuất mọi phiên đăng nhập ngay lập tức."} /></p>
               </div>
             </div>
 
             <div className='space-y-1.5'>
               <div className='flex items-center justify-between'>
-                <Label htmlFor='delete-reason' className='text-xs font-semibold text-foreground'>
-                  Lý do xóa mềm <span className='text-destructive'>*</span>
+                <Label htmlFor='delete-reason' className='text-xs font-semibold text-foreground'><UiText value={"Lý do xóa mềm "} /><span className='text-destructive'>*</span>
                 </Label>
                 <span className='text-[10px] text-muted-foreground'>{reason.length}/255</span>
               </div>
@@ -124,7 +122,7 @@ export function DeleteUserDialog({
                   setReason(e.target.value);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                placeholder='Nhập lý do xóa mềm tài khoản (ví dụ: Người dùng yêu cầu đóng tài khoản, tài khoản vi phạm nghiêm trọng...)'
+                placeholder={uiCopy("Nhập lý do xóa mềm tài khoản (ví dụ: Người dùng yêu cầu đóng tài khoản, tài khoản vi phạm nghiêm trọng...)")}
                 rows={3}
                 maxLength={255}
                 className='text-xs resize-none'
@@ -140,9 +138,7 @@ export function DeleteUserDialog({
               size='sm'
               onClick={handleClose}
               disabled={updateStatusMutation.isPending}
-            >
-              Hủy bỏ
-            </Button>
+            ><UiText value={"Hủy bỏ"} /></Button>
             <Button
               type='submit'
               variant='destructive'
@@ -151,7 +147,7 @@ export function DeleteUserDialog({
               className='gap-1.5'
             >
               <Trash2 className='size-3.5' />
-              <span>{updateStatusMutation.isPending ? 'Đang xóa...' : 'Xác nhận xóa mềm'}</span>
+              <span><UiText value={updateStatusMutation.isPending ? 'Đang xóa...' : 'Xác nhận xóa mềm'} /></span>
             </Button>
           </DialogFooter>
         </form>

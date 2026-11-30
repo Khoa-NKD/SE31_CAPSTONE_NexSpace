@@ -1,9 +1,11 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { MessageSquare, Info, Sparkles, X } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import type { AiToneMode, BookingChatMessageDto, BookingConversationDto } from '../api/types';
 import { useAiSmartReplies } from '../api/queries';
 import { useAdjustToneMutation, useSummarizeConversationMutation } from '../api/mutations';
@@ -38,6 +40,7 @@ export function ChatArea({
   currentUserId,
   onBack
 }: ChatAreaProps) {
+  const uiCopy = useUiString();
   const shouldReduceMotion = useReducedMotion();
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -126,8 +129,7 @@ export function ChatArea({
         <div className='px-3.5 py-2 bg-muted/30 border border-border/50 rounded-xl text-xs text-muted-foreground flex items-center justify-between gap-2 shrink-0'>
           <div className='flex items-center gap-1.5 truncate'>
             <Info className='h-3.5 w-3.5 text-indigo-500 shrink-0' />
-            <span className='truncate'>
-              Kênh hỗ trợ đơn{' '}
+            <span className='truncate'><UiText value={"Kênh hỗ trợ đơn"} />{' '}
               <strong className='text-foreground font-mono'>#{conversation.bookingCode}</strong>
               {conversation.workspaceAddress && ` • ${conversation.workspaceAddress}`}
             </span>
@@ -143,7 +145,7 @@ export function ChatArea({
             <div className='flex items-center justify-between pb-1.5 border-b border-purple-500/20 mb-2'>
               <div className='flex items-center gap-1.5 text-purple-700 dark:text-purple-300 font-semibold'>
                 <Sparkles className='h-4 w-4 text-purple-500 shrink-0' />
-                <span>Tóm tắt cuộc trò chuyện (Chỉ riêng bạn thấy)</span>
+                <span><UiText value={"Tóm tắt cuộc trò chuyện (Chỉ riêng bạn thấy)"} /></span>
               </div>
               <Button
                 type='button'
@@ -151,7 +153,7 @@ export function ChatArea({
                 size='icon'
                 onClick={() => setPrivateSummary(null)}
                 className='h-6 w-6 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer'
-                title='Đóng tóm tắt'
+                title={uiCopy("Đóng tóm tắt")}
               >
                 <X className='h-3.5 w-3.5' />
               </Button>
@@ -172,18 +174,16 @@ export function ChatArea({
           {isLoadingMessages ? (
             <div className='flex flex-col items-center justify-center h-full text-muted-foreground py-10 gap-2'>
               <Loader2 className='h-6 w-6 text-indigo-600 dark:text-indigo-400' />
-              <span className='text-xs'>Đang tải tin nhắn...</span>
+              <span className='text-xs'><UiText value={"Đang tải tin nhắn..."} /></span>
             </div>
           ) : messages.length === 0 ? (
             <div className='flex flex-col items-center justify-center h-full text-muted-foreground py-12 text-center px-4'>
               <div className='h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 shadow-xs'>
                 <MessageSquare className='h-6 w-6' />
               </div>
-              <h5 className='font-bold text-sm text-foreground mb-1'>Bắt đầu cuộc trò chuyện</h5>
+              <h5 className='font-bold text-sm text-foreground mb-1'><UiText value={"Bắt đầu cuộc trò chuyện"} /></h5>
               <p className='text-xs text-muted-foreground max-w-sm'>
-                {isCustomer
-                  ? 'Bạn có thể hỏi chủ không gian về đường đi, mã PIN cửa, tiện ích bàn làm việc hoặc các yêu cầu đặc biệt.'
-                  : 'Hãy gửi lời chào hoặc cung cấp thông tin check-in hữu ích cho khách đặt chỗ này.'}
+                {isCustomer ? (<UiText value={"Bạn có thể hỏi chủ không gian về đường đi, mã PIN cửa, tiện ích bàn làm việc hoặc các yêu cầu đặc biệt."} />) : (<UiText value={"Hãy gửi lời chào hoặc cung cấp thông tin check-in hữu ích cho khách đặt chỗ này."} />)}
               </p>
             </div>
           ) : (

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Link, useSearch, useRouter } from '@tanstack/react-router';
@@ -16,9 +18,10 @@ import { useLanguage } from '../../landing/context/language-context';
 import { EmailVerificationModal } from './email-verification-modal';
 import { motion } from 'motion/react';
 import { broadcastAuthSync } from '../utils/auth-sync';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function SignUpContent() {
+  const uiCopy = useUiString();
   const { language, setLanguage, t } = useLanguage();
   const search = useSearch({ strict: false }) as { verified?: boolean | string; email?: string; redirect?: string } | undefined;
 
@@ -106,7 +109,7 @@ function SignUpContent() {
               <DropdownMenuTrigger asChild>
                 <button
                   type='button'
-                  aria-label='Chuyển đổi ngôn ngữ / Switch Language'
+                  aria-label={uiCopy("Chuyển đổi ngôn ngữ / Switch Language")}
                   className='flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-muted-foreground transition-all duration-150 hover:bg-muted hover:text-foreground active:scale-95 outline-none'
                 >
                   <span className='text-sm leading-none'>{language === 'vi' ? '🇻🇳' : '🇺🇸'}</span>
@@ -122,7 +125,7 @@ function SignUpContent() {
                     language === 'vi' && 'font-bold text-primary'
                   )}
                 >
-                  <span className='flex items-center gap-2'>🇻🇳 Tiếng Việt</span>
+                  <span className='flex items-center gap-2'><UiText value={"🇻🇳 Tiếng Việt"} /></span>
                   {language === 'vi' && <Check className='h-3.5 w-3.5' />}
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -132,7 +135,7 @@ function SignUpContent() {
                     language === 'en' && 'font-bold text-primary'
                   )}
                 >
-                  <span className='flex items-center gap-2'>🇺🇸 English</span>
+                  <span className='flex items-center gap-2'><UiText value={"🇺🇸 English"} /></span>
                   {language === 'en' && <Check className='h-3.5 w-3.5' />}
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -195,7 +198,7 @@ function SignUpContent() {
         <div className='absolute inset-0 bg-slate-950/60 z-10 backdrop-blur-[0.5px]' />
         <img
           src='https://lh3.googleusercontent.com/aida-public/AB6AXuCl4gF0jK0Fes5_FTSU4HUixywxC48EjhF5h9tIDRp3e372ESWNcR1f3ylN2GHs6xEwxcjwl_IYJ4-LPmSkKG4GAhE6If4amR4LlU4H-VyjYEpo32skeg6ZbvOhMY5yJFyS-cGkQebWtMwEhPAg-uDSkSygLkCB5mFSlD39rUScTTChB7BBnMOZiTsU7x3VzvDksxU-6Dq4OlMmlvJwTXuL5trZVjYAMH6JhLDgVh8M1KdF-G7B5ozqGQ'
-          alt='Premium Workspace Coworking Space'
+          alt={uiCopy("Premium Workspace Coworking Space")}
           className='absolute inset-0 h-full w-full object-cover object-center filter saturate-110 motion-safe:transition-transform motion-safe:duration-1000 hover:scale-105'
           fetchPriority='high'
           decoding='async'
@@ -225,7 +228,7 @@ function SignUpContent() {
                 {t('auth.signUp.quote')}
               </p>
               <footer className='text-sm text-slate-300 font-sans pt-2 flex items-center gap-2'>
-                <span className='font-semibold text-white'>Nguyen Hoang Nam</span>
+                <span className='font-semibold text-white'><UiText value={"Nguyen Hoang Nam"} /></span>
                 <span className='text-slate-500'>—</span>
                 <span className='text-xs text-slate-300'>{t('auth.signUp.authorRole')}</span>
               </footer>

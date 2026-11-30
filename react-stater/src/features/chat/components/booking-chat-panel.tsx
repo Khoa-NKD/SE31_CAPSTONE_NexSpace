@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -32,7 +34,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { useConversationMessages, useAiSmartReplies } from '../api/queries';
 import {
@@ -109,6 +111,7 @@ export function BookingChatPanel({
   onBack,
   className = ''
 }: BookingChatPanelProps) {
+  const uiCopy = useUiString();
   const currentUser = useAuthStore((s) => s.user);
   const [content, setContent] = useState('');
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -268,7 +271,7 @@ export function BookingChatPanel({
               size='icon'
               onClick={onBack}
               className='md:hidden h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg shrink-0 -ml-1 mr-0.5'
-              aria-label='Quay lại danh sách'
+              aria-label={uiCopy("Quay lại danh sách")}
             >
               <ArrowLeft className='h-4 w-4' />
             </Button>
@@ -285,7 +288,7 @@ export function BookingChatPanel({
               className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-background ${
                 isConnected ? 'bg-emerald-500' : 'bg-muted-foreground'
               }`}
-              title={isConnected ? 'Realtime Connected' : 'Connecting...'}
+              title={isConnected ? (uiCopy("Realtime Connected")) : (uiCopy("Connecting..."))}
             />
           </div>
 
@@ -320,9 +323,7 @@ export function BookingChatPanel({
           <Badge
             variant='secondary'
             className='hidden sm:inline-flex text-[11px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0'
-          >
-            Đơn xác nhận
-          </Badge>
+          ><UiText value={"Đơn xác nhận"} /></Badge>
           {onClose && (
             <Button
               type='button'
@@ -330,7 +331,7 @@ export function BookingChatPanel({
               size='icon'
               onClick={onClose}
               className='h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg'
-              aria-label='Đóng'
+              aria-label={uiCopy("Đóng")}
             >
               <X className='h-4 w-4' />
             </Button>
@@ -344,7 +345,7 @@ export function BookingChatPanel({
           <div className='flex items-center justify-between pb-1.5 border-b border-purple-500/20 mb-2'>
             <div className='flex items-center gap-1.5 text-purple-700 dark:text-purple-300 font-semibold'>
               <Sparkles className='h-4 w-4 text-purple-500 shrink-0' />
-              <span>Tóm tắt cuộc trò chuyện (Chỉ riêng bạn thấy)</span>
+              <span><UiText value={"Tóm tắt cuộc trò chuyện (Chỉ riêng bạn thấy)"} /></span>
             </div>
             <Button
               type='button'
@@ -352,7 +353,7 @@ export function BookingChatPanel({
               size='icon'
               onClick={() => setPrivateSummary(null)}
               className='h-6 w-6 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer'
-              title='Đóng tóm tắt'
+              title={uiCopy("Đóng tóm tắt")}
             >
               <X className='h-3.5 w-3.5' />
             </Button>
@@ -368,8 +369,7 @@ export function BookingChatPanel({
         <div className='px-4 py-2 bg-muted/40 border-b border-border/40 text-xs text-muted-foreground flex items-center justify-between gap-2 shrink-0'>
           <div className='flex items-center gap-1.5 truncate'>
             <Info className='h-3.5 w-3.5 text-indigo-500 shrink-0' />
-            <span className='truncate'>
-              Kênh hỗ trợ cho đơn{' '}
+            <span className='truncate'><UiText value={"Kênh hỗ trợ cho đơn"} />{' '}
               <strong className='text-foreground'>#{conversation.bookingCode}</strong> (
               {conversation.workspaceAddress})
             </span>
@@ -388,18 +388,16 @@ export function BookingChatPanel({
         {loadingMessages ? (
           <div className='flex flex-col items-center justify-center h-full text-muted-foreground py-10 gap-2'>
             <Loader2 className='h-6 w-6 text-indigo-600 dark:text-indigo-400' />
-            <span className='text-xs'>Đang tải tin nhắn...</span>
+            <span className='text-xs'><UiText value={"Đang tải tin nhắn..."} /></span>
           </div>
         ) : messages.length === 0 ? (
           <div className='flex flex-col items-center justify-center h-full text-muted-foreground py-12 text-center px-4'>
             <div className='h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3'>
               <MessageSquare className='h-6 w-6' />
             </div>
-            <h5 className='font-bold text-sm text-foreground mb-1'>Bắt đầu cuộc trò chuyện</h5>
+            <h5 className='font-bold text-sm text-foreground mb-1'><UiText value={"Bắt đầu cuộc trò chuyện"} /></h5>
             <p className='text-xs text-muted-foreground max-w-sm'>
-              {isCustomer
-                ? 'Bạn có thể hỏi chủ không gian về đường đi, mã PIN cửa, tiện ích bàn làm việc hoặc các yêu cầu đặc biệt.'
-                : 'Khách hàng có thể cần hỗ trợ thêm thông tin về đơn đặt chỗ này.'}
+              {isCustomer ? (<UiText value={"Bạn có thể hỏi chủ không gian về đường đi, mã PIN cửa, tiện ích bàn làm việc hoặc các yêu cầu đặc biệt."} />) : (<UiText value={"Khách hàng có thể cần hỗ trợ thêm thông tin về đơn đặt chỗ này."} />)}
             </p>
           </div>
         ) : (
@@ -433,16 +431,13 @@ export function BookingChatPanel({
                     </Avatar>
                   ))}
 
-                <div className={`max-w-[80%] sm:max-w-[70%] space-y-1`}>
+                <div className={"max-w-[80%] sm:max-w-[70%] space-y-1"}>
                   {!isMe &&
                     (isAi ? (
                       <div className='flex items-center gap-1.5 pl-1'>
-                        <span className='text-[11px] font-semibold text-purple-600 dark:text-purple-400'>
-                          NexSpace AI
-                        </span>
+                        <span className='text-[11px] font-semibold text-purple-600 dark:text-purple-400'><UiText value={"NexSpace AI"} /></span>
                         <span className='inline-flex items-center gap-0.5 rounded-full bg-purple-500/10 px-1.5 py-0.2 text-[9px] font-medium text-purple-600 dark:text-purple-400 border border-purple-500/20'>
-                          <Bot className='h-2.5 w-2.5' /> Trợ lý ảo
-                        </span>
+                          <Bot className='h-2.5 w-2.5' /><UiText value={" Trợ lý ảo"} /></span>
                       </div>
                     ) : (
                       <span className='text-[11px] text-muted-foreground font-medium pl-1'>
@@ -466,17 +461,15 @@ export function BookingChatPanel({
                   >
                     <span>{timeStr}</span>
                     {isAi && (
-                      <span className='text-[9px] text-purple-500/80 font-medium ml-1'>
-                        • Trả lời tự động
-                      </span>
+                      <span className='text-[9px] text-purple-500/80 font-medium ml-1'><UiText value={"• Trả lời tự động"} /></span>
                     )}
                     {isMe &&
                       (msg.isRead ? (
-                        <span title='Đã đọc'>
+                        <span title={uiCopy("Đã đọc")}>
                           <CheckCheck className='h-3 w-3 text-emerald-500' />
                         </span>
                       ) : (
-                        <span title='Đã gửi'>
+                        <span title={uiCopy("Đã gửi")}>
                           <Check className='h-3 w-3 text-muted-foreground/60' />
                         </span>
                       ))}
@@ -498,7 +491,7 @@ export function BookingChatPanel({
               className='bg-gradient-to-r from-purple-500/15 to-indigo-500/15 text-purple-600 dark:text-purple-400 border-purple-500/25 text-[10px] font-medium gap-1 px-2 py-0.5 shrink-0 shadow-2xs'
             >
               <Sparkles className='h-3 w-3 animate-pulse text-purple-500' />
-              <span className='font-semibold'>Hỏi @NexSpace AI:</span>
+              <span className='font-semibold'><UiText value={"Hỏi @NexSpace AI:"} /></span>
             </Badge>
 
             {[
@@ -512,7 +505,7 @@ export function BookingChatPanel({
                 type='button'
                 onClick={() => setContent(prompt)}
                 className='border-border/50 bg-background/80 hover:border-purple-500/50 hover:bg-purple-500/5 text-foreground rounded-full border px-2.5 py-0.5 text-[11px] transition shrink-0 cursor-pointer shadow-2xs whitespace-nowrap active:scale-95'
-                title='Nhấn để điền câu hỏi cho AI'
+                title={uiCopy("Nhấn để điền câu hỏi cho AI")}
               >
                 {prompt}
               </button>
@@ -526,17 +519,17 @@ export function BookingChatPanel({
               onClick={handleSummarize}
               disabled={summarizeMutation.isPending}
               className='border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition shrink-0 cursor-pointer shadow-2xs whitespace-nowrap active:scale-95 flex items-center gap-1'
-              title='Yêu cầu AI tóm tắt nội dung cuộc trò chuyện (Chỉ riêng bạn thấy)'
+              title={uiCopy("Yêu cầu AI tóm tắt nội dung cuộc trò chuyện (Chỉ riêng bạn thấy)")}
             >
               {summarizeMutation.isPending ? (
                 <>
                   <Loader2 className='h-3 w-3 text-purple-500' />
-                  <span>Đang tổng hợp...</span>
+                  <span><UiText value={"Đang tổng hợp..."} /></span>
                 </>
               ) : (
                 <>
                   <Sparkles className='h-3 w-3 text-purple-500' />
-                  <span>✨ Tổng hợp đoạn chat</span>
+                  <span><UiText value={"✨ Tổng hợp đoạn chat"} /></span>
                 </>
               )}
             </button>
@@ -544,7 +537,7 @@ export function BookingChatPanel({
             {isLoadingSmartReplies ? (
               <div className='flex items-center gap-1.5 text-xs text-muted-foreground py-0.5 px-2 animate-pulse'>
                 <Loader2 className='h-3 w-3 text-indigo-600 dark:text-indigo-400' />
-                <span className='text-[10px]'>NexSpace AI đang phân tích...</span>
+                <span className='text-[10px]'><UiText value={"NexSpace AI đang phân tích..."} /></span>
               </div>
             ) : (
               (
@@ -576,8 +569,8 @@ export function BookingChatPanel({
               onClick={() => refetchSmartReplies()}
               disabled={isLoadingSmartReplies}
               className='h-5 w-5 rounded-full text-muted-foreground hover:text-foreground shrink-0 cursor-pointer'
-              title='Làm mới gợi ý AI'
-              aria-label='Làm mới gợi ý AI'
+              title={uiCopy("Làm mới gợi ý AI")}
+              aria-label={uiCopy("Làm mới gợi ý AI")}
             >
               <RefreshCw className={cn('h-2.5 w-2.5', isLoadingSmartReplies && 'animate-spin')} />
             </Button>
@@ -598,8 +591,8 @@ export function BookingChatPanel({
               );
             }}
             className='h-[42px] px-2.5 rounded-xl border border-purple-500/25 bg-purple-500/5 text-purple-600 dark:text-purple-400 hover:bg-purple-500/15 shrink-0 cursor-pointer transition flex items-center gap-1 font-semibold text-xs'
-            title='Nhắc @NexSpace AI để hỏi thông tin'
-            aria-label='Nhắc @NexSpace AI'
+            title={uiCopy("Nhắc @NexSpace AI để hỏi thông tin")}
+            aria-label={uiCopy("Nhắc @NexSpace AI")}
           >
             <Sparkles className='h-3.5 w-3.5 text-purple-500' />
             <span>@AI</span>
@@ -619,7 +612,7 @@ export function BookingChatPanel({
             setContent(e.currentTarget.value);
           }}
           placeholder={
-            isCustomer ? 'Nhập tin nhắn (tag @NexSpace AI để hỏi AI)...' : 'Nhập tin nhắn...'
+            isCustomer ? (uiCopy("Nhập tin nhắn (tag @NexSpace AI để hỏi AI)...")) : (uiCopy("Nhập tin nhắn..."))
           }
           rows={1}
           className='min-h-[42px] max-h-32 text-xs sm:text-sm resize-none rounded-xl border-border/80 focus-visible:ring-indigo-500/30'
@@ -637,8 +630,8 @@ export function BookingChatPanel({
                 'h-[42px] w-[42px] rounded-xl border border-indigo-500/25 bg-indigo-500/5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/15 shrink-0 cursor-pointer transition',
                 adjustToneMutation.isPending && 'animate-pulse'
               )}
-              title='Trợ lý AI tinh chỉnh văn phong'
-              aria-label='Trợ lý AI tinh chỉnh văn phong'
+              title={uiCopy("Trợ lý AI tinh chỉnh văn phong")}
+              aria-label={uiCopy("Trợ lý AI tinh chỉnh văn phong")}
             >
               {adjustToneMutation.isPending ? (
                 <Loader2 className='h-4 w-4 text-indigo-600 dark:text-indigo-400' />
@@ -651,7 +644,7 @@ export function BookingChatPanel({
             <DropdownMenuLabel className='text-xs font-semibold text-muted-foreground px-2 py-1 flex items-center gap-1.5'>
               <Sparkles className='h-3.5 w-3.5 text-indigo-500' />
               <span>
-                {isCustomer ? 'Trợ lý AI cho Khách hàng' : 'Trợ lý AI cho Chủ không gian'}
+                {isCustomer ? (<UiText value={"Trợ lý AI cho Khách hàng"} />) : (<UiText value={"Trợ lý AI cho Chủ không gian"} />)}
               </span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
@@ -662,12 +655,10 @@ export function BookingChatPanel({
               <HeartHandshake className='h-4 w-4 text-rose-500 shrink-0' />
               <div>
                 <p className='font-semibold'>
-                  {isCustomer ? 'Lịch sự & Lễ phép' : 'Lịch sự & Hiếu khách'}
+                  {isCustomer ? (<UiText value={"Lịch sự & Lễ phép"} />) : (<UiText value={"Lịch sự & Hiếu khách"} />)}
                 </p>
                 <p className='text-[10px] text-muted-foreground'>
-                  {isCustomer
-                    ? 'Hỏi thăm, nhờ hỗ trợ lịch sự và tôn trọng'
-                    : 'Thân thiện, tôn trọng và hiếu khách'}
+                  {isCustomer ? (<UiText value={"Hỏi thăm, nhờ hỗ trợ lịch sự và tôn trọng"} />) : (<UiText value={"Thân thiện, tôn trọng và hiếu khách"} />)}
                 </p>
               </div>
             </DropdownMenuItem>
@@ -677,11 +668,9 @@ export function BookingChatPanel({
             >
               <Zap className='h-4 w-4 text-amber-500 shrink-0' />
               <div>
-                <p className='font-semibold'>Rút gọn súc tích</p>
+                <p className='font-semibold'><UiText value={"Rút gọn súc tích"} /></p>
                 <p className='text-[10px] text-muted-foreground'>
-                  {isCustomer
-                    ? 'Đi thẳng vào thắc mắc cần giải đáp'
-                    : 'Ngắn gọn, đi thẳng vào trọng tâm'}
+                  {isCustomer ? (<UiText value={"Đi thẳng vào thắc mắc cần giải đáp"} />) : (<UiText value={"Ngắn gọn, đi thẳng vào trọng tâm"} />)}
                 </p>
               </div>
             </DropdownMenuItem>
@@ -692,9 +681,9 @@ export function BookingChatPanel({
             >
               <Globe2 className='h-4 w-4 text-blue-500 shrink-0' />
               <div>
-                <p className='font-semibold'>Dịch sang Tiếng Anh</p>
+                <p className='font-semibold'><UiText value={"Dịch sang Tiếng Anh"} /></p>
                 <p className='text-[10px] text-muted-foreground'>
-                  {isCustomer ? 'Nhắn tin với Host quốc tế' : 'Hỗ trợ khách nước ngoài'}
+                  {isCustomer ? (<UiText value={"Nhắn tin với Host quốc tế"} />) : (<UiText value={"Hỗ trợ khách nước ngoài"} />)}
                 </p>
               </div>
             </DropdownMenuItem>
@@ -704,8 +693,8 @@ export function BookingChatPanel({
             >
               <Globe2 className='h-4 w-4 text-emerald-500 shrink-0' />
               <div>
-                <p className='font-semibold'>Dịch sang Tiếng Việt</p>
-                <p className='text-[10px] text-muted-foreground'>Tiếng Việt tự nhiên chuẩn mực</p>
+                <p className='font-semibold'><UiText value={"Dịch sang Tiếng Việt"} /></p>
+                <p className='text-[10px] text-muted-foreground'><UiText value={"Tiếng Việt tự nhiên chuẩn mực"} /></p>
               </div>
             </DropdownMenuItem>
           </DropdownMenuContent>

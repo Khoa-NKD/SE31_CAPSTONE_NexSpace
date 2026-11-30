@@ -1,3 +1,4 @@
+import { UiText } from '@/components/ui/ui-text';
 import type { ReactNode } from 'react';
 import type { AppIcon } from '@/components/ui/hugeicons';
 import { CheckCircle2, Clock } from '@/components/ui/hugeicons';
@@ -24,8 +25,8 @@ export function WizardStepIntro({
           <Icon className='size-5' aria-hidden='true' />
         </span>
         <div>
-          <h1>{title}</h1>
-          <p>{description}</p>
+          <h1>{<UiText value={title} />}</h1>
+          <p>{<UiText value={description} />}</p>
         </div>
       </div>
       <div className='flex flex-wrap items-center gap-3'>
@@ -42,7 +43,7 @@ export function WizardStepIntro({
           ) : (
             <Clock className='size-3.5' />
           )}
-          {saving ? 'Đang lưu…' : saved ? 'Đã lưu' : 'Chưa lưu thay đổi'}
+          {saving ? (<UiText value={"Đang lưu…"} />) : (saved ? (<UiText value={"Đã lưu"} />) : (<UiText value={"Chưa lưu thay đổi"} />))}
         </span>
       </div>
     </header>

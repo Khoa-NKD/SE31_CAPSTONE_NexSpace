@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import React from 'react';
 import {
@@ -49,21 +51,20 @@ export function EvidenceZoomDialog({
           ) : evidence.type === 'telemetry' && evidence.telemetryData ? (
             <div className='rounded-lg border border-border bg-slate-950 text-white p-5 space-y-4 font-mono text-xs'>
               <div className='flex items-center justify-between border-b border-white/10 pb-3'>
-                <span className='text-red-400 font-bold'>TELEMETRY GATEWAY DIAGNOSTIC</span>
-                <span className='px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px]'>
-                  STATUS: {evidence.badge}
+                <span className='text-red-400 font-bold'><UiText value={"TELEMETRY GATEWAY DIAGNOSTIC"} /></span>
+                <span className='px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px]'><UiText value={"STATUS: "} />{evidence.badge}
                 </span>
               </div>
 
               <div className='grid grid-cols-2 gap-4 py-2 border-b border-white/10'>
                 <div>
-                  <span className='text-white/60 text-[11px] block'>Download Throughput:</span>
+                  <span className='text-white/60 text-[11px] block'><UiText value={"Download Throughput:"} /></span>
                   <span className='text-xl font-bold text-red-400'>
                     {evidence.telemetryData.speedDown}
                   </span>
                 </div>
                 <div>
-                  <span className='text-white/60 text-[11px] block'>Upload Throughput:</span>
+                  <span className='text-white/60 text-[11px] block'><UiText value={"Upload Throughput:"} /></span>
                   <span className='text-xl font-bold text-red-400'>
                     {evidence.telemetryData.speedUp}
                   </span>
@@ -71,12 +72,11 @@ export function EvidenceZoomDialog({
               </div>
 
               <div className='flex items-center justify-between text-[11px] text-white/70'>
-                <span>Latency / Ping: {evidence.telemetryData.ping}</span>
-                <span>SHA-256 Hash: {evidence.verifiedHash || '#verified'}</span>
+                <span><UiText value={"Latency / Ping: "} />{evidence.telemetryData.ping}</span>
+                <span><UiText value={"SHA-256 Hash: "} />{evidence.verifiedHash || '#verified'}</span>
               </div>
 
-              <div className='p-2.5 rounded bg-white/5 border border-white/10 text-[11px] text-white/90'>
-                Diagnostic Log: {evidence.telemetryData.statusNote}
+              <div className='p-2.5 rounded bg-white/5 border border-white/10 text-[11px] text-white/90'><UiText value={"Diagnostic Log: "} />{evidence.telemetryData.statusNote}
               </div>
             </div>
           ) : null}

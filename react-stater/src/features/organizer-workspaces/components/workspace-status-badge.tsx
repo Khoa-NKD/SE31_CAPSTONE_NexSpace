@@ -1,3 +1,4 @@
+import { UiText } from '@/components/ui/ui-text';
 import type { WorkspaceStatus } from '../types';
 const states: Record<WorkspaceStatus, { label: string; style: string }> = {
   HOLIDAY: {
@@ -27,7 +28,7 @@ export function WorkspaceStatusBadge({ status }: { status: WorkspaceStatus }) {
       }
     >
       <span className='size-1.5 rounded-full bg-current' aria-hidden='true' />
-      {state.label}
+      {<UiText value={state.label} />}
     </span>
   );
 }

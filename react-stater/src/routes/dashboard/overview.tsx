@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -192,13 +194,13 @@ function AdministratorDashboardPage() {
         {/* Supplementary Footnote */}
         <div className='mt-8 pt-3 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between text-[11px] text-muted-foreground gap-1.5'>
           <div className='flex items-center gap-2 flex-wrap'>
-            <span>NexSpace Platform Operations v4.19.2</span>
+            <span><UiText value={"NexSpace Platform Operations v4.19.2"} /></span>
             <span>•</span>
-            <span>PayOS Webhook Gateway Live</span>
+            <span><UiText value={"PayOS Webhook Gateway Live"} /></span>
             <span>•</span>
-            <span className='font-mono'>Region: ap-southeast-1</span>
+            <span className='font-mono'><UiText value={"Region: ap-southeast-1"} /></span>
           </div>
-          <div>All operational and financial metrics cryptographically audited</div>
+          <div><UiText value={"All operational and financial metrics cryptographically audited"} /></div>
         </div>
       </div>
     </PageContainer>

@@ -1,4 +1,6 @@
 'use client';
+import { UiText } from '@/components/ui/ui-text';
+
 
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
@@ -312,9 +314,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
           <span className="hold-button__label hold-button__label--fill">{labels}</span>
         </span>
       </span>
-      <span id={hintId} className="hold-button__sr">
-        Press and hold for {Math.round(holdTime / 100) / 10} seconds to confirm
-      </span>
+      <span id={hintId} className="hold-button__sr"><UiText value={"Press and hold for "} />{Math.round(holdTime / 100) / 10}<UiText value={" seconds to confirm"} /></span>
     </button>
   );
 };

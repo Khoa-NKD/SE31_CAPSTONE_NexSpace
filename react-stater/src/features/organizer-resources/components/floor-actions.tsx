@@ -13,7 +13,7 @@ import { floorLayoutOptions } from '../api/resources';
 import { useState } from 'react';
 import { copyDisplayName } from '../utils/copy-names';
 import { MoreHorizontal, Pencil, Copy } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {

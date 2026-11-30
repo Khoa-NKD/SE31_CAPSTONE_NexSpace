@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { holidayScheduleError } from '@/features/workspaces/utils/workspace-holiday-schedules';
 import { WorkspaceOverviewHero, WorkspaceOverviewNavigation } from './workspace-overview-hero';
 import { useState } from 'react';
@@ -9,7 +11,7 @@ import { amenityQueries } from '@/features/amenities/api/queries';
 import { amenityService } from '@/features/amenities/api/service';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Save, ArrowLeft, Pencil, X } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { workspaceQueryKeys, workspaceService } from '@/features/workspaces/api';
 import { useWizardStore } from '../store/wizard-store';
 import { useWizardDraftSync } from '../hooks/use-wizard-draft-sync';
@@ -110,9 +112,7 @@ export function StepReviewChecklistView() {
         to='/dashboard/organizer/workspaces'
         className='inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground'
       >
-        <ArrowLeft className='size-3.5' />
-        Không gian của tôi
-      </Link>
+        <ArrowLeft className='size-3.5' /><UiText value={"Không gian của tôi"} /></Link>
       <WizardStepIntro
         icon={CheckCircle2}
         title={editing ? 'Xem lại thay đổi' : 'Kiểm tra và hoàn tất'}
@@ -132,24 +132,24 @@ export function StepReviewChecklistView() {
           metrics={
             <dl className='overview-metrics'>
               <div>
-                <dt>Tầng</dt>
+                <dt><UiText value={"Tầng"} /></dt>
                 <dd>{value.floors.length}</dd>
               </div>
               <div>
-                <dt>Diện tích cấu hình</dt>
+                <dt><UiText value={"Diện tích cấu hình"} /></dt>
                 <dd>{formatOverviewNumber(totalArea)} m²</dd>
               </div>
               <div>
-                <dt>Tiện ích</dt>
+                <dt><UiText value={"Tiện ích"} /></dt>
                 <dd>{value.amenities.length}</dd>
               </div>
               <div>
-                <dt>Hình ảnh</dt>
+                <dt><UiText value={"Hình ảnh"} /></dt>
                 <dd>{value.media.length}</dd>
               </div>
               {editing && original && (
                 <div>
-                  <dt>Mục đã thay đổi</dt>
+                  <dt><UiText value={"Mục đã thay đổi"} /></dt>
                   <dd className='text-primary'>{changeCount}/6</dd>
                 </div>
               )}
@@ -164,16 +164,14 @@ export function StepReviewChecklistView() {
         >
           {site.isError || originalQuery.isError ? (
             <>
-              <p>Chưa tải được dữ liệu gốc để đối chiếu. Bản sửa của bạn vẫn được giữ lại.</p>
+              <p><UiText value={"Chưa tải được dữ liệu gốc để đối chiếu. Bản sửa của bạn vẫn được giữ lại."} /></p>
               <Button
                 variant='link'
                 onClick={() => {
                   void site.refetch();
                   void originalQuery.refetch();
                 }}
-              >
-                Thử lại
-              </Button>
+              ><UiText value={"Thử lại"} /></Button>
             </>
           ) : (
             'Đang tải thông tin để đối chiếu thay đổi…'
@@ -198,33 +196,25 @@ export function StepReviewChecklistView() {
       )}
       <div className='wizard-actions overview-review-actions'>
         <p className='mr-auto text-xs text-muted-foreground'>
-          {editing
-            ? original && changeCount === 0
-              ? 'Chưa có thay đổi so với dữ liệu gốc.'
-              : 'Thay đổi chỉ được áp dụng sau khi bạn xác nhận lưu.'
-            : 'Thông tin vẫn là bản nháp cho đến khi bật hoạt động.'}
+          {editing ? (original && changeCount === 0 ? (<UiText value={"Chưa có thay đổi so với dữ liệu gốc."} />) : (<UiText value={"Thay đổi chỉ được áp dụng sau khi bạn xác nhận lưu."} />)) : (<UiText value={"Thông tin vẫn là bản nháp cho đến khi bật hoạt động."} />)}
         </p>
         {editing ? (
           <>
             <Button variant='ghost' disabled={isSaving} onClick={cancel}>
-              <X className='size-4' />
-              Hủy thay đổi
-            </Button>
+              <X className='size-4' /><UiText value={"Hủy thay đổi"} /></Button>
             <Button variant='outline' disabled={isSaving} asChild>
               <Link
                 to='/dashboard/organizer/workspaces/create'
                 search={{ id: workspaceId, mode: 'edit' }}
               >
-                <Pencil className='size-4' />
-                Tiếp tục chỉnh sửa
-              </Link>
+                <Pencil className='size-4' /><UiText value={"Tiếp tục chỉnh sửa"} /></Link>
             </Button>
             <Button
               disabled={isSaving || !ready || changeCount === 0}
               onClick={() => void save(false)}
             >
               <Save className='size-4' />
-              {isSaving ? 'Đang lưu…' : 'Lưu thay đổi'}
+              {isSaving ? (<UiText value={"Đang lưu…"} />) : (<UiText value={"Lưu thay đổi"} />)}
             </Button>
           </>
         ) : (
@@ -233,12 +223,8 @@ export function StepReviewChecklistView() {
               variant='outline'
               disabled={isSaving || !ready || !valid}
               onClick={() => void save(false)}
-            >
-              Lưu và hoàn tất
-            </Button>
-            <Button disabled={isSaving || !ready || !valid} onClick={() => void save(true)}>
-              Lưu và thiết lập sơ đồ
-            </Button>
+            ><UiText value={"Lưu và hoàn tất"} /></Button>
+            <Button disabled={isSaving || !ready || !valid} onClick={() => void save(true)}><UiText value={"Lưu và thiết lập sơ đồ"} /></Button>
           </>
         )}
       </div>

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { z } from 'zod';
@@ -5,7 +7,7 @@ import { zodValidator } from '@tanstack/zod-adapter';
 import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Download, ArrowRight } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { MOCK_REPORTS_KPIS } from '@/features/admin-reports/data/mock-reports-overview';
 import { ReportsKpiGrid } from '@/features/admin-reports/components/reports-kpi-grid';
 import { ReportsCategoryChart } from '@/features/admin-reports/components/reports-category-chart';
@@ -53,7 +55,7 @@ function ReportsComplaintsOverviewPage() {
           className='flex items-center gap-2 h-9 text-xs font-semibold'
         >
           <Download className='size-3.5' />
-          <span>Export Audit Log</span>
+          <span><UiText value={"Export Audit Log"} /></span>
         </Button>
 
         <Button
@@ -62,7 +64,7 @@ function ReportsComplaintsOverviewPage() {
           className='flex items-center gap-2 h-9 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs'
         >
           <Link to='/dashboard/admin/disputes'>
-            <span>Open Dispute Queue</span>
+            <span><UiText value={"Open Dispute Queue"} /></span>
             <ArrowRight className='size-3.5 ml-1' />
           </Link>
         </Button>

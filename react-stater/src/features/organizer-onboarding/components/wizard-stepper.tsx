@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Link, useLocation } from '@tanstack/react-router';
 import {
   Building2,
@@ -13,6 +15,7 @@ export interface WizardStepperProps {
   currentStep: 1 | 2 | 3 | 4 | 5 | 6;
 }
 export function WizardStepper({ currentStep }: WizardStepperProps) {
+  const uiCopy = useUiString();
   const c = useOrganizerCopy();
   const editing = (useLocation().search as Record<string, unknown>).mode === 'edit';
   const steps = [
@@ -49,21 +52,20 @@ export function WizardStepper({ currentStep }: WizardStepperProps) {
   ] as const;
   return (
     <nav
-      aria-label={editing ? 'Chọn mục chỉnh sửa' : 'Các bước tạo không gian'}
+      aria-label={editing ? (uiCopy("Chọn mục chỉnh sửa")) : (uiCopy("Các bước tạo không gian"))}
       className='wizard-step-nav'
     >
       {!editing && (
         <div className='wizard-progress-wrap'>
           <div className='wizard-progress-label'>
-            <span>Tiến trình tạo không gian</span>
-            <strong>
-              Bước {currentStep}/{steps.length}
+            <span><UiText value={"Tiến trình tạo không gian"} /></span>
+            <strong><UiText value={"Bước "} />{currentStep}/{steps.length}
             </strong>
           </div>
           <div
             className='wizard-progress-track'
             role='progressbar'
-            aria-label='Tiến trình tạo không gian'
+            aria-label={uiCopy("Tiến trình tạo không gian")}
             aria-valuemin={1}
             aria-valuemax={steps.length}
             aria-valuenow={currentStep}
@@ -83,7 +85,7 @@ export function WizardStepper({ currentStep }: WizardStepperProps) {
               <span className='wizard-step-icon'>
                 <Icon className='size-4' aria-hidden='true' />
               </span>
-              <span className='wizard-step-label'>{step.title}</span>
+              <span className='wizard-step-label'>{<UiText value={step.title} />}</span>
               <span className='wizard-step-number'>{String(number).padStart(2, '0')}</span>
             </>
           );

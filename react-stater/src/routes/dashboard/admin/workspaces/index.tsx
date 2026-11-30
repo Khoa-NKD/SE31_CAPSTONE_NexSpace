@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useState, useMemo } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
@@ -42,6 +44,7 @@ export const Route = createFileRoute('/dashboard/admin/workspaces/')({
 });
 
 function WorkspaceAdminOverviewPage() {
+  const uiCopy = useUiString();
   const [now] = useState(() => Date.now());
   const {
     data: kpisData,
@@ -97,12 +100,8 @@ function WorkspaceAdminOverviewPage() {
         {/* Top Breadcrumbs & Page Action Header */}
         <div className='flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6'>
           <div>
-            <h1 className='text-2xl lg:text-3xl font-bold font-heading text-foreground tracking-tight'>
-              Workspace Administration
-            </h1>
-            <p className='text-xs sm:text-sm text-muted-foreground mt-1'>
-              Platform-level workspace lifecycle, moderation throughput, and compliance oversight.
-            </p>
+            <h1 className='text-2xl lg:text-3xl font-bold font-heading text-foreground tracking-tight'><UiText value={"Workspace Administration"} /></h1>
+            <p className='text-xs sm:text-sm text-muted-foreground mt-1'><UiText value={"Platform-level workspace lifecycle, moderation throughput, and compliance oversight."} /></p>
           </div>
 
           <div className='flex items-center gap-3'>
@@ -112,10 +111,10 @@ function WorkspaceAdminOverviewPage() {
               onClick={handleRefresh}
               disabled={isFetching}
               className='gap-2 shadow-2xs'
-              aria-label='Refresh overview data'
+              aria-label={uiCopy("Refresh overview data")}
             >
-              {isFetching ? <Spinner className={`size-4 text-muted-foreground `} aria-hidden='true' /> : <RotateCcw className={`size-4 text-muted-foreground `} aria-hidden='true' />}
-              <span className='hidden sm:inline'>Refresh</span>
+              {isFetching ? <Spinner className={"size-4 text-muted-foreground "} aria-hidden='true' /> : <RotateCcw className={"size-4 text-muted-foreground "} aria-hidden='true' />}
+              <span className='hidden sm:inline'><UiText value={"Refresh"} /></span>
             </Button>
 
             <Button
@@ -123,11 +122,11 @@ function WorkspaceAdminOverviewPage() {
               size='sm'
               disabled
               className='gap-2 shadow-2xs opacity-60 cursor-not-allowed'
-              title='Audit log export is not currently available'
+              title={uiCopy("Audit log export is not currently available")}
               aria-disabled='true'
             >
               <FileDown className='size-4 text-muted-foreground' aria-hidden='true' />
-              <span>Export Audit Log (Unavailable)</span>
+              <span><UiText value={"Export Audit Log (Unavailable)"} /></span>
             </Button>
 
             <Button
@@ -136,7 +135,7 @@ function WorkspaceAdminOverviewPage() {
               className='gap-2 bg-primary hover:bg-primary/90 text-white shadow-2xs'
             >
               <Link to='/dashboard/admin/workspaces/directory'>
-                <span>Manage Workspace Directory</span>
+                <span><UiText value={"Manage Workspace Directory"} /></span>
                 <ArrowRight className='size-4' aria-hidden='true' />
               </Link>
             </Button>
@@ -149,13 +148,11 @@ function WorkspaceAdminOverviewPage() {
             <div className='flex items-center gap-3'>
               <AlertTriangle className='size-5 text-rose-600 shrink-0' />
               <div className='text-xs'>
-                <p className='font-semibold'>Failed to synchronize workspace metrics</p>
+                <p className='font-semibold'><UiText value={"Failed to synchronize workspace metrics"} /></p>
                 <p className='text-muted-foreground'>{error instanceof Error ? error.message : 'Workspace API error'}</p>
               </div>
             </div>
-            <Button size='sm' variant='outline' onClick={handleRefresh} className='text-xs'>
-              Retry
-            </Button>
+            <Button size='sm' variant='outline' onClick={handleRefresh} className='text-xs'><UiText value={"Retry"} /></Button>
           </div>
         )}
 
@@ -163,7 +160,7 @@ function WorkspaceAdminOverviewPage() {
         {isLoading && (
           <div className='mb-6 p-4 rounded-xl border border-border bg-card flex items-center justify-center gap-3 text-xs text-muted-foreground'>
             <Loader2 className='size-4 text-primary' />
-            <span>Loading live workspace metrics and moderation workload...</span>
+            <span><UiText value={"Loading live workspace metrics and moderation workload..."} /></span>
           </div>
         )}
 
@@ -171,7 +168,7 @@ function WorkspaceAdminOverviewPage() {
         <WorkspaceStatusKpiGrid kpis={kpis} />
 
         {/* 5. OPERATIONAL WORKLOAD SUMMARY (2-Column Dense Grid) */}
-        <section aria-label='Operational Workload & Compliance' className='grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6'>
+        <section aria-label={uiCopy("Operational Workload & Compliance")} className='grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6'>
           <ModerationWorkloadCard
             items={workloadItems}
             awaitingCount={kpis.pendingCount ?? 0}

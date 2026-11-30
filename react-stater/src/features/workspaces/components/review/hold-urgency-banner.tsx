@@ -1,8 +1,10 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Timer, AlertTriangle, XCircle, RotateCcw, ShieldAlert } from '@/components/ui/hugeicons';
 import { useReleaseHoldMutation } from '@/features/resource-availability';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -193,17 +195,10 @@ export function HoldUrgencyBanner({
             </div>
             <div>
               <div className='flex items-center gap-2'>
-                <span className='font-sans text-base font-bold text-red-950 dark:text-red-200'>
-                  Phiên giữ chỗ đã hết hạn
-                </span>
-                <span className='inline-flex items-center rounded-full bg-red-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-900 dark:bg-red-500/30 dark:text-red-300'>
-                  ĐÃ GIẢI PHÓNG
-                </span>
+                <span className='font-sans text-base font-bold text-red-950 dark:text-red-200'><UiText value={"Phiên giữ chỗ đã hết hạn"} /></span>
+                <span className='inline-flex items-center rounded-full bg-red-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-900 dark:bg-red-500/30 dark:text-red-300'><UiText value={"ĐÃ GIẢI PHÓNG"} /></span>
               </div>
-              <p className='mt-0.5 text-xs text-red-900/90 dark:text-red-300/90 sm:text-sm'>
-                Chỗ <span className='font-semibold text-red-950 dark:text-red-100'>{seatCode}</span>{' '}
-                đã hết thời gian giữ chỗ {totalHoldMinutes} phút và được giải phóng tự động để đảm bảo công bằng cho người dùng khác. Vui lòng quay lại chọn lại chỗ ngồi.
-              </p>
+              <p className='mt-0.5 text-xs text-red-900/90 dark:text-red-300/90 sm:text-sm'><UiText value={"Chỗ "} /><span className='font-semibold text-red-950 dark:text-red-100'>{seatCode}</span>{' '}<UiText value={"đã hết thời gian giữ chỗ "} />{totalHoldMinutes}<UiText value={" phút và được giải phóng tự động để đảm bảo công bằng cho người dùng khác. Vui lòng quay lại chọn lại chỗ ngồi."} /></p>
             </div>
           </div>
 
@@ -213,7 +208,7 @@ export function HoldUrgencyBanner({
               className='inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-card px-3.5 py-1.5 text-xs font-semibold text-red-800 shadow-xs transition-colors hover:bg-red-50 dark:border-red-500/30 dark:bg-card/60 dark:text-red-300 dark:hover:bg-red-950/40 cursor-pointer'
             >
               <RotateCcw className='h-3.5 w-3.5' />
-              <span>Xem đơn của tôi</span>
+              <span><UiText value={"Xem đơn của tôi"} /></span>
             </Link>
           </div>
         </div>
@@ -232,14 +227,10 @@ export function HoldUrgencyBanner({
               <Timer className='h-5 w-5' />
             </div>
             <div>
-              <p className='text-xs text-foreground/90 sm:text-sm leading-relaxed'>
-                Vị trí <span className='font-bold text-foreground'>{seatCode}</span>{' '}
-                được giữ tạm thời cho bạn trong{' '}
+              <p className='text-xs text-foreground/90 sm:text-sm leading-relaxed'><UiText value={"Vị trí "} /><span className='font-bold text-foreground'>{seatCode}</span>{' '}<UiText value={"được giữ tạm thời cho bạn trong"} />{' '}
                 <span className='inline-flex items-center justify-center min-w-[58px] px-2 py-0.5 rounded-md border border-amber-300/90 bg-white font-mono text-sm font-bold tracking-wider text-amber-950 shadow-2xs tabular-nums dark:border-amber-500/40 dark:bg-card dark:text-amber-200'>
                   {formattedTime}
-                </span>
-                . Vui lòng hoàn tất thanh toán trước khi hết hạn để xác nhận đặt chỗ.
-              </p>
+                </span><UiText value={". Vui lòng hoàn tất thanh toán trước khi hết hạn để xác nhận đặt chỗ."} /></p>
             </div>
           </div>
 
@@ -253,7 +244,7 @@ export function HoldUrgencyBanner({
                 className='inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-card/90 px-3 py-1.5 text-[11px] font-semibold text-rose-800 shadow-2xs transition-colors hover:border-rose-300 hover:bg-rose-50 dark:border-rose-900/40 dark:bg-card/50 dark:text-rose-300 dark:hover:bg-rose-950/40 cursor-pointer disabled:opacity-50'
               >
                 <XCircle className='h-3.5 w-3.5 text-rose-600 dark:text-rose-400' />
-                <span>{releaseHoldMutation.isPending ? 'Đang hủy...' : 'Hủy giữ chỗ'}</span>
+                <span>{releaseHoldMutation.isPending ? (<UiText value={"Đang hủy..."} />) : (<UiText value={"Hủy giữ chỗ"} />)}</span>
               </button>
             )}
 
@@ -263,7 +254,7 @@ export function HoldUrgencyBanner({
                 <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75' />
                 <span className='relative inline-flex h-2 w-2 rounded-full bg-emerald-500' />
               </span>
-              <span>KHÓA ĐÃ XÁC THỰC</span>
+              <span><UiText value={"KHÓA ĐÃ XÁC THỰC"} /></span>
             </div>
           </div>
         </div>
@@ -272,21 +263,15 @@ export function HoldUrgencyBanner({
         <div className='mt-3.5 flex items-start gap-2.5 rounded-lg border border-amber-300/80 bg-amber-100/70 p-2.5 text-xs text-amber-950 dark:border-amber-600/40 dark:bg-amber-950/40 dark:text-amber-200'>
           <ShieldAlert className='mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400' />
           <div className='flex-1 leading-relaxed'>
-            <span className='font-bold text-amber-950 dark:text-amber-100'>Chính sách giữ chỗ công bằng:</span> Bạn hiện còn{' '}
+            <span className='font-bold text-amber-950 dark:text-amber-100'><UiText value={"Chính sách giữ chỗ công bằng:"} /></span><UiText value={"Bạn hiện còn"} />{' '}
             {remainingHoldAttempts <= 0 ? (
-              <span className='inline-flex items-center rounded bg-rose-600 px-1.5 py-0.2 text-[11px] font-black text-white shadow-2xs'>
-                0 lần (ĐÃ BỊ TẠM KHÓA)
-              </span>
+              <span className='inline-flex items-center rounded bg-rose-600 px-1.5 py-0.2 text-[11px] font-black text-white shadow-2xs'><UiText value={"0 lần (ĐÃ BỊ TẠM KHÓA)"} /></span>
             ) : (
               <span className='inline-flex items-center rounded border border-amber-400/80 bg-amber-200/90 px-1.5 py-0.2 font-bold text-amber-950 underline decoration-amber-600 underline-offset-2 dark:bg-amber-900/60 dark:text-amber-100'>
-                {remainingHoldAttempts} lần
-              </span>
-            )}{' '}
-            hủy hoặc giữ chỗ. Nếu quá {maxHoldAttempts} lần mà không thanh toán, tài khoản sẽ bị phạt tạm khóa đặt chỗ trong vòng{' '}
+                {remainingHoldAttempts}<UiText value={" lần"} /></span>
+            )}{' '}<UiText value={"hủy hoặc giữ chỗ. Nếu quá "} />{maxHoldAttempts}<UiText value={" lần mà không thanh toán, tài khoản sẽ bị phạt tạm khóa đặt chỗ trong vòng"} />{' '}
             <span className='font-extrabold text-rose-700 underline decoration-rose-500 underline-offset-2 dark:text-rose-400'>
-              {penaltyBlockMinutes} phút
-            </span>. Sau khi hết {penaltyBlockMinutes} phút phạt (hoặc sau 24 giờ đối với trường hợp chưa bị phạt) hoặc sau khi hoàn tất thanh toán, số lần giữ chỗ sẽ được tự động thiết lập lại về ban đầu ({maxHoldAttempts} lần).
-          </div>
+              {penaltyBlockMinutes}<UiText value={" phút"} /></span><UiText value={". Sau khi hết "} />{penaltyBlockMinutes}<UiText value={" phút phạt (hoặc sau 24 giờ đối với trường hợp chưa bị phạt) hoặc sau khi hoàn tất thanh toán, số lần giữ chỗ sẽ được tự động thiết lập lại về ban đầu ("} />{maxHoldAttempts}<UiText value={" lần)."} /></div>
         </div>
 
         {/* Thanh tiến độ chuyển 3 màu tùy mức: Xanh lá (>50%) -> Vàng hổ phách (20%-50%) -> Đỏ nguy cấp (<=20% hoặc <=90s) */}
@@ -304,44 +289,33 @@ export function HoldUrgencyBanner({
           <AlertDialogHeader>
             <AlertDialogTitle className='flex items-center gap-2 text-destructive dark:text-rose-400'>
               <AlertTriangle className='h-5 w-5 text-destructive dark:text-rose-400' />
-              <span>Xác nhận hủy phiên giữ chỗ</span>
+              <span><UiText value={"Xác nhận hủy phiên giữ chỗ"} /></span>
             </AlertDialogTitle>
             <AlertDialogDescription className='space-y-2 text-sm text-foreground/90 leading-relaxed pt-2'>
               <div className='rounded-lg border border-amber-200 bg-amber-50/80 p-3 text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200'>
-                <p className='font-medium'>
-                  Bạn hiện còn <span className='font-bold text-amber-900 underline dark:text-amber-100'>{remainingHoldAttempts} lần</span> hủy giữ chỗ.
-                </p>
+                <p className='font-medium'><UiText value={"Bạn hiện còn "} /><span className='font-bold text-amber-900 underline dark:text-amber-100'>{remainingHoldAttempts}<UiText value={" lần"} /></span><UiText value={" hủy giữ chỗ."} /></p>
                 {remainingHoldAttempts <= 1 ? (
-                  <div className='mt-2 rounded-md bg-destructive/15 border border-destructive/30 p-2 text-xs font-semibold text-destructive'>
-                    ⚠️ CẢNH BÁO: Đây là lần hủy cuối cùng của bạn! Nếu bấm hủy, bạn sẽ dùng hết {maxHoldAttempts} lần và tài khoản sẽ lập tức bị tạm khóa quyền đặt chỗ trong vòng {penaltyBlockMinutes} phút.
-                  </div>
+                  <div className='mt-2 rounded-md bg-destructive/15 border border-destructive/30 p-2 text-xs font-semibold text-destructive'><UiText value={"⚠️ CẢNH BÁO: Đây là lần hủy cuối cùng của bạn! Nếu bấm hủy, bạn sẽ dùng hết "} />{maxHoldAttempts}<UiText value={" lần và tài khoản sẽ lập tức bị tạm khóa quyền đặt chỗ trong vòng "} />{penaltyBlockMinutes}<UiText value={" phút."} /></div>
                 ) : (
-                  <p className='mt-1 text-xs text-amber-800 dark:text-amber-300'>
-                    Nếu xác nhận hủy phiên này, bạn sẽ chỉ còn{' '}
+                  <p className='mt-1 text-xs text-amber-800 dark:text-amber-300'><UiText value={"Nếu xác nhận hủy phiên này, bạn sẽ chỉ còn"} />{' '}
                     <span className='font-bold text-amber-950 underline dark:text-amber-100'>
-                      {Math.max(0, remainingHoldAttempts - 1)} lần
-                    </span>.
+                      {Math.max(0, remainingHoldAttempts - 1)}<UiText value={" lần"} /></span>.
                   </p>
                 )}
               </div>
               <p className='text-xs text-muted-foreground pt-1'>
-                <span className='font-semibold text-destructive'>Lưu ý:</span> Nếu bạn hủy hoặc để phiên giữ chỗ hết hạn quá <span className='font-semibold'>{maxHoldAttempts} lần</span> mà không hoàn tất thanh toán, tài khoản sẽ bị <span className='font-bold text-destructive'>TẠM KHÓA đặt chỗ trong vòng {penaltyBlockMinutes} phút</span> (tức là không thể đặt bất kỳ chỗ nào trong {penaltyBlockMinutes} phút tới).
-              </p>
-              <p className='font-medium text-foreground pt-1'>
-                Bạn có chắc chắn muốn hủy phiên giữ chỗ này không?
-              </p>
+                <span className='font-semibold text-destructive'><UiText value={"Lưu ý:"} /></span><UiText value={" Nếu bạn hủy hoặc để phiên giữ chỗ hết hạn quá "} /><span className='font-semibold'>{maxHoldAttempts}<UiText value={" lần"} /></span><UiText value={" mà không hoàn tất thanh toán, tài khoản sẽ bị "} /><span className='font-bold text-destructive'><UiText value={"TẠM KHÓA đặt chỗ trong vòng "} />{penaltyBlockMinutes}<UiText value={" phút"} /></span><UiText value={" (tức là không thể đặt bất kỳ chỗ nào trong "} />{penaltyBlockMinutes}<UiText value={" phút tới)."} /></p>
+              <p className='font-medium text-foreground pt-1'><UiText value={"Bạn có chắc chắn muốn hủy phiên giữ chỗ này không?"} /></p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className='gap-2 sm:gap-0 pt-2'>
-            <AlertDialogCancel disabled={releaseHoldMutation.isPending} className='cursor-pointer'>
-              Không, tiếp tục giữ chỗ
-            </AlertDialogCancel>
+            <AlertDialogCancel disabled={releaseHoldMutation.isPending} className='cursor-pointer'><UiText value={"Không, tiếp tục giữ chỗ"} /></AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmRelease}
               disabled={releaseHoldMutation.isPending}
               className='bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer'
             >
-              {releaseHoldMutation.isPending ? 'Đang hủy...' : 'Đồng ý hủy'}
+              {releaseHoldMutation.isPending ? (<UiText value={"Đang hủy..."} />) : (<UiText value={"Đồng ý hủy"} />)}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

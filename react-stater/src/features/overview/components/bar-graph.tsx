@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Bar, BarChart, XAxis } from 'recharts';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,14 +36,12 @@ export function BarGraph() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          Bar Chart - Multiple
-          <Badge variant='outline'>
+        <CardTitle><UiText value={"Bar Chart - Multiple"} /><Badge variant='outline'>
             <Icons.trendingDown />
             -5.2%
           </Badge>
         </CardTitle>
-        <CardDescription>January - June 2025</CardDescription>
+        <CardDescription><UiText value={"January - June 2025"} /></CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>

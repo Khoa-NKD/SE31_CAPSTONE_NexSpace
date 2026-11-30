@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
 
 export type Language = 'en' | 'vi';
 
@@ -587,6 +587,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
+
   const t = useMemo(() => {
     return (key: string): string => {
       const dict = TRANSLATIONS[language] || TRANSLATIONS.vi;
@@ -607,4 +609,9 @@ export function useLanguage() {
     throw new Error('useLanguage must be used within a LanguageProvider');
   }
   return context;
+}
+
+/** Root error/not-found views can render translated copy before the normal provider mounts. */
+export function useUiLanguage(): Language {
+  return useContext(LanguageContext)?.language ?? 'vi';
 }

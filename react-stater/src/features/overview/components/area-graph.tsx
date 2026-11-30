@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -41,14 +43,12 @@ export function AreaGraph() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          Dotted Area Chart
-          <Badge variant='outline'>
+        <CardTitle><UiText value={"Dotted Area Chart"} /><Badge variant='outline'>
             <Icons.trendingUp />
             -5.2%
           </Badge>
         </CardTitle>
-        <CardDescription>Showing total visitors for the last 6 months</CardDescription>
+        <CardDescription><UiText value={"Showing total visitors for the last 6 months"} /></CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>

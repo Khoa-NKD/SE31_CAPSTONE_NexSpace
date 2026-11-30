@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import { useSyncExternalStore } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -122,9 +124,9 @@ export function ApprovedApplicationView() {
               onClick={() => void invalidateLifecycle(client)}
             >
               {application.isFetching || documents.isFetching ? <Spinner
-                className={`size-4 `}
+                className={"size-4 "}
               /> : <RefreshCw
-                className={`size-4 `}
+                className={"size-4 "}
               />}
             </Button>
           </div>

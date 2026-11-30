@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
@@ -26,8 +28,8 @@ export function createRouter() {
         <span className='from-foreground bg-linear-to-b to-transparent bg-clip-text text-[10rem] leading-none font-extrabold text-transparent'>
           404
         </span>
-        <h2 className='font-heading my-2 text-2xl font-bold'>Something&apos;s missing</h2>
-        <p>Sorry, the page you are looking for doesn&apos;t exist or has been moved.</p>
+        <h2 className='font-heading my-2 text-2xl font-bold'><UiText value={"Something's missing"} /></h2>
+        <p><UiText value={"Sorry, the page you are looking for doesn't exist or has been moved."} /></p>
       </div>
     )
   });

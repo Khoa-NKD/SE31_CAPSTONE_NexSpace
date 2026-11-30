@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -65,29 +67,21 @@ export function CustomerPreferenceView() {
               <SlidersHorizontal className='w-6 h-6' />
             </div>
             <div>
-              <CardTitle className='text-lg font-bold flex items-center gap-2'>
-                Sở thích không gian cá nhân
-                {hasConfigured ? (
+              <CardTitle className='text-lg font-bold flex items-center gap-2'><UiText value={"Sở thích không gian cá nhân"} />{hasConfigured ? (
                   <Badge variant='outline' className='text-xs bg-emerald-500/10 text-emerald-600 border-emerald-500/20'>
-                    <CheckCircle2 className='w-3 h-3 mr-1 inline' />
-                    Đã thiết lập
-                  </Badge>
+                    <CheckCircle2 className='w-3 h-3 mr-1 inline' /><UiText value={"Đã thiết lập"} /></Badge>
                 ) : (
-                  <Badge variant='secondary' className='text-xs'>
-                    Chưa thiết lập
-                  </Badge>
+                  <Badge variant='secondary' className='text-xs'><UiText value={"Chưa thiết lập"} /></Badge>
                 )}
               </CardTitle>
-              <CardDescription className='text-xs mt-0.5'>
-                Cá nhân hóa tiêu chí tìm kiếm để hệ thống AI NexSpace đề xuất không gian phù hợp nhất.
-              </CardDescription>
+              <CardDescription className='text-xs mt-0.5'><UiText value={"Cá nhân hóa tiêu chí tìm kiếm để hệ thống AI NexSpace đề xuất không gian phù hợp nhất."} /></CardDescription>
             </div>
           </div>
 
           {preferences?.updatedAt && (
             <div className='flex items-center gap-1.5 text-xs text-muted-foreground self-start sm:self-auto bg-muted/50 px-3 py-1.5 rounded-lg'>
               <Clock className='w-3.5 h-3.5' />
-              <span>Cập nhật: {formatDisplayDate(new Date(preferences.updatedAt))}</span>
+              <span><UiText value={"Cập nhật: "} />{formatDisplayDate(new Date(preferences.updatedAt))}</span>
             </div>
           )}
         </div>
@@ -100,37 +94,27 @@ export function CustomerPreferenceView() {
             {/* Khu vực */}
             <div className='space-y-1'>
               <span className='text-[11px] font-medium text-muted-foreground flex items-center gap-1'>
-                <MapPin className='w-3.5 h-3.5 text-primary' />
-                Khu vực
-              </span>
+                <MapPin className='w-3.5 h-3.5 text-primary' /><UiText value={"Khu vực"} /></span>
               <p className='text-xs font-semibold text-foreground truncate'>
-                {preferences.districts && preferences.districts.length > 0
-                  ? preferences.districts.join(', ')
-                  : 'Toàn thành phố'}
+                {preferences.districts && preferences.districts.length > 0 ? (preferences.districts.join(', ')) : (<UiText value={"Toàn thành phố"} />)}
               </p>
             </div>
 
             {/* Ngân sách */}
             <div className='space-y-1'>
               <span className='text-[11px] font-medium text-muted-foreground flex items-center gap-1'>
-                <DollarSign className='w-3.5 h-3.5 text-emerald-500' />
-                Khoảng giá
-              </span>
+                <DollarSign className='w-3.5 h-3.5 text-emerald-500' /><UiText value={"Khoảng giá"} /></span>
               <p className='text-xs font-semibold text-foreground truncate'>
-                {preferences.budgetMin !== null || preferences.budgetMax !== null
-                  ? `${formatPrice(preferences.budgetMin) || '0 đ'} - ${
+                {preferences.budgetMin !== null || preferences.budgetMax !== null ? (`${formatPrice(preferences.budgetMin) || '0 đ'} - ${
                       formatPrice(preferences.budgetMax) || 'Không giới hạn'
-                    }`
-                  : 'Linh hoạt'}
+                    }`) : (<UiText value={"Linh hoạt"} />)}
               </p>
             </div>
 
             {/* Loại chỗ ngồi */}
             <div className='space-y-1'>
               <span className='text-[11px] font-medium text-muted-foreground flex items-center gap-1'>
-                <Laptop className='w-3.5 h-3.5 text-blue-500' />
-                Loại không gian
-              </span>
+                <Laptop className='w-3.5 h-3.5 text-blue-500' /><UiText value={"Loại không gian"} /></span>
               <p className='text-xs font-semibold text-foreground'>
                 {getCategoryLabel(preferences.resourceCategory)}
               </p>
@@ -139,9 +123,7 @@ export function CustomerPreferenceView() {
             {/* Môi trường */}
             <div className='space-y-1'>
               <span className='text-[11px] font-medium text-muted-foreground flex items-center gap-1'>
-                <Sparkles className='w-3.5 h-3.5 text-amber-500' />
-                Môi trường
-              </span>
+                <Sparkles className='w-3.5 h-3.5 text-amber-500' /><UiText value={"Môi trường"} /></span>
               <p className='text-xs font-semibold text-foreground'>
                 {getNoiseLabel(preferences.noiseLevel)}
               </p>
@@ -162,9 +144,7 @@ export function CustomerPreferenceView() {
             <Skeleton className='h-10 w-full' />
           </div>
         ) : isError ? (
-          <div className='p-4 text-center text-sm text-destructive bg-destructive/10 rounded-lg'>
-            Không thể tải thông tin sở thích không gian. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau.
-          </div>
+          <div className='p-4 text-center text-sm text-destructive bg-destructive/10 rounded-lg'><UiText value={"Không thể tải thông tin sở thích không gian. Vui lòng kiểm tra kết nối mạng hoặc thử lại sau."} /></div>
         ) : (
           <CustomerPreferenceForm
             key={preferences?.updatedAt || (preferences ? 'loaded' : 'empty')}

@@ -3,7 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { FileText, ArrowRight, Settings } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { CommissionKpiCards } from '@/features/admin-commissions/components/commission-kpi-cards';
 import { GtvRevenueChart } from '@/features/admin-commissions/components/gtv-revenue-chart';
 import { StatutoryComplianceCard } from '@/features/admin-commissions/components/statutory-compliance-card';

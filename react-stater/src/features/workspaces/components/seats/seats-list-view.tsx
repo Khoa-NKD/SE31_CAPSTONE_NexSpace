@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { customerResourceStatus } from '../../utils/customer-resource-status';
 import React, { useState, useMemo } from 'react';
 import {
@@ -293,7 +295,7 @@ export function SeatsListView({
                   <div className='grid grid-cols-2 gap-2 text-[11px] text-muted-foreground'>
                     <div className='flex items-center gap-1.5 truncate'>
                       <Wifi className='size-3 text-primary shrink-0' />
-                      <span>WiFi 6 1,000 Mbps</span>
+                      <span><UiText value={"WiFi 6 1,000 Mbps"} /></span>
                     </div>
                     <div className='flex items-center gap-1.5 truncate'>
                       <Zap className='size-3 text-primary shrink-0' />
@@ -330,7 +332,7 @@ export function SeatsListView({
                       <span className='font-mono text-base font-bold text-primary'>
                         {formatPrice(hourlyRate)}
                       </span>
-                      <span className='text-muted-foreground text-[11px] font-medium'> / giờ</span>
+                      <span className='text-muted-foreground text-[11px] font-medium'><UiText value={" / giờ"} /></span>
                     </div>
                     <div className='text-right'>
                       <span className='text-xs font-semibold text-foreground'>

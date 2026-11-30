@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation } from '@tanstack/react-router';
@@ -22,7 +24,7 @@ export function OrganizerOperationalBoundary({ children }: { children: ReactNode
     pathname !== '/dashboard/organizer/application/' &&
     (pathname === '/dashboard/organizer' || pathname.startsWith('/dashboard/organizer/'));
   if (!protectedRoute) return children;
-  if (!mounted) return <p role='status'>Checking Organizer operational access…</p>;
+  if (!mounted) return <p role='status'><UiText value={"Checking Organizer operational access…"} /></p>;
   return (
     <OwnedOperationalBoundary key={actor.id} actorId={actor.id}>
       {children}
@@ -33,9 +35,7 @@ function OwnedOperationalBoundary({ actorId, children }: { actorId: number; chil
   const query = useQuery(ownerLifecycleQueryOptions(actorId));
   if (query.isPending)
     return (
-      <p role='status' className='p-6'>
-        Checking Organizer operational access…
-      </p>
+      <p role='status' className='p-6'><UiText value={"Checking Organizer operational access…"} /></p>
     );
   // Legacy Organizer accounts without an onboarding profile retain their existing access policy.
   if (query.isError && query.error instanceof ApiError && query.error.status === 404)
@@ -44,23 +44,19 @@ function OwnedOperationalBoundary({ actorId, children }: { actorId: number; chil
     return (
       <div className='space-y-3 p-6'>
         <p role='alert'>{query.error.message}</p>
-        <Button onClick={() => void query.refetch()}>Retry access check</Button>
+        <Button onClick={() => void query.refetch()}><UiText value={"Retry access check"} /></Button>
       </div>
     );
   if (!query.data.suspended) return children;
   return (
     <section className='space-y-4 p-6'>
-      <h1 className='text-2xl font-semibold'>Organizer operations suspended</h1>
+      <h1 className='text-2xl font-semibold'><UiText value={"Organizer operations suspended"} /></h1>
       <p className='whitespace-pre-wrap break-words'>
-        {query.data.suspensionReason || 'Contact platform support for details.'}
+        {query.data.suspensionReason || (<UiText value={"Contact platform support for details."} />)}
       </p>
-      <p>You can still sign in, view your application status and use customer features.</p>
-      <Link to='/dashboard/organizer/application' className='text-primary underline'>
-        View application status
-      </Link>
-      <Button variant='outline' onClick={() => void query.refetch()}>
-        Refresh access status
-      </Button>
+      <p><UiText value={"You can still sign in, view your application status and use customer features."} /></p>
+      <Link to='/dashboard/organizer/application' className='text-primary underline'><UiText value={"View application status"} /></Link>
+      <Button variant='outline' onClick={() => void query.refetch()}><UiText value={"Refresh access status"} /></Button>
     </section>
   );
 }

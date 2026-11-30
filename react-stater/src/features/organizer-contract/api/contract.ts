@@ -2,6 +2,12 @@ import { queryOptions } from '@tanstack/react-query';
 import { backendRequest } from '../../auth/api/session.ts';
 import { useAuthStore } from '../../auth/store/auth-store.ts';
 import { ApiError } from '../../../lib/api-client.ts';
+import type { AuthResponse } from '../../auth/api/types.ts';
+
+export interface OrganizerContractSignResult {
+  contract: OrganizerContract;
+  session: AuthResponse | null;
+}
 
 export interface OrganizerContract {
   id: number;
@@ -57,13 +63,22 @@ export function requestContractOtp(contract: OrganizerContract) {
   });
 }
 
+export function confirmContractRead(contract: OrganizerContract) {
+  return backendRequest<OrganizerContract>('/organizer/contract/read-confirmation', 'POST', {
+    contractId: contract.id,
+    contentHash: contract.contentHash,
+    readToEnd: true,
+    consent: true
+  });
+}
+
 export function signContract(contract: OrganizerContract, otp: string, consent: boolean) {
-  return backendRequest<OrganizerContract>('/organizer/contract/sign', 'POST', {
+  return backendRequest<OrganizerContractSignResult>('/organizer/contract/sign', 'POST', {
     contractId: contract.id,
     contentHash: contract.contentHash,
     otp,
     consent
-  });
+  }, true, undefined, { skipSessionTransitionWait: true });
 }
 
 /** Private PDF bytes never enter the query cache or local storage. */

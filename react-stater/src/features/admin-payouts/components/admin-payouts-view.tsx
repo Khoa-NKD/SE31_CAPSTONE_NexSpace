@@ -10,7 +10,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Clock, FileText, RefreshCw, FileDown } from '@/components/ui/hugeicons';
 import { useLanguage } from '@/features/landing/context/language-context';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { INITIAL_PAYOUT_BATCHES } from '../data/mock-payouts';
 
 export const AdminPayoutsView: React.FC = () => {

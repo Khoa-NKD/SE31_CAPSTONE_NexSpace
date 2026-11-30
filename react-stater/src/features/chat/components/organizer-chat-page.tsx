@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState, useMemo } from 'react';
 import { Search, MessageSquare, Inbox } from '@/components/ui/hugeicons';
 import { Input } from '@/components/ui/input';
@@ -9,6 +11,7 @@ import { BookingChatPanel } from './booking-chat-panel';
 import type { BookingConversationDto } from '../api/types';
 
 export function OrganizerChatPage() {
+  const uiCopy = useUiString();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedConversationId, setSelectedConversationId] = useState<number | null>(null);
 
@@ -50,17 +53,14 @@ export function OrganizerChatPage() {
         <div>
           <h1 className='text-lg sm:text-xl font-bold text-foreground flex items-center gap-2'>
             <MessageSquare className='h-5 w-5 text-indigo-600 dark:text-indigo-400' />
-            <span>Hội thoại & Hỗ trợ Khách hàng</span>
+            <span><UiText value={"Hội thoại & Hỗ trợ Khách hàng"} /></span>
           </h1>
-          <p className='text-xs text-muted-foreground mt-0.5'>
-            Trực tiếp giải đáp thắc mắc và hỗ trợ dịch vụ cho các đơn đặt chỗ đã xác nhận
-          </p>
+          <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Trực tiếp giải đáp thắc mắc và hỗ trợ dịch vụ cho các đơn đặt chỗ đã xác nhận"} /></p>
         </div>
 
         <div className='hidden sm:flex items-center gap-2'>
           <Badge variant='outline' className='text-xs font-semibold px-2.5 py-1 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'>
-            {conversations.length} cuộc hội thoại
-          </Badge>
+            {conversations.length}<UiText value={" cuộc hội thoại"} /></Badge>
         </div>
       </div>
 
@@ -79,7 +79,7 @@ export function OrganizerChatPage() {
               <Input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder='Tìm theo mã đơn, khách, không gian...'
+                placeholder={uiCopy("Tìm theo mã đơn, khách, không gian...")}
                 className='pl-8.5 h-9 text-xs rounded-xl bg-background border-border/80'
               />
             </div>
@@ -102,9 +102,9 @@ export function OrganizerChatPage() {
             ) : filteredConversations.length === 0 ? (
               <div className='flex flex-col items-center justify-center h-full p-8 text-center text-muted-foreground'>
                 <Inbox className='h-8 w-8 mb-2 text-muted-foreground/50' />
-                <p className='text-xs font-medium text-foreground'>Không có cuộc hội thoại nào</p>
+                <p className='text-xs font-medium text-foreground'><UiText value={"Không có cuộc hội thoại nào"} /></p>
                 <p className='text-[11px] text-muted-foreground mt-0.5'>
-                  {searchTerm ? 'Không tìm thấy kết quả phù hợp' : 'Hội thoại sẽ xuất hiện khi có khách đặt chỗ cần hỗ trợ.'}
+                  {searchTerm ? (<UiText value={"Không tìm thấy kết quả phù hợp"} />) : (<UiText value={"Hội thoại sẽ xuất hiện khi có khách đặt chỗ cần hỗ trợ."} />)}
                 </p>
               </div>
             ) : (
@@ -157,7 +157,7 @@ export function OrganizerChatPage() {
                       </div>
 
                       <p className='text-xs text-muted-foreground truncate mt-1'>
-                        {conv.lastMessagePreview || 'Chưa có tin nhắn'}
+                        {conv.lastMessagePreview || (<UiText value={"Chưa có tin nhắn"} />)}
                       </p>
                     </div>
                   </button>
@@ -186,10 +186,8 @@ export function OrganizerChatPage() {
               <div className='h-16 w-16 rounded-3xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4'>
                 <MessageSquare className='h-8 w-8' />
               </div>
-              <h3 className='font-bold text-base text-foreground mb-1'>Chọn một cuộc hội thoại</h3>
-              <p className='text-xs text-muted-foreground max-w-sm'>
-                Chọn từ danh sách bên trái để xem lịch sử trao đổi và nhắn tin hỗ trợ trực tiếp với khách hàng.
-              </p>
+              <h3 className='font-bold text-base text-foreground mb-1'><UiText value={"Chọn một cuộc hội thoại"} /></h3>
+              <p className='text-xs text-muted-foreground max-w-sm'><UiText value={"Chọn từ danh sách bên trái để xem lịch sử trao đổi và nhắn tin hỗ trợ trực tiếp với khách hàng."} /></p>
             </div>
           )}
         </div>

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Globe } from '@/components/ui/hugeicons';
@@ -5,6 +7,7 @@ import { NexSpaceLogo } from '@/components/brand/logo';
 import { useLanguage, type Language } from '../context/language-context';
 
 export function Footer() {
+  const uiCopy = useUiString();
   const { language, setLanguage, t } = useLanguage();
 
   const [currentYear] = useState(() => new Date().getFullYear());
@@ -136,15 +139,14 @@ export function Footer() {
 
         {/* Bottom Sub-bar: Copyright and Language */}
         <div className='mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200/70 pt-6 text-xs sm:flex-row dark:border-slate-800/70'>
-          <p className='text-slate-500 dark:text-slate-400'>
-            &copy; {currentYear} {t('footer.rights')}
+          <p className='text-slate-500 dark:text-slate-400'><UiText value={"© "} />{currentYear} {t('footer.rights')}
           </p>
 
           <div className='flex items-center gap-3'>
             <div className='flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-800 dark:bg-slate-900'>
               <Globe className='h-3.5 w-3.5 text-slate-400' />
               <select
-                aria-label='Select Language'
+                aria-label={uiCopy("Select Language")}
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as Language)}
                 className='cursor-pointer bg-transparent text-xs font-medium text-slate-700 outline-none dark:text-slate-200'

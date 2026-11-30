@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
 import React from 'react';
@@ -75,13 +77,11 @@ export function AmenityDeleteDialog({
                 )}
               </>
             ) : (
-              <>
-                Are you sure you want to delete{' '}
+              <><UiText value={"Are you sure you want to delete"} />{' '}
                 <strong className='text-foreground font-semibold'>
                   &quot;{amenity.name}&quot;
                 </strong>{' '}
-                (ID: #{amenity.id}) from the platform catalog? This action cannot be undone.
-              </>
+                (ID: #{amenity.id}<UiText value={") from the platform catalog? This action cannot be undone."} /></>
             )}
           </DialogDescription>
         </DialogHeader>

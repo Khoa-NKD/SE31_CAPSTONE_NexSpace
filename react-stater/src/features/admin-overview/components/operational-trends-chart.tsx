@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -317,7 +319,7 @@ export function OperationalTrendsChart({
                         <Area
                           type='monotone'
                           dataKey='settlements'
-                          name='Dòng tiền PayOS'
+                          name={language === 'vi' ? 'Dòng tiền PayOS' : 'PayOS Cash Flow'}
                           stroke='#10B981'
                           strokeWidth={2.5}
                           fillOpacity={1}
@@ -368,7 +370,7 @@ export function OperationalTrendsChart({
                         />
                         <Bar
                           dataKey='bookings'
-                          name='Lượt đặt chỗ'
+                          name={language === 'vi' ? 'Lượt đặt chỗ' : 'Bookings'}
                           fill='#4F46E5'
                           radius={[4, 4, 0, 0]}
                         />
@@ -429,7 +431,7 @@ export function OperationalTrendsChart({
                       <Area
                         type='monotone'
                         dataKey='settlements'
-                        name='Quyết toán PayOS'
+                        name={language === 'vi' ? 'Quyết toán PayOS' : 'PayOS Settlements'}
                         stroke='#10B981'
                         strokeWidth={3}
                         fillOpacity={1}
@@ -484,7 +486,7 @@ export function OperationalTrendsChart({
                       />
                       <Bar
                         dataKey='bookings'
-                        name='Lượng đặt chỗ'
+                        name={language === 'vi' ? 'Lượng đặt chỗ' : 'Booking Volume'}
                         fill='#4F46E5'
                         radius={[6, 6, 0, 0]}
                       />
@@ -507,9 +509,7 @@ export function OperationalTrendsChart({
               : 'PayOS Gateway: Operational, 0 queued sync retries.'}
           </span>
         </div>
-        <span className='font-mono text-[10px] text-muted-foreground/80'>
-          Real-time Audit Ledger Sync
-        </span>
+        <span className='font-mono text-[10px] text-muted-foreground/80'><UiText value={"Real-time Audit Ledger Sync"} /></span>
       </div>
     </Card>
   );

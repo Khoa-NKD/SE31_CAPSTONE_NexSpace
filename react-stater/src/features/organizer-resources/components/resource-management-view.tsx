@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { maintenanceApi } from '@/features/organizer-blockout/api';
 import { maintainedResourceIds, maintenanceLocalTime } from '../utils/maintenance-availability';
 import { Spinner, Spinner as LoaderCircle } from '@/components/ui/spinner';
@@ -453,9 +455,9 @@ export function ResourceManagementView({
                 onClick={() => void invalidateResources(client, actorId)}
               >
                 {query.isFetching ? (
-                  <Spinner className={`size-4 `} />
+                  <Spinner className={"size-4 "} />
                 ) : (
-                  <RefreshCw className={`size-4 `} />
+                  <RefreshCw className={"size-4 "} />
                 )}
               </Button>
             </div>

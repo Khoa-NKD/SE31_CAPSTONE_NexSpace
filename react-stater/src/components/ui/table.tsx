@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { UiText } from '@/components/ui/ui-text';
 
 function Table({ className, ...props }: React.ComponentProps<'table'>) {
   return (
@@ -53,7 +54,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
+function TableHead({ className, children, ...props }: React.ComponentProps<'th'>) {
   return (
     <th
       data-slot='table-head'
@@ -62,7 +63,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
         className
       )}
       {...props}
-    />
+    ><UiText value={children} /></th>
   );
 }
 

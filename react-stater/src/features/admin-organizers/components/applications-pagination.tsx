@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/features/landing/context/language-context';
@@ -16,6 +18,7 @@ export function ApplicationsPagination({
   pageSize: number;
   onSizeChange: (size: number) => void;
 }) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const totalPages = Math.max(1, data.totalPages);
   const current = data.pageNumber;
@@ -33,29 +36,24 @@ export function ApplicationsPagination({
     <div className='flex flex-col gap-3 border-t bg-muted/10 px-4 py-3 text-xs sm:px-5 sm:flex-row sm:items-center sm:justify-between'>
       <p className='text-muted-foreground' aria-live='polite'>
         {language === 'vi' ? (
-          <>
-            Hiển thị{' '}
+          <><UiText value={"Hiển thị"} />{' '}
             <span className='font-semibold text-foreground tabular-nums'>
               {start}–{end}
-            </span>{' '}
-            trên{' '}
+            </span>{' '}<UiText value={"trên"} />{' '}
             <span className='font-semibold text-foreground tabular-nums'>
               {data.totalRecords.toLocaleString()}
             </span>{' '}
             hồ sơ
           </>
         ) : (
-          <>
-            Showing{' '}
+          <><UiText value={"Showing"} />{' '}
             <span className='font-semibold text-foreground tabular-nums'>
               {start}–{end}
             </span>{' '}
             of{' '}
             <span className='font-semibold text-foreground tabular-nums'>
               {data.totalRecords.toLocaleString()}
-            </span>{' '}
-            applications
-          </>
+            </span>{' '}<UiText value={"applications"} /></>
         )}
       </p>
       <div className='flex flex-wrap items-center justify-between gap-3 sm:justify-end'>
@@ -78,7 +76,7 @@ export function ApplicationsPagination({
             ))}
           </select>
         </label>
-        <nav aria-label='Organizer applications pagination' className='flex items-center gap-1'>
+        <nav aria-label={uiCopy("Organizer applications pagination")} className='flex items-center gap-1'>
           <Button
             type='button'
             size='icon'

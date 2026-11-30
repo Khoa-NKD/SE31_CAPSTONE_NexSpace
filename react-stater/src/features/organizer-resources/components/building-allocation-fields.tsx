@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as LoaderCircle } from '@/components/ui/spinner';
 import { PhysicalFloorMeasurements } from './physical-floor-measurements';
 import { AreaPlacementEditor } from './area-placement-editor';
@@ -132,8 +134,7 @@ export function BuildingAllocationFields({
                 <option value={0}>{c('Choose an existing floor', 'Chọn tầng đã có')}</option>
                 {building?.floors.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {c('Floor', 'Tầng')} {f.floorNumber} · {f.occupants.length} workspace
-                  </option>
+                    {c('Floor', 'Tầng')} {f.floorNumber} · {f.occupants.length}<UiText value={" workspace"} /></option>
                 ))}
               </select>
             </label>

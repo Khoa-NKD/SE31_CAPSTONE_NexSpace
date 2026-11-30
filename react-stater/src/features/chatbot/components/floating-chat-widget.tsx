@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from 'react';
 import { ChatLauncherOrb } from './chat-launcher-orb';
 import { ChatThinking } from './chat-thinking';
@@ -6,6 +8,7 @@ import { useChatbot } from '../hooks/use-chatbot';
 import { ChatMessageItem } from './chat-message-item';
 
 export function FloatingChatWidget() {
+  const uiCopy = useUiString();
   const {
     messages,
     isLoading,
@@ -75,17 +78,11 @@ export function FloatingChatWidget() {
               </div>
               <div className='flex flex-col'>
                 <div className='flex items-center gap-1.5'>
-                  <span className='text-xs font-semibold text-foreground leading-none'>
-                    NexBot AI
-                  </span>
+                  <span className='text-xs font-semibold text-foreground leading-none'><UiText value={"NexBot AI"} /></span>
                   <span className='inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.2 text-[9px] font-medium text-primary'>
-                    <Sparkles className='h-2.5 w-2.5' />
-                    Trợ lý ảo
-                  </span>
+                    <Sparkles className='h-2.5 w-2.5' /><UiText value={"Trợ lý ảo"} /></span>
                 </div>
-                <span className='text-[10px] text-muted-foreground mt-0.5'>
-                  Luôn sẵn sàng hỗ trợ bạn
-                </span>
+                <span className='text-[10px] text-muted-foreground mt-0.5'><UiText value={"Luôn sẵn sàng hỗ trợ bạn"} /></span>
               </div>
             </div>
 
@@ -94,7 +91,7 @@ export function FloatingChatWidget() {
                 <button
                   type='button'
                   onClick={startGuidedBooking}
-                  title='Bật hướng dẫn đặt chỗ theo trang'
+                  title={uiCopy("Bật hướng dẫn đặt chỗ theo trang")}
                   className='rounded-md p-1.5 text-primary hover:bg-primary/10 transition-colors'
                 >
                   <Compass className='h-3.5 w-3.5' />
@@ -104,7 +101,7 @@ export function FloatingChatWidget() {
                 <button
                   type='button'
                   onClick={clearHistory}
-                  title='Làm mới cuộc trò chuyện'
+                  title={uiCopy("Làm mới cuộc trò chuyện")}
                   className='rounded-md p-1.5 hover:bg-muted hover:text-foreground transition-colors'
                 >
                   <RotateCcw className='h-3.5 w-3.5' />
@@ -125,7 +122,7 @@ export function FloatingChatWidget() {
               <button
                 type='button'
                 onClick={closeChat}
-                title='Đóng'
+                title={uiCopy("Đóng")}
                 className='rounded-md p-1.5 hover:bg-destructive/15 hover:text-destructive transition-colors'
               >
                 <X className='h-3.5 w-3.5' />
@@ -138,15 +135,13 @@ export function FloatingChatWidget() {
             <div className='flex items-center justify-between border-b border-primary/20 bg-primary/10 px-3.5 py-1.5 text-[11px] font-medium text-primary select-none'>
               <div className='flex items-center gap-1.5'>
                 <Compass className='h-3.5 w-3.5 animate-spin' style={{ animationDuration: '6s' }} />
-                <span>Trợ lý đặt chỗ tự động theo trang</span>
+                <span><UiText value={"Trợ lý đặt chỗ tự động theo trang"} /></span>
               </div>
               <button
                 type='button'
                 onClick={stopGuidedBooking}
                 className='text-[10px] text-muted-foreground hover:text-foreground underline underline-offset-2'
-              >
-                Dừng
-              </button>
+              ><UiText value={"Dừng"} /></button>
             </div>
           )}
 
@@ -179,7 +174,7 @@ export function FloatingChatWidget() {
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
                     disabled={isLoading}
-                    placeholder='Hỏi NexBot về đặt chỗ, thanh toán, đối tác...'
+                    placeholder={uiCopy("Hỏi NexBot về đặt chỗ, thanh toán, đối tác...")}
                     className='flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-50'
                   />
                   <button
@@ -202,11 +197,11 @@ export function FloatingChatWidget() {
         type='button'
         onClick={toggleChat}
         className='pointer-events-auto relative flex h-14 w-14 items-center justify-center rounded-full border border-indigo-400/40 bg-[#14162e] text-white shadow-lg shadow-indigo-500/25 transition-transform duration-200 hover:scale-105 active:scale-95 motion-reduce:transform-none focus:outline-none focus:ring-2 focus:ring-indigo-400'
-        aria-label='Mở trợ lý ảo NexBot'
+        aria-label={uiCopy("Mở trợ lý ảo NexBot")}
       >
         <ChatLauncherOrb />
         <Bot className='relative z-10 h-5 w-5' />
-        <span className='sr-only'>Trợ lý ảo AI NexBot</span>
+        <span className='sr-only'><UiText value={"Trợ lý ảo AI NexBot"} /></span>
 
         {/* Unread notification ping */}
         {hasUnread && !isOpen && (
