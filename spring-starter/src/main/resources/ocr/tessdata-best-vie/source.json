@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/tesseract-ocr/tessdata_best",
+  "revision": "e12c65a915945e4c28e237a9b52bc4a8f39a0cec",
+  "model": "vie.traineddata",
+  "license": "Apache-2.0"
+}

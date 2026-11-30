@@ -71,8 +71,13 @@ public class OrganizerVerificationDocumentService {
         String oppositeKey = identity ? documents.findFirstByOrganizerProfileIdAndDocumentTypeAndCurrentTrueOrderByIdDesc(
                 profile.getId(), type == OrganizerDocumentType.ID_CARD_FRONT ? OrganizerDocumentType.ID_CARD_BACK : OrganizerDocumentType.ID_CARD_FRONT)
                 .map(OrganizerDocumentModel::getFileUrl).orElse(null) : null;
-        var stored = identity ? (oppositeKey == null ? storage.store(file, profile.getId(), type)
-                : storage.store(file, profile.getId(), type, oppositeKey)) : storage.store(file, profile.getId());
+        String holderName = identity ? storage.inspectIdentityPhoto(file, type, oppositeKey) : null;
+        if (holderName != null) {
+            if (type == OrganizerDocumentType.ID_CARD_BACK && oppositeKey == null)
+                OrganizerIdentityName.requireMrzMatch(profile.getRepresentativeName(), holderName);
+            else OrganizerIdentityName.requireMatch(profile.getRepresentativeName(), holderName);
+        }
+        var stored = identity ? storage.storeVerifiedIdentity(file, profile.getId(), type) : storage.store(file, profile.getId());
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCompletion(int status) {
@@ -90,6 +95,7 @@ public class OrganizerVerificationDocumentService {
         document.setDocumentType(type);
         document.setFileName(stored.originalName());
         document.setFileUrl(stored.key());
+        if (identity) document.setIdentityHolderName(holderName);
         documents.saveAndFlush(document);
         return toResponse(document);
     }

@@ -14,7 +14,16 @@ services:
       - .env
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      ORGANIZER_CONTRACT_DIRECTORY: /app/data/organizer-contracts
+      APP_ORGANIZER_DOCUMENTS_DIRECTORY: /app/data/organizer-documents
+    volumes:
+      - organizer-contracts:/app/data/organizer-contracts
+      - organizer-documents:/app/data/organizer-documents
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+
+volumes:
+  organizer-contracts:
+  organizer-documents:

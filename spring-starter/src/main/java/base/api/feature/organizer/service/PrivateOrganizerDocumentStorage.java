@@ -26,6 +26,11 @@ public class PrivateOrganizerDocumentStorage {
     private final String directory;
     private final CloudinaryStorageServiceImpl cloudinaryStorage;
     private final boolean cloudinaryEnabled;
+    // Immutable document keys bound this small name-only cache; repeated field edits must not rerun OCR.
+    private final java.util.Map<String, String> refreshedIdentityNames = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(128, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(java.util.Map.Entry<String,String> eldest) { return size() > 128; }
+            });
     @Value("${app.organizer.identity-ocr-command:${OCR_TESSERACT_COMMAND:tesseract}}")
     private String identityOcrCommand;
     @Value("${app.organizer.identity-ocr-data-directory:${OCR_TESSDATA_DIR:}}")
@@ -114,9 +119,47 @@ public class PrivateOrganizerDocumentStorage {
     }
 
     public boolean checkIdentityPair(MultipartFile first, MultipartFile second) {
+        return inspectIdentityPair(first, second).firstIsFront();
+    }
+
+    public record IdentityPairInspection(boolean firstIsFront, String holderName) {}
+
+    public IdentityPairInspection inspectIdentityPair(MultipartFile first, MultipartFile second) {
+        byte[] firstBytes = identityBytes(first);
+        byte[] secondBytes = identityBytes(second);
         if (identityOcrCommand == null || identityOcrCommand.isBlank())
             throw new OrganizerIdentityCheckUnavailableException("Identity photo checking is not configured on this server. Contact support.");
-        return OrganizerIdentityImageCheck.verifyPair(identityBytes(first), identityBytes(second), identityOcrCommand, identityOcrDataDirectory);
+        var reading = OrganizerIdentityImageCheck.inspectPair(firstBytes, secondBytes, identityOcrCommand, identityOcrDataDirectory);
+        return new IdentityPairInspection(reading.firstIsFront(), reading.holderName());
+    }
+
+    public String inspectIdentityPhoto(MultipartFile file, OrganizerDocumentType type, String oppositeKey) {
+        if (type != OrganizerDocumentType.ID_CARD_FRONT && type != OrganizerDocumentType.ID_CARD_BACK)
+            throw new BadRequestException("Choose an identity card side");
+        byte[] bytes = identityBytes(file);
+        if (identityOcrCommand == null || identityOcrCommand.isBlank())
+            throw new OrganizerIdentityCheckUnavailableException("Identity photo checking is not configured on this server. Contact support.");
+        if (oppositeKey == null) return OrganizerIdentityImageCheck.verify(type, bytes, identityOcrCommand, identityOcrDataDirectory);
+        var reading = OrganizerIdentityImageCheck.inspectPair(bytes, read(oppositeKey).bytes(), identityOcrCommand, identityOcrDataDirectory);
+        if (reading.firstIsFront() != (type == OrganizerDocumentType.ID_CARD_FRONT))
+            throw new BadRequestException("The photo shows the other side of the identity card");
+        return reading.holderName();
+    }
+
+    /** Recheck immutable draft photos once per server cache entry; never log their OCR text. */
+    public String readIdentityHolderName(String key) {
+        return readIdentityHolderName(key, OrganizerDocumentType.ID_CARD_FRONT);
+    }
+
+    public String readIdentityHolderName(String key, OrganizerDocumentType type) {
+        String cacheKey = type.name() + ":" + key;
+        String refreshed = refreshedIdentityNames.get(cacheKey);
+        if (refreshed != null) return refreshed;
+        if (identityOcrCommand == null || identityOcrCommand.isBlank())
+            throw new OrganizerIdentityCheckUnavailableException("Identity photo checking is not configured on this server. Contact support.");
+        String name = OrganizerIdentityImageCheck.verify(type, read(key).bytes(), identityOcrCommand, identityOcrDataDirectory);
+        refreshedIdentityNames.put(cacheKey, name);
+        return name;
     }
 
     private byte[] identityBytes(MultipartFile file) {

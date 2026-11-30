@@ -26,7 +26,8 @@ class OrganizerContractLocalDefaultsTest {
     private MockEnvironment defaults(String... profiles) throws IOException {
         var environment = new MockEnvironment();
         environment.setActiveProfiles(profiles);
-        for (var resource : new String[] {"application.properties", "organizer-local-defaults.properties"}) {
+        for (var resource : new String[] {"application.properties", "organizer-local-defaults.properties",
+                "organizer-deployment-defaults.properties"}) {
             for (var source : new PropertiesPropertySourceLoader().load(resource, new ClassPathResource(resource))) {
                 var activation = source.getProperty("spring.config.activate.on-profile");
                 if (activation == null || environment.acceptsProfiles(Profiles.of(activation.toString()))) {
@@ -40,6 +41,7 @@ class OrganizerContractLocalDefaultsTest {
     @Test void aFreshLocalCheckoutCanGenerateAndStoreItsBundledAgreement(@TempDir Path directory) throws Exception {
         var environment = defaults("local");
         assertThat(environment.getProperty("app.organizer.contract.demo-enabled", Boolean.class)).isTrue();
+        assertThat(environment.getProperty("app.organizer.contract.enabled", Boolean.class)).isFalse();
         var contracts = mock(IOrganizerContractRepository.class);
         when(contracts.findByProfileId(10L)).thenReturn(Optional.empty());
         var owner = new UserModel(); owner.setEmail("owner@example.test");
@@ -72,6 +74,10 @@ class OrganizerContractLocalDefaultsTest {
         for (var profile : new String[] {"prod", "production"}) {
             var environment = defaults("local", profile);
             assertThat(environment.getProperty("app.organizer.contract.demo-enabled", Boolean.class)).isFalse();
+            assertThat(environment.getProperty("app.organizer.contract.enabled", Boolean.class)).isTrue();
+            // An explicit opt-out still cannot fall back to Local demo signing in production.
+            environment.withProperty("ORGANIZER_CONTRACT_ENABLED", "false");
+            assertThat(environment.getProperty("app.organizer.contract.enabled", Boolean.class)).isFalse();
             var service = new OrganizerContractService(null, null, null, null, null, null, null,
                     null, null, Clock.systemUTC(), null, environment, true);
             assertThatThrownBy(() -> service.issue(new OrganizerProfileModel()))

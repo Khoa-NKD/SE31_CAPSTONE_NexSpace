@@ -93,6 +93,10 @@ public class OrganizerApplicationService {
         if (hasReservedTaxId(request.taxId())) {
             throw new OrganizerApplicationValidationException(java.util.Map.of("taxId", RESERVED_TAX_ID));
         }
+        if (request.representativeName() != null) {
+            OrganizerRepresentativeIdentity.validate(request.representativeName(),
+                    documents.findByOrganizerProfileIdAndCurrentTrueOrderByIdDesc(profile.getId()), storage);
+        }
         apply(profile, new SubmitOrganizerApplicationRequest(request.legalName(), request.businessType(),
                 request.taxId(), request.representativeName(), request.address(), request.contactPhone(), request.contactEmail(), request.registrationReason()));
         profiles.saveAndFlush(profile);
@@ -113,6 +117,8 @@ public class OrganizerApplicationService {
                 documents.findByOrganizerProfileIdAndCurrentTrueOrderByIdDesc(profile.getId()), false));
         if (!errors.isEmpty()) throw new OrganizerApplicationValidationException(errors);
         requireAvailableTaxId(request.taxId());
+        OrganizerRepresentativeIdentity.validate(request.representativeName(),
+                documents.findByOrganizerProfileIdAndCurrentTrueOrderByIdDesc(profile.getId()), storage);
         apply(profile, request);
         return markSubmitted(profile);
     }
@@ -148,6 +154,7 @@ public class OrganizerApplicationService {
                 ? documents.findByOrganizerProfileIdAndCurrentTrueOrderByIdDesc(profile.getId()) : java.util.List.<OrganizerDocumentModel>of();
         var documentErrors = OrganizerDocumentRequirements.errors(request.businessType(), currentDocuments, file != null);
         if (!documentErrors.isEmpty()) throw new OrganizerApplicationValidationException(documentErrors);
+        OrganizerRepresentativeIdentity.validate(request.representativeName(), currentDocuments, storage);
         profile.setOrganizer(user);
         apply(profile, request);
         var receipt = markSubmitted(profile);
@@ -162,6 +169,25 @@ public class OrganizerApplicationService {
             documents.saveAndFlush(document);
         }
         return receipt;
+    }
+
+    public record RepresentativeNameCheck(boolean valid, String message) {}
+
+    /** A read-only comparison from the caller's perspective; legacy OCR metadata is cached under the profile lock. */
+    @Transactional
+    public RepresentativeNameCheck checkRepresentativeName(Long actorId, Long applicationId, String name) {
+        lockEligibleUser(actorId);
+        var profile = owned(actorId, true);
+        requireDraft(profile);
+        if (!profile.getId().equals(applicationId))
+            throw new ConflictException("The current application changed. Reload before checking the representative name");
+        try {
+            OrganizerRepresentativeIdentity.validate(name,
+                    documents.findByOrganizerProfileIdAndCurrentTrueOrderByIdDesc(profile.getId()), storage);
+            return new RepresentativeNameCheck(true, null);
+        } catch (OrganizerApplicationValidationException mismatch) {
+            return new RepresentativeNameCheck(false, mismatch.getErrors().get("representativeName"));
+        }
     }
 
     private void registerRollbackCleanup(PrivateOrganizerDocumentStorage.StoredDocument stored) {

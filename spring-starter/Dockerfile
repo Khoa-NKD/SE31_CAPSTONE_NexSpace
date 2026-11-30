@@ -19,6 +19,11 @@ RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-vie tesseract-ocr-data-e
 WORKDIR /app
 COPY --from=build --chown=app:app /workspace/target/*.jar app.jar
 
+# Named volumes inherit private permissions and ownership for identity documents and agreement PDFs.
+RUN mkdir -p /app/data/organizer-contracts /app/data/organizer-documents \
+    && chown -R app:app /app/data \
+    && chmod 700 /app/data/organizer-contracts /app/data/organizer-documents
+
 USER app
 
 EXPOSE 8080

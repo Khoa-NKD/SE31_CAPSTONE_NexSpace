@@ -33,7 +33,7 @@ final class OrganizerContractTemplate {
         return """
                 HỢP ĐỒNG HỢP TÁC NỀN TẢNG NEXSPACE
                 Mã hợp đồng: %s
-                Phiên bản: NEXSPACE-OTP-1
+                Phiên bản: NEXSPACE-OTP-2
                 Phát hành: %s UTC
 
                 A. THÔNG TIN CÁC BÊN
@@ -60,7 +60,7 @@ final class OrganizerContractTemplate {
 
                 3. GIÁ, PHÍ VÀ THUẾ
                 Khách thanh toán tiền dịch vụ và VAT theo hóa đơn đã xác nhận; không thu thêm phí dịch vụ nền tảng từ khách. Khoản NexSpace được hưởng là %s%% tổng giá trị hóa đơn đã bao gồm VAT. Cùng tỷ lệ này được áp dụng trên tiền dịch vụ chưa VAT (hoa hồng) và trên phần VAT của hóa đơn; không cộng thêm một khoản hoa hồng nữa vào tổng hóa đơn.
-                Ví dụ minh họa ở mức phân chia 10%%: tiền dịch vụ 100.000 đồng, VAT 10.000 đồng, tổng hóa đơn 110.000 đồng. NexSpace nhận 11.000 đồng, gồm 10.000 đồng hoa hồng trên tiền dịch vụ và 1.000 đồng là 10%% của phần VAT; Organizer nhận 99.000 đồng. VAT trong ví dụ chỉ để minh họa phép chia, không thay đổi thuế suất được áp dụng trên từng đơn.
+                Ví dụ minh họa ở mức phân chia 10%% và thuế suất VAT 8%%: tiền dịch vụ 100.000 đồng, VAT 8.000 đồng, tổng hóa đơn 108.000 đồng. NexSpace nhận 10.800 đồng, gồm 10.000 đồng hoa hồng trên tiền dịch vụ và 800 đồng là 10%% của phần VAT; Organizer nhận 97.200 đồng. Thuế suất VAT 8%% và tỷ lệ phân chia 10%% là hai tỷ lệ khác nhau; VAT không phải khoản phí nền tảng thu thêm. Ví dụ không thay đổi cách tính hay thuế suất đã chốt trên từng đơn.
                 Mức phí và các khoản tiền được chốt trên từng đơn; nội dung hợp đồng không tự sửa các giao dịch đã phát sinh. Các bên thực hiện nghĩa vụ hóa đơn, kê khai và thuế đối với khoản của mình. Phụ thu, khuyến mại và dịch vụ mua thêm chỉ áp dụng khi có cấu hình, công bố và xác nhận riêng.
 
                 4. THU HỘ, HOÀN TIỀN VÀ ĐỐI SOÁT

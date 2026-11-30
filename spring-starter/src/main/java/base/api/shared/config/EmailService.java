@@ -49,7 +49,7 @@ public class EmailService {
     @Async("emailExecutor")
     public void sendHtmlEmail(String to, String subject, String htmlContent) {
         if (fromEmail == null || fromEmail.isBlank()) {
-            log.warn("SMTP chưa cấu hình (spring.mail.username). Bỏ qua email '{}' tới {}", subject, to);
+            log.warn("SMTP is not configured; the notification email was not sent");
             return;
         }
         try {
@@ -61,7 +61,7 @@ public class EmailService {
             helper.setFrom(fromEmail);
             mailSender.send(message);
         } catch (MessagingException | MailException e) {
-            log.error("Gửi email '{}' tới {} thất bại: {}", subject, to, e.getMessage(), e);
+            log.error("Notification email delivery failed; provider details are withheld");
         }
     }
 
@@ -69,7 +69,7 @@ public class EmailService {
     @Async("emailExecutor")
     public void sendHtmlEmailWithAttachment(String to, String subject, String htmlContent, String attachmentFilename, byte[] attachmentBytes, String contentType) {
         if (fromEmail == null || fromEmail.isBlank()) {
-            log.warn("SMTP chưa cấu hình (spring.mail.username). Bỏ qua email '{}' tới {}", subject, to);
+            log.warn("SMTP is not configured; the private attachment email was not sent");
             return;
         }
         try {
@@ -83,9 +83,9 @@ public class EmailService {
                 helper.addAttachment(attachmentFilename, new ByteArrayResource(attachmentBytes), contentType != null ? contentType : "application/pdf");
             }
             mailSender.send(message);
-            log.info("Đã gửi email '{}' kèm hóa đơn tới {}", subject, to);
+            log.info("Email with private attachment was sent");
         } catch (MessagingException | MailException e) {
-            log.error("Gửi email kèm hóa đơn '{}' tới {} thất bại: {}", subject, to, e.getMessage(), e);
+            log.error("Private attachment email delivery failed; provider details are withheld");
         }
     }
 }
