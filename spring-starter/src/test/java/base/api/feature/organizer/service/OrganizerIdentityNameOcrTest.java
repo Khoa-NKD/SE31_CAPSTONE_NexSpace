@@ -21,11 +21,11 @@ class OrganizerIdentityNameOcrTest {
         assertThat(OrganizerIdentityNameOcr.modelDirectory()).isEqualTo(directory);
     }
 
-    @Test void accentCorrectionsStillRequireTheExactFullNameAfterOcr() {
+    @Test void recognizedNamesIgnoreDiacriticsButStillRequireTheCompleteName() {
         assertThatCode(() -> OrganizerIdentityName.requireMatch("nguyễn HUY Vũ", "NGUYỄN HUY VŨ"))
                 .doesNotThrowAnyException();
-        assertThatThrownBy(() -> OrganizerIdentityName.requireMatch("Nguyên Huy Vũ", "NGUYỄN HUY VŨ"))
-                .isInstanceOf(OrganizerApplicationValidationException.class);
+        assertThatCode(() -> OrganizerIdentityName.requireMatch("Nguyen Huy Vũ", "NGUYỄN HUY VŨ"))
+                .doesNotThrowAnyException();
         assertThatThrownBy(() -> OrganizerIdentityName.requireMatch("Nguyễn Huy Vũ Anh", "NGUYỄN HUY VŨ"))
                 .isInstanceOf(OrganizerApplicationValidationException.class);
     }

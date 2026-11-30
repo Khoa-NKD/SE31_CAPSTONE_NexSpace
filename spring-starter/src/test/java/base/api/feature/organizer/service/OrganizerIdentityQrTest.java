@@ -28,8 +28,7 @@ class OrganizerIdentityQrTest {
         assertThat(OrganizerIdentityQr.matchesPrinted(qr, "112345678901", "NGUYÊN VĂN AN")).isFalse();
         assertThat(OrganizerIdentityQr.matchesPrinted(qr, "012345678901", "TRẦN VĂN BÌNH")).isFalse();
         assertThatCode(() -> OrganizerIdentityName.requireMatch("nguyễn VĂN An", name)).doesNotThrowAnyException();
-        assertThatThrownBy(() -> OrganizerIdentityName.requireMatch("Nguyên Văn An", name))
-                .isInstanceOf(OrganizerApplicationValidationException.class);
+        assertThatCode(() -> OrganizerIdentityName.requireMatch("Nguyen Văn An", name)).doesNotThrowAnyException();
         assertThatThrownBy(() -> OrganizerIdentityQr.resolveName(qr, "112345678901", "NGUYỄN VĂN AN"))
                 .isInstanceOf(BadRequestException.class).hasMessage(OrganizerIdentityQr.MISMATCH);
         assertThatThrownBy(() -> OrganizerIdentityQr.resolveName(qr, "012345678901", "TRẦN VĂN BÌNH"))

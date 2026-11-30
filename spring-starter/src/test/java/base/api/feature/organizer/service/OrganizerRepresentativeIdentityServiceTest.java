@@ -80,14 +80,16 @@ class OrganizerRepresentativeIdentityServiceTest {
         verify(storage, times(1)).readIdentityHolderName("front-private");
     }
 
-    @Test void aMismatchingCachedAccentIsRecheckedWithoutChangingTheApplicantName() {
+    @Test void diacriticVariantsReuseTheRecognizedNameWithoutOcrOrChangingTheApplicantName() {
         front.setIdentityHolderName("NGUYÊN VĂN AN");
-        when(storage.readIdentityHolderName("front-private")).thenReturn("NGUYỄN VĂN AN");
 
         assertThat(service.checkRepresentativeName(7L, 42L, "nguyễn VĂN An").valid()).isTrue();
-        assertThat(front.getIdentityHolderName()).isEqualTo("NGUYỄN VĂN AN");
+        assertThat(service.checkRepresentativeName(7L, 42L, "Nguyen Văn An").valid()).isTrue();
+        assertThat(front.getIdentityHolderName()).isEqualTo("NGUYÊN VĂN AN");
         assertThat(profile.getRepresentativeName()).isEqualTo("Nguyễn Văn An");
-        verify(storage).readIdentityHolderName("front-private");
+        service.saveDraft(7L, draft("Nguyen Văn An"));
+        assertThat(profile.getRepresentativeName()).isEqualTo("Nguyen Văn An");
+        verifyNoInteractions(storage);
     }
 
     @Test void anotherAccountCannotCheckThisProfilesCard() {

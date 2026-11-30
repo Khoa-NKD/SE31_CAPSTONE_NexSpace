@@ -188,12 +188,21 @@ case "${MVNW_PASSWORD:+has-password}" in
 has-password) [ -n "${MVNW_USERNAME-}" ] || MVNW_USERNAME='' MVNW_PASSWORD='' ;;
 esac
 
+# Retry transient repository failures and keep curl available when wget cannot download.
+download_with_curl() {
+  curl ${__MVNW_QUIET_CURL:+"$__MVNW_QUIET_CURL"} --show-error --connect-timeout 15 --max-time 120 \
+    --retry 3 --retry-delay 2 -f -L -o "$TMP_DOWNLOAD_DIR/$distributionUrlName" "$distributionUrl"
+}
+
 if [ -z "${MVNW_USERNAME-}" ] && command -v wget >/dev/null; then
   verbose "Found wget ... using wget"
-  wget ${__MVNW_QUIET_WGET:+"$__MVNW_QUIET_WGET"} "$distributionUrl" -O "$TMP_DOWNLOAD_DIR/$distributionUrlName" || die "wget: Failed to fetch $distributionUrl"
+  if ! wget ${__MVNW_QUIET_WGET:+"$__MVNW_QUIET_WGET"} --timeout=30 --tries=3 "$distributionUrl" -O "$TMP_DOWNLOAD_DIR/$distributionUrlName"; then
+    echo "wget download failed; retrying with curl if available" >&2
+    command -v curl >/dev/null && download_with_curl || die "Failed to fetch $distributionUrl"
+  fi
 elif [ -z "${MVNW_USERNAME-}" ] && command -v curl >/dev/null; then
   verbose "Found curl ... using curl"
-  curl ${__MVNW_QUIET_CURL:+"$__MVNW_QUIET_CURL"} -f -L -o "$TMP_DOWNLOAD_DIR/$distributionUrlName" "$distributionUrl" || die "curl: Failed to fetch $distributionUrl"
+  download_with_curl || die "curl: Failed to fetch $distributionUrl"
 elif set_java_home; then
   verbose "Falling back to use Java to download"
   javaSource="$TMP_DOWNLOAD_DIR/Downloader.java"

@@ -61,7 +61,7 @@ final class OrganizerIdentityName {
         if (normalize(submitted).isEmpty()) return; // Drafts may receive the card before the name is entered.
         if (recognized == null || recognized.isBlank())
             throw new OrganizerApplicationValidationException(java.util.Map.of("representativeName", UNREADABLE));
-        if (!normalize(submitted).equals(normalize(recognized)))
+        if (!matches(submitted, recognized))
             throw new OrganizerApplicationValidationException(java.util.Map.of("representativeName", MISMATCH));
     }
 
@@ -69,11 +69,16 @@ final class OrganizerIdentityName {
         return Normalizer.normalize(normalize(name), Normalizer.Form.NFD).replaceAll("\\p{M}", "").replace('Đ', 'D');
     }
 
+    /** Diacritics do not affect identity-name comparison; every letter and word position still must match. */
+    static boolean matches(String submitted, String recognized) {
+        return mrzForm(submitted).equals(mrzForm(recognized));
+    }
+
     static void requireMrzMatch(String submitted, String recognized) {
         if (normalize(submitted).isEmpty()) return;
         if (recognized == null || recognized.isBlank())
             throw new OrganizerApplicationValidationException(java.util.Map.of("representativeName", BACK_UNREADABLE));
-        if (!mrzForm(submitted).equals(mrzForm(recognized)))
+        if (!matches(submitted, recognized))
             throw new OrganizerApplicationValidationException(java.util.Map.of("representativeName", BACK_MISMATCH));
     }
 }
