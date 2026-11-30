@@ -11,6 +11,7 @@ export interface OrganizerWorkspace {
   id: string;
   name: string;
   description?: string;
+  category?: string;
   areaSqm?: number;
   startingPricePerHour?: number;
   address: string;

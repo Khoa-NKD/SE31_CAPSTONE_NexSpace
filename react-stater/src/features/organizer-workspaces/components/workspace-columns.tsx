@@ -164,17 +164,25 @@ export function getWorkspaceColumns(
       cell: ({ row }) => {
         const ws = row.original;
         const address = ws.address || [ws.district, ws.city].filter(Boolean).join(', ');
+        const categoryLabels: Record<string, string> = {
+          coworking_hub: c('Coworking hub', 'Không gian làm việc chung'),
+          business_lounge: c('Business lounge', 'Phòng chờ doanh nghiệp'),
+          creative_studio: c('Creative studio', 'Không gian sáng tạo'),
+          serviced_office: c('Serviced office', 'Văn phòng dịch vụ'),
+          other: c('Other workspace', 'Loại hình khác')
+        };
+        const category = categoryLabels[ws.category?.toLowerCase() ?? ''];
         return (
-          <div className='flex min-w-0 items-center gap-2.5'>
+          <div className='flex min-w-0 items-center gap-3'>
             {ws.imageUrl ? (
               <img
                 src={ws.imageUrl}
                 alt={ws.name}
                 loading='lazy'
-                className='h-12 w-16 shrink-0 rounded-lg border object-cover'
+                className='h-14 w-20 shrink-0 rounded-xl border border-border/70 bg-muted/20 object-cover shadow-sm'
               />
             ) : (
-              <div className='flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-primary/10 bg-primary/5 text-primary/45'>
+              <div className='flex h-14 w-20 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-gradient-to-br from-primary/10 to-primary/[0.02] text-primary/60'>
                 <Building2 className='size-5' />
               </div>
             )}
@@ -183,11 +191,16 @@ export function getWorkspaceColumns(
                 to='/dashboard/organizer/workspaces/lifecycle'
                 search={{ id: ws.id }}
                 title={ws.name}
-                className='block truncate text-sm font-semibold leading-tight tracking-tight transition-colors hover:text-primary'
+                className='block truncate text-[15px] font-semibold leading-tight tracking-tight transition-colors hover:text-primary'
               >
                 {ws.name}
               </Link>
-              {ws.description && (
+              {category && (
+                <p className='mt-1 truncate text-[10px] font-medium text-primary/85'>
+                  {category} <span className='text-muted-foreground/60'>· #{ws.id}</span>
+                </p>
+              )}
+              {!category && ws.description && (
                 <p
                   className='mt-0.5 line-clamp-1 text-[11px] leading-tight text-muted-foreground'
                   title={ws.description}
@@ -235,16 +248,40 @@ export function getWorkspaceColumns(
           <Button
             asChild
             variant='outline'
-            size='icon'
-            className='size-8 rounded-lg'
-            title={c('View details', 'Xem chi tiết')}
+            size='sm'
+            className='h-8 w-36 rounded-lg border-primary/15 bg-primary/[0.035] text-xs transition-colors hover:border-primary/30 hover:bg-primary/10 hover:text-primary'
+            onClick={
+              row.original.status === 'DRAFT'
+                ? () => useWizardStore.getState().resetDraft()
+                : undefined
+            }
+            title={
+              row.original.status === 'DRAFT'
+                ? c('Resume Setup', 'Tiếp tục thiết lập')
+                : c('View details', 'Xem chi tiết')
+            }
           >
             <Link
-              to='/dashboard/organizer/workspaces/lifecycle'
+              to={
+                row.original.status === 'DRAFT'
+                  ? getWorkspaceResumeRoute(row.original)
+                  : '/dashboard/organizer/workspaces/lifecycle'
+              }
               search={{ id: row.original.id }}
-              aria-label={c('View workspace details', 'Xem chi tiết không gian')}
+              aria-label={
+                row.original.status === 'DRAFT'
+                  ? c('Resume Setup', 'Tiếp tục thiết lập')
+                  : c('View workspace details', 'Xem chi tiết không gian')
+              }
             >
-              <Eye className='size-4' />
+              {row.original.status === 'DRAFT' ? (
+                <PlayCircle className='size-3.5' />
+              ) : (
+                <Eye className='size-3.5' />
+              )}
+              {row.original.status === 'DRAFT'
+                ? c('Resume Setup', 'Tiếp tục thiết lập')
+                : c('Details', 'Chi tiết')}
             </Link>
           </Button>
           <WorkspaceCellAction workspace={row.original} onStatusChange={onStatusChange} />

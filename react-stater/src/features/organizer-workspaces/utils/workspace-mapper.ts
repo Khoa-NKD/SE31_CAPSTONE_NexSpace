@@ -42,6 +42,7 @@ export function mapCanonicalToOrganizerWorkspace(cw: CanonicalWorkspace): Organi
     id: String(cw.id),
     name: cw.name ?? '',
     description: cw.shortDescription?.trim() || cw.description?.trim() || undefined,
+    category: cw.category,
     areaSqm: Number(cw.usableAreaSqm) > 0 ? Number(cw.usableAreaSqm) : undefined,
     startingPricePerHour: Number(cw.pricePerHour) > 0 ? Number(cw.pricePerHour) : undefined,
     address: cw.streetAddress || (cw as unknown as { address?: string }).address || '',

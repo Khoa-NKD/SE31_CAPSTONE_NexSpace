@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
+import { listenForWorkspaceStatusChanges } from '@/features/workspaces/api/status-sync';
 
 function makeQueryClient() {
   return new QueryClient({
@@ -13,6 +14,7 @@ function makeQueryClient() {
 // In TanStack Start SSR, the server must NEVER reuse a singleton QueryClient across requests
 // to avoid cross-request data leaks and stale router subscriptions ('isDehydrated' crashes).
 let browserQueryClient: QueryClient | undefined;
+let stopWorkspaceStatusSync: (() => void) | undefined;
 
 export function getQueryClient() {
   if (typeof window === 'undefined') {
@@ -22,11 +24,14 @@ export function getQueryClient() {
   // Browser: keep singleton
   if (!browserQueryClient) {
     browserQueryClient = makeQueryClient();
+    stopWorkspaceStatusSync = listenForWorkspaceStatusChanges(browserQueryClient);
   }
   return browserQueryClient;
 }
 
 export function setQueryClient(client: QueryClient) {
+  if (browserQueryClient === client) return;
+  stopWorkspaceStatusSync?.();
   browserQueryClient = client;
+  stopWorkspaceStatusSync = listenForWorkspaceStatusChanges(client);
 }
-

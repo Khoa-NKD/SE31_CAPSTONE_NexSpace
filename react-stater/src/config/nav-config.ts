@@ -185,13 +185,6 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Kanban',
-        url: '/dashboard/kanban',
-        icon: 'kanban',
-        isActive: false,
-        items: []
-      },
-      {
         title: 'Chat',
         url: '/dashboard/chat',
         icon: 'chat',
@@ -312,12 +305,6 @@ export const organizerExtendedNavGroups: NavGroup[] = [
         title: 'Chat',
         url: '/dashboard/chat',
         icon: 'chat',
-        isActive: false
-      },
-      {
-        title: 'Kanban',
-        url: '/dashboard/kanban',
-        icon: 'kanban',
         isActive: false
       }
     ]

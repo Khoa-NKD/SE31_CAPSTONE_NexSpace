@@ -20,7 +20,6 @@ import { useDataTable } from '@/hooks/use-data-table';
 import { WorkspaceCard } from './workspace-card';
 import { WorkspaceFilterPills } from './workspace-filter-pills';
 import { getWorkspaceColumns } from './workspace-columns';
-import { useWorkspacesStore } from '../store/workspaces-store';
 import { useWizardStore } from '@/features/organizer-onboarding/store/wizard-store';
 import { useWorkspacesQuery, useWorkspaceLifecycleMutation } from '@/features/workspaces/api';
 import { mapCanonicalToOrganizerWorkspace } from '../utils/workspace-mapper';
@@ -59,8 +58,6 @@ export function WorkspacesDashboardView() {
     if (!rawList || !Array.isArray(rawList)) return [];
     return rawList.map(mapCanonicalToOrganizerWorkspace);
   }, [workspaceListResponse]);
-
-  const updateWorkspaceStatus = useWorkspacesStore((state) => state.updateWorkspaceStatus);
 
   // Authoritative server data precedence:
   // When the query succeeds (HTTP 200), always honor server records (even when empty).
@@ -146,24 +143,16 @@ export function WorkspacesDashboardView() {
         DRAFT: 'DRAFT',
         ARCHIVED: 'ARCHIVE'
       };
-      lifecycleMutation.mutate(
-        {
-          id,
-          dto: {
-            action: actionMap[newStatus],
-            expectedVersion: targetWs?.version ?? 1
-          },
-          workspaceName: targetWs?.name
+      lifecycleMutation.mutate({
+        id,
+        dto: {
+          action: actionMap[newStatus],
+          expectedVersion: targetWs?.version ?? 1
         },
-        {
-          onSuccess: () => {
-            updateWorkspaceStatus(id, newStatus);
-            refetch();
-          }
-        }
-      );
+        workspaceName: targetWs?.name
+      });
     },
-    [workspaces, lifecycleMutation, updateWorkspaceStatus, refetch, navigate]
+    [workspaces, lifecycleMutation, navigate]
   );
 
   const columns = useMemo(

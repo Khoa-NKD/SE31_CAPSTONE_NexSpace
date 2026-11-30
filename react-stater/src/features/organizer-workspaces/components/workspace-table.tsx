@@ -12,7 +12,7 @@ export function WorkspaceTable({ table }: { table: TableInstance<OrganizerWorksp
   const nameColumn = table.getColumn('workspace');
   const statusColumn = table.getColumn('status');
   return (
-    <div className='min-w-0 space-y-3'>
+    <div className='@container/workspace-directory min-w-0 space-y-3'>
       <div className='flex flex-wrap items-center justify-between gap-2 px-1'>
         <p className='text-sm font-semibold'>{c('Workspace directory', 'Danh sách không gian')}</p>
         <div className='flex items-center gap-2 text-xs text-muted-foreground'>
@@ -23,7 +23,7 @@ export function WorkspaceTable({ table }: { table: TableInstance<OrganizerWorksp
           )}
         </div>
       </div>
-      <div className='space-y-2'>
+      <div role='list' className='space-y-2.5'>
         {table.getRowModel().rows.map((row) => {
           const workspace = row.original;
           const cells = row.getVisibleCells();
@@ -33,23 +33,30 @@ export function WorkspaceTable({ table }: { table: TableInstance<OrganizerWorksp
           return (
             <article
               key={row.id}
-              className='group min-w-0 overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary/35'
+              role='listitem'
+              className='group relative min-w-0 overflow-hidden rounded-2xl border border-border/75 bg-gradient-to-r from-card via-card to-primary/[0.025] shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-primary/35 hover:shadow-md focus-within:border-primary/50 motion-reduce:transition-none'
             >
-              <div className='grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-2.5 md:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)_auto] md:px-4'>
+              <div
+                className='pointer-events-none absolute inset-y-3 left-0 w-0.5 rounded-r-full bg-primary/0 transition-colors group-hover:bg-primary/60 group-focus-within:bg-primary/60'
+                aria-hidden='true'
+              />
+              <div className='grid min-h-24 min-w-0 grid-cols-1 items-center gap-x-4 gap-y-2 px-3 py-3 @lg/workspace-directory:grid-cols-[minmax(0,1fr)_320px] @4xl/workspace-directory:grid-cols-[minmax(0,1fr)_280px_320px] @4xl/workspace-directory:px-4'>
                 <div className='min-w-0'>
                   {identity && flexRender(identity.column.columnDef.cell, identity.getContext())}
                 </div>
-                <div className='col-span-2 min-w-0 border-t pt-2 md:order-2 md:col-span-1 md:border-0 md:pt-0'>
+                <div className='col-span-1 row-start-3 min-w-0 border-t border-border/60 pt-2 @lg/workspace-directory:col-span-2 @lg/workspace-directory:row-start-2 @4xl/workspace-directory:col-span-1 @4xl/workspace-directory:col-start-2 @4xl/workspace-directory:row-start-1 @4xl/workspace-directory:border-0 @4xl/workspace-directory:pt-0'>
                   <WorkspaceFacts workspace={workspace} compact />
                   {workspace.lastStatusChange && (
-                    <p className='mt-1 inline-flex items-center gap-1 text-[10px] text-muted-foreground'>
+                    <p className='mt-1.5 inline-flex items-center gap-1 text-[10px] text-muted-foreground/80'>
                       <Clock className='size-2.5' />
-                      {formatDateTime(workspace.lastStatusChange)}
+                      {c('Updated', 'Cập nhật')} {formatDateTime(workspace.lastStatusChange)}
                     </p>
                   )}
                 </div>
-                <div className='col-start-2 row-start-1 flex shrink-0 flex-col items-end gap-1.5 md:order-3 md:col-start-auto md:row-start-auto'>
-                  {status && flexRender(status.column.columnDef.cell, status.getContext())}
+                <div className='col-start-1 row-start-2 flex flex-wrap items-center justify-between gap-3 @lg/workspace-directory:col-start-2 @lg/workspace-directory:row-start-1 @lg/workspace-directory:grid @lg/workspace-directory:w-80 @lg/workspace-directory:grid-cols-[128px_180px] @4xl/workspace-directory:col-start-3'>
+                  <div className='w-32 [&>span]:w-full [&>span]:justify-center'>
+                    {status && flexRender(status.column.columnDef.cell, status.getContext())}
+                  </div>
                   {actions && flexRender(actions.column.columnDef.cell, actions.getContext())}
                 </div>
               </div>

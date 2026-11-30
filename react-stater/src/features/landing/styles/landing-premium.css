@@ -303,16 +303,58 @@
   height: 100svh;
   overflow: hidden;
   z-index: -1;
-  opacity: 0.42;
+  opacity: 1;
   pointer-events: none;
-  background-image:
-    linear-gradient(#7b86b222 1px, transparent 1px),
-    linear-gradient(90deg, #7b86b222 1px, transparent 1px);
-  background-size: 45px 45px;
   mask-image: linear-gradient(to bottom, #000 84%, transparent);
 }
 .ns-hero-background > div {
   height: 100%;
+}
+/* Separate depth planes connect the content to the room without transforming dialog portals. */
+.ns-hero > .ns-shell {
+  perspective: 1400px;
+  perspective-origin: 50% 42%;
+}
+.ns-hero-copy-depth,
+.ns-hero-search-depth {
+  transform-origin: center;
+}
+.ns-hero-copy-depth {
+  transform: translateZ(-96px);
+}
+.ns-hero-copy-depth .ns-hero-title {
+  text-shadow: 0 12px 28px color-mix(in srgb, var(--ns-bg) 60%, transparent);
+}
+.ns-hero-search-depth {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(24px) rotateX(2deg);
+}
+.ns-hero-search-depth::after {
+  content: '';
+  position: absolute;
+  inset: auto 8% -28px;
+  height: 36px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #7660ff45, #56c4ff18 45%, transparent 72%);
+  filter: blur(14px);
+  pointer-events: none;
+}
+.ns-hero .ns-hero-search-depth #landing-search-card {
+  box-shadow:
+    0 28px 56px -24px #080a2255,
+    0 4px 0 -1px color-mix(in srgb, var(--ns-accent) 18%, var(--ns-surface)),
+    inset 0 1px 0 #ffffff25;
+}
+@media (max-width: 1023px), (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .ns-hero-copy-depth,
+  .ns-hero-search-depth {
+    transform: none !important;
+  }
+  .ns-hero-search-depth::after {
+    display: none;
+  }
 }
 @media (min-width: 640px) {
   .landing-premium {

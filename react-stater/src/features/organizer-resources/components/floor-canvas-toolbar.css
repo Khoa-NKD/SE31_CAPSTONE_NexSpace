@@ -1,0 +1,118 @@
+/* Paint-only styling keeps the compact canvas controls and their geometry unchanged. */
+[data-floor-workspace] {
+  border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+  box-shadow:
+    0 12px 36px color-mix(in srgb, var(--foreground) 6%, transparent),
+    0 2px 6px color-mix(in srgb, var(--primary) 5%, transparent);
+}
+
+[data-floor-workspace] aside {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 3%, var(--card)),
+    var(--card) 38%
+  );
+}
+
+[data-canvas-toolbar] {
+  border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--primary) 7%, var(--card)),
+    var(--card) 55%,
+    color-mix(in srgb, var(--primary) 3%, var(--card))
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 4%, transparent);
+  scrollbar-color: color-mix(in srgb, var(--primary) 25%, transparent) transparent;
+}
+
+[data-canvas-toolbar] [role='group'] {
+  border-color: color-mix(in srgb, var(--primary) 16%, var(--border));
+  background: color-mix(in srgb, var(--background) 75%, var(--card));
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+[data-canvas-toolbar] [data-slot='button'],
+[data-canvas-toolbar] select {
+  font-weight: 600;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+[data-canvas-toolbar] select {
+  border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+  background-color: color-mix(in srgb, var(--background) 90%, var(--primary));
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+[data-canvas-toolbar] [data-slot='button'][aria-pressed='true'],
+[data-canvas-toolbar] [data-slot='button'][data-variant='default'] {
+  color: var(--primary-foreground);
+  background: linear-gradient(
+    135deg,
+    var(--primary),
+    color-mix(in srgb, var(--primary) 85%, var(--foreground))
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff30,
+    0 2px 8px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+[data-canvas-toolbar] [data-slot='button'][aria-expanded='true'] {
+  color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 12%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+[data-canvas-metrics] > span,
+[data-canvas-selection-count] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+[data-canvas-selection-count] {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+@media (hover: hover) {
+  [data-canvas-toolbar] [data-slot='button']:not(:disabled):hover {
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 15%, transparent);
+  }
+
+  [data-canvas-toolbar]
+    [data-slot='button']:not(:disabled):not([data-variant='default']):not(
+      [aria-pressed='true']
+    ):hover {
+    color: var(--primary);
+    background-color: color-mix(in srgb, var(--primary) 10%, var(--card));
+  }
+
+  [data-canvas-toolbar] [data-canvas-action='delete']:not(:disabled):hover {
+    color: var(--destructive);
+    background-color: color-mix(in srgb, var(--destructive) 10%, var(--card));
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--destructive) 12%, transparent);
+  }
+
+  [data-canvas-toolbar] select:not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  }
+}
+
+[data-canvas-toolbar] [data-slot='button']:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-canvas-toolbar] [data-slot='button'],
+  [data-canvas-toolbar] [data-slot='button']:not(:disabled):active,
+  [data-canvas-toolbar] select {
+    transition: none;
+    transform: none;
+  }
+}
