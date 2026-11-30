@@ -271,8 +271,11 @@ export function PublicFloorMap({
     );
   }, [query.data, effectiveFloorId]);
 
+  const lastReportedFloorIdRef = useRef<number | null>(null);
+
   useEffect(() => {
-    if (floor?.id) {
+    if (floor?.id && floor.id !== lastReportedFloorIdRef.current) {
+      lastReportedFloorIdRef.current = floor.id;
       onFloorChange?.(floor.id);
     }
   }, [floor?.id, onFloorChange]);
