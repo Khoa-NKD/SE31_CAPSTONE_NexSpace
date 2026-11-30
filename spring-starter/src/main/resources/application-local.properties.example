@@ -35,15 +35,17 @@ app.organizer.bank.encryption-key=NexSpaceOrganizerBankKey32Bytes!
 # app.organizer.identity-ocr-data-directory=${OCR_TESSDATA_DIR:}
 
 # ── Private OTP agreements (local, macOS, staging, deployment) ─────────────
-# Enable only after filling the real platform identity and configuring SMTP.
-# app.organizer.contract.enabled=true
-# app.organizer.contract.cloudinary-enabled=true
-# app.organizer.contract.platform.legal-name=305 NEXSPACE
-# app.organizer.contract.platform.tax-id=Your company tax ID
+# Cấu hình hợp đồng đối tác chính thức (NX-ORG-...) với thông tin pháp nhân sàn.
+# Đổi app.organizer.contract.enabled=false và demo-enabled=true nếu muốn dùng bản thử nghiệm demo.
+app.organizer.contract.enabled=true
+app.organizer.contract.demo-enabled=false
+app.organizer.contract.cloudinary-enabled=false
+app.organizer.contract.platform.legal-name=305 NEXSPACE
+app.organizer.contract.platform.tax-id=049204004751
 # Use Unicode escapes in .properties files to preserve Vietnamese across loaders.
-# app.organizer.contract.platform.address=Ng\u0169 H\u00e0nh S\u01a1n, \u0110\u00e0 N\u1eb5ng, Vi\u1ec7t Nam
-# app.organizer.contract.platform.representative-name=Nguy\u1ec5n Huy V\u0169
-# app.organizer.contract.platform.representative-title=CEO
+app.organizer.contract.platform.address=Ng\u0169 H\u00e0nh S\u01a1n, \u0110\u00e0 N\u1eb5ng, Vi\u1ec7t Nam
+app.organizer.contract.platform.representative-name=Nguy\u1ec5n Huy V\u0169
+app.organizer.contract.platform.representative-title=CEO
 # PDFs use authenticated private Cloudinary storage when enabled. Existing local PDFs remain local.
 
 # ── Cloudinary Media Storage (Optional, auto-fallback to local storage) ─────
@@ -66,7 +68,7 @@ app.organizer.bank.encryption-key=NexSpaceOrganizerBankKey32Bytes!
 # app.api-url=http://localhost:8080
 # The bundled agreement works on any Local development machine without a separate legal template.
 # Production signing still requires the managed configuration above.
-app.organizer.contract.demo-enabled=${ORGANIZER_CONTRACT_DEMO_ENABLED:true}
+# app.organizer.contract.demo-enabled=${ORGANIZER_CONTRACT_DEMO_ENABLED:true}
 # ── AI Gemini Configuration (Tách biệt token giữa Floor AI & Chatbot) ───────
 # API Key dành riêng cho Floor Plan AI Studio
 nexspace.floor-ai.gemini-api-key=${GEMINI_API_KEY:}
