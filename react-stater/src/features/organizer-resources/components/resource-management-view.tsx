@@ -613,6 +613,7 @@ export function ResourceManagementView({
               </div>
             ) : (
               <ResourceInventoryTable
+                key={JSON.stringify([selectedId, filters.page, filters.size, filters.search, filters.category, filters.status, filters.floorPlanId])}
                 maintainedIds={maintainedIds}
                 maintenanceUnavailable={maintenance.isPending || maintenance.isError}
                 data={query.data}

@@ -39,7 +39,7 @@ import { exportRows, operationMoney, floorNumbers } from '@/features/organizer-o
 import { formatDateLabel, formatDateTime } from '@/lib/format';
 import { timelineEvents, eventsForResource, positionEvents, type TimelineEvent } from '../timeline';
 
-import { scheduleTone, scheduleStatus } from '../status';
+import { scheduleTone, scheduleStatus, scheduleStyle } from '../status';
 const emptyResources: OperationResource[] = [];
 function shift(date: string, days: number) {
   const d = new Date(`${date}T12:00:00`);
@@ -160,10 +160,8 @@ export function ScheduleLiveView() {
                 unit: c('bookings', 'đơn')
               },
               {
-                label: c('Awaiting action', 'Đang chờ duyệt / thanh toán'),
-                value: shownEvents.filter(
-                  (e) => e.status === 'PENDING_APPROVAL' || e.status === 'PENDING_PAYMENT'
-                ).length,
+                label: c('Awaiting payment', 'Đang chờ thanh toán'),
+                value: shownEvents.filter((e) => e.status === 'PENDING_PAYMENT').length,
                 icon: Clock3,
                 unit: c('bookings', 'đơn')
               },
@@ -286,7 +284,6 @@ export function ScheduleLiveView() {
                 'CONFIRMED',
                 'CHECKED_IN',
                 'PENDING_PAYMENT',
-                'PENDING_APPROVAL',
                 'COMPLETED',
                 'BLOCKED',
                 'MAINTENANCE'
@@ -295,7 +292,10 @@ export function ScheduleLiveView() {
                   key={s}
                   className='flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/20 px-2.5 py-1'
                 >
-                  <span className={`size-2.5 rounded border ${scheduleTone[s]}`} />
+                  <span
+                    className={`size-2.5 rounded border ${scheduleTone[s]}`}
+                    style={scheduleStyle(s)}
+                  />
                   {scheduleStatus(s, c)}
                 </span>
               ))}
@@ -386,6 +386,7 @@ export function ScheduleLiveView() {
                               key={p.event.key}
                               className={`absolute truncate rounded-lg border px-2 text-left text-[11px] font-medium shadow-xs transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-ring ${scheduleTone[p.event.status] ?? 'border-slate-400 bg-muted'} ${p.event.resourceId !== r.id ? 'border-dashed opacity-75' : ''}`}
                               style={{
+                                ...scheduleStyle(p.event.status),
                                 left: `${p.left}%`,
                                 width: `${p.width}%`,
                                 top: 7 + p.lane * 34,

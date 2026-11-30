@@ -352,7 +352,10 @@ export function useCanvasMultiSelection({
     <div className='inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-xs text-muted-foreground'>
       {selected.length ? (
         <>
-          <span className='rounded-md bg-primary/10 px-2 py-1 font-medium text-primary'>
+          <span
+            data-canvas-selection-count
+            className='rounded-md bg-primary/10 px-2 py-1 font-medium text-primary'
+          >
             {c(`${selected.length} selected`, `Đã chọn ${selected.length} đối tượng`)}
           </span>
           {onDuplicate && (
@@ -376,20 +379,14 @@ export function useCanvasMultiSelection({
               onClick={() => {
                 if (layout) setPendingDeletion(expandCanvasSelection(layout, keys));
               }}
+              data-canvas-action='delete'
             >
               <Trash2 className='size-3.5' />
               {c('Delete selection', 'Xóa nhóm')}
             </Button>
           )}
         </>
-      ) : (
-        <span>
-          {c(
-            'Drag empty space to select a group. Hold Shift to add objects.',
-            'Kéo vùng trống để chọn nhóm. Giữ Shift để chọn thêm đối tượng.'
-          )}
-        </span>
-      )}
+      ) : null}
     </div>
   );
   const confirmation = (

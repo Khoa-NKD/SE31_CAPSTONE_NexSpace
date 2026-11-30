@@ -14,7 +14,7 @@ import {
   type AvailabilityState
 } from '../api/resources';
 import { availabilityInterval, availabilityColors, availabilityLabel } from '../utils/availability';
-import { FloorLayoutPreview } from './floor-layout-preview';
+import { FloorLayoutPreview, type FloorPreviewFooter } from './floor-layout-preview';
 
 const localInput = (date: Date) =>
   new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -94,19 +94,24 @@ export function FloorAvailabilityPanel({
   layout,
   calendar,
   focus,
-  onFocus
+  onFocus,
+  footerContent
 }: {
   layout: FloorLayout;
   calendar: Calendar;
   focus: Focus;
   onFocus: (key: string | null) => void;
+  footerContent?: FloorPreviewFooter;
 }) {
   const { language } = useLanguage();
   const c = (en: string, vi: string) => (language === 'vi' ? vi : en);
   if (calendar.query.isError)
     return (
       <div role='alert' className='m-auto space-y-3 p-6 text-center'>
-        <p className='text-xs text-destructive'>{calendar.query.error?.message ?? c('Could not load status.', 'Không tải được trạng thái.')}</p>
+        <p className='text-xs text-destructive'>
+          {calendar.query.error?.message ??
+            c('Could not load status.', 'Không tải được trạng thái.')}
+        </p>
         <Button variant='outline' size='sm' onClick={() => void calendar.query.refetch()}>
           {c('Retry', 'Thử lại')}
         </Button>
@@ -121,6 +126,7 @@ export function FloorAvailabilityPanel({
     );
   return (
     <FloorLayoutPreview
+      footerContent={footerContent}
       presentation='workspace'
       layout={layout}
       width={layout.width ?? 1200}

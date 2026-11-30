@@ -223,8 +223,8 @@ export const organizerVietnamese: Record<string, string> = {
   'Identity card — front': 'Căn cước — mặt trước',
   'The representative name must match the full name on the identity card.':
     'Họ tên người đại diện phải trùng khớp đầy đủ với họ tên trên CCCD. Vui lòng kiểm tra lại tên hoặc ảnh CCCD.',
-  'Enter the full name exactly as shown on the identity card.':
-    'Nhập đầy đủ họ tên, đúng dấu như trên CCCD. Hệ thống đối chiếu tên khi nhập thông tin và khi tải ảnh CCCD.',
+  'Enter the full name on the identity card. Accented, unaccented or partly accented names are accepted.':
+    'Nhập đầy đủ họ tên như trên CCCD. Chấp nhận tên có dấu, không dấu hoặc chỉ có dấu một phần.',
   'Could not read the full name on the identity card. Upload a clearer front photo.':
     'Chưa đọc rõ họ tên trên CCCD. Vui lòng tải lại ảnh mặt trước rõ nét, không bị lóa và đầy đủ thông tin.',
   'Could not check the representative name. Try again.':

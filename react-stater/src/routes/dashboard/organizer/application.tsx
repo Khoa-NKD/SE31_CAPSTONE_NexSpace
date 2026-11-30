@@ -13,7 +13,7 @@ function ApplicationManagementPage() {
   const tr = useOrganizerTranslation();
   return (
     <PageContainer>
-      <div className='w-full max-w-6xl space-y-4 pb-6'>
+      <div className='mx-auto w-full max-w-6xl space-y-4 pb-6'>
         <OrganizerPageHeader
           title={tr('Application Management')}
           description={tr(

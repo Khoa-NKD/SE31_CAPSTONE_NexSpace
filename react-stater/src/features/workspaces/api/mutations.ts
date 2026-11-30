@@ -1,4 +1,7 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { synchronizeWorkspaceStatus } from './status-sync';
+import { useWorkspacesStore } from '@/features/organizer-workspaces/store/workspaces-store';
+import { mapCanonicalToOrganizerWorkspace } from '@/features/organizer-workspaces/utils/workspace-mapper';
 import { toast } from '@/lib/toast';
 import { workspaceService } from './service';
 import { workspaceQueryKeys } from './queries';
@@ -28,6 +31,25 @@ export interface UpdateWorkspaceVariables {
   id: string;
   dto: UpdateWorkspaceDto;
   workspaceName?: string;
+}
+
+async function synchronizeWorkspaceState(client: QueryClient, workspace: CanonicalWorkspace) {
+  await synchronizeWorkspaceStatus(client, workspace);
+  const store = useWorkspacesStore.getState();
+  const existing = store.workspaces.find((item) => item.id === String(workspace.id));
+  if (
+    !existing ||
+    (existing.version != null && workspace.version != null && existing.version > workspace.version)
+  )
+    return;
+  store.updateWorkspaceSettings(String(workspace.id), {
+    status: mapCanonicalToOrganizerWorkspace(workspace).status,
+    ...(workspace.version != null ? { version: workspace.version } : {}),
+    ...(workspace.updatedAt ? { lastStatusChange: workspace.updatedAt } : {}),
+    ...(typeof workspace.isListingVisible === 'boolean'
+      ? { isLive: workspace.isListingVisible }
+      : {})
+  });
 }
 
 /**
@@ -70,9 +92,8 @@ export function useUpdateWorkspaceMutation() {
   return useMutation<CanonicalWorkspace, Error, UpdateWorkspaceVariables>({
     mutationFn: ({ id, dto }) => workspaceService.updateWorkspace(id, dto),
 
-    onSuccess: (updatedWorkspace, variables) => {
-      queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.all });
-      queryClient.setQueryData(workspaceQueryKeys.detail(updatedWorkspace.id), updatedWorkspace);
+    onSuccess: async (updatedWorkspace, variables) => {
+      await synchronizeWorkspaceState(queryClient, updatedWorkspace);
 
       const displayName = variables.workspaceName || updatedWorkspace.name;
       toast.success('Workspace Updated', {
@@ -110,9 +131,8 @@ export function useAdminModerateWorkspaceMutation() {
   return useMutation<CanonicalWorkspace, Error, AdminModerationWorkspaceVariables>({
     mutationFn: ({ id, dto }) => workspaceService.adminModerateWorkspace(id, dto),
 
-    onSuccess: (updatedWorkspace, variables) => {
-      queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.all });
-      queryClient.setQueryData(workspaceQueryKeys.detail(updatedWorkspace.id), updatedWorkspace);
+    onSuccess: async (updatedWorkspace, variables) => {
+      await synchronizeWorkspaceState(queryClient, updatedWorkspace);
 
       const displayName = variables.workspaceName || updatedWorkspace.name;
       toast.success('Moderation Updated', {
@@ -199,9 +219,8 @@ export function useWorkspaceLifecycleMutation() {
   return useMutation<CanonicalWorkspace, Error, WorkspaceLifecycleVariables>({
     mutationFn: ({ id, dto }) => workspaceService.updateWorkspaceLifecycle(id, dto),
 
-    onSuccess: (updatedWorkspace, variables) => {
-      queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.all });
-      queryClient.setQueryData(workspaceQueryKeys.detail(updatedWorkspace.id), updatedWorkspace);
+    onSuccess: async (updatedWorkspace, variables) => {
+      await synchronizeWorkspaceState(queryClient, updatedWorkspace);
 
       const displayName = variables.workspaceName || updatedWorkspace.name;
       const titles: Record<string, string> = {
@@ -250,9 +269,8 @@ export function useSubmitWorkspaceMutation() {
   return useMutation<CanonicalWorkspace, Error, SubmitWorkspaceVariables>({
     mutationFn: ({ id, dto }) => workspaceService.submitWorkspace(id, dto),
 
-    onSuccess: (updatedWorkspace, variables) => {
-      queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.all });
-      queryClient.setQueryData(workspaceQueryKeys.detail(updatedWorkspace.id), updatedWorkspace);
+    onSuccess: async (updatedWorkspace, variables) => {
+      await synchronizeWorkspaceState(queryClient, updatedWorkspace);
 
       const displayName = variables.workspaceName || updatedWorkspace.name;
       toast.success('Workspace Published & Active', {

@@ -2546,7 +2546,7 @@
   "Enter the bank account number": "Nhập số tài khoản ngân hàng",
   "Enter the building address.": "Nhập địa chỉ tòa nhà.",
   "Enter the building name, address and select its location on the map.": "Nhập tên, địa chỉ và chọn vị trí tòa nhà trên bản đồ.",
-  "Enter the full name exactly as shown on the identity card.": "Nhập đầy đủ họ tên, đúng dấu như trên CCCD. Hệ thống đối chiếu tên khi nhập thông tin và khi tải ảnh CCCD.",
+  "Enter the full name on the identity card. Accented, unaccented or partly accented names are accepted.": "Nhập đầy đủ họ tên như trên CCCD. Chấp nhận tên có dấu, không dấu hoặc chỉ có dấu một phần.",
   "Enter the product name, category, and price.": "Nhập tên, danh mục và giá sản phẩm.",
   "Enter the reason for changing your plans...": "Nhập lý do thay đổi kế hoạch...",
   "Enter the representative's 12-digit personal identification number": "Nhập số định danh cá nhân 12 chữ số của người đại diện.",

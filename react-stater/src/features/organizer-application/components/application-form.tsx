@@ -738,7 +738,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
                     <p className='text-muted-foreground text-xs'>{tr(householdBusiness ? '12 digits' : '10 digits')}</p>
                   )}
                   {name === 'representativeName' && ['SOLE_PROPRIETOR', 'HOUSEHOLD_BUSINESS'].includes(selectedBusinessType) && (
-                    <p className='text-muted-foreground text-xs'>{tr('Enter the full name exactly as shown on the identity card.')}</p>
+                    <p className='text-muted-foreground text-xs'>{tr('Enter the full name on the identity card. Accented, unaccented or partly accented names are accepted.')}</p>
                   )}
                   {form.formState.errors[name] && (
                     <p id={`${name}-error`} role='alert' className='text-sm text-red-600'>

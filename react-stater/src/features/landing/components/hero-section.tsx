@@ -1,5 +1,4 @@
-import { lazy, useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { lazy } from 'react';
 import { ArrowDown, Search } from '@/components/ui/hugeicons';
 import { SearchCard, type SearchCriteria } from './search-card';
 import { useLanguage } from '../context/language-context';
@@ -17,11 +16,6 @@ interface HeroSectionProps {
   onFilterChange?: (criteria: SearchCriteria) => void;
 }
 export function HeroSection(props: HeroSectionProps) {
-  const root = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: root, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, -28]);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.35]);
   const { language, t } = useLanguage();
   const vi = language === 'vi';
   const title = t('hero.title');
@@ -29,27 +23,30 @@ export function HeroSection(props: HeroSectionProps) {
   const titleLines =
     titleBreak > 0 ? [title.slice(0, titleBreak), title.slice(titleBreak + 1)] : [title];
   return (
-    <section ref={root} className='ns-hero' aria-labelledby='landing-title'>
+    <section className='ns-hero' aria-labelledby='landing-title'>
       <DeferredEffect className='ns-hero-background'>
         <GridScan
           enableWebcam={false}
           enableGyro={false}
           showPreview={false}
-          interactive={false}
-          parallax={0}
-          clickEffect='none'
-          dpr={0.6}
+          interactive
+          parallax={1}
+          clickEffect='ping'
+          dpr={2}
           linesColor='#495379'
           scanColor='#aa97ff'
-          glow={0.42}
-          scanDuration={9}
-          scanDelay={3}
-          intro={false}
+          points
+          autoScan
+          reflection={0.35}
+          glow={0.6}
+          scanDuration={2.4}
+          scanDelay={1.6}
+          intro
         />
       </DeferredEffect>
       <div className='ns-shell'>
-        <div className='ns-hero-grid'>
-          <motion.div className='ns-hero-copy' style={reduced ? undefined : { y, opacity }}>
+        <div className='ns-hero-grid ns-hero-copy-depth'>
+          <div className='ns-hero-copy'>
             <LandingReveal>
               <p className='ns-eyebrow'>
                 <span className='ns-status-dot' />
@@ -96,7 +93,10 @@ export function HeroSection(props: HeroSectionProps) {
                 }}
               >
                 {vi ? 'Tìm không gian của bạn' : 'Find your space'}
-                <Search size={18} className='transition-transform duration-200 group-hover:scale-110' />
+                <Search
+                  size={18}
+                  className='transition-transform duration-200 group-hover:scale-110'
+                />
               </a>
               <a
                 href='#how-it-works'
@@ -113,11 +113,13 @@ export function HeroSection(props: HeroSectionProps) {
                 <ArrowDown size={16} />
               </a>
             </LandingReveal>
-          </motion.div>
+          </div>
         </div>
-        <LandingReveal delay={0.18} className='ns-search-wrap'>
-          <SearchCard {...props} />
-        </LandingReveal>
+        <div className='ns-search-wrap ns-hero-search-depth'>
+          <LandingReveal delay={0.18}>
+            <SearchCard {...props} />
+          </LandingReveal>
+        </div>
       </div>
     </section>
   );

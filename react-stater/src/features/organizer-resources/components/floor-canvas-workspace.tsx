@@ -1,4 +1,3 @@
-
 import { UiText } from '@/components/ui/ui-text';
 import { Spinner as LoaderCircle } from '@/components/ui/spinner';
 import {
@@ -12,7 +11,6 @@ import { geometryDisplay, geometryInput } from '../utils/metric-units';
 import { FurnishingPalette } from './furnishing-palette';
 import { ResourceEditor, FloorDimensionsDialog } from './resource-editor';
 import { designMetricsOptions } from '../api/floor-design';
-import { FloorLocationBanner } from './floor-location-banner';
 import { stageLayoutObject, changedLayoutResources } from '../utils/manual-layout-draft';
 
 import { FloorAiAssistant } from './floor-ai-assistant';
@@ -44,7 +42,6 @@ import {
   MousePointer2,
   LockKeyhole,
   Trash2,
-  CheckCircle2,
   X,
   ChevronLeft,
   AlertTriangle,
@@ -1136,11 +1133,85 @@ export function FloorCanvasWorkspace({
       toast.error(e instanceof Error ? e.message : 'Could not adjust the AI preview');
     }
   };
+  const floorToolbar = {
+    summary: (
+      <div
+        data-canvas-metrics
+        className='flex shrink-0 items-center gap-3 whitespace-nowrap text-[11px] text-muted-foreground'
+      >
+        <span className='flex items-center gap-1.5'>
+          <DoorOpen className='size-3.5 text-primary' />
+          {resources.filter((item) => item.category === 'ROOM').length} {c('rooms', 'phòng')}
+        </span>
+        <span className='flex items-center gap-1.5'>
+          <Chair className='size-3.5 text-primary' />
+          {resources.filter((item) => item.category !== 'ROOM').length} {c('seats', 'ghế')}
+        </span>
+        <span>
+          {objects.length} {c('furnishings', 'đồ bố trí')}
+        </span>
+        <span className='hidden tabular-nums sm:inline'>
+          {layout?.geometryVersion === 2
+            ? `${geometryDisplay(String(layout.width ?? 0), true)} × ${geometryDisplay(String(layout.height ?? 0), true)} m`
+            : `${layout?.width ?? 1200} × ${layout?.height ?? 800} px`}
+        </span>
+      </div>
+    ),
+    actions: (
+      <>
+        <Button
+          size='sm'
+          variant={infoOpen ? 'secondary' : 'ghost'}
+          className='h-7 rounded-lg text-xs'
+          aria-expanded={infoOpen}
+          onClick={() =>
+            act(() => {
+              clearSelection();
+              setSettings(false);
+              setInfoOpen((value) => !value);
+            })
+          }
+        >
+          <SlidersHorizontal className='size-3.5' />
+          {infoOpen
+            ? c('Hide information', 'Thu gọn thông tin')
+            : c('Floor details & shortcuts', 'Thông tin tầng & phím tắt')}
+        </Button>
+        {layout?.floor.status === 'PUBLISHED' &&
+          !layout.draftChanges &&
+          resources.length > 0 &&
+          !dirty && (
+            <Button size='sm' variant='ghost' asChild>
+              <Link to='/dashboard/organizer/resources' search={{ workspaceId, floorId }}>
+                {c('Check booking readiness', 'Kiểm tra điều kiện nhận đặt')}
+              </Link>
+            </Button>
+          )}
+        {dirtyManual && !selection && (
+          <Button
+            size='sm'
+            disabled={
+              busy ||
+              loadingSelection ||
+              overviewDragging ||
+              !editable ||
+              !!groupGeometry?.roomEdgeCollisions.size
+            }
+            onClick={() => void save()}
+          >
+            <Save className='size-4' />
+            {c('Save all changes', 'Lưu tất cả thay đổi')}
+          </Button>
+        )}
+      </>
+    )
+  };
   return (
     /* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */
     <div
       ref={container}
       role='region'
+      data-floor-workspace
       aria-label={c('Interactive floor canvas workspace', 'Không gian chỉnh sửa sơ đồ tầng')}
       data-canvas-expanded={canvasFullscreen ? 'true' : undefined}
       onKeyDown={(event) => {
@@ -1162,7 +1233,10 @@ export function FloorCanvasWorkspace({
       className={`flex flex-col overflow-hidden border border-border bg-card shadow-sm ${canvasFullscreen ? 'fixed inset-0 z-50 h-dvh min-h-0 rounded-none' : 'min-h-[720px] rounded-2xl xl:h-[calc(100dvh-8.5rem)]'} [&:fullscreen]:h-screen [&:fullscreen]:rounded-none`}
     >
       <div inert={!!resourceEditor} className={canvasFullscreen ? 'hidden' : 'shrink-0'}>
-        <header className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-gradient-to-r from-primary/[0.07] to-card px-4 py-3'>
+        <header
+          data-canvas-toolbar='workspace'
+          className='flex flex-wrap items-center justify-between gap-3 border-b border-border bg-gradient-to-r from-primary/[0.07] to-card px-4 py-3'
+        >
           <div className='flex min-w-0 items-center gap-3'>
             <Button
               variant='ghost'
@@ -1272,30 +1346,6 @@ export function FloorCanvasWorkspace({
               <Download className='size-4' />
             </Button>
             <Button
-              size='icon'
-              variant='ghost'
-              title={c('Fullscreen', 'Toàn màn hình')}
-              aria-label={c('Fullscreen', 'Toàn màn hình')}
-              onClick={() => void toggleCanvasFullscreen()}
-            >
-              <Maximize2 className='size-4' />
-            </Button>
-            <Button
-              size='sm'
-              variant='outline'
-              disabled={!layout || busy}
-              onClick={() =>
-                act(() => {
-                  clearSelection();
-                  setDimensions(null);
-                  setSettings(!settings);
-                })
-              }
-            >
-              <SlidersHorizontal className='size-4' />
-              {c('Canvas', 'Canvas')}
-            </Button>
-            <Button
               size='sm'
               disabled={busy || !editable || dirty || !!missing || loadingSelection}
               aria-describedby={publishIssue ? 'floor-publish-issue' : undefined}
@@ -1317,8 +1367,10 @@ export function FloorCanvasWorkspace({
             {publishIssue}
           </p>
         )}
-        {layout && <FloorLocationBanner floor={layout.floor} />}
-        <div className='flex flex-wrap items-center gap-2 border-b border-border/80 bg-muted/20 px-4 py-2.5'>
+        <div
+          data-canvas-toolbar='location'
+          className='flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-border/80 bg-muted/20 px-3 py-2'
+        >
           <select
             aria-label={c('Workspace', 'Không gian')}
             value={workspaceId}
@@ -1357,7 +1409,38 @@ export function FloorCanvasWorkspace({
               </option>
             ))}
           </select>
-          <div className='ml-auto flex items-center gap-2'>
+          {layout && (
+            <span
+              className='flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground'
+              title={
+                layout.floor.location
+                  ? [
+                      layout.floor.location.buildingName,
+                      c('Floor', 'Tầng') + ' ' + layout.floor.location.floorNumber,
+                      layout.floor.location.width + ' × ' + layout.floor.location.height + ' px',
+                      'X ' + layout.floor.location.x + ', Y ' + layout.floor.location.y
+                    ].join(' · ')
+                  : c(
+                      'Use Floor actions → Link physical floor.',
+                      'Chọn Thao tác tầng → Liên kết tầng vật lý.'
+                    )
+              }
+            >
+              <Layers3 className='size-3.5 shrink-0 text-primary' />
+              <span className='truncate'>
+                {layout.floor.location ? (
+                  <>
+                    {layout.floor.location.buildingName} · {layout.floor.location.width} ×{' '}
+                    {layout.floor.location.height} px · X {layout.floor.location.x}, Y{' '}
+                    {layout.floor.location.y}
+                  </>
+                ) : (
+                  c('Link physical floor', 'Liên kết tầng vật lý')
+                )}
+              </span>
+            </span>
+          )}
+          <div className='ml-auto flex shrink-0 items-center gap-2'>
             <Badge variant='secondary' className='text-[10px]'>
               {layout?.draftChanges
                 ? c('Unpublished layout', 'Bố trí chưa xuất bản')
@@ -1387,44 +1470,16 @@ export function FloorCanvasWorkspace({
             </button>
           </div>
         )}
-        <div className='flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/15 px-4 py-2'>
-          <div className='flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground'>
-            <span className='flex items-center gap-1.5'>
-              <DoorOpen className='size-3.5 text-primary' />
-              {resources.filter((item) => item.category === 'ROOM').length} {c('rooms', 'phòng')}
-            </span>
-            <span className='flex items-center gap-1.5'>
-              <Chair className='size-3.5 text-primary' />
-              {resources.filter((item) => item.category !== 'ROOM').length} {c('seats', 'ghế')}
-            </span>
-            <span>
-              {objects.length} {c('furnishings', 'đồ bố trí')}
-            </span>
-            <span className='hidden tabular-nums sm:inline'>
-              {layout?.geometryVersion === 2
-                ? `${geometryDisplay(String(layout.width ?? 0), true)} × ${geometryDisplay(String(layout.height ?? 0), true)} m`
-                : `${layout?.width ?? 1200} × ${layout?.height ?? 800} px`}
-            </span>
-          </div>
-          <Button
-            size='sm'
-            variant={infoOpen ? 'secondary' : 'ghost'}
-            className='h-7 rounded-lg text-xs'
-            aria-expanded={infoOpen}
-            onClick={() =>
-              act(() => {
-                clearSelection();
-                setSettings(false);
-                setInfoOpen((value) => !value);
-              })
-            }
+        {(resourceEditor ||
+          (aiOpen && aiPrecisionEdit && aiLayout && aiShape && aiCanEditSelection)) && (
+          <div
+            data-canvas-toolbar='summary'
+            className='flex shrink-0 items-center justify-between gap-3 overflow-x-auto whitespace-nowrap border-b border-border bg-muted/15 px-3 py-1.5'
           >
-            <SlidersHorizontal className='size-3.5' />
-            {infoOpen
-              ? c('Hide information', 'Thu gọn thông tin')
-              : c('Floor details & shortcuts', 'Thông tin tầng & phím tắt')}
-          </Button>
-        </div>
+            {floorToolbar.summary}
+            <div className='flex shrink-0 items-center gap-1.5'>{floorToolbar.actions}</div>
+          </div>
+        )}
       </div>
       <div
         className={`grid min-h-0 flex-1 xl:grid-rows-[minmax(0,1fr)] ${canvasFullscreen ? (resourceEditor || (aiOpen && !aiCollapsed) || (!aiOpen && (selection || settings || infoOpen)) ? 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_420px]' : 'grid-cols-1') : `lg:grid-cols-[190px_minmax(0,1fr)] ${resourceEditor ? 'xl:grid-cols-[190px_minmax(0,1fr)_340px] 2xl:grid-cols-[210px_minmax(0,1fr)_380px]' : aiOpen && !aiCollapsed ? 'xl:grid-cols-[150px_minmax(0,1fr)_440px] 2xl:grid-cols-[170px_minmax(0,1fr)_500px]' : !aiProposal && !aiOpen && (selection || settings || availabilityMode || infoOpen) ? 'xl:grid-cols-[210px_minmax(0,1fr)_260px] 2xl:grid-cols-[230px_minmax(0,1fr)_280px]' : 'xl:grid-cols-[210px_minmax(0,1fr)] 2xl:grid-cols-[230px_minmax(0,1fr)]'}`}`}
@@ -1738,6 +1793,7 @@ export function FloorCanvasWorkspace({
                 />
               ) : availabilityMode ? (
                 <FloorAvailabilityPanel
+                  footerContent={floorToolbar}
                   calendar={calendar}
                   layout={layout}
                   focus={calendarFocus}
@@ -1745,6 +1801,7 @@ export function FloorCanvasWorkspace({
                 />
               ) : (
                 <FloorLayoutPreview
+                  footerContent={floorToolbar}
                   onGroupChange={
                     (editable || (!!aiProposal && !aiWorking)) && !busy
                       ? changeGroupScene
@@ -2318,10 +2375,17 @@ export function FloorCanvasWorkspace({
                           <summary className='cursor-pointer font-medium text-foreground'>
                             {c('Keyboard & navigation', 'Phím tắt & điều hướng')}
                           </summary>
-                          <p><UiText value={"Ctrl / ⌘ + "} />{c('scroll', 'cuộn chuột')} · {c('Zoom', 'Thu/phóng')}
+                          <p>
+                            <UiText value={'Ctrl / ⌘ + '} />
+                            {c('scroll', 'cuộn chuột')} · {c('Zoom', 'Thu/phóng')}
                           </p>
-                          <p><UiText value={"↑ ↓ ← → · 1 px / Shift · 10 px"} /></p>
-                          <p><UiText value={"Ctrl / ⌘ + Z · "} />{c('Undo', 'Hoàn tác')}</p>
+                          <p>
+                            <UiText value={'↑ ↓ ← → · 1 px / Shift · 10 px'} />
+                          </p>
+                          <p>
+                            <UiText value={'Ctrl / ⌘ + Z · '} />
+                            {c('Undo', 'Hoàn tác')}
+                          </p>
                           <p>
                             {c(
                               'Drag handles · Resize & rotate',
@@ -2379,50 +2443,15 @@ export function FloorCanvasWorkspace({
             </aside>
           )}
       </div>
-      <footer className='relative flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-4 py-2 text-[10px] text-muted-foreground'>
-        {!!groupGeometry?.roomEdgeCollisions.size && (
-          <p role='status' className='basis-full text-xs text-destructive'>
-            {c('Seats crossing a room edge: ', 'Ghế đang đè qua mép phòng: ')}
-            {[...groupGeometry.roomEdgeCollisions].slice(0, 5).join(', ')}
-          </p>
-        )}
-        {layout?.floor.status === 'PUBLISHED' &&
-          !layout.draftChanges &&
-          resources.length > 0 &&
-          !dirty && (
-            <Button size='sm' variant='ghost' asChild>
-              <Link to='/dashboard/organizer/resources' search={{ workspaceId, floorId }}>
-                {c('Check booking readiness', 'Kiểm tra điều kiện nhận đặt')}
-              </Link>
-            </Button>
-          )}
-        {dirtyManual && !selection && (
-          <Button
-            size='sm'
-            disabled={
-              busy ||
-              loadingSelection ||
-              overviewDragging ||
-              !editable ||
-              !!groupGeometry?.roomEdgeCollisions.size
-            }
-            onClick={() => void save()}
-          >
-            <Save className='size-4' />
-            {c('Save all changes', 'Lưu tất cả thay đổi')}
-          </Button>
-        )}
-        <span className='flex items-center gap-1.5'>
-          <CheckCircle2 className='size-3.5 text-primary' />
-          {c('Synced with Seats & Rooms.', 'Đồng bộ với Quản lý ghế & phòng.')}
-        </span>
-        <span>
-          {c(
-            'Furniture changes reach customers after publishing.',
-            'Đồ bố trí cập nhật cho khách sau khi xuất bản.'
-          )}
-        </span>
-      </footer>
+      {!!groupGeometry?.roomEdgeCollisions.size && (
+        <p
+          role='status'
+          className='shrink-0 border-t border-destructive/20 bg-destructive/5 px-4 py-2 text-xs text-destructive'
+        >
+          {c('Seats crossing a room edge: ', 'Ghế đang đè qua mép phòng: ')}
+          {[...groupGeometry.roomEdgeCollisions].slice(0, 5).join(', ')}
+        </p>
+      )}
       <Dialog open={allObjectsOpen} onOpenChange={setAllObjectsOpen}>
         <DialogContent className='flex max-h-[85dvh] flex-col rounded-2xl sm:max-w-3xl'>
           <DialogHeader>

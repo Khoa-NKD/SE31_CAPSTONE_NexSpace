@@ -1,4 +1,5 @@
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- The interactive SVG map receives keyboard selection and clipboard events. */
+import './floor-canvas-toolbar.css';
 import { useCanvasMultiSelection, type GroupEditPhase } from './use-canvas-multi-selection';
 import { floorCornerRadius } from '../utils/floor-outline';
 import {
@@ -22,7 +23,6 @@ import {
   Chair,
   DoorOpen
 } from '@/components/ui/hugeicons';
-import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/features/landing/context/language-context';
 import type { FloorLayout, LayoutItem, AvailabilityState } from '../api/resources';
@@ -40,6 +40,11 @@ import {
 } from './shared-floor-context';
 
 const Floor3dPreview = lazy(() => import('./floor-3d-preview'));
+
+export interface FloorPreviewFooter {
+  summary: ReactNode;
+  actions: ReactNode;
+}
 
 interface Box {
   x: number;
@@ -97,6 +102,7 @@ export function FloorLayoutPreview({
   groupCanPaste,
   groupSelection,
   actions,
+  footerContent,
   onToggleFullscreen,
   fullscreenActive = false
 }: {
@@ -111,6 +117,7 @@ export function FloorLayoutPreview({
   previewChanges?: Record<string, 'ADD' | 'UPDATE'>;
   collisionKeys?: ReadonlySet<string>;
   actions?: ReactNode;
+  footerContent?: FloorPreviewFooter;
   onToggleFullscreen?: () => void;
   fullscreenActive?: boolean;
   onGroupChange?: (layout: FloorLayout, phase: GroupEditPhase) => void;
@@ -425,11 +432,14 @@ export function FloorLayoutPreview({
             : 'overflow-hidden rounded-2xl border border-border/80 bg-background shadow-sm'
       }
     >
-      <div className='flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 py-2'>
+      <div
+        data-canvas-toolbar='view'
+        className='flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-border bg-card px-3 py-1.5 [&_button]:h-7 [&_button]:rounded-lg [&_button]:text-xs'
+      >
         <div
           role='group'
           aria-label={c('Floor view mode', 'Chế độ xem tầng')}
-          className='flex gap-1 rounded-xl border bg-muted/40 p-1'
+          className='flex shrink-0 gap-1 rounded-lg border bg-muted/40 p-0.5'
         >
           {(['2d', '3d'] as const).map((mode) => (
             <Button
@@ -450,11 +460,132 @@ export function FloorLayoutPreview({
             </Button>
           ))}
         </div>
-        <span className='text-[11px] text-muted-foreground'>
-          {viewMode === '3d'
-            ? c('View only · Return to 2D to edit', 'Chỉ xem · Chuyển về 2D để chỉnh sửa')
-            : c('2D floor plan', 'Mặt bằng 2D')}
-        </span>
+        {viewMode === '2d' && (actions || onGroupChange) ? (
+          <div className='flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto border-l border-border pl-2'>
+            {onGroupChange && (
+              <>
+                <Button
+                  type='button'
+                  size='sm'
+                  variant={groupSelectMode ? 'default' : 'outline'}
+                  aria-pressed={groupSelectMode}
+                  onClick={() => setGroupSelectMode(true)}
+                >
+                  {c('Select area', 'Chọn vùng')}
+                </Button>
+                <Button
+                  type='button'
+                  size='sm'
+                  variant={!groupSelectMode ? 'default' : 'outline'}
+                  aria-pressed={!groupSelectMode}
+                  onClick={() => setGroupSelectMode(false)}
+                >
+                  {c('Pan view', 'Kéo xem')}
+                </Button>
+                {multi.toolbar}
+              </>
+            )}
+            {actions}
+          </div>
+        ) : (
+          <span className='text-[11px] text-muted-foreground'>
+            {viewMode === '3d'
+              ? c('View only · Return to 2D to edit', 'Chỉ xem · Chuyển về 2D để chỉnh sửa')
+              : c('2D floor plan', 'Mặt bằng 2D')}
+          </span>
+        )}
+        {viewMode === '2d' && (
+          <div className='ml-auto flex shrink-0 items-center gap-2'>
+            <span
+              className='hidden shrink-0 items-center text-muted-foreground md:flex'
+              title={c('Floor overview', 'Toàn cảnh tầng')}
+            >
+              <Layers3 className='size-3.5 text-primary' />
+              <span className='sr-only'>{c('Floor overview', 'Toàn cảnh tầng')}</span>
+            </span>
+            <div
+              role='group'
+              aria-label={c('Map view controls', 'Điều khiển xem sơ đồ')}
+              className='flex shrink-0 items-center gap-1 rounded-lg border border-border/70 bg-background/80 p-0.5'
+            >
+              <Button
+                type='button'
+                size='icon'
+                variant='ghost'
+                className='size-7 rounded-lg'
+                aria-label={c('Zoom out', 'Thu nhỏ')}
+                title={c('Zoom out', 'Thu nhỏ')}
+                disabled={zoom <= 0.5}
+                onClick={() => zoomBy(1 / 1.25)}
+              >
+                <ZoomOut className='size-4' />
+              </Button>
+              <span className='min-w-12 text-center text-xs font-medium tabular-nums'>
+                {Math.round(zoom * 100)}%
+              </span>
+              <Button
+                type='button'
+                size='icon'
+                variant='ghost'
+                className='size-7 rounded-lg'
+                aria-label={c('Zoom in', 'Phóng to')}
+                title={c('Zoom in', 'Phóng to')}
+                disabled={zoom >= 12}
+                onClick={() => zoomBy(1.25)}
+              >
+                <ZoomIn className='size-4' />
+              </Button>
+              <span className='mx-1 h-4 border-l border-border' />
+              <Button
+                type='button'
+                size='icon'
+                variant='ghost'
+                className='size-7 rounded-lg'
+                aria-label={c('Fit all objects', 'Vừa toàn bộ đối tượng')}
+                title={c('Fit all objects', 'Vừa toàn bộ đối tượng')}
+                onClick={() =>
+                  setCamera(
+                    frame(
+                      objects.map((object) => object.box),
+                      floor
+                    )
+                  )
+                }
+              >
+                <Focus className='size-4' />
+              </Button>
+              <Button
+                type='button'
+                size='icon'
+                variant='ghost'
+                className='size-7 rounded-lg'
+                aria-label={
+                  expanded || fullscreenActive
+                    ? c('Exit fullscreen (Esc)', 'Thoát toàn màn hình (Esc)')
+                    : c('Fullscreen preview', 'Xem sơ đồ toàn màn hình')
+                }
+                title={
+                  expanded || fullscreenActive
+                    ? c('Exit fullscreen (Esc)', 'Thoát toàn màn hình (Esc)')
+                    : c('Fullscreen preview', 'Xem sơ đồ toàn màn hình')
+                }
+                aria-pressed={expanded || fullscreenActive}
+                onClick={() => void toggleFullscreen()}
+              >
+                {expanded || fullscreenActive ? (
+                  <Minimize2 className='size-4' />
+                ) : (
+                  <Maximize2 className='size-4' />
+                )}
+              </Button>
+              {expanded && (
+                <span className='px-2 text-xs text-muted-foreground'>
+                  {c('Esc to exit', 'Esc để thu gọn')}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
       {viewMode === '3d' ? (
         <Suspense
@@ -483,32 +614,7 @@ export function FloorLayoutPreview({
         <>
           {multi.confirmation}
           {!objectHover && <SharedFloorTooltip context={shared} />}
-          {(actions || onGroupChange) && (
-            <div className='flex shrink-0 items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-border bg-card px-4 py-2'>
-              {onGroupChange && (
-                <>
-                  <Button
-                    type='button'
-                    size='sm'
-                    variant={groupSelectMode ? 'default' : 'outline'}
-                    onClick={() => setGroupSelectMode(true)}
-                  >
-                    {c('Select area', 'Chọn vùng')}
-                  </Button>
-                  <Button
-                    type='button'
-                    size='sm'
-                    variant={!groupSelectMode ? 'default' : 'outline'}
-                    onClick={() => setGroupSelectMode(false)}
-                  >
-                    {c('Pan view', 'Kéo xem')}
-                  </Button>
-                  {multi.toolbar}
-                </>
-              )}
-              {actions}
-            </div>
-          )}
+
           {objectHover && (hoveredResource || hoveredObject) && (
             <div
               role='tooltip'
@@ -545,109 +651,7 @@ export function FloorLayoutPreview({
               </p>
             </div>
           )}
-          <div className='flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-gradient-to-br from-primary/[0.07] to-background px-4 py-2.5'>
-            <div>
-              <p className='flex items-center gap-2 text-sm font-semibold'>
-                <span className='flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary'>
-                  <Layers3 className='size-4' />
-                </span>
-                {c('Floor overview', 'Toàn cảnh tầng')}
-              </p>
-              <p
-                className={
-                  presentation === 'workspace'
-                    ? 'sr-only'
-                    : 'mt-1.5 text-[11px] text-muted-foreground'
-                }
-              >
-                {c(
-                  'Drag to pan. Select an object or use the list to focus.',
-                  'Kéo để xem xung quanh. Chọn đối tượng hoặc bấm Xem trong danh sách để phóng tới.'
-                )}
-              </p>
-            </div>
-            <div
-              role='group'
-              aria-label={c('Map view controls', 'Điều khiển xem sơ đồ')}
-              className='flex items-center gap-1 rounded-xl border border-border/70 bg-background/80 p-1'
-            >
-              <Button
-                type='button'
-                size='icon'
-                variant='ghost'
-                className='size-8 rounded-lg'
-                aria-label={c('Zoom out', 'Thu nhỏ')}
-                title={c('Zoom out', 'Thu nhỏ')}
-                disabled={zoom <= 0.5}
-                onClick={() => zoomBy(1 / 1.25)}
-              >
-                <ZoomOut className='size-4' />
-              </Button>
-              <span className='min-w-12 text-center text-xs font-medium tabular-nums'>
-                {Math.round(zoom * 100)}%
-              </span>
-              <Button
-                type='button'
-                size='icon'
-                variant='ghost'
-                className='size-8 rounded-lg'
-                aria-label={c('Zoom in', 'Phóng to')}
-                title={c('Zoom in', 'Phóng to')}
-                disabled={zoom >= 12}
-                onClick={() => zoomBy(1.25)}
-              >
-                <ZoomIn className='size-4' />
-              </Button>
-              <span className='mx-1 h-4 border-l border-border' />
-              <Button
-                type='button'
-                size='icon'
-                variant='ghost'
-                className='size-8 rounded-lg'
-                aria-label={c('Fit all objects', 'Vừa toàn bộ đối tượng')}
-                title={c('Fit all objects', 'Vừa toàn bộ đối tượng')}
-                onClick={() =>
-                  setCamera(
-                    frame(
-                      objects.map((object) => object.box),
-                      floor
-                    )
-                  )
-                }
-              >
-                <Focus className='size-4' />
-              </Button>
-              <Button
-                type='button'
-                size='icon'
-                variant='ghost'
-                className='size-8 rounded-lg'
-                aria-label={
-                  expanded || fullscreenActive
-                    ? c('Exit fullscreen (Esc)', 'Thoát toàn màn hình (Esc)')
-                    : c('Fullscreen preview', 'Xem sơ đồ toàn màn hình')
-                }
-                title={
-                  expanded || fullscreenActive
-                    ? c('Exit fullscreen (Esc)', 'Thoát toàn màn hình (Esc)')
-                    : c('Fullscreen preview', 'Xem sơ đồ toàn màn hình')
-                }
-                aria-pressed={expanded || fullscreenActive}
-                onClick={() => void toggleFullscreen()}
-              >
-                {expanded || fullscreenActive ? (
-                  <Minimize2 className='size-4' />
-                ) : (
-                  <Maximize2 className='size-4' />
-                )}
-              </Button>
-              {expanded && (
-                <span className='px-2 text-xs text-muted-foreground'>
-                  {c('Esc to exit', 'Esc để thu gọn')}
-                </span>
-              )}
-            </div>
-          </div>
+
           <div
             className={`relative overflow-hidden bg-muted/30 ${presentation === 'workspace' || expanded ? 'flex min-h-0 flex-1' : ''}`}
           >
@@ -830,8 +834,21 @@ export function FloorLayoutPreview({
               {onGroupChange && multi.overlay}
             </svg>
           </div>
-          <div className='flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-4 py-3 text-xs'>
-            <div className='flex flex-wrap gap-3 text-muted-foreground'>
+
+          {selected && (
+            <p className='border-t border-border bg-primary/5 px-4 py-2 text-xs font-medium text-primary'>
+              {c('Viewing', 'Đang xem')}: {selected.name}
+            </p>
+          )}
+        </>
+      )}
+      {(viewMode === '2d' || footerContent) && (
+        <div
+          data-canvas-toolbar='summary'
+          className='flex shrink-0 items-center justify-between gap-3 overflow-x-auto whitespace-nowrap border-t border-border bg-card px-3 py-1.5 text-xs [&_button]:h-7 [&_button]:text-xs'
+        >
+          {footerContent?.summary ?? (
+            <div className='flex shrink-0 items-center gap-3 text-muted-foreground'>
               <span className='flex items-center gap-1.5'>
                 <DoorOpen className='size-3.5' />
                 {c('Room', 'Phòng')}
@@ -844,40 +861,40 @@ export function FloorLayoutPreview({
                 {width} × {height} px
               </span>
             </div>
-            <div className='flex gap-2'>
-              <Button
-                type='button'
-                size='sm'
-                variant='ghost'
-                className='h-7 rounded-lg text-xs'
-                onClick={() => setCamera(floor)}
-              >
-                {c('Entire floor', 'Toàn tầng')}
-              </Button>
-              <Button
-                type='button'
-                size='sm'
-                variant='secondary'
-                className='h-7 rounded-lg text-xs'
-                onClick={() =>
-                  setCamera(
-                    frame(
-                      objects.map((object) => object.box),
-                      floor
-                    )
-                  )
-                }
-              >
-                {c('Fit layout', 'Vừa bố trí')}
-              </Button>
-            </div>
-          </div>
-          {selected && (
-            <p className='border-t border-border bg-primary/5 px-4 py-2 text-xs font-medium text-primary'>
-              {c('Viewing', 'Đang xem')}: {selected.name}
-            </p>
           )}
-        </>
+          <div className='ml-auto flex shrink-0 items-center gap-1.5'>
+            {viewMode === '2d' && (
+              <>
+                <Button
+                  type='button'
+                  size='sm'
+                  variant='ghost'
+                  className='h-7 rounded-lg text-xs'
+                  onClick={() => setCamera(floor)}
+                >
+                  {c('Entire floor', 'Toàn tầng')}
+                </Button>
+                <Button
+                  type='button'
+                  size='sm'
+                  variant='secondary'
+                  className='h-7 rounded-lg text-xs'
+                  onClick={() =>
+                    setCamera(
+                      frame(
+                        objects.map((object) => object.box),
+                        floor
+                      )
+                    )
+                  }
+                >
+                  {c('Fit layout', 'Vừa bố trí')}
+                </Button>
+              </>
+            )}
+            {footerContent?.actions}
+          </div>
+        </div>
       )}
     </div>
   );
