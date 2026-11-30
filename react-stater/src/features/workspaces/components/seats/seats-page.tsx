@@ -1,6 +1,14 @@
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDateLabel } from '@/lib/format';
 import { customerResourceStatus } from '../../utils/customer-resource-status';
+import {
+  buildSeatSignInRedirectUrl,
+  extractScheduleDateInput,
+  findDefaultSeatFloor,
+  findInitialResourceMatch,
+  getLoadedFloors,
+  resolveActiveFloorId
+} from '../../utils/seats-state';
 import { formatDate } from '@/lib/format';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -136,42 +144,41 @@ export function SeatsPage({
   const defaults = useMemo(() => getDefaultSchedule(), []);
 
   const [viewMode, setViewMode] = useState<'map' | 'list'>(initialView === 'list' ? 'list' : 'map');
-  const initialDuration = useMemo(() => {
-    return computeDurationHours(startTime, endTime, 4);
-  }, [startTime, endTime]);
 
-  const [currentStartTime, setCurrentStartTime] = useState<string>(
-    startTime || defaults.isoStartTime
-  );
-  const [currentEndTime, setCurrentEndTime] = useState<string>(endTime || defaults.isoEndTime);
-  const [currentDateLabel, setCurrentDateLabel] = useState<string>(
-    formatDateLabel(date) || defaults.date
-  );
-  const [priceType, setPriceType] = useState<'HOURLY' | 'DAILY'>(initialPriceType);
-  const [durationHours, setDurationHours] = useState<number>(initialDuration);
+  const schedulePropKey = `${startTime ?? ''}|${endTime ?? ''}|${date ?? ''}|${initialPriceType}`;
+  const [scheduleOverride, setScheduleOverride] = useState<{
+    key: string;
+    startTime: string;
+    endTime: string;
+    dateLabel: string;
+    durationHours: number;
+    priceType: 'HOURLY' | 'DAILY';
+  } | null>(null);
 
-  const [activeFloorId, setActiveFloorId] = useState<number | undefined>(initialFloorId);
-  const [selectedResource, setSelectedResource] = useState<MapResource | null>(null);
+  const activeScheduleOverride =
+    scheduleOverride?.key === schedulePropKey ? scheduleOverride : null;
+
+  const currentStartTime = activeScheduleOverride?.startTime || startTime || defaults.isoStartTime;
+  const currentEndTime = activeScheduleOverride?.endTime || endTime || defaults.isoEndTime;
+  const currentDateLabel =
+    activeScheduleOverride?.dateLabel ||
+    formatDateLabel(extractScheduleDateInput(date, startTime)) ||
+    defaults.date;
+  const priceType = activeScheduleOverride?.priceType ?? initialPriceType;
+  const durationHours =
+    activeScheduleOverride?.durationHours ??
+    computeDurationHours(currentStartTime, currentEndTime, 4);
+
+  const floorPropKey = `${workspaceId ?? ''}|${initialFloorId ?? ''}`;
+  const [manualFloorState, setManualFloorState] = useState<{
+    key: string;
+    floorId: number;
+  } | null>(null);
+  const manualFloorId =
+    manualFloorState?.key === floorPropKey ? manualFloorState.floorId : undefined;
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<SpaceFilterType>('ALL');
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
-  const [hasManuallyDeselected, setHasManuallyDeselected] = useState(false);
   const hasScheduleSelected = Boolean(currentStartTime && currentEndTime);
-
-  // Sync date/time from props if changed
-  const [prevScheduleProps, setPrevScheduleProps] = useState({ startTime, endTime, date });
-  if (
-    prevScheduleProps.startTime !== startTime ||
-    prevScheduleProps.endTime !== endTime ||
-    prevScheduleProps.date !== date
-  ) {
-    setPrevScheduleProps({ startTime, endTime, date });
-    if (startTime) setCurrentStartTime(startTime);
-    if (endTime) setCurrentEndTime(endTime);
-    if (date) setCurrentDateLabel(formatDateLabel(date));
-    if (startTime && endTime) {
-      setDurationHours(computeDurationHours(startTime, endTime, 4));
-    }
-  }
 
   const timeRangeLabel = useMemo(() => {
     const start = formatTimeSlot(currentStartTime);
@@ -188,7 +195,7 @@ export function SeatsPage({
   );
 
   // 1.5. Fetch Floor Maps directly so both Map and List views always have full floor and resource data
-  const { data: apiFloors = [] } = useQuery<CustomerFloor[]>({
+  const { data: apiFloors } = useQuery<CustomerFloor[]>({
     queryKey: ['public-floor-maps', workspaceId],
     refetchInterval: 3000,
     enabled: Number.isSafeInteger(workspaceId) && Number(workspaceId) > 0,
@@ -204,54 +211,40 @@ export function SeatsPage({
     refetchOnWindowFocus: false
   });
 
-  const loadedFloors = useMemo(() => {
-    return apiFloors.length > 0 ? apiFloors : [];
-  }, [apiFloors]);
+  const loadedFloors = useMemo(() => getLoadedFloors(apiFloors), [apiFloors]);
 
-  // Sync activeFloorId when initialFloorId from URL changes
-  const [prevInitialFloorId, setPrevInitialFloorId] = useState(initialFloorId);
-  if (initialFloorId !== prevInitialFloorId) {
-    setPrevInitialFloorId(initialFloorId);
-    if (initialFloorId) {
-      setActiveFloorId(initialFloorId);
-    }
-  }
+  const initialMatched = findInitialResourceMatch(loadedFloors, initialResourceId);
+  const defaultFloor = findDefaultSeatFloor(loadedFloors);
 
-  // Default to first floor with resources once apiFloors are loaded if not set yet
-  const [prevApiFloors, setPrevApiFloors] = useState(apiFloors);
-  if (apiFloors !== prevApiFloors) {
-    setPrevApiFloors(apiFloors);
-    if (apiFloors.length > 0 && !activeFloorId) {
-      const defaultFloor = apiFloors.find((floor) => floor.resources.length > 0) ?? apiFloors[0];
-      if (defaultFloor) {
-        setActiveFloorId(defaultFloor.id);
-      }
-    }
-  }
+  const activeFloorId = resolveActiveFloorId({
+    manualFloorId,
+    initialFloorId,
+    matchedFloorId: initialMatched?.floorId,
+    defaultFloorId: defaultFloor?.id
+  });
 
-  // If initialResourceId is provided, auto-select it once floors are loaded (unless manually deselected)
-  const [prevAutoSelectKey, setPrevAutoSelectKey] = useState({ initialResourceId, loadedFloors });
-  if (
-    prevAutoSelectKey.initialResourceId !== initialResourceId ||
-    prevAutoSelectKey.loadedFloors !== loadedFloors
-  ) {
-    setPrevAutoSelectKey({ initialResourceId, loadedFloors });
-    if (
-      initialResourceId &&
-      loadedFloors.length > 0 &&
-      !selectedResource &&
-      !hasManuallyDeselected
-    ) {
-      for (const fl of loadedFloors) {
-        const found = fl.resources?.find((r) => r.id === initialResourceId);
-        if (found) {
-          setSelectedResource(found);
-          if (!activeFloorId) setActiveFloorId(fl.id);
-          break;
-        }
-      }
-    }
-  }
+  const selectionPropKey = `${workspaceId ?? ''}|${initialResourceId ?? ''}`;
+  const [selectionState, setSelectionState] = useState<{
+    key: string;
+    resource: MapResource | null;
+    deselected: boolean;
+  } | null>(null);
+  const activeSelectionState =
+    selectionState?.key === selectionPropKey ? selectionState : null;
+  const selectedResource = activeSelectionState
+    ? activeSelectionState.resource
+    : (initialMatched?.resource ?? null);
+
+  const setSelectedResource = useCallback(
+    (resource: MapResource | null, deselected = resource === null) => {
+      setSelectionState({
+        key: selectionPropKey,
+        resource,
+        deselected
+      });
+    },
+    [selectionPropKey]
+  );
 
   // 2. Fetch Real-time Resource Availability
   const { data: availabilityList } = useWorkspaceAvailabilityQuery(
@@ -312,7 +305,7 @@ export function SeatsPage({
   }, [currentFloor, availabilityMap]);
 
   const createBookingMutation = useCreateBookingMutation();
-  const { data: currentPendingBooking } = useCurrentPendingBooking();
+  const currentPendingBooking = holdData;
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const currentUserId = useAuthStore((s) => s.user?.id);
 
@@ -373,52 +366,66 @@ export function SeatsPage({
         );
       }
     }
-  }, [availabilityMap, selectedResource, currentPendingBooking, c]);
+  }, [availabilityMap, selectedResource, currentPendingBooking, c, setSelectedResource]);
   const handleScheduleChange = (schedule: ScheduleSelection) => {
     if (schedule.isoStartTime && schedule.isoEndTime) {
-      setCurrentStartTime(schedule.isoStartTime);
-      setCurrentEndTime(schedule.isoEndTime);
-      setCurrentDateLabel(schedule.date);
-      setDurationHours(schedule.durationHours);
-      setPriceType(schedule.priceType ?? 'HOURLY');
-      setSelectedResource(null); // Reset selection on time shift
+      setScheduleOverride({
+        key: schedulePropKey,
+        startTime: schedule.isoStartTime,
+        endTime: schedule.isoEndTime,
+        dateLabel: schedule.date,
+        durationHours: schedule.durationHours,
+        priceType: schedule.priceType ?? 'HOURLY'
+      });
+      setSelectedResource(null, true); // Reset selection on time shift
     }
   };
 
   const handleSelectResource = useCallback(
     (res: MapResource | null) => {
       if (!res || (selectedResource && selectedResource.id === res.id)) {
-        setSelectedResource(null);
-        setHasManuallyDeselected(true);
+        setSelectedResource(null, true);
       } else {
-        setSelectedResource(res);
-        setHasManuallyDeselected(false);
+        setSelectedResource(res, false);
       }
     },
-    [selectedResource]
+    [selectedResource, setSelectedResource]
   );
 
   const handleFloorChange = useCallback(
     (newFloorId: number) => {
-      setActiveFloorId(newFloorId);
+      if (newFloorId === activeFloorId && initialFloorId === newFloorId) {
+        return;
+      }
+      setManualFloorState({ key: floorPropKey, floorId: newFloorId });
       // If currently selected resource is not on the new floor, deselect it
       if (selectedResource) {
         const targetFloor = loadedFloors.find((f) => f.id === newFloorId);
         const existsOnNewFloor = targetFloor?.resources?.some((r) => r.id === selectedResource.id);
         if (!existsOnNewFloor) {
-          setSelectedResource(null);
+          setSelectedResource(null, true);
         }
       }
-      (navigate as any)({
-        to: '/workspaces/seats',
-        search: (prev: Record<string, unknown>) => ({
-          ...prev,
-          floorId: newFloorId
-        }),
-        replace: true
-      });
+      if (initialFloorId !== newFloorId) {
+        navigate({
+          to: '/workspaces/seats',
+          search: ((prev: Record<string, unknown>) => ({
+            ...prev,
+            floorId: newFloorId
+          })) as never,
+          replace: true
+        });
+      }
     },
-    [selectedResource, loadedFloors, navigate]
+        [
+      floorPropKey,
+      activeFloorId,
+      initialFloorId,
+      selectedResource,
+      loadedFloors,
+      navigate,
+      setSelectedResource
+    ]
   );
 
   const handleViewDetail = (res: MapResource) => {
@@ -522,7 +529,16 @@ export function SeatsPage({
           'Vui lòng đăng nhập để giữ chỗ và tiếp tục'
         )
       );
-      const redirectUrl = `/workspaces/seats?workspaceId=${workspaceId}&date=${encodeURIComponent(currentDateLabel)}&startTime=${encodeURIComponent(currentStartTime)}&endTime=${encodeURIComponent(currentEndTime)}${activeFloorId ? `&floorId=${activeFloorId}` : ''}&resourceId=${res.id}`;
+      const redirectUrl = buildSeatSignInRedirectUrl({
+        workspaceId,
+        dateLabel: currentDateLabel,
+        startTime: currentStartTime,
+        endTime: currentEndTime,
+        floorId: activeFloorId,
+        resourceId: res.id,
+        priceType,
+        viewMode
+      });
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('nexspace_auth_redirect', redirectUrl);
       }
