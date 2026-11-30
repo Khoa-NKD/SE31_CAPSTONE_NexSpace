@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useRef, useState } from 'react';
 import {
   Compass,
@@ -48,6 +50,7 @@ export function FloorplanCanvas({
   activeTool,
   isGridVisible
 }: FloorplanCanvasProps) {
+  const uiCopy = useUiString();
   const canvasRef = useRef<HTMLDivElement>(null);
   const [draggingNodeId, setDraggingNodeId] = useState<string | null>(null);
 
@@ -131,7 +134,7 @@ export function FloorplanCanvas({
     >
       <button
         type="button"
-        aria-label="Clear node selection"
+        aria-label={uiCopy("Clear node selection")}
         className="absolute inset-0 w-full h-full cursor-default bg-transparent z-0 border-0 outline-none"
         onClick={() => onSelectNode(null)}
       />
@@ -165,29 +168,22 @@ export function FloorplanCanvas({
 
         {/* Blueprint Framing & Architectural Markings */}
         <div className="absolute top-3 left-4 flex items-center gap-2 pointer-events-none">
-          <span className="text-[10px] font-mono font-medium text-muted-foreground/80 tracking-wide uppercase bg-muted/80 px-2 py-0.5 rounded border border-border/50">
-            DIM: 48.0m × 32.0m | 1,536 m²
-          </span>
+          <span className="text-[10px] font-mono font-medium text-muted-foreground/80 tracking-wide uppercase bg-muted/80 px-2 py-0.5 rounded border border-border/50"><UiText value={"DIM: 48.0m × 32.0m | 1,536 m²"} /></span>
         </div>
 
         <div className="absolute top-3 right-4 flex items-center gap-1.5 pointer-events-none bg-muted/80 px-2 py-0.5 rounded border border-border/50">
           <Compass className="w-3.5 h-3.5 text-primary animate-spin-slow" />
-          <span className="text-[10px] font-mono font-medium text-muted-foreground/80 tracking-wider">
-            NORTH ↑
-          </span>
+          <span className="text-[10px] font-mono font-medium text-muted-foreground/80 tracking-wider"><UiText value={"NORTH ↑"} /></span>
         </div>
 
         <div className="absolute bottom-3 left-4 flex items-center gap-2 pointer-events-none">
-          <span className="text-[10px] font-mono text-muted-foreground/70">
-            SCALE: 1:50 | GRID: {snapToGrid ? '0.5m (SNAPPING ON)' : 'OFF'}
+          <span className="text-[10px] font-mono text-muted-foreground/70"><UiText value={"SCALE: 1:50 | GRID: "} />{snapToGrid ? '0.5m (SNAPPING ON)' : 'OFF'}
           </span>
         </div>
 
         <div className="absolute bottom-3 right-4 flex items-center gap-1.5 pointer-events-none">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-medium">
-            FIRE EXIT EGRESS CLEAR
-          </span>
+          <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-medium"><UiText value={"FIRE EXIT EGRESS CLEAR"} /></span>
         </div>
 
         {/* Architectural Structural Core (Elevators & Stairwell) */}
@@ -197,22 +193,21 @@ export function FloorplanCanvas({
         >
           <div className="flex items-center justify-between border-b border-border/60 pb-1">
             <span className="text-[9px] font-mono font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-              <ArrowUpDown className="w-2.5 h-2.5" /> Core Shaft
-            </span>
-            <span className="text-[9px] font-mono text-muted-foreground">E-CORE 01</span>
+              <ArrowUpDown className="w-2.5 h-2.5" /><UiText value={" Core Shaft"} /></span>
+            <span className="text-[9px] font-mono text-muted-foreground"><UiText value={"E-CORE 01"} /></span>
           </div>
           <div className="grid grid-cols-3 gap-1 h-8">
             <div className="border border-border/80 bg-background/80 rounded flex items-center justify-center text-[8px] font-mono font-semibold text-muted-foreground relative overflow-hidden">
-              <span className="relative z-10">LIFT 01</span>
+              <span className="relative z-10"><UiText value={"LIFT 01"} /></span>
               <div className="absolute inset-0 border-t border-b border-border/40 rotate-45 transform scale-150 pointer-events-none opacity-40" />
             </div>
             <div className="border border-border/80 bg-background/80 rounded flex items-center justify-center text-[8px] font-mono font-semibold text-muted-foreground relative overflow-hidden">
-              <span className="relative z-10">LIFT 02</span>
+              <span className="relative z-10"><UiText value={"LIFT 02"} /></span>
               <div className="absolute inset-0 border-t border-b border-border/40 rotate-45 transform scale-150 pointer-events-none opacity-40" />
             </div>
             <div className="border border-border/80 bg-background/80 rounded flex items-center justify-center text-[8px] font-mono font-semibold text-muted-foreground flex-col">
               <Navigation className="w-2.5 h-2.5 text-muted-foreground mb-0.5" />
-              <span>STAIR B</span>
+              <span><UiText value={"STAIR B"} /></span>
             </div>
           </div>
         </div>
@@ -267,9 +262,7 @@ export function FloorplanCanvas({
 
           {/* Boardroom table with chairs preview */}
           <div className="w-56 h-18 rounded-2xl border-2 border-border/80 bg-muted/60 flex items-center justify-center relative shadow-inner">
-            <span className="text-[10px] font-mono font-medium text-muted-foreground uppercase">
-              10-Seat Conference Table
-            </span>
+            <span className="text-[10px] font-mono font-medium text-muted-foreground uppercase"><UiText value={"10-Seat Conference Table"} /></span>
 
             {/* Top row of chairs */}
             <div className="absolute -top-3 left-6 right-6 flex justify-between">
@@ -294,9 +287,7 @@ export function FloorplanCanvas({
         >
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Coffee className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-[10px] font-mono font-semibold uppercase tracking-wider">
-              Barista Counter & Kitchenette
-            </span>
+            <span className="text-[10px] font-mono font-semibold uppercase tracking-wider"><UiText value={"Barista Counter & Kitchenette"} /></span>
           </div>
 
           <div className="flex items-center justify-around py-2">
@@ -304,15 +295,13 @@ export function FloorplanCanvas({
               <div
                 key={i}
                 className="w-7 h-7 rounded-full border border-border bg-muted/80 flex items-center justify-center text-[8px] font-mono text-muted-foreground"
-              >
-                Stool
-              </div>
+              ><UiText value={"Stool"} /></div>
             ))}
           </div>
 
           <div className="h-4 border-t border-border/60 flex items-center justify-between text-[9px] font-mono text-muted-foreground/70">
-            <span>Water Dispenser</span>
-            <span>Espresso Bar</span>
+            <span><UiText value={"Water Dispenser"} /></span>
+            <span><UiText value={"Espresso Bar"} /></span>
           </div>
         </div>
 
@@ -342,7 +331,7 @@ export function FloorplanCanvas({
               key={node.id}
               role="button"
               tabIndex={0}
-              aria-label={`Floorplan element ${node.code} - ${node.displayName}`}
+              aria-label={uiCopy("Floorplan element ") + (node.code) + " - " + (node.displayName) + ""}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   onSelectNode(node.id);
@@ -395,9 +384,7 @@ export function FloorplanCanvas({
                     <span>{node.code}</span>
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   </div>
-                  <div className="text-[8px] font-mono text-muted-foreground text-center">
-                    Dedicated
-                  </div>
+                  <div className="text-[8px] font-mono text-muted-foreground text-center"><UiText value={"Dedicated"} /></div>
                 </div>
               )}
 
@@ -405,8 +392,7 @@ export function FloorplanCanvas({
                 <div className="w-full h-full p-1.5 flex flex-col justify-between items-center text-center bg-accent/20 rounded-md">
                   <span className="text-[9px] font-mono font-bold">{node.code}</span>
                   <span className="text-[8px] font-mono text-muted-foreground">
-                    {node.capacity} Pax
-                  </span>
+                    {node.capacity}<UiText value={" Pax"} /></span>
                 </div>
               )}
 
@@ -415,7 +401,7 @@ export function FloorplanCanvas({
                   <span className="text-[8px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
                     {node.code}
                   </span>
-                  <span className="text-[7px] font-mono text-muted-foreground">Solo</span>
+                  <span className="text-[7px] font-mono text-muted-foreground"><UiText value={"Solo"} /></span>
                 </div>
               )}
 
@@ -446,7 +432,7 @@ export function FloorplanCanvas({
                   <div className="absolute -top-5 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-auto">
                     <button
                       type="button"
-                      aria-label="Rotate node 90 degrees"
+                      aria-label={uiCopy("Rotate node 90 degrees")}
                       onClick={(e) => {
                         e.stopPropagation();
                         onRotateNode(node.id, (node.rotation + 90) % 360);
@@ -468,7 +454,7 @@ export function FloorplanCanvas({
                     </span>
                     <button
                       type="button"
-                      aria-label="Duplicate element"
+                      aria-label={uiCopy("Duplicate element")}
                       onClick={(e) => {
                         e.stopPropagation();
                         onDuplicateNode(node.id);
@@ -479,7 +465,7 @@ export function FloorplanCanvas({
                     </button>
                     <button
                       type="button"
-                      aria-label="Delete element"
+                      aria-label={uiCopy("Delete element")}
                       onClick={(e) => {
                         e.stopPropagation();
                         onDeleteNode(node.id);

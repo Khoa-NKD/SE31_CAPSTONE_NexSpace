@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { formatHolidayDates } from '@/features/workspaces/utils/workspace-holiday-schedules';
 import { WORKSPACE_HOLIDAYS } from '../../workspaces/utils/workspace-holidays';
 import type { ReactNode } from 'react';
@@ -66,12 +68,12 @@ function Field({
   return (
     <div className='overview-field' data-changed={changed}>
       <dt>
-        {label}
-        {changed && <span className='overview-change-label'>Đã sửa</span>}
+        {<UiText value={label} />}
+        {changed && <span className='overview-change-label'><UiText value={"Đã sửa"} /></span>}
       </dt>
-      <dd>{value || 'Chưa bổ sung'}</dd>
+      <dd>{value || (<UiText value={"Chưa bổ sung"} />)}</dd>
       {changed && before !== undefined && (
-        <p className='overview-before'>Trước: {before || 'Chưa bổ sung'}</p>
+        <p className='overview-before'><UiText value={"Trước: "} />{before || (<UiText value={"Chưa bổ sung"} />)}</p>
       )}
     </div>
   );
@@ -102,9 +104,9 @@ function Section({
         <span className='overview-section-icon'>
           <Icon className='size-4' />
         </span>
-        <h2>{title}</h2>
+        <h2>{<UiText value={title} />}</h2>
         <span className='overview-section-index'>{String(step).padStart(2, '0')}</span>
-        {changed && <span className='overview-change-label'>Có thay đổi</span>}
+        {changed && <span className='overview-change-label'><UiText value={"Có thay đổi"} /></span>}
         {editable && (
           <Link
             className='overview-edit-link'
@@ -117,7 +119,7 @@ function Section({
             aria-label={'Chỉnh sửa ' + title}
           >
             <Pencil className='size-3.5' />
-            <span>Sửa</span>
+            <span><UiText value={"Sửa"} /></span>
           </Link>
         )}
       </header>
@@ -153,6 +155,7 @@ export function WorkspaceOverviewCards({
   editable?: boolean;
   editing?: boolean;
 }) {
+  const uiCopy = useUiString();
   const changes = overviewChangedSections(value, original);
   const changed = (key: keyof WorkspaceEditSnapshot) =>
     !!original && editValueChanged(original[key], value[key]);
@@ -183,7 +186,7 @@ export function WorkspaceOverviewCards({
         : `${snapshot.schedule[index].openTime} – ${snapshot.schedule[index].closeTime}${snapshot.schedule[index].closeTime < snapshot.schedule[index].openTime ? ' (+1 ngày)' : ''}`;
   return (
     <div className='overview-grid'>
-      <Section icon={Building2} title='Thông tin cơ bản' {...section(1)}>
+      <Section icon={Building2} title={uiCopy("Thông tin cơ bản")} {...section(1)}>
         <dl className='space-y-3'>
           <Field
             label='Tên công khai'
@@ -199,7 +202,7 @@ export function WorkspaceOverviewCards({
           />
         </dl>
       </Section>
-      <Section icon={MapPin} title='Địa điểm' {...section(2)}>
+      <Section icon={MapPin} title={uiCopy("Địa điểm")} {...section(2)}>
         <dl className='space-y-3'>
           <Field
             label='Địa chỉ'
@@ -235,7 +238,7 @@ export function WorkspaceOverviewCards({
           )}
         </dl>
       </Section>
-      <Section icon={Layers3} title='Tầng và mặt bằng' {...section(3)}>
+      <Section icon={Layers3} title={uiCopy("Tầng và mặt bằng")} {...section(3)}>
         {floorNumbers.length ? (
           <div className='space-y-2'>
             {floorNumbers.map((number) => {
@@ -256,10 +259,10 @@ export function WorkspaceOverviewCards({
             })}
           </div>
         ) : (
-          <p className='overview-empty'>Chưa thiết lập tầng.</p>
+          <p className='overview-empty'><UiText value={"Chưa thiết lập tầng."} /></p>
         )}
       </Section>
-      <Section icon={Clock} title='Giờ hoạt động' {...section(4)}>
+      <Section icon={Clock} title={uiCopy("Giờ hoạt động")} {...section(4)}>
         <div className='overview-hours'>
           {value.schedule.map((day, index) => (
             <dl key={day.day}>
@@ -293,7 +296,7 @@ export function WorkspaceOverviewCards({
           />
         </dl>
       </Section>
-      <Section icon={Wifi} title='Tiện ích và dịch vụ' {...section(5)}>
+      <Section icon={Wifi} title={uiCopy("Tiện ích và dịch vụ")} {...section(5)}>
         {amenities.length ? (
           <div className='space-y-2'>
             {amenities.map((id) => {
@@ -311,18 +314,18 @@ export function WorkspaceOverviewCards({
                   </span>
                   <div className='min-w-0 flex-1'>
                     <p className='break-words text-xs font-medium'>
-                      {meta?.name || `Tiện ích #${id}`}
+                      {meta?.name || (<><UiText value={"Tiện ích #"} />{id}</>)}
                     </p>
                     <p className='mt-1 text-xs text-muted-foreground'>
-                      {amenity ? rate(amenity.rate) : 'Đã bỏ tiện ích'}
+                      {amenity ? (rate(amenity.rate)) : (<UiText value={"Đã bỏ tiện ích"} />)}
                     </p>
                     {edited && before && (
-                      <p className='overview-before'>Trước: {rate(before.rate)}</p>
+                      <p className='overview-before'><UiText value={"Trước: "} />{rate(before.rate)}</p>
                     )}
                   </div>
                   {edited && (
                     <span className='overview-change-label'>
-                      {!amenity ? 'Đã bỏ' : !before ? 'Mới thêm' : 'Đã sửa'}
+                      {!amenity ? (<UiText value={"Đã bỏ"} />) : (!before ? (<UiText value={"Mới thêm"} />) : (<UiText value={"Đã sửa"} />))}
                     </span>
                   )}
                 </div>
@@ -330,10 +333,10 @@ export function WorkspaceOverviewCards({
             })}
           </div>
         ) : (
-          <p className='overview-empty'>Chưa chọn tiện ích.</p>
+          <p className='overview-empty'><UiText value={"Chưa chọn tiện ích."} /></p>
         )}
       </Section>
-      <Section icon={ImageIcon} title='Thư viện ảnh' {...section(6)}>
+      <Section icon={ImageIcon} title={uiCopy("Thư viện ảnh")} {...section(6)}>
         {value.media.length ? (
           <div className='overview-photos'>
             {value.media.map((photo, index) => {
@@ -348,19 +351,19 @@ export function WorkspaceOverviewCards({
                 <figure key={photo.url + index} data-changed={edited}>
                   <img src={photo.url} alt={`Ảnh không gian ${index + 1}`} loading='lazy' />
                   <figcaption>
-                    {photo.cover ? 'Ảnh bìa' : `Ảnh ${index + 1}`}
-                    {edited && <span>{!before ? 'Mới thêm' : 'Đã sửa'}</span>}
+                    {photo.cover ? (<UiText value={"Ảnh bìa"} />) : (<><UiText value={"Ảnh "} />{index + 1}</>)}
+                    {edited && <span>{!before ? (<UiText value={"Mới thêm"} />) : (<UiText value={"Đã sửa"} />)}</span>}
                   </figcaption>
                 </figure>
               );
             })}
           </div>
         ) : (
-          <p className='overview-empty'>Chưa có ảnh.</p>
+          <p className='overview-empty'><UiText value={"Chưa có ảnh."} /></p>
         )}
         {original?.media.some((photo) => !value.media.some((p) => p.url === photo.url)) && (
           <div className='mt-4 border-t pt-3'>
-            <p className='mb-2 text-xs text-muted-foreground'>Ảnh đã bỏ</p>
+            <p className='mb-2 text-xs text-muted-foreground'><UiText value={"Ảnh đã bỏ"} /></p>
             <div className='flex flex-wrap gap-2'>
               {original.media
                 .filter((photo) => !value.media.some((p) => p.url === photo.url))
@@ -368,7 +371,7 @@ export function WorkspaceOverviewCards({
                   <img
                     key={photo.url}
                     src={photo.url}
-                    alt='Ảnh đã bỏ khỏi bản sửa'
+                    alt={uiCopy("Ảnh đã bỏ khỏi bản sửa")}
                     className='h-14 w-20 rounded-lg object-cover opacity-40'
                     loading='lazy'
                   />

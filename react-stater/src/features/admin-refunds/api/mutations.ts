@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminRefundService } from './service';
 import { adminRefundKeys } from './queries';
 import type { ApproveRefundRequestDto, RejectRefundRequestDto } from './types';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export function useApproveRefundMutation() {
   const queryClient = useQueryClient();

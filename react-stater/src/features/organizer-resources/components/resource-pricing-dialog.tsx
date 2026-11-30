@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -18,7 +20,7 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { Coins, Zap, CalendarDays } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ResourceItem } from '../types';
 
 interface ResourcePricingDialogProps {
@@ -58,9 +60,7 @@ function PricingFormContent({
       {/* Base rates */}
       <div className='grid grid-cols-2 gap-3'>
         <div className='space-y-1.5'>
-          <Label htmlFor='hourly-rate' className='text-xs font-semibold'>
-            Base Hourly Rate ($)
-          </Label>
+          <Label htmlFor='hourly-rate' className='text-xs font-semibold'><UiText value={"Base Hourly Rate ($)"} /></Label>
           <Input
             id='hourly-rate'
             type='number'
@@ -73,9 +73,7 @@ function PricingFormContent({
           />
         </div>
         <div className='space-y-1.5'>
-          <Label htmlFor='daily-rate' className='text-xs font-semibold'>
-            Daily Pass Rate ($)
-          </Label>
+          <Label htmlFor='daily-rate' className='text-xs font-semibold'><UiText value={"Daily Pass Rate ($)"} /></Label>
           <Input
             id='daily-rate'
             type='number'
@@ -93,16 +91,16 @@ function PricingFormContent({
       <div className='space-y-1.5'>
         <Label className='text-xs font-semibold flex items-center gap-1.5'>
           <Zap className='size-3.5 text-amber-500' />
-          <span>Peak Hours Multiplier (09:00 - 17:00)</span>
+          <span><UiText value={"Peak Hours Multiplier (09:00 - 17:00)"} /></span>
         </Label>
         <Select value={peakMultiplier} onValueChange={setPeakMultiplier}>
           <SelectTrigger className='h-9 text-xs'>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value='1.0' className='text-xs'>Standard Rate (1.0x - No Surge)</SelectItem>
-            <SelectItem value='1.15' className='text-xs'>+15% Peak Demand (1.15x)</SelectItem>
-            <SelectItem value='1.25' className='text-xs'>+25% Prime Business Hours (1.25x)</SelectItem>
+            <SelectItem value='1.0' className='text-xs'><UiText value={"Standard Rate (1.0x - No Surge)"} /></SelectItem>
+            <SelectItem value='1.15' className='text-xs'><UiText value={"+15% Peak Demand (1.15x)"} /></SelectItem>
+            <SelectItem value='1.25' className='text-xs'><UiText value={"+25% Prime Business Hours (1.25x)"} /></SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -111,17 +109,17 @@ function PricingFormContent({
       <div className='space-y-1.5'>
         <Label className='text-xs font-semibold flex items-center gap-1.5'>
           <CalendarDays className='size-3.5 text-muted-foreground' />
-          <span>Minimum Booking Duration</span>
+          <span><UiText value={"Minimum Booking Duration"} /></span>
         </Label>
         <Select value={minDuration} onValueChange={setMinDuration}>
           <SelectTrigger className='h-9 text-xs'>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value='1' className='text-xs'>1 Hour Minimum</SelectItem>
-            <SelectItem value='2' className='text-xs'>2 Hours Minimum</SelectItem>
-            <SelectItem value='4' className='text-xs'>Half Day (4 Hours)</SelectItem>
-            <SelectItem value='8' className='text-xs'>Full Day (8 Hours)</SelectItem>
+            <SelectItem value='1' className='text-xs'><UiText value={"1 Hour Minimum"} /></SelectItem>
+            <SelectItem value='2' className='text-xs'><UiText value={"2 Hours Minimum"} /></SelectItem>
+            <SelectItem value='4' className='text-xs'><UiText value={"Half Day (4 Hours)"} /></SelectItem>
+            <SelectItem value='8' className='text-xs'><UiText value={"Full Day (8 Hours)"} /></SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -133,12 +131,8 @@ function PricingFormContent({
           size='sm'
           onClick={onClose}
           className='text-xs'
-        >
-          Cancel
-        </Button>
-        <Button type='submit' size='sm' className='text-xs font-semibold'>
-          Save Price Matrix
-        </Button>
+        ><UiText value={"Cancel"} /></Button>
+        <Button type='submit' size='sm' className='text-xs font-semibold'><UiText value={"Save Price Matrix"} /></Button>
       </DialogFooter>
     </form>
   );
@@ -158,11 +152,9 @@ export function ResourcePricingDialog({
         <DialogHeader>
           <DialogTitle className='text-lg font-bold flex items-center gap-2'>
             <Coins className='size-5 text-primary' />
-            <span>Pricing Matrix: {resource.code}</span>
+            <span><UiText value={"Pricing Matrix: "} />{resource.code}</span>
           </DialogTitle>
-          <DialogDescription className='text-xs'>
-            Configure granular hourly rates, full-day discounts, and surge pricing for this unit.
-          </DialogDescription>
+          <DialogDescription className='text-xs'><UiText value={"Configure granular hourly rates, full-day discounts, and surge pricing for this unit."} /></DialogDescription>
         </DialogHeader>
 
         {open && (

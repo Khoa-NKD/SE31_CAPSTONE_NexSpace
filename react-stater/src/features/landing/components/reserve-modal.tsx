@@ -1,6 +1,8 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Calendar, Clock, MapPin, Star, Users } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -38,10 +40,8 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className='sm:max-w-[500px]'>
         <DialogHeader>
-          <DialogTitle className='text-xl font-bold'>Reserve Your Space</DialogTitle>
-          <DialogDescription className='text-sm text-muted-foreground'>
-            Instant confirmation with encrypted keycard access pass.
-          </DialogDescription>
+          <DialogTitle className='text-xl font-bold'><UiText value={"Reserve Your Space"} /></DialogTitle>
+          <DialogDescription className='text-sm text-muted-foreground'><UiText value={"Instant confirmation with encrypted keycard access pass."} /></DialogDescription>
         </DialogHeader>
 
         <div className='mt-2 space-y-4'>
@@ -61,8 +61,7 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
               <div className='mt-1 flex items-center gap-1 text-xs font-medium text-amber-500'>
                 <Star className='h-3 w-3 fill-amber-500' />
                 <span>
-                  {workspace.rating} ({workspace.reviewCount} reviews)
-                </span>
+                  {workspace.rating} ({workspace.reviewCount}<UiText value={" reviews)"} /></span>
               </div>
             </div>
           </div>
@@ -73,9 +72,7 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
               <label
                 htmlFor='reserve-date'
                 className='text-foreground mb-1 block text-xs font-semibold'
-              >
-                Date & Slot
-              </label>
+              ><UiText value={"Date & Slot"} /></label>
               <div className='border-input bg-card flex items-center gap-2 rounded-lg border px-3 py-2 text-sm'>
                 <Calendar className='text-muted-foreground h-4 w-4' />
                 <select
@@ -84,9 +81,9 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
                   onChange={(e) => setSelectedDate(e.target.value)}
                   className='w-full cursor-pointer bg-transparent text-xs outline-none'
                 >
-                  <option value='Today (Immediate)'>Today (Immediate)</option>
-                  <option value='Tomorrow'>Tomorrow</option>
-                  <option value='Next Monday'>Next Monday</option>
+                  <option value='Today (Immediate)'><UiText value={"Today (Immediate)"} /></option>
+                  <option value='Tomorrow'><UiText value={"Tomorrow"} /></option>
+                  <option value='Next Monday'><UiText value={"Next Monday"} /></option>
                 </select>
               </div>
             </div>
@@ -95,9 +92,7 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
               <label
                 htmlFor='reserve-duration'
                 className='text-foreground mb-1 block text-xs font-semibold'
-              >
-                Duration (Hours)
-              </label>
+              ><UiText value={"Duration (Hours)"} /></label>
               <div className='border-input bg-card flex items-center gap-2 rounded-lg border px-3 py-2 text-sm'>
                 <Clock className='text-muted-foreground h-4 w-4' />
                 <select
@@ -106,10 +101,10 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
                   onChange={(e) => setDurationHours(Number(e.target.value))}
                   className='w-full cursor-pointer bg-transparent text-xs outline-none'
                 >
-                  <option value={1}>1 hour</option>
-                  <option value={2}>2 hours</option>
-                  <option value={4}>4 hours (Half Day)</option>
-                  <option value={8}>8 hours (Full Day)</option>
+                  <option value={1}><UiText value={"1 hour"} /></option>
+                  <option value={2}><UiText value={"2 hours"} /></option>
+                  <option value={4}><UiText value={"4 hours (Half Day)"} /></option>
+                  <option value={8}><UiText value={"8 hours (Full Day)"} /></option>
                 </select>
               </div>
             </div>
@@ -119,9 +114,7 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
             <label
               htmlFor='reserve-guests'
               className='text-foreground mb-1 block text-xs font-semibold'
-            >
-              Guests
-            </label>
+            ><UiText value={"Guests"} /></label>
             <div className='border-input bg-card flex items-center gap-2 rounded-lg border px-3 py-2 text-sm'>
               <Users className='text-muted-foreground h-4 w-4' />
               <select
@@ -130,10 +123,10 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
                 onChange={(e) => setGuestCount(Number(e.target.value))}
                 className='w-full cursor-pointer bg-transparent text-xs outline-none'
               >
-                <option value={1}>1 Person</option>
-                <option value={2}>2 People</option>
-                <option value={4}>4 People</option>
-                <option value={8}>8 People</option>
+                <option value={1}><UiText value={"1 Person"} /></option>
+                <option value={2}><UiText value={"2 People"} /></option>
+                <option value={4}><UiText value={"4 People"} /></option>
+                <option value={8}><UiText value={"8 People"} /></option>
               </select>
             </div>
           </div>
@@ -141,28 +134,23 @@ export function ReserveModal({ workspace, isOpen, onClose }: ReserveModalProps) 
           {/* Pricing summary */}
           <div className='border-border/60 bg-muted/30 rounded-lg border p-3 text-sm'>
             <div className='flex justify-between text-xs text-muted-foreground'>
-              <span>Rate:</span>
+              <span><UiText value={"Rate:"} /></span>
               <span>
-                ${workspace.hourlyPrice}/hr × {durationHours}h × {guestCount} guest(s)
-              </span>
+                ${workspace.hourlyPrice}/hr × {durationHours}h × {guestCount}<UiText value={" guest(s)"} /></span>
             </div>
             <div className='mt-2 flex items-center justify-between border-t border-border/40 pt-2 font-semibold text-foreground'>
-              <span>Estimated Total:</span>
+              <span><UiText value={"Estimated Total:"} /></span>
               <span className='text-base font-bold text-[#4b41e1]'>${totalEstimate}</span>
             </div>
           </div>
         </div>
 
         <DialogFooter className='mt-4 flex gap-2 sm:justify-end'>
-          <Button variant='outline' onClick={onClose} className='cursor-pointer'>
-            Cancel
-          </Button>
+          <Button variant='outline' onClick={onClose} className='cursor-pointer'><UiText value={"Cancel"} /></Button>
           <Button
             onClick={handleConfirm}
             className='bg-[#4b41e1] hover:bg-[#4338CA] cursor-pointer text-white shadow-sm'
-          >
-            Confirm Reservation
-          </Button>
+          ><UiText value={"Confirm Reservation"} /></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

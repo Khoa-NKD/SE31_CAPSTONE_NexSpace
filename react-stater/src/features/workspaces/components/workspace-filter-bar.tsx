@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useState, useMemo } from 'react';
 import {
@@ -107,6 +109,7 @@ export function WorkspaceFilterBar({
   viewMode = 'split',
   onViewModeChange
 }: WorkspaceFilterBarProps) {
+  const uiCopy = useUiString();
   const [localSearch, setLocalSearch] = useState(search);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
   const [isPricePopoverOpen, setIsPricePopoverOpen] = useState(false);
@@ -272,7 +275,7 @@ export function WorkspaceFilterBar({
               <input
                 type="text"
                 className="w-full truncate border-0 bg-transparent p-0 text-xs sm:text-sm font-medium text-foreground focus:ring-0 focus:outline-none placeholder:text-muted-foreground/70"
-                placeholder="Địa điểm, quận hoặc tên không gian..."
+                placeholder={uiCopy("Địa điểm, quận hoặc tên không gian...")}
                 value={localSearch}
                 onChange={(e) => {
                   setLocalSearch(e.target.value);
@@ -282,12 +285,12 @@ export function WorkspaceFilterBar({
                   if (localSearch.trim().length >= 2) setIsDropdownOpen(true);
                 }}
                 onKeyDown={handleKeyDown}
-                aria-label="Tìm kiếm không gian"
+                aria-label={uiCopy("Tìm kiếm không gian")}
               />
               {localSearch && (
                 <button
                   type="button"
-                  aria-label="Xóa tìm kiếm"
+                  aria-label={uiCopy("Xóa tìm kiếm")}
                   onClick={handleClear}
                   className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
                 >
@@ -351,18 +354,18 @@ export function WorkspaceFilterBar({
               {isLocating ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">GPS...</span>
+                  <span className="hidden sm:inline"><UiText value={"GPS..."} /></span>
                 </>
               ) : isNearMeActive ? (
                 <>
                   <Navigation className="h-3.5 w-3.5 fill-current shrink-0" />
-                  <span className="hidden sm:inline">Gần tôi ({radiusKm}km)</span>
+                  <span className="hidden sm:inline"><UiText value={"Gần tôi ("} />{radiusKm}km)</span>
                   <X className="h-3 w-3 ml-0.5 opacity-80 hover:opacity-100" />
                 </>
               ) : (
                 <>
                   <LocateFixed className="h-3.5 w-3.5 text-primary shrink-0" />
-                  <span className="hidden sm:inline">Gần tôi</span>
+                  <span className="hidden sm:inline"><UiText value={"Gần tôi"} /></span>
                 </>
               )}
             </Button>
@@ -405,7 +408,7 @@ export function WorkspaceFilterBar({
                 )}
               >
                 <Building2 className={cn('h-3.5 w-3.5', category ? 'text-primary' : 'text-muted-foreground')} />
-                <span className="max-w-[120px] truncate">{selectedCategoryObj.label}</span>
+                <span className="max-w-[120px] truncate">{<UiText value={selectedCategoryObj.label} />}</span>
                 <ChevronDown className="h-3 w-3 opacity-60 ml-0.5" />
               </button>
             </DropdownMenuTrigger>
@@ -424,7 +427,7 @@ export function WorkspaceFilterBar({
                   >
                     <div className="flex items-center gap-2">
                       <Icon className="h-3.5 w-3.5" />
-                      <span>{cat.label}</span>
+                      <span>{<UiText value={cat.label} />}</span>
                     </div>
                     {isSelected && <Check className="h-3.5 w-3.5 text-primary" />}
                   </DropdownMenuItem>
@@ -453,9 +456,7 @@ export function WorkspaceFilterBar({
             >
               <Calendar className={cn("h-3.5 w-3.5 shrink-0", schedule ? "text-primary" : "text-muted-foreground")} />
               <span>
-                {schedule
-                  ? `${schedule.date}, ${schedule.startTime} - ${schedule.endTime}`
-                  : "Hôm nay, Giờ linh hoạt"}
+                {schedule ? (`${schedule.date}, ${schedule.startTime} - ${schedule.endTime}`) : (<UiText value={"Hôm nay, Giờ linh hoạt"} />)}
               </span>
             </button>
           </DateTimePickerModal>
@@ -479,15 +480,13 @@ export function WorkspaceFilterBar({
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-foreground">Khoảng giá (VNĐ/giờ)</span>
+                <span className="text-xs font-bold text-foreground"><UiText value={"Khoảng giá (VNĐ/giờ)"} /></span>
                 {isPriceActive && (
                   <button
                     type="button"
                     onClick={handleClearPricePopover}
                     className="text-[11px] font-medium text-primary hover:underline cursor-pointer"
-                  >
-                    Xóa lọc
-                  </button>
+                  ><UiText value={"Xóa lọc"} /></button>
                 )}
               </div>
 
@@ -511,7 +510,7 @@ export function WorkspaceFilterBar({
                           : 'border-border/60 hover:bg-muted text-muted-foreground'
                       )}
                     >
-                      {p.label}
+                      {<UiText value={p.label} />}
                     </button>
                   );
                 })}
@@ -520,7 +519,7 @@ export function WorkspaceFilterBar({
               {/* Custom Inputs */}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">Tối thiểu</span>
+                  <span className="text-[10px] text-muted-foreground block mb-0.5"><UiText value={"Tối thiểu"} /></span>
                   <Input
                     type="number"
                     placeholder="0"
@@ -530,10 +529,10 @@ export function WorkspaceFilterBar({
                   />
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">Tối đa</span>
+                  <span className="text-[10px] text-muted-foreground block mb-0.5"><UiText value={"Tối đa"} /></span>
                   <Input
                     type="number"
-                    placeholder="Không giới hạn"
+                    placeholder={uiCopy("Không giới hạn")}
                     value={priceMaxDraft ?? ''}
                     onChange={(e) => setPriceMaxDraft(e.target.value ? Number(e.target.value) : undefined)}
                     className="h-8 text-xs"
@@ -547,16 +546,12 @@ export function WorkspaceFilterBar({
                   variant="outline"
                   onClick={() => setIsPricePopoverOpen(false)}
                   className="h-7 text-xs px-2.5"
-                >
-                  Đóng
-                </Button>
+                ><UiText value={"Đóng"} /></Button>
                 <Button
                   size="sm"
                   onClick={handleApplyPricePopover}
                   className="h-7 text-xs px-2.5 font-bold"
-                >
-                  Áp dụng
-                </Button>
+                ><UiText value={"Áp dụng"} /></Button>
               </div>
             </PopoverContent>
           </Popover>
@@ -573,7 +568,7 @@ export function WorkspaceFilterBar({
             )}
           >
             <Filter className={cn('h-3.5 w-3.5', activeCount > 0 ? 'text-primary' : 'text-muted-foreground')} />
-            <span>Bộ lọc</span>
+            <span><UiText value={"Bộ lọc"} /></span>
             {activeCount > 0 && (
               <Badge className="h-4.5 px-1.5 bg-primary text-primary-foreground font-bold text-[10px] rounded-full">
                 {activeCount}
@@ -596,8 +591,8 @@ export function WorkspaceFilterBar({
             <button
               type="button"
               onClick={() => onViewModeChange?.('split')}
-              aria-label="Split Map View"
-              title="Chia đôi bản đồ & danh sách"
+              aria-label={uiCopy("Split Map View")}
+              title={uiCopy("Chia đôi bản đồ & danh sách")}
               className={cn(
                 'rounded-lg p-1.5 transition-all cursor-pointer',
                 viewMode === 'split'
@@ -610,8 +605,8 @@ export function WorkspaceFilterBar({
             <button
               type="button"
               onClick={() => onViewModeChange?.('grid')}
-              aria-label="Grid Only View"
-              title="Chỉ hiển thị danh sách"
+              aria-label={uiCopy("Grid Only View")}
+              title={uiCopy("Chỉ hiển thị danh sách")}
               className={cn(
                 'rounded-lg p-1.5 transition-all cursor-pointer',
                 viewMode === 'grid'
@@ -628,11 +623,11 @@ export function WorkspaceFilterBar({
       {/* Slim Active Filter Chips Strip (Only when filters are active) */}
       {(activeCount > 0 || Boolean(category)) && (
         <div className="border-t border-border/40 bg-muted/15 px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-[11px] font-semibold text-muted-foreground mr-1">Đang lọc:</span>
+          <span className="text-[11px] font-semibold text-muted-foreground mr-1"><UiText value={"Đang lọc:"} /></span>
 
           {category && (
             <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-semibold text-primary">
-              {selectedCategoryObj.label}
+              {<UiText value={selectedCategoryObj.label} />}
               <button
                 type="button"
                 onClick={() => onCategoryChange?.('')}
@@ -657,8 +652,7 @@ export function WorkspaceFilterBar({
           )}
 
           {advancedFilters.district && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-medium text-primary">
-              Quận: {advancedFilters.district}
+            <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-medium text-primary"><UiText value={"Quận: "} />{advancedFilters.district}
               <button
                 type="button"
                 onClick={() => onAdvancedFiltersChange({ ...advancedFilters, district: undefined })}
@@ -670,8 +664,7 @@ export function WorkspaceFilterBar({
           )}
 
           {isPriceActive && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-medium text-primary">
-              Giá: {priceLabel}
+            <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-medium text-primary"><UiText value={"Giá: "} />{priceLabel}
               <button
                 type="button"
                 onClick={() => onAdvancedFiltersChange({ ...advancedFilters, minPrice: undefined, maxPrice: undefined })}
@@ -687,7 +680,7 @@ export function WorkspaceFilterBar({
               key={st}
               className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-medium text-primary"
             >
-              {st === 'hot_desk' ? 'Hot Desk' : st === 'dedicated_desk' ? 'Dedicated Desk' : st === 'meeting_room' ? 'Meeting Room' : 'Private Office'}
+              {st === 'hot_desk' ? (<UiText value={"Hot Desk"} />) : (st === 'dedicated_desk' ? (<UiText value={"Dedicated Desk"} />) : (st === 'meeting_room' ? (<UiText value={"Meeting Room"} />) : (<UiText value={"Private Office"} />)))}
               <button
                 type="button"
                 onClick={() =>
@@ -718,8 +711,7 @@ export function WorkspaceFilterBar({
 
           {advancedFilters.amenityIds.length > 0 && (
             <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 text-[11px] font-medium text-primary">
-              {advancedFilters.amenityIds.length} Tiện ích
-              <button
+              {advancedFilters.amenityIds.length}<UiText value={" Tiện ích"} /><button
                 type="button"
                 onClick={() => onAdvancedFiltersChange({ ...advancedFilters, amenityIds: [] })}
                 className="hover:text-primary/70 cursor-pointer"
@@ -734,11 +726,9 @@ export function WorkspaceFilterBar({
               type="button"
               onClick={() => setIsSaveModalOpen(true)}
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline cursor-pointer"
-              title="Lưu các bộ lọc này để tìm nhanh lần sau"
+              title={uiCopy("Lưu các bộ lọc này để tìm nhanh lần sau")}
             >
-              <Bookmark className="h-3 w-3" />
-              Lưu bộ lọc
-            </button>
+              <Bookmark className="h-3 w-3" /><UiText value={"Lưu bộ lọc"} /></button>
             <span className="text-muted-foreground/40 text-[10px]">|</span>
             <button
               type="button"
@@ -747,9 +737,7 @@ export function WorkspaceFilterBar({
                 onResetAdvancedFilters();
               }}
               className="text-[11px] text-muted-foreground hover:text-foreground underline cursor-pointer"
-            >
-              Xóa tất cả
-            </button>
+            ><UiText value={"Xóa tất cả"} /></button>
           </div>
         </div>
       )}

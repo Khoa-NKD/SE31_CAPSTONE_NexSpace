@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   Chair,
@@ -36,18 +38,12 @@ export function SeatSpecsGrid({
       {/* Header */}
       <div className='border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-4'>
         <div>
-          <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'>
-            Thông số trang thiết bị &amp; Tiện ích chỗ ngồi
-          </h2>
+          <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'><UiText value={"Thông số trang thiết bị & Tiện ích chỗ ngồi"} /></h2>
           <p className='text-muted-foreground mt-0.5 text-xs'>
-            {resource?.typeName
-              ? `${resource.typeName}${resource.capacity ? ` • Sức chứa ${resource.capacity} người` : ''} • Tiêu chuẩn NexSpace`
-              : 'Trang thiết bị được trang bị theo tiêu chuẩn vận hành không gian.'}
+            {resource?.typeName ? (<>{resource.typeName}{resource.capacity ? ` • Sức chứa ${resource.capacity} người` : ''}<UiText value={" • Tiêu chuẩn NexSpace"} /></>) : (<UiText value={"Trang thiết bị được trang bị theo tiêu chuẩn vận hành không gian."} />)}
           </p>
         </div>
-        <span className='bg-primary/10 text-primary rounded px-3 py-1 text-xs font-semibold'>
-          TIÊU CHUẨN NEXSPACE VERIFIED
-        </span>
+        <span className='bg-primary/10 text-primary rounded px-3 py-1 text-xs font-semibold'><UiText value={"TIÊU CHUẨN NEXSPACE VERIFIED"} /></span>
       </div>
 
       {/* Grid */}
@@ -66,16 +62,14 @@ export function SeatSpecsGrid({
                 <div className='space-y-1'>
                   <h3 className='text-foreground text-xs font-bold sm:text-sm'>{a.name}</h3>
                   <p className='text-muted-foreground text-xs leading-relaxed'>
-                    {a.description || 'Tiện ích phục vụ khách đặt chỗ tại không gian.'}
+                    {a.description || (<UiText value={"Tiện ích phục vụ khách đặt chỗ tại không gian."} />)}
                   </p>
                 </div>
               </div>
             );
           })
         ) : (
-          <div className='col-span-full rounded-xl border border-dashed border-border/80 p-5 text-center text-xs text-muted-foreground'>
-            Không gian cung cấp các tiện ích cơ bản gồm bàn làm việc, ghế ngồi tiêu chuẩn, nguồn điện và WiFi tốc độ cao.
-          </div>
+          <div className='col-span-full rounded-xl border border-dashed border-border/80 p-5 text-center text-xs text-muted-foreground'><UiText value={"Không gian cung cấp các tiện ích cơ bản gồm bàn làm việc, ghế ngồi tiêu chuẩn, nguồn điện và WiFi tốc độ cao."} /></div>
         )}
 
         <div className='col-span-full md:col-span-1 flex items-start gap-3.5 rounded-xl border border-border/80 bg-muted/20 p-4'>
@@ -83,12 +77,8 @@ export function SeatSpecsGrid({
             <Monitor className='h-5 w-5' />
           </div>
           <div className='w-full space-y-1'>
-            <h3 className='text-foreground text-xs font-bold sm:text-sm'>
-              Tiện ích bổ sung theo không gian
-            </h3>
-            <p className='text-muted-foreground text-xs leading-relaxed'>
-              Các tiện ích tính phí thêm (nếu không gian có cung cấp) sẽ hiển thị theo bảng giá thực tế ở bước xác nhận đơn.
-            </p>
+            <h3 className='text-foreground text-xs font-bold sm:text-sm'><UiText value={"Tiện ích bổ sung theo không gian"} /></h3>
+            <p className='text-muted-foreground text-xs leading-relaxed'><UiText value={"Các tiện ích tính phí thêm (nếu không gian có cung cấp) sẽ hiển thị theo bảng giá thực tế ở bước xác nhận đơn."} /></p>
           </div>
         </div>
       </div>

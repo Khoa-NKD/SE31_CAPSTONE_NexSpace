@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   Dialog,
@@ -27,17 +29,14 @@ export function AuditLogDialog({ record, isOpen, onClose }: AuditLogDialogProps)
           <div className='w-11 h-11 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center'>
             <History className='size-5' aria-hidden='true' />
           </div>
-          <DialogTitle className='text-base font-bold font-heading text-foreground'>
-            Workspace Moderation Audit Trail
-          </DialogTitle>
-          <DialogDescription className='text-xs text-muted-foreground'>
-            Inspection log for {record.workspaceName} ({record.workspaceId})
+          <DialogTitle className='text-base font-bold font-heading text-foreground'><UiText value={"Workspace Moderation Audit Trail"} /></DialogTitle>
+          <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Inspection log for "} />{record.workspaceName} ({record.workspaceId})
           </DialogDescription>
         </DialogHeader>
 
         <div className='bg-muted/50 border border-border rounded-lg p-4 space-y-3 text-xs'>
           <div className='flex justify-between items-center pb-2 border-b border-border'>
-            <span className='text-muted-foreground'>Decision Action:</span>
+            <span className='text-muted-foreground'><UiText value={"Decision Action:"} /></span>
             <span
               className={`font-semibold px-2 py-0.5 rounded-full text-[11px] ${
                 record.actionStatus === 'approved' || record.actionStatus === 'reactivated'
@@ -49,37 +48,37 @@ export function AuditLogDialog({ record, isOpen, onClose }: AuditLogDialogProps)
                   : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
               }`}
             >
-              {record.action}
+              <UiText value={record.action} />
             </span>
           </div>
 
           <div className='flex justify-between items-center'>
-            <span className='text-muted-foreground'>Organizer:</span>
+            <span className='text-muted-foreground'><UiText value={"Organizer:"} /></span>
             <span className='font-medium text-foreground'>{record.organizerLegalEntity}</span>
           </div>
 
           <div className='flex justify-between items-center'>
-            <span className='text-muted-foreground'>Metro Zone:</span>
+            <span className='text-muted-foreground'><UiText value={"Metro Zone:"} /></span>
             <span className='font-medium text-foreground'>{record.metroZone}</span>
           </div>
 
           <div className='flex justify-between items-center'>
-            <span className='text-muted-foreground'>Admin Handler:</span>
+            <span className='text-muted-foreground'><UiText value={"Admin Handler:"} /></span>
             <div className='flex items-center gap-1.5'>
               <span className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center font-bold ${record.adminHandler.avatarBgClass}`}>
                 {record.adminHandler.initials}
               </span>
-              <span className='font-medium text-foreground'>{record.adminHandler.name} ({record.adminHandler.role})</span>
+              <span className='font-medium text-foreground'>{record.adminHandler.name} (<UiText value={record.adminHandler.role} />)</span>
             </div>
           </div>
 
           <div className='flex justify-between items-center'>
-            <span className='text-muted-foreground'>Recorded Time:</span>
+            <span className='text-muted-foreground'><UiText value={"Recorded Time:"} /></span>
             <span className='font-mono text-muted-foreground'>{record.timestampExact}</span>
           </div>
 
           <div className='pt-2 border-t border-border'>
-            <span className='text-muted-foreground block mb-1'>Verification Notes:</span>
+            <span className='text-muted-foreground block mb-1'><UiText value={"Verification Notes:"} /></span>
             <p className='text-foreground bg-card p-2.5 rounded border border-border italic leading-relaxed'>
               "{record.auditTrailNotes}"
             </p>
@@ -87,9 +86,7 @@ export function AuditLogDialog({ record, isOpen, onClose }: AuditLogDialogProps)
         </div>
 
         <DialogFooter>
-          <Button variant='outline' size='sm' onClick={onClose}>
-            Close
-          </Button>
+          <Button variant='outline' size='sm' onClick={onClose}><UiText value={"Close"} /></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

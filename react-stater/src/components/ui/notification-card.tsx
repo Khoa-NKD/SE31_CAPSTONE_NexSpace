@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import type { FC } from 'react';
 import { Icons } from '@/components/icons';
@@ -72,6 +74,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
   loadingActionId,
   className
 }) => {
+  const uiCopy = useUiString();
   const isUnread = status === 'unread';
 
   return (
@@ -119,7 +122,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
                 'rounded-lg p-1.5 transition-colors',
                 'text-muted-foreground hover:bg-accent hover:text-foreground'
               )}
-              aria-label='Mark as read'
+              aria-label={uiCopy("Mark as read")}
             >
               <Icons.check size={16} />
             </button>

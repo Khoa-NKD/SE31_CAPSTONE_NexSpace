@@ -1,5 +1,9 @@
+import { translateUiText } from '@/lib/ui-translation';
+
 /** English source messages remain stable; user-entered content is never translated. */
 export const organizerVietnamese: Record<string, string> = {
+  'The agreement has not been signed': 'Hợp đồng chưa được ký xác nhận.',
+  'Organizer access could not be activated': 'Chưa thể kích hoạt quyền Organizer. Vui lòng thử lại.',
   'The agreement already has the correct platform name and address':
     'Hợp đồng đã có đúng tên người đại diện và địa chỉ nền tảng; không cần phụ lục đính chính.',
   'Managed agreements are not enabled':
@@ -217,6 +221,26 @@ export const organizerVietnamese: Record<string, string> = {
     'Đăng nhập bằng tài khoản khách hàng hoặc đối tác sở hữu hồ sơ.',
   'Business license': 'Giấy phép kinh doanh',
   'Identity card — front': 'Căn cước — mặt trước',
+  'The representative name must match the full name on the identity card.':
+    'Họ tên người đại diện phải trùng khớp đầy đủ với họ tên trên CCCD. Vui lòng kiểm tra lại tên hoặc ảnh CCCD.',
+  'Enter the full name exactly as shown on the identity card.':
+    'Nhập đầy đủ họ tên, đúng dấu như trên CCCD. Hệ thống đối chiếu tên khi nhập thông tin và khi tải ảnh CCCD.',
+  'Could not read the full name on the identity card. Upload a clearer front photo.':
+    'Chưa đọc rõ họ tên trên CCCD. Vui lòng tải lại ảnh mặt trước rõ nét, không bị lóa và đầy đủ thông tin.',
+  'Could not check the representative name. Try again.':
+    'Chưa kiểm tra được họ tên người đại diện. Vui lòng thử lại.',
+  'Could not read the full name in the back MRZ. Upload a clearer back photo.':
+    'Chưa đọc rõ họ tên ở dòng MRZ mặt sau CCCD. Vui lòng chọn ảnh mặt sau rõ nét hơn.',
+  'The representative name must match the full name in the back MRZ.':
+    'Họ tên người đại diện không khớp với họ tên ở dòng MRZ mặt sau CCCD (đối chiếu không dấu).',
+  "The full names on the two identity photos do not match. Upload matching sides of the same card.":
+    'Họ tên trên hai mặt CCCD không khớp. Vui lòng chọn hai mặt của cùng một thẻ.',
+  'Choose your business type before uploading identity photos.':
+    'Chọn loại hình kinh doanh trước khi tải ảnh CCCD.',
+  'The identity card QR code does not match the printed card details. Upload the original unedited photo.':
+    'Dữ liệu QR không khớp với thông tin in trên CCCD. Vui lòng tải ảnh gốc, chưa chỉnh sửa.',
+  'More than one identity card QR code was found. Upload one card per photo.':
+    'Phát hiện nhiều mã QR CCCD trong một ảnh. Mỗi ảnh chỉ chụp một thẻ CCCD.',
   'Identity card — back': 'Căn cước — mặt sau',
   'Tax certificate': 'Giấy chứng nhận thuế',
   'Workspace overview (optional PDF)': 'Hồ sơ giới thiệu workspace (PDF tùy chọn)',
@@ -348,7 +372,7 @@ export function translateOrganizer(
     const attempts = /^Incorrect email code\. Remaining attempts: ([0-5])$/.exec(message);
     if (attempts) return `Mã OTP không đúng. Còn ${attempts[1]} lần thử.`;
   }
-  return language === 'vi'
+  return translateUiText(language === 'vi'
     ? (organizerVietnamese[message.replace(/\s+/g, ' ').trim()] ?? message)
-    : message;
+    : message, language);
 }

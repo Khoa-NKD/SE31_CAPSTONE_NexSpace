@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import {
   Star,
   Sunset,
@@ -96,12 +98,11 @@ export function SeatMetaStrip({ resource, workspace, floor }: SeatMetaStripProps
               className={`h-4 w-4 ${hasReviews ? 'fill-amber-500 text-amber-500' : 'text-muted-foreground/60'}`}
             />
             <span className='font-sans text-base font-bold text-foreground'>
-              {ratingValue ?? 'Mới'}
+              {ratingValue ?? (<UiText value={"Mới"} />)}
             </span>
           </div>
           <span className='text-muted-foreground text-xs'>
-            ({reviewsCount} đánh giá)
-          </span>
+            ({reviewsCount}<UiText value={" đánh giá)"} /></span>
         </div>
       </div>
 

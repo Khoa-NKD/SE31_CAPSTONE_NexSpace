@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import { X, View } from '@/components/ui/hugeicons';
 import {
@@ -17,6 +19,7 @@ interface SeatTourModalProps {
 }
 
 export function SeatTourModal({ open, onOpenChange, photos = [], title }: SeatTourModalProps) {
+  const uiCopy = useUiString();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const displayPhotos = photos.length > 0 ? photos : ['/placeholder.svg'];
@@ -28,17 +31,14 @@ export function SeatTourModal({ open, onOpenChange, photos = [], title }: SeatTo
         <div className='border-border/60 flex items-center justify-between border-b p-4'>
           <DialogHeader className='p-0 text-left'>
             <DialogTitle className='text-foreground flex items-center gap-2 text-base font-bold'>
-              <View className='h-4 w-4 text-primary' />
-              Hình ảnh chi tiết không gian — {title || 'Vị trí làm việc'}
+              <View className='h-4 w-4 text-primary' /><UiText value={"Hình ảnh chi tiết không gian — "} />{title || (<UiText value={"Vị trí làm việc"} />)}
             </DialogTitle>
-            <DialogDescription className='text-muted-foreground text-xs'>
-              Xem cận cảnh không gian thực tế, thiết kế và góc nhìn làm việc.
-            </DialogDescription>
+            <DialogDescription className='text-muted-foreground text-xs'><UiText value={"Xem cận cảnh không gian thực tế, thiết kế và góc nhìn làm việc."} /></DialogDescription>
           </DialogHeader>
           <DialogClose asChild>
             <button
               type='button'
-              aria-label='Close tour'
+              aria-label={uiCopy("Close tour")}
               className='text-muted-foreground hover:bg-muted hover:text-foreground flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors active:scale-95'
             >
               <X className='h-4 w-4' />
@@ -56,8 +56,7 @@ export function SeatTourModal({ open, onOpenChange, photos = [], title }: SeatTo
             />
             {/* Counter badge */}
             <div className='absolute bottom-3 left-3 flex items-center gap-2 rounded-lg bg-background/85 px-3 py-1.5 text-xs font-semibold backdrop-blur-md'>
-              <span>
-                Ảnh {selectedIndex + 1} / {displayPhotos.length}
+              <span><UiText value={"Ảnh "} />{selectedIndex + 1} / {displayPhotos.length}
               </span>
             </div>
           </div>

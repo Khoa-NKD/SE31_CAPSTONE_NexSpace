@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,6 +32,7 @@ function formatVnd(val?: number | null): string {
 }
 
 export const PayoutBalanceCards: React.FC<PayoutBalanceCardsProps> = ({ balance }) => {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
 
@@ -56,7 +59,7 @@ export const PayoutBalanceCards: React.FC<PayoutBalanceCardsProps> = ({ balance 
                     <TooltipTrigger asChild>
                       <button
                         type="button"
-                        aria-label="Help"
+                        aria-label={uiCopy("Help")}
                         className="text-muted-foreground hover:text-foreground transition-colors p-0.5"
                       >
                         <HelpCircle className="h-3.5 w-3.5" />
@@ -147,7 +150,7 @@ export const PayoutBalanceCards: React.FC<PayoutBalanceCardsProps> = ({ balance 
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      aria-label="Held Info"
+                      aria-label={uiCopy("Held Info")}
                       className="text-muted-foreground/70 hover:text-foreground transition-colors"
                     >
                       <HelpCircle className="h-3 w-3" />
@@ -185,7 +188,7 @@ export const PayoutBalanceCards: React.FC<PayoutBalanceCardsProps> = ({ balance 
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      aria-label="Disbursed Info"
+                      aria-label={uiCopy("Disbursed Info")}
                       className="text-muted-foreground/70 hover:text-foreground transition-colors"
                     >
                       <HelpCircle className="h-3 w-3" />
@@ -223,7 +226,7 @@ export const PayoutBalanceCards: React.FC<PayoutBalanceCardsProps> = ({ balance 
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      aria-label="Revenue Info"
+                      aria-label={uiCopy("Revenue Info")}
                       className="text-muted-foreground/70 hover:text-foreground transition-colors"
                     >
                       <HelpCircle className="h-3 w-3" />

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { getUserRole } from '@/features/auth/utils/role-guard';
@@ -12,5 +14,5 @@ export const Route = createFileRoute('/organizer/documents')({
       replace: true
     });
   },
-  component: () => <p role='status'>Redirecting…</p>
+  component: () => <p role='status'><UiText value={"Redirecting…"} /></p>
 });

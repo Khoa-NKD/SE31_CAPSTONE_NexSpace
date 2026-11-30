@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import { useId, type ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 import './spinner.css';
@@ -6,6 +8,7 @@ type SpinnerProps = ComponentProps<'svg'> & { size?: number | string };
 
 /** A normalized SVG dash traces an infinity path without rotating the whole icon. */
 function Spinner({ className, size, children, ...props }: SpinnerProps) {
+  const uiCopy = useUiString();
   const gradientId = `loading-gradient-${useId().replace(/:/g, '')}`;
   return (
     <svg
@@ -19,7 +22,7 @@ function Spinner({ className, size, children, ...props }: SpinnerProps) {
       strokeLinecap='round'
       strokeLinejoin='round'
       role='status'
-      aria-label='Đang xử lý'
+      aria-label={uiCopy("Đang xử lý")}
       className={cn('size-4 shrink-0 ns-infinity-loader', className)}
       data-slot='spinner'
       {...props}

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Dialog,
@@ -209,12 +211,10 @@ export function RefundActionDialog({
                 )}
                 <div>
                   <DialogTitle className='text-base font-bold'>
-                    {isApprove ? 'Xác nhận phê duyệt & Chi tiền PayOS' : 'Xác nhận từ chối hoàn tiền'}
+                    <UiText value={isApprove ? 'Xác nhận phê duyệt & Chi tiền PayOS' : 'Xác nhận từ chối hoàn tiền'} />
                   </DialogTitle>
                   <span className='text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5'>
-                    <Lock className='size-3 text-emerald-600' />
-                    Cổng thanh toán liên ngân hàng NAPAS247 (Escrow Protected)
-                  </span>
+                    <Lock className='size-3 text-emerald-600' /><UiText value={"Cổng thanh toán liên ngân hàng NAPAS247 (Escrow Protected)"} /></span>
                 </div>
               </div>
               <DialogDescription className='text-xs text-muted-foreground leading-relaxed pt-1'>
@@ -229,26 +229,24 @@ export function RefundActionDialog({
             <div className='space-y-3 py-2 text-xs'>
               <div className='p-3.5 rounded-xl bg-muted/50 space-y-2 border border-border'>
                 <div className='flex justify-between items-center'>
-                  <span className='text-muted-foreground'>Mã đơn đặt chỗ:</span>
+                  <span className='text-muted-foreground'><UiText value={"Mã đơn đặt chỗ:"} /></span>
                   <span className='font-mono font-semibold'>{refund.bookingRef}</span>
                 </div>
                 <div className='flex justify-between items-center'>
-                  <span className='text-muted-foreground'>Khách hàng:</span>
+                  <span className='text-muted-foreground'><UiText value={"Khách hàng:"} /></span>
                   <span className='font-medium'>{refund.customerName}</span>
                 </div>
                 {refund.bankAccountNumber && (
                   <div className='flex justify-between items-center border-t border-border/70 pt-2'>
                     <span className='text-muted-foreground flex items-center gap-1.5'>
-                      <Building className='size-3.5 text-muted-foreground/80' />
-                      Tài khoản nhận:
-                    </span>
+                      <Building className='size-3.5 text-muted-foreground/80' /><UiText value={"Tài khoản nhận:"} /></span>
                     <span className='font-mono font-semibold text-foreground text-right'>
-                      {refund.bankName || 'Ngân hàng'} • {refund.bankAccountNumber}
+                      {refund.bankName || <UiText value='Ngân hàng' />} • {refund.bankAccountNumber}
                     </span>
                   </div>
                 )}
                 <div className='flex justify-between items-center border-t border-border/70 pt-2 font-bold'>
-                  <span>{isApprove ? 'Số tiền hoàn qua PayOS:' : 'Số tiền hoàn trả:'}</span>
+                  <span><UiText value={isApprove ? 'Số tiền hoàn qua PayOS:' : 'Số tiền hoàn trả:'} /></span>
                   <span className={isApprove ? 'text-emerald-600 font-mono text-sm' : 'text-muted-foreground'}>
                     {isApprove ? formatVnd(refund.calculatedRefundVnd) : '0 VND'}
                   </span>
@@ -256,11 +254,9 @@ export function RefundActionDialog({
               </div>
 
               <div>
-                <span className='text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1'>
-                  Ghi chú xử lý của Quản trị viên
-                </span>
+                <span className='text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1'><UiText value={"Ghi chú xử lý của Quản trị viên"} /></span>
                 <div className='p-2.5 rounded-lg bg-background border border-border text-foreground italic text-[11px]'>
-                  "{adminNote || 'Thông tin tài khoản nhận tiền hoàn đã được xác nhận chính xác'}"
+                  "{adminNote || <UiText value='Thông tin tài khoản nhận tiền hoàn đã được xác nhận chính xác' />}"
                 </div>
               </div>
             </div>
@@ -271,9 +267,7 @@ export function RefundActionDialog({
                 variant='outline'
                 onClick={handleClose}
                 className='text-xs h-9 cursor-pointer'
-              >
-                Hủy bỏ
-              </Button>
+              ><UiText value={"Hủy bỏ"} /></Button>
               <Button
                 type='button'
                 variant={isApprove ? 'default' : 'destructive'}
@@ -282,7 +276,7 @@ export function RefundActionDialog({
                   isApprove ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : ''
                 }`}
               >
-                {isApprove ? 'Phê duyệt & Chi tiền ngay' : 'Xác nhận từ chối'}
+                <UiText value={isApprove ? 'Phê duyệt & Chi tiền ngay' : 'Xác nhận từ chối'} />
               </Button>
             </DialogFooter>
           </>
@@ -298,11 +292,9 @@ export function RefundActionDialog({
                 </div>
                 <div>
                   <DialogTitle className='text-base font-bold flex items-center gap-2'>
-                    <span>Đang thực hiện giải ngân PayOS...</span>
+                    <span><UiText value={"Đang thực hiện giải ngân PayOS..."} /></span>
                   </DialogTitle>
-                  <DialogDescription className='text-xs text-muted-foreground'>
-                    Hệ thống đang kết nối ngân hàng thụ hưởng qua giao thức NAPAS247. Vui lòng giữ nguyên màn hình.
-                  </DialogDescription>
+                  <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Hệ thống đang kết nối ngân hàng thụ hưởng qua giao thức NAPAS247. Vui lòng giữ nguyên màn hình."} /></DialogDescription>
                 </div>
               </div>
             </DialogHeader>
@@ -310,9 +302,8 @@ export function RefundActionDialog({
             {/* Stepper Progress Indicator */}
             <div className='p-3 rounded-xl bg-card border border-border/80 shadow-2xs space-y-2.5'>
               <div className='flex items-center justify-between text-[11px] font-medium text-muted-foreground px-0.5'>
-                <span>Tiến trình giải ngân tự động</span>
-                <span className='font-mono font-semibold text-emerald-600 dark:text-emerald-400'>
-                  Bước {processStage}/3
+                <span><UiText value={"Tiến trình giải ngân tự động"} /></span>
+                <span className='font-mono font-semibold text-emerald-600 dark:text-emerald-400'><UiText value={"Bước "} />{processStage}/3
                 </span>
               </div>
 
@@ -334,9 +325,7 @@ export function RefundActionDialog({
                   ) : (
                     <Spinner className='size-3.5 text-emerald-600 shrink-0' />
                   )}
-                  <span className={processStage >= 1 ? 'font-medium text-foreground' : 'text-muted-foreground'}>
-                    1. Khởi tạo lệnh chi ủy nhiệm 24/7 tới cổng PayOS
-                  </span>
+                  <span className={processStage >= 1 ? 'font-medium text-foreground' : 'text-muted-foreground'}><UiText value={"1. Khởi tạo lệnh chi ủy nhiệm 24/7 tới cổng PayOS"} /></span>
                 </div>
 
                 <div className='flex items-center gap-2'>
@@ -347,9 +336,7 @@ export function RefundActionDialog({
                   ) : (
                     <div className='size-3.5 rounded-full border border-border shrink-0' />
                   )}
-                  <span className={processStage >= 2 ? 'font-medium text-foreground' : 'text-muted-foreground'}>
-                    2. Xác thực tài khoản thụ hưởng & Quỹ ký quỹ Escrow
-                  </span>
+                  <span className={processStage >= 2 ? 'font-medium text-foreground' : 'text-muted-foreground'}><UiText value={"2. Xác thực tài khoản thụ hưởng & Quỹ ký quỹ Escrow"} /></span>
                 </div>
 
                 <div className='flex items-center gap-2'>
@@ -358,9 +345,7 @@ export function RefundActionDialog({
                   ) : (
                     <div className='size-3.5 rounded-full border border-border shrink-0' />
                   )}
-                  <span className={processStage >= 3 ? 'font-medium text-foreground' : 'text-muted-foreground'}>
-                    3. Chuyển tiền liên ngân hàng NAPAS247 & Cập nhật sổ cái
-                  </span>
+                  <span className={processStage >= 3 ? 'font-medium text-foreground' : 'text-muted-foreground'}><UiText value={"3. Chuyển tiền liên ngân hàng NAPAS247 & Cập nhật sổ cái"} /></span>
                 </div>
               </div>
             </div>
@@ -374,25 +359,24 @@ export function RefundActionDialog({
                 <div className='flex items-center gap-2'>
                   <Skeleton className='h-5 w-24 rounded-full' />
                   <span className='inline-flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded font-mono font-medium border border-emerald-500/20'>
-                    <Lock className='size-2.5' /> PAYOS ESCROW 256-BIT
-                  </span>
+                    <Lock className='size-2.5' /><UiText value={" PAYOS ESCROW 256-BIT"} /></span>
                 </div>
                 <Skeleton className='h-4 w-20' />
               </div>
 
               <div className='space-y-1.5 pt-1'>
                 <div className='flex justify-between items-center'>
-                  <span className='text-[11px] text-muted-foreground'>Tài khoản thụ hưởng:</span>
+                  <span className='text-[11px] text-muted-foreground'><UiText value={"Tài khoản thụ hưởng:"} /></span>
                   <span className='text-xs font-mono font-semibold text-foreground'>
-                    {refund.bankName || 'Ngân hàng'} • {refund.bankAccountNumber}
+                    {refund.bankName || <UiText value='Ngân hàng' />} • {refund.bankAccountNumber}
                   </span>
                 </div>
                 <div className='flex justify-between items-center'>
-                  <span className='text-[11px] text-muted-foreground'>Chủ tài khoản:</span>
+                  <span className='text-[11px] text-muted-foreground'><UiText value={"Chủ tài khoản:"} /></span>
                   <span className='text-xs font-medium text-foreground'>{refund.customerName}</span>
                 </div>
                 <div className='flex justify-between items-center border-t border-border/60 pt-1.5'>
-                  <span className='text-[11px] text-muted-foreground'>Mã phiên PayOS:</span>
+                  <span className='text-[11px] text-muted-foreground'><UiText value={"Mã phiên PayOS:"} /></span>
                   <Skeleton className='h-3.5 w-36 font-mono' />
                 </div>
               </div>
@@ -401,7 +385,7 @@ export function RefundActionDialog({
               <div className='p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between'>
                 <div className='flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400'>
                   <Sparkles className='size-3.5 text-emerald-600' />
-                  <span>Số tiền đang giải ngân:</span>
+                  <span><UiText value={"Số tiền đang giải ngân:"} /></span>
                 </div>
                 <span className='font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400 animate-pulse'>
                   {formatVnd(refund.calculatedRefundVnd)}
@@ -410,17 +394,13 @@ export function RefundActionDialog({
             </div>
 
             <DialogFooter className='gap-2 sm:gap-0 pt-1'>
-              <Button type='button' variant='outline' disabled className='text-xs h-9 opacity-50 cursor-not-allowed'>
-                Hủy bỏ
-              </Button>
+              <Button type='button' variant='outline' disabled className='text-xs h-9 opacity-50 cursor-not-allowed'><UiText value={"Hủy bỏ"} /></Button>
               <Button
                 type='button'
                 disabled
                 className='text-xs h-9 font-semibold bg-emerald-600/80 text-white cursor-not-allowed'
               >
-                <Spinner className='size-3.5 mr-2' />
-                Đang giải ngân qua PayOS...
-              </Button>
+                <Spinner className='size-3.5 mr-2' /><UiText value={"Đang giải ngân qua PayOS..."} /></Button>
             </DialogFooter>
           </div>
         )}
@@ -434,12 +414,8 @@ export function RefundActionDialog({
                   <CheckCircle2 className='size-5' />
                 </div>
                 <div>
-                  <DialogTitle className='text-base font-bold text-emerald-600 dark:text-emerald-400'>
-                    Hoàn tiền & Chi trả thành công!
-                  </DialogTitle>
-                  <DialogDescription className='text-xs text-muted-foreground'>
-                    Giao dịch chuyển khoản qua cổng PayOS đã hoàn tất và ghi sổ cái kiểm toán bất biến.
-                  </DialogDescription>
+                  <DialogTitle className='text-base font-bold text-emerald-600 dark:text-emerald-400'><UiText value={"Hoàn tiền & Chi trả thành công!"} /></DialogTitle>
+                  <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Giao dịch chuyển khoản qua cổng PayOS đã hoàn tất và ghi sổ cái kiểm toán bất biến."} /></DialogDescription>
                 </div>
               </div>
             </DialogHeader>
@@ -450,36 +426,32 @@ export function RefundActionDialog({
                 <div className='flex items-center gap-1.5'>
                   <Building className='size-4 text-emerald-600' />
                   <span className='font-semibold text-foreground'>
-                    {refund.bankName || 'Ngân hàng thụ hưởng'} NAPAS 24/7
-                  </span>
+                    {refund.bankName || <UiText value='Ngân hàng thụ hưởng' />}<UiText value={" NAPAS 24/7"} /></span>
                 </div>
-                <span className='px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40'>
-                  THÀNH CÔNG • 200 OK
-                </span>
+                <span className='px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40'><UiText value={"THÀNH CÔNG • 200 OK"} /></span>
               </div>
 
               <div className='space-y-1.5 pt-0.5'>
                 <div className='flex justify-between items-center'>
-                  <span className='text-muted-foreground'>Mã giao dịch PayOS:</span>
+                  <span className='text-muted-foreground'><UiText value={"Mã giao dịch PayOS:"} /></span>
                   <span className='font-mono font-bold text-foreground'>{payoutResult.referenceId}</span>
                 </div>
                 <div className='flex justify-between items-center'>
-                  <span className='text-muted-foreground'>Người thụ hưởng:</span>
+                  <span className='text-muted-foreground'><UiText value={"Người thụ hưởng:"} /></span>
                   <span className='font-medium text-foreground'>{refund.customerName}</span>
                 </div>
                 <div className='flex justify-between items-center'>
-                  <span className='text-muted-foreground'>Tài khoản nhận:</span>
+                  <span className='text-muted-foreground'><UiText value={"Tài khoản nhận:"} /></span>
                   <span className='font-mono font-medium text-foreground'>{refund.bankAccountNumber}</span>
                 </div>
                 <div className='flex justify-between items-center'>
-                  <span className='text-muted-foreground'>Thời gian ghi nhận:</span>
+                  <span className='text-muted-foreground'><UiText value={"Thời gian ghi nhận:"} /></span>
                   <span className='text-muted-foreground flex items-center gap-1'>
                     <Clock className='size-3' />
-                    {payoutResult.transferredAt} (Thời gian thực)
-                  </span>
+                    {payoutResult.transferredAt}<UiText value={" (Thời gian thực)"} /></span>
                 </div>
                 <div className='flex justify-between items-center border-t border-border/70 pt-2 font-bold'>
-                  <span>Số tiền đã giải ngân:</span>
+                  <span><UiText value={"Số tiền đã giải ngân:"} /></span>
                   <span className='text-emerald-600 font-mono text-base'>
                     {formatVnd(payoutResult.amount)}
                   </span>
@@ -490,22 +462,16 @@ export function RefundActionDialog({
             {/* Audit Confirmation Note */}
             <div className='text-[11px] text-muted-foreground p-2 rounded-lg bg-muted/50 border border-border flex items-center gap-1.5'>
               <Lock className='size-3 text-emerald-600 shrink-0' />
-              <span>
-                Hệ thống đã tự động lưu vết kiểm toán và gửi thông báo hoàn tiền thành công tới email khách hàng.
-              </span>
+              <span><UiText value={"Hệ thống đã tự động lưu vết kiểm toán và gửi thông báo hoàn tiền thành công tới email khách hàng."} /></span>
             </div>
 
             <DialogFooter className='flex-row items-center justify-between pt-1 sm:justify-between'>
-              <span className='text-[11px] text-muted-foreground italic'>
-                Tự động đóng trong {autoCloseCountdown} giây...
-              </span>
+              <span className='text-[11px] text-muted-foreground italic'><UiText value={"Tự động đóng trong "} />{autoCloseCountdown}<UiText value={" giây..."} /></span>
               <Button
                 type='button'
                 onClick={handleFinishSuccess}
                 className='text-xs h-9 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer px-4'
-              >
-                Xác nhận & Hoàn tất
-                <ArrowRight className='size-3.5 ml-1' />
+              ><UiText value={"Xác nhận & Hoàn tất"} /><ArrowRight className='size-3.5 ml-1' />
               </Button>
             </DialogFooter>
           </div>
@@ -520,19 +486,15 @@ export function RefundActionDialog({
                   <AlertTriangle className='size-5' />
                 </div>
                 <div>
-                  <DialogTitle className='text-base font-bold text-red-600'>
-                    Lỗi xử lý hoàn tiền PayOS
-                  </DialogTitle>
-                  <DialogDescription className='text-xs text-muted-foreground'>
-                    Không thể thực hiện giải ngân tự động qua cổng PayOS.
-                  </DialogDescription>
+                  <DialogTitle className='text-base font-bold text-red-600'><UiText value={"Lỗi xử lý hoàn tiền PayOS"} /></DialogTitle>
+                  <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Không thể thực hiện giải ngân tự động qua cổng PayOS."} /></DialogDescription>
                 </div>
               </div>
             </DialogHeader>
 
             <div className='p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-700 dark:text-red-400 space-y-1'>
-              <div className='font-semibold'>Nguyên nhân báo lỗi từ hệ thống:</div>
-              <div className='leading-relaxed'>{errorMessage}</div>
+              <div className='font-semibold'><UiText value={"Nguyên nhân báo lỗi từ hệ thống:"} /></div>
+              <div className='leading-relaxed'><UiText value={errorMessage} /></div>
             </div>
 
             <DialogFooter className='gap-2 sm:gap-0 pt-1'>
@@ -541,17 +503,13 @@ export function RefundActionDialog({
                 variant='outline'
                 onClick={handleClose}
                 className='text-xs h-9 cursor-pointer'
-              >
-                Đóng
-              </Button>
+              ><UiText value={"Đóng"} /></Button>
               <Button
                 type='button'
                 variant='default'
                 onClick={() => setStep('idle')}
                 className='text-xs h-9 font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer'
-              >
-                Thử lại
-              </Button>
+              ><UiText value={"Thử lại"} /></Button>
             </DialogFooter>
           </div>
         )}

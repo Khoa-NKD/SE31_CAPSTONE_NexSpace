@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { Calendar, Download, ArrowLeft, Check, MessageSquare } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { paymentService } from '@/features/payments/api/service';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { BookingChatDialog } from '@/features/chat/components/booking-chat-dialog';
 

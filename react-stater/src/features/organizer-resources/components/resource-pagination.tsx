@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { ChevronLeft, ChevronRight } from '@/components/ui/hugeicons';
 import {
@@ -23,6 +25,7 @@ export function ResourcePagination({
   onPageChange,
   onPageSizeChange
 }: ResourcePaginationProps) {
+  const uiCopy = useUiString();
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(totalItems, currentPage * pageSize);
@@ -105,14 +108,12 @@ export function ResourcePagination({
     <div className='flex flex-col sm:flex-row items-center justify-between px-6 py-4 border-t border-border bg-card gap-4 text-xs'>
       {/* Rows information & page select */}
       <div className='flex flex-wrap items-center gap-4 text-muted-foreground'>
-        <span>
-          Showing <strong className='text-foreground font-semibold'>{startItem}</strong> to{' '}
+        <span><UiText value={"Showing "} /><strong className='text-foreground font-semibold'>{startItem}</strong> to{' '}
           <strong className='text-foreground font-semibold'>{endItem}</strong> of{' '}
-          <strong className='text-foreground font-semibold'>{totalItems}</strong> resources
-        </span>
+          <strong className='text-foreground font-semibold'>{totalItems}</strong><UiText value={" resources"} /></span>
 
         <div className='flex items-center gap-2 border-l border-border pl-4'>
-          <span className='text-xs'>Rows per page:</span>
+          <span className='text-xs'><UiText value={"Rows per page:"} /></span>
           <Select
             value={pageSize.toString()}
             onValueChange={(val) => onPageSizeChange(Number(val))}
@@ -121,10 +122,10 @@ export function ResourcePagination({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value='8' className='text-xs'>8 per page</SelectItem>
-              <SelectItem value='16' className='text-xs'>16 per page</SelectItem>
-              <SelectItem value='32' className='text-xs'>32 per page</SelectItem>
-              <SelectItem value='48' className='text-xs'>All units</SelectItem>
+              <SelectItem value='8' className='text-xs'><UiText value={"8 per page"} /></SelectItem>
+              <SelectItem value='16' className='text-xs'><UiText value={"16 per page"} /></SelectItem>
+              <SelectItem value='32' className='text-xs'><UiText value={"32 per page"} /></SelectItem>
+              <SelectItem value='48' className='text-xs'><UiText value={"All units"} /></SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -137,7 +138,7 @@ export function ResourcePagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
           className='size-8 rounded-md border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:pointer-events-none'
-          aria-label='Previous page'
+          aria-label={uiCopy("Previous page")}
         >
           <ChevronLeft className='size-4' />
         </button>
@@ -149,7 +150,7 @@ export function ResourcePagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
           className='size-8 rounded-md border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:pointer-events-none'
-          aria-label='Next page'
+          aria-label={uiCopy("Next page")}
         >
           <ChevronRight className='size-4' />
         </button>

@@ -1,3 +1,6 @@
+import { UiText } from '@/components/ui/ui-text';
+
+import { useUiString } from '@/components/ui/ui-text';
 import type { WorkspaceFilter } from '../types';
 interface Props {
   filter: WorkspaceFilter;
@@ -12,6 +15,7 @@ interface Props {
   };
 }
 export function WorkspaceFilterPills({ filter, onFilterChange }: Props) {
+  const uiCopy = useUiString();
   const items = [
     ['all', 'Tất cả'],
     ['active', 'Hoạt động'],
@@ -23,7 +27,7 @@ export function WorkspaceFilterPills({ filter, onFilterChange }: Props) {
   return (
     <div
       role='tablist'
-      aria-label='Lọc không gian theo trạng thái'
+      aria-label={uiCopy("Lọc không gian theo trạng thái")}
       className='flex flex-wrap gap-1 rounded-2xl border bg-card p-1'
     >
       {items.map(([value, label]) => (
@@ -40,7 +44,7 @@ export function WorkspaceFilterPills({ filter, onFilterChange }: Props) {
               : 'text-muted-foreground hover:bg-muted')
           }
         >
-          {label}
+          {<UiText value={label} />}
         </button>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   DollarSign,
@@ -59,7 +60,7 @@ export function PricingKpiGrid({ kpis }: PricingKpiGridProps) {
           <CardContent className="p-4 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {card.label}
+                {<UiText value={card.label} />}
               </span>
               <div className="w-7 h-7 rounded-lg bg-muted/60 border border-border/40 flex items-center justify-center">
                 {card.icon}

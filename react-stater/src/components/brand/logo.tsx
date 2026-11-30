@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useId, type SVGProps } from 'react';
 import { BRAND_MARK_LEFT, BRAND_MARK_RIGHT, BRAND_MARK_SEAM, BRAND_VIEWBOX } from './logo-artwork';
 
@@ -115,9 +117,7 @@ export function NexSpaceLogo({
         letterSpacing='3.6'
         fill={inverted ? '#AAB3C8' : '#64748B'}
         className={inverted ? undefined : 'fill-slate-500 dark:fill-[#AAB3C8]'}
-      >
-        FLEXIBLE WORKSPACE
-      </text>
+      ><UiText value={"FLEXIBLE WORKSPACE"} /></text>
     </svg>
   );
 }

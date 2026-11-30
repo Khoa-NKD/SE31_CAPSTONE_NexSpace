@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useEffect } from 'react';
 import {
@@ -40,10 +42,8 @@ export function BookingChatDialog({
         className='max-w-2xl w-full h-[88vh] sm:h-[82vh] p-0 gap-0 overflow-hidden rounded-2xl flex flex-col bg-background'
       >
         <DialogHeader className='sr-only'>
-          <DialogTitle>Tin nhắn hỗ trợ đơn đặt chỗ</DialogTitle>
-          <DialogDescription>
-            Trao đổi trực tiếp với ban quản lý không gian về đơn đặt chỗ của bạn
-          </DialogDescription>
+          <DialogTitle><UiText value={"Tin nhắn hỗ trợ đơn đặt chỗ"} /></DialogTitle>
+          <DialogDescription><UiText value={"Trao đổi trực tiếp với ban quản lý không gian về đơn đặt chỗ của bạn"} /></DialogDescription>
         </DialogHeader>
 
         {isPending || !conversation ? (
@@ -53,11 +53,9 @@ export function BookingChatDialog({
             </div>
             <div className='flex items-center gap-2 text-sm font-medium text-foreground'>
               <Loader2 className='h-4 w-4 text-indigo-600 dark:text-indigo-400' />
-              <span>Đang kết nối với ban quản lý không gian...</span>
+              <span><UiText value={"Đang kết nối với ban quản lý không gian..."} /></span>
             </div>
-            <p className='text-xs text-muted-foreground max-w-xs'>
-              Thiết lập kênh trò chuyện riêng tư theo thời gian thực cho đơn đặt chỗ của bạn.
-            </p>
+            <p className='text-xs text-muted-foreground max-w-xs'><UiText value={"Thiết lập kênh trò chuyện riêng tư theo thời gian thực cho đơn đặt chỗ của bạn."} /></p>
           </div>
         ) : (
           <BookingChatPanel

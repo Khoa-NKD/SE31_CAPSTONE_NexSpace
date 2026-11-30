@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { FormEvent, useRef } from 'react';
 import {
@@ -21,7 +23,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import type { AiToneMode } from '../api/types';
 
 interface MessageComposerProps {
@@ -62,6 +64,7 @@ export function MessageComposer({
   onSummarize,
   isSummarizing = false
 }: MessageComposerProps) {
+  const uiCopy = useUiString();
   const isComposingRef = useRef(false);
 
   const handleSubmit = (e?: FormEvent<HTMLFormElement> | React.MouseEvent) => {
@@ -83,7 +86,7 @@ export function MessageComposer({
   };
 
   return (
-    <form onSubmit={handleSubmit} className='space-y-2 shrink-0' aria-label='Khung soạn thảo'>
+    <form onSubmit={handleSubmit} className='space-y-2 shrink-0' aria-label={uiCopy("Khung soạn thảo")}>
       {/* Quick AI & Smart Action Bar */}
       <div className='flex items-center gap-1.5 overflow-x-auto pb-1 px-1 scrollbar-none'>
         {isCustomer ? (
@@ -94,7 +97,7 @@ export function MessageComposer({
               className='bg-gradient-to-r from-purple-500/15 to-indigo-500/15 text-purple-600 dark:text-purple-400 border-purple-500/25 text-[11px] font-medium gap-1 px-2.5 py-0.5 shrink-0 shadow-2xs'
             >
               <Sparkles className='h-3 w-3 animate-pulse text-purple-500' />
-              <span className='font-semibold'>Hỏi @NexSpace AI:</span>
+              <span className='font-semibold'><UiText value={"Hỏi @NexSpace AI:"} /></span>
             </Badge>
 
             {[
@@ -108,7 +111,7 @@ export function MessageComposer({
                 type='button'
                 onClick={() => onDraftChange(prompt)}
                 className='border-border/50 bg-background/80 hover:border-purple-500/50 hover:bg-purple-500/5 text-foreground rounded-full border px-3 py-1 text-xs transition shrink-0 cursor-pointer shadow-2xs whitespace-nowrap active:scale-95'
-                title='Nhấn để điền câu hỏi cho AI'
+                title={uiCopy("Nhấn để điền câu hỏi cho AI")}
               >
                 {prompt}
               </button>
@@ -123,17 +126,17 @@ export function MessageComposer({
                 onClick={onSummarize}
                 disabled={isSummarizing}
                 className='border-purple-500/40 bg-purple-500/10 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 rounded-full border px-2.5 py-1 text-xs font-medium transition shrink-0 cursor-pointer shadow-2xs whitespace-nowrap active:scale-95 flex items-center gap-1.5'
-                title='Yêu cầu AI tóm tắt nội dung cuộc trò chuyện (Chỉ riêng bạn thấy)'
+                title={uiCopy("Yêu cầu AI tóm tắt nội dung cuộc trò chuyện (Chỉ riêng bạn thấy)")}
               >
                 {isSummarizing ? (
                   <>
                     <Loader2 className='h-3 w-3 text-purple-500' />
-                    <span>Đang tổng hợp...</span>
+                    <span><UiText value={"Đang tổng hợp..."} /></span>
                   </>
                 ) : (
                   <>
                     <Sparkles className='h-3 w-3 text-purple-500' />
-                    <span>✨ Tổng hợp đoạn chat</span>
+                    <span><UiText value={"✨ Tổng hợp đoạn chat"} /></span>
                   </>
                 )}
               </button>
@@ -142,7 +145,7 @@ export function MessageComposer({
             {isLoadingSmartReplies ? (
               <div className='flex items-center gap-1.5 text-xs text-muted-foreground py-0.5 px-2 animate-pulse'>
                 <Loader2 className='h-3 w-3 text-primary' />
-                <span className='text-[11px]'>NexSpace AI đang phân tích đơn...</span>
+                <span className='text-[11px]'><UiText value={"NexSpace AI đang phân tích đơn..."} /></span>
               </div>
             ) : (
               smartReplies.map((reply) => {
@@ -169,8 +172,8 @@ export function MessageComposer({
                 onClick={onRefreshSmartReplies}
                 disabled={isLoadingSmartReplies}
                 className='h-6 w-6 rounded-full text-muted-foreground hover:text-foreground shrink-0 cursor-pointer ml-0.5'
-                title='Làm mới gợi ý AI'
-                aria-label='Làm mới gợi ý AI'
+                title={uiCopy("Làm mới gợi ý AI")}
+                aria-label={uiCopy("Làm mới gợi ý AI")}
               >
                 <RefreshCw className={cn('h-3 w-3', isLoadingSmartReplies && 'animate-spin')} />
               </Button>
@@ -190,17 +193,15 @@ export function MessageComposer({
               onDraftChange(draft.startsWith('@NexSpace AI ') ? draft : `@NexSpace AI ${draft}`);
             }}
             className='size-8 sm:size-9 rounded-full border border-purple-500/25 bg-purple-500/5 text-purple-600 dark:text-purple-400 hover:bg-purple-500/15 shrink-0 cursor-pointer transition flex items-center justify-center font-bold text-xs'
-            title='Nhắc @NexSpace AI để hỏi thông tin'
-            aria-label='Nhắc @NexSpace AI'
+            title={uiCopy("Nhắc @NexSpace AI để hỏi thông tin")}
+            aria-label={uiCopy("Nhắc @NexSpace AI")}
           >
             <Sparkles className='h-3.5 w-3.5 text-purple-500' />
           </Button>
         )}
 
         <div className='min-w-0 flex-1'>
-          <label htmlFor='messenger-editor' className='sr-only'>
-            Nhập tin nhắn
-          </label>
+          <label htmlFor='messenger-editor' className='sr-only'><UiText value={"Nhập tin nhắn"} /></label>
           <Textarea
             id='messenger-editor'
             value={draft}
@@ -223,11 +224,11 @@ export function MessageComposer({
               }
             }}
             placeholder={
-              isCustomer ? 'Nhắn tin hoặc tag @NexSpace AI để hỏi...' : `Nhắn cho ${contactName}...`
+              isCustomer ? (uiCopy("Nhắn tin hoặc tag @NexSpace AI để hỏi...")) : (uiCopy("Nhắn cho ") + (contactName) + "...")
             }
             rows={1}
             className='text-foreground placeholder:text-muted-foreground/70 min-h-[2.5rem] max-h-32 w-full resize-none border-none bg-transparent text-xs sm:text-sm focus-visible:ring-0 focus-visible:outline-none p-1'
-            aria-label={`Nhắn cho ${contactName}`}
+            aria-label={uiCopy("Nhắn cho ") + (contactName) + ""}
           />
         </div>
 
@@ -245,8 +246,8 @@ export function MessageComposer({
                     'size-8 sm:size-9 rounded-full border border-indigo-500/25 bg-indigo-500/5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/15 transition cursor-pointer',
                     isAdjustingTone && 'animate-pulse'
                   )}
-                  title='Trợ lý AI tinh chỉnh văn phong'
-                  aria-label='Trợ lý AI'
+                  title={uiCopy("Trợ lý AI tinh chỉnh văn phong")}
+                  aria-label={uiCopy("Trợ lý AI")}
                 >
                   {isAdjustingTone ? (
                     <Loader2 className='h-4 w-4 text-primary' />
@@ -263,7 +264,7 @@ export function MessageComposer({
                 <DropdownMenuLabel className='text-xs font-semibold text-muted-foreground px-2 py-1 flex items-center gap-1.5'>
                   <Sparkles className='h-3.5 w-3.5 text-primary' />
                   <span>
-                    {isCustomer ? 'Trợ lý AI cho Khách hàng' : 'Trợ lý AI cho Chủ không gian'}
+                    {isCustomer ? (<UiText value={"Trợ lý AI cho Khách hàng"} />) : (<UiText value={"Trợ lý AI cho Chủ không gian"} />)}
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -274,12 +275,10 @@ export function MessageComposer({
                   <HeartHandshake className='h-4 w-4 text-rose-500 shrink-0' />
                   <div>
                     <p className='font-semibold'>
-                      {isCustomer ? 'Lịch sự & Lễ phép' : 'Lịch sự & Hiếu khách'}
+                      {isCustomer ? (<UiText value={"Lịch sự & Lễ phép"} />) : (<UiText value={"Lịch sự & Hiếu khách"} />)}
                     </p>
                     <p className='text-[10px] text-muted-foreground'>
-                      {isCustomer
-                        ? 'Hỏi thăm, nhờ hỗ trợ lịch sự và tôn trọng'
-                        : 'Thân thiện, tôn trọng và hiếu khách'}
+                      {isCustomer ? (<UiText value={"Hỏi thăm, nhờ hỗ trợ lịch sự và tôn trọng"} />) : (<UiText value={"Thân thiện, tôn trọng và hiếu khách"} />)}
                     </p>
                   </div>
                 </DropdownMenuItem>
@@ -289,11 +288,9 @@ export function MessageComposer({
                 >
                   <Zap className='h-4 w-4 text-amber-500 shrink-0' />
                   <div>
-                    <p className='font-semibold'>Rút gọn súc tích</p>
+                    <p className='font-semibold'><UiText value={"Rút gọn súc tích"} /></p>
                     <p className='text-[10px] text-muted-foreground'>
-                      {isCustomer
-                        ? 'Đi thẳng vào thắc mắc cần giải đáp'
-                        : 'Ngắn gọn, đi thẳng vào trọng tâm'}
+                      {isCustomer ? (<UiText value={"Đi thẳng vào thắc mắc cần giải đáp"} />) : (<UiText value={"Ngắn gọn, đi thẳng vào trọng tâm"} />)}
                     </p>
                   </div>
                 </DropdownMenuItem>
@@ -304,9 +301,9 @@ export function MessageComposer({
                 >
                   <Globe2 className='h-4 w-4 text-blue-500 shrink-0' />
                   <div>
-                    <p className='font-semibold'>Dịch sang Tiếng Anh</p>
+                    <p className='font-semibold'><UiText value={"Dịch sang Tiếng Anh"} /></p>
                     <p className='text-[10px] text-muted-foreground'>
-                      {isCustomer ? 'Nhắn tin với Host quốc tế' : 'Hỗ trợ khách nước ngoài'}
+                      {isCustomer ? (<UiText value={"Nhắn tin với Host quốc tế"} />) : (<UiText value={"Hỗ trợ khách nước ngoài"} />)}
                     </p>
                   </div>
                 </DropdownMenuItem>
@@ -316,10 +313,8 @@ export function MessageComposer({
                 >
                   <Globe2 className='h-4 w-4 text-emerald-500 shrink-0' />
                   <div>
-                    <p className='font-semibold'>Dịch sang Tiếng Việt</p>
-                    <p className='text-[10px] text-muted-foreground'>
-                      Tiếng Việt tự nhiên chuẩn mực
-                    </p>
+                    <p className='font-semibold'><UiText value={"Dịch sang Tiếng Việt"} /></p>
+                    <p className='text-[10px] text-muted-foreground'><UiText value={"Tiếng Việt tự nhiên chuẩn mực"} /></p>
                   </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -332,7 +327,7 @@ export function MessageComposer({
             size='icon'
             className='bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-md shadow-indigo-500/20 active:scale-95 size-8 sm:size-9 rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer'
             disabled={!draft.trim() || isSending}
-            aria-label='Gửi tin nhắn'
+            aria-label={uiCopy("Gửi tin nhắn")}
           >
             {isSending ? (
               <Loader2 className='h-4 w-4 ' />

@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { Search, RotateCcw, X } from '@/components/ui/hugeicons';
 import { Input } from '@/components/ui/input';
@@ -24,6 +26,7 @@ export function BookingsFilterBar({
   onReset,
   language = 'vi'
 }: BookingsFilterBarProps) {
+  const uiCopy = useUiString();
   const isVi = language === 'vi';
   const isFiltered = searchQuery !== '' || statusFilter !== 'all';
 
@@ -72,7 +75,7 @@ export function BookingsFilterBar({
               : 'Search by Booking ID (#NX-...), customer, workspace...'
           }
           className='pl-9 pr-8 h-9 text-xs sm:text-sm bg-background border-border/80 shadow-none focus-visible:ring-1'
-          aria-label='Filter bookings by ID, customer name, or workspace'
+          aria-label={uiCopy("Filter bookings by ID, customer name, or workspace")}
         />
         {searchQuery && (
           <button
@@ -80,7 +83,7 @@ export function BookingsFilterBar({
             onClick={() => onSearchChange('')}
             className='absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted-foreground hover:text-foreground'
             title={isVi ? 'Xóa từ khóa' : 'Clear search'}
-            aria-label='Clear search'
+            aria-label={uiCopy("Clear search")}
           >
             <X className='size-3.5' />
           </button>
@@ -91,7 +94,7 @@ export function BookingsFilterBar({
       <div className='flex flex-wrap items-center gap-2'>
         <div
           role='tablist'
-          aria-label='Filter bookings by status'
+          aria-label={uiCopy("Filter bookings by status")}
           className='inline-flex p-0.5 bg-muted/60 rounded-lg border border-border/70 text-xs'
         >
           {filterTabs.map((tab) => {

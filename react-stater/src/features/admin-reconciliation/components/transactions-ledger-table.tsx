@@ -1,8 +1,10 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import React from 'react';
 import { Copy, CreditCard, ArrowUpRight } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { TransactionRecord } from '../data/mock-transactions';
 
 interface TransactionsLedgerTableProps {
@@ -73,6 +75,7 @@ export function TransactionsLedgerTable({
   isLoading = false,
   language = 'vi'
 }: TransactionsLedgerTableProps) {
+  const uiCopy = useUiString();
   const isVi = language === 'vi';
 
   // Client-side pagination if items.length > pageSize
@@ -107,7 +110,7 @@ export function TransactionsLedgerTable({
   return (
     <div className='bg-card rounded-xl border border-border shadow-2xs overflow-hidden'>
       <div className='overflow-x-auto'>
-        <table className='w-full text-left border-collapse text-xs min-w-[950px]' aria-label='Platform financial transaction records ledger'>
+        <table className='w-full text-left border-collapse text-xs min-w-[950px]' aria-label={uiCopy("Platform financial transaction records ledger")}>
           <thead>
             <tr className='border-b border-border bg-muted/40 text-[11px] font-semibold text-muted-foreground'>
               <th scope='col' className='px-3.5 py-3 w-[150px] min-w-[150px]'>
@@ -192,9 +195,7 @@ export function TransactionsLedgerTable({
                     <div className='font-bold text-foreground text-xs whitespace-nowrap tabular-nums'>
                       {Math.round(record.grossChargeVnd).toLocaleString('vi-VN')} đ
                     </div>
-                    <div className='text-[10px] text-muted-foreground whitespace-nowrap'>
-                      PayOS Checkout
-                    </div>
+                    <div className='text-[10px] text-muted-foreground whitespace-nowrap'><UiText value={"PayOS Checkout"} /></div>
                   </td>
 
                   {/* Platform Fee */}

@@ -3,7 +3,7 @@ import { useRouter } from '@tanstack/react-router';
 import { useAuthStore } from '../store/auth-store';
 import { apiClient, ApiError } from '@/lib/api-client';
 import { broadcastAuthSync, subscribeAuthSync } from '../utils/auth-sync';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 const HEARTBEAT_INTERVAL_MS = 4000; // 4 giây
 

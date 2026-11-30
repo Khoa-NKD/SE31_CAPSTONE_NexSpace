@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Building2, Star, Users } from '@/components/ui/hugeicons';
@@ -84,9 +86,7 @@ export function TestimonialsSection() {
                     ))}
                   </div>
 
-                  <p className='text-foreground text-sm italic leading-relaxed'>
-                    &ldquo;{item.quote}&rdquo;
-                  </p>
+                  <p className='text-foreground text-sm italic leading-relaxed'><UiText value={"“"} />{item.quote}<UiText value={"”"} /></p>
                 </div>
 
                 {/* Author Details & Organization Badge */}

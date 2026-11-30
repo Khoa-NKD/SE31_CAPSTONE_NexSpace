@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { HourlyDateTimePicker } from './hourly-date-time-picker';
 import { useEffect, useId, useState } from 'react';
 import { formatDate, parseDisplayDate } from '@/lib/format';
@@ -178,11 +180,9 @@ export function DateTimePickerModal(props: DateTimePickerModalProps) {
             : 'max-w-lg'
         }
       >
-        <DialogTitle>Chọn thời gian đặt chỗ</DialogTitle>
+        <DialogTitle><UiText value={"Chọn thời gian đặt chỗ"} /></DialogTitle>
         <DialogDescription>
-          {props.workspaceName ? props.workspaceName + ' · ' : ''}Chỉ chọn khoảng có chỗ phục vụ
-          liên tục trong toàn bộ thời gian.
-        </DialogDescription>
+          {props.workspaceName ? props.workspaceName + ' · ' : ''}<UiText value={"Chỉ chọn khoảng có chỗ phục vụ liên tục trong toàn bộ thời gian."} /></DialogDescription>
         <div className='flex gap-2'>
           <Button
             variant={mode === 'HOURLY' ? 'default' : 'outline'}
@@ -190,18 +190,14 @@ export function DateTimePickerModal(props: DateTimePickerModalProps) {
               setMode('HOURLY');
               setNotice('');
             }}
-          >
-            Theo giờ
-          </Button>
+          ><UiText value={"Theo giờ"} /></Button>
           <Button
             variant={mode === 'DAILY' ? 'default' : 'outline'}
             onClick={() => {
               setMode('DAILY');
               setNotice('');
             }}
-          >
-            Theo ngày (24 giờ)
-          </Button>
+          ><UiText value={"Theo ngày (24 giờ)"} /></Button>
         </div>
         {mode === 'HOURLY' ? (
           open && (
@@ -217,9 +213,7 @@ export function DateTimePickerModal(props: DateTimePickerModalProps) {
         ) : (
           <>
             <div className='grid grid-cols-2 gap-3'>
-              <label htmlFor={dayId} className='space-y-2 text-sm'>
-                Ngày bắt đầu
-                <Input
+              <label htmlFor={dayId} className='space-y-2 text-sm'><UiText value={"Ngày bắt đầu"} /><Input
                   id={dayId}
                   type='date'
                   min={localTimestamp(clock).slice(0, 10)}
@@ -232,7 +226,7 @@ export function DateTimePickerModal(props: DateTimePickerModalProps) {
               </label>
               <div className='space-y-2 text-sm'>
                 <div className='flex items-center justify-between'>
-                  <label htmlFor={timeId}>Giờ bắt đầu</label>
+                  <label htmlFor={timeId}><UiText value={"Giờ bắt đầu"} /></label>
                 </div>
                 <Input
                   id={timeId}
@@ -245,9 +239,7 @@ export function DateTimePickerModal(props: DateTimePickerModalProps) {
                 />
               </div>
             </div>
-            <label htmlFor={countId} className='space-y-2 text-sm'>
-              Số ngày
-              <Input
+            <label htmlFor={countId} className='space-y-2 text-sm'><UiText value={"Số ngày"} /><Input
                 id={countId}
                 type='number'
                 min={1}
@@ -260,22 +252,18 @@ export function DateTimePickerModal(props: DateTimePickerModalProps) {
                 }}
               />
             </label>
-            <p className='text-sm text-muted-foreground'>
-              Kết thúc: {Number.isFinite(+dailyEnd) ? dailyEnd.toLocaleString('vi-VN') : '—'} ·{' '}
-              {days * 24} giờ liên tục
-            </p>
+            <p className='text-sm text-muted-foreground'><UiText value={"Kết thúc: "} />{Number.isFinite(+dailyEnd) ? dailyEnd.toLocaleString('vi-VN') : '—'} ·{' '}
+              {days * 24}<UiText value={" giờ liên tục"} /></p>
             {reason && (
               <p role='status' className='text-sm text-muted-foreground'>
                 {reason}
               </p>
             )}
             {dailyCalendar.isError && (
-              <Button variant='outline' onClick={() => void dailyCalendar.refetch()}>
-                Thử lại
-              </Button>
+              <Button variant='outline' onClick={() => void dailyCalendar.refetch()}><UiText value={"Thử lại"} /></Button>
             )}
             <Button disabled={!valid} onClick={() => void confirm()}>
-              {validating ? 'Đang kiểm tra…' : 'Áp dụng thời gian'}
+              {validating ? (<UiText value={"Đang kiểm tra…"} />) : (<UiText value={"Áp dụng thời gian"} />)}
             </Button>
           </>
         )}

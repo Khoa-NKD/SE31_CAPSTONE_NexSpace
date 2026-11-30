@@ -1,9 +1,11 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as LoaderCircle } from '@/components/ui/spinner';
 import { useState } from 'react';
 import { metresToPixels } from '../utils/metric-units';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, Plus, Pencil, Trash2, Layers3, MapPin, ArrowUpRight } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { Button } from '@/components/ui/button';
@@ -223,8 +225,7 @@ export function BuildingCatalog({
                     </div>
                   </div>
                   <p className='text-xs text-muted-foreground'>
-                    {f.realWidthM && f.realLengthM ? `${f.realWidthM} × ${f.realLengthM} m` : `${f.width} × ${f.height} px`} · {f.occupants.length} workspace
-                  </p>
+                    {f.realWidthM && f.realLengthM ? `${f.realWidthM} × ${f.realLengthM} m` : `${f.width} × ${f.height} px`} · {f.occupants.length}<UiText value={" workspace"} /></p>
                   <div className='mt-2 flex flex-wrap gap-2'>
                     {f.occupants.map((o) => (
                       <button
@@ -235,7 +236,7 @@ export function BuildingCatalog({
                         className='flex max-w-full items-center gap-1 rounded-lg border border-primary/15 bg-primary/5 px-2.5 py-1.5 text-xs text-primary disabled:cursor-default'
                       >
                         <span className='truncate'>
-                          {o.workspaceName || `Workspace #${o.workspaceId}`}
+                          {o.workspaceName || (<><UiText value={"Workspace #"} />{o.workspaceId}</>)}
                         </span>
                         {onOpen && <ArrowUpRight className='size-3 shrink-0' />}
                       </button>

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
@@ -60,6 +62,7 @@ interface WorkspaceAssetsManagerProps {
 }
 
 export function WorkspaceAssetsManager({ workspaceId }: WorkspaceAssetsManagerProps) {
+  const uiCopy = useUiString();
   const c = useOrganizerCopy();
   const [search, setSearch] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<AssetStatus | 'ALL'>('ALL');
@@ -283,9 +286,9 @@ export function WorkspaceAssetsManager({ workspaceId }: WorkspaceAssetsManagerPr
             title={c('Refresh server data', 'Làm mới dữ liệu từ máy chủ')}
           >
             {isFetching ? <Spinner
-              className={`w-3.5 h-3.5 mr-1 text-muted-foreground `}
+              className={"w-3.5 h-3.5 mr-1 text-muted-foreground "}
             /> : <RotateCcw
-              className={`w-3.5 h-3.5 mr-1 text-muted-foreground `}
+              className={"w-3.5 h-3.5 mr-1 text-muted-foreground "}
             />}
 
             {c('Reload', 'Tải lại')}
@@ -621,7 +624,7 @@ export function WorkspaceAssetsManager({ workspaceId }: WorkspaceAssetsManagerPr
                   disabled={currentPage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   className='h-8 w-8 text-xs'
-                  title='Trang kế tiếp'
+                  title={uiCopy("Trang kế tiếp")}
                 >
                   <ChevronRight className='w-3.5 h-3.5' />
                 </Button>

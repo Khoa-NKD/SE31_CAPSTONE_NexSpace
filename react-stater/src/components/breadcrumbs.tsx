@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -11,11 +13,12 @@ import { Link } from '@tanstack/react-router';
 import { Fragment } from 'react';
 
 export function Breadcrumbs() {
+  const uiCopy = useUiString();
   const items = useBreadcrumbs();
   if (items.length === 0) return null;
 
   return (
-    <Breadcrumb aria-label='Hierarchy Navigation'>
+    <Breadcrumb aria-label={uiCopy("Hierarchy Navigation")}>
       <BreadcrumbList className='text-xs font-medium gap-1.5 sm:gap-1.5 flex-nowrap overflow-hidden'>
         {items.map((item, index) => {
           const isLast = index === items.length - 1;

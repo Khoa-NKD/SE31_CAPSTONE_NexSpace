@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import {
   CalendarDays,
   Fireworks,
@@ -44,13 +46,8 @@ export function WorkspaceHolidaySelector({
   return (
     <section className='wizard-panel'>
       <h2 className='flex items-center gap-2 text-sm font-semibold'>
-        <CalendarDays className='size-4 text-primary' />
-        Ngày nghỉ lễ
-      </h2>
-      <p className='mt-1 text-xs leading-relaxed text-muted-foreground'>
-        Chọn dịp lễ và ngày nghỉ thực tế của không gian. Hệ thống ngừng nhận đặt chỗ trong đúng
-        những ngày bạn nhập, kể cả khi mở 24/7.
-      </p>
+        <CalendarDays className='size-4 text-primary' /><UiText value={"Ngày nghỉ lễ"} /></h2>
+      <p className='mt-1 text-xs leading-relaxed text-muted-foreground'><UiText value={"Chọn dịp lễ và ngày nghỉ thực tế của không gian. Hệ thống ngừng nhận đặt chỗ trong đúng những ngày bạn nhập, kể cả khi mở 24/7."} /></p>
       <div className='wizard-holiday-options mt-4'>
         {WORKSPACE_HOLIDAYS.map((holiday) => {
           const item = schedules.find((entry) => entry.code === holiday.code);
@@ -86,7 +83,7 @@ export function WorkspaceHolidaySelector({
               </label>
               {item && (
                 <fieldset id={prefix + '-dates'} className='wizard-holiday-dates'>
-                  <legend className='sr-only'>Lịch nghỉ {holiday.name}</legend>
+                  <legend className='sr-only'><UiText value={"Lịch nghỉ "} />{holiday.name}</legend>
                   <div className='wizard-holiday-modes'>
                     {(['SINGLE_DAY', 'DATE_RANGE'] as const).map((mode) => (
                       <label key={mode} data-active={range === (mode === 'DATE_RANGE')}>
@@ -101,7 +98,7 @@ export function WorkspaceHolidaySelector({
                             })
                           }
                         />
-                        {mode === 'SINGLE_DAY' ? 'Nghỉ 1 ngày' : 'Khoảng nghỉ lễ'}
+                        {mode === 'SINGLE_DAY' ? (<UiText value={"Nghỉ 1 ngày"} />) : (<UiText value={"Khoảng nghỉ lễ"} />)}
                       </label>
                     ))}
                   </div>
@@ -110,7 +107,7 @@ export function WorkspaceHolidaySelector({
                       htmlFor={prefix + '-start'}
                       className='space-y-1.5 text-xs text-muted-foreground'
                     >
-                      <span>{range ? 'Từ ngày' : 'Ngày nghỉ'}</span>
+                      <span>{range ? (<UiText value={"Từ ngày"} />) : (<UiText value={"Ngày nghỉ"} />)}</span>
                       <Input
                         id={prefix + '-start'}
                         type='date'
@@ -132,7 +129,7 @@ export function WorkspaceHolidaySelector({
                         htmlFor={prefix + '-end'}
                         className='space-y-1.5 text-xs text-muted-foreground'
                       >
-                        <span>Đến hết ngày</span>
+                        <span><UiText value={"Đến hết ngày"} /></span>
                         <Input
                           id={prefix + '-end'}
                           type='date'
@@ -150,9 +147,7 @@ export function WorkspaceHolidaySelector({
                     )}
                   </div>
                   {item.endDate && item.endDate < item.startDate ? (
-                    <p className='mt-2 text-xs text-destructive' role='alert'>
-                      Ngày kết thúc phải từ ngày bắt đầu trở đi.
-                    </p>
+                    <p className='mt-2 text-xs text-destructive' role='alert'><UiText value={"Ngày kết thúc phải từ ngày bắt đầu trở đi."} /></p>
                   ) : (
                     <p className='mt-2 text-[11px] leading-relaxed text-muted-foreground'>
                       {formatHolidayDates(item)}
@@ -164,10 +159,7 @@ export function WorkspaceHolidaySelector({
           );
         })}
       </div>
-      <p className='mt-3 text-[11px] leading-relaxed text-muted-foreground'>
-        Tính cả ngày bắt đầu và ngày kết thúc, theo giờ Việt Nam. Lịch được áp dụng cho ngày và năm
-        đã chọn.
-      </p>
+      <p className='mt-3 text-[11px] leading-relaxed text-muted-foreground'><UiText value={"Tính cả ngày bắt đầu và ngày kết thúc, theo giờ Việt Nam. Lịch được áp dụng cho ngày và năm đã chọn."} /></p>
     </section>
   );
 }

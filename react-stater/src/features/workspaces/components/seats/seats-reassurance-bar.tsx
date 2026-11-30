@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
 import { ShieldCheck, History, QrCode } from '@/components/ui/hugeicons';
 
@@ -11,12 +13,8 @@ export function SeatsReassuranceBar() {
           <ShieldCheck className='h-5 w-5' />
         </div>
         <div>
-          <h3 className='text-foreground text-sm font-semibold'>
-            PayOS Secure Payment
-          </h3>
-          <p className='text-muted-foreground text-xs'>
-            Encrypted 256-bit instant settlement
-          </p>
+          <h3 className='text-foreground text-sm font-semibold'><UiText value={"PayOS Secure Payment"} /></h3>
+          <p className='text-muted-foreground text-xs'><UiText value={"Encrypted 256-bit instant settlement"} /></p>
         </div>
       </div>
 
@@ -26,9 +24,7 @@ export function SeatsReassuranceBar() {
           <History className='h-5 w-5' />
         </div>
         <div>
-          <h3 className='text-foreground text-sm font-semibold'>
-            Free Cancellation
-          </h3>
+          <h3 className='text-foreground text-sm font-semibold'><UiText value={"Free Cancellation"} /></h3>
           <p className='text-muted-foreground text-xs'>
             {c('See the applicable policy before payment','Xem chính sách áp dụng trước khi thanh toán')}
           </p>
@@ -41,12 +37,8 @@ export function SeatsReassuranceBar() {
           <QrCode className='h-5 w-5' />
         </div>
         <div>
-          <h3 className='text-foreground text-sm font-semibold'>
-            Instant QR Smart-Lock
-          </h3>
-          <p className='text-muted-foreground text-xs'>
-            Direct mobile turnstile &amp; door access
-          </p>
+          <h3 className='text-foreground text-sm font-semibold'><UiText value={"Instant QR Smart-Lock"} /></h3>
+          <p className='text-muted-foreground text-xs'><UiText value={"Direct mobile turnstile & door access"} /></p>
         </div>
       </div>
     </div>

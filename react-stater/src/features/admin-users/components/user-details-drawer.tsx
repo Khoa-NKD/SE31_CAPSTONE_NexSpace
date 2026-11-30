@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import React, { useEffect, useState, useRef } from 'react';
@@ -28,7 +30,7 @@ import {
   Trash2,
   Clock
 } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import type { AdminUserRecord } from '../api/types';
 import { getUserInitial } from '../api/service';
 import { useUpdateUserStatusMutation } from '../api/mutations';
@@ -50,6 +52,7 @@ export function UserDetailsDrawer({
   onToggleStatus: _onToggleStatus,
   isUpdatingStatus = false
 }: UserDetailsDrawerProps) {
+  const uiCopy = useUiString();
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [lockModalOpen, setLockModalOpen] = useState(false);
   const [unlockModalOpen, setUnlockModalOpen] = useState(false);
@@ -93,8 +96,8 @@ export function UserDetailsDrawer({
   const isActive = rawStatusUpper === 'ACTIVE';
   const isInactive = rawStatusUpper === 'INACTIVE';
   const isDeleted = rawStatusUpper === 'DELETED';
-  const displayName = user.name || user.fullName || user.userName || user.email || `User #${user.id}`;
-  const displayCompany = user.company || (user.role === 'Organizer' ? 'Nhà tổ chức' : user.role === 'Administrator' ? 'Quản trị viên' : 'Thành viên');
+  const displayName = user.name || user.fullName || user.userName || user.email || `${uiCopy('User')} #${user.id}`;
+  const displayCompany = user.company || uiCopy(user.role === 'Organizer' ? 'Nhà tổ chức' : user.role === 'Administrator' ? 'Quản trị viên' : 'Thành viên');
   const displayDate = user.registeredDate && user.registeredDate !== '—'
     ? user.registeredDate
     : user.createdAt
@@ -124,7 +127,7 @@ export function UserDetailsDrawer({
       <aside
         className='fixed right-0 top-0 bottom-0 h-full w-full max-w-[560px] bg-background shadow-2xl z-50 flex flex-col border-l border-border animate-in slide-in-from-right duration-200'
         role='dialog'
-        aria-label={`User Details: ${user.name}`}
+        aria-label={`${uiCopy("User Details:")} ${user.name}`}
       >
         {/* Drawer Header (Sticky) */}
         <div className='px-6 py-5 border-b border-border flex items-center justify-between sticky top-0 bg-background/95 backdrop-blur-sm z-10'>
@@ -173,7 +176,7 @@ export function UserDetailsDrawer({
                         : 'bg-slate-400'
                     }`}
                   />
-                  {isActive
+                  <UiText value={isActive
                     ? 'Hoạt động'
                     : isLocked
                     ? 'Đã khóa'
@@ -181,25 +184,23 @@ export function UserDetailsDrawer({
                     ? 'Tạm ngưng (INACTIVE)'
                     : isDeleted
                     ? 'Đã xóa (DELETED)'
-                    : user.status}
+                    : user.status} />
                 </Badge>
               </div>
               <p className='text-xs font-mono text-muted-foreground mt-0.5'>
-                {user.id} • Ngày tham gia: {displayDate}
+                {user.id}<UiText value={" • Ngày tham gia: "} />{displayDate}
               </p>
             </div>
           </div>
 
           {/* Close button with ESC hint */}
           <div className='flex items-center gap-1.5'>
-            <span className='font-mono text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground'>
-              ESC
-            </span>
+            <span className='font-mono text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground'><UiText value={"ESC"} /></span>
             <Button
               variant='ghost'
               size='icon'
               onClick={onClose}
-              title='Close drawer'
+              title={uiCopy("Close drawer")}
               className='size-8'
             >
               <X className='size-4' />
@@ -213,10 +214,8 @@ export function UserDetailsDrawer({
             <div className='p-3.5 rounded-xl bg-destructive/10 border border-destructive/25 text-destructive text-xs flex items-start gap-2.5'>
               <Trash2 className='size-4 shrink-0 mt-0.5' />
               <div>
-                <p className='font-semibold'>Tài khoản này đã bị xóa mềm (DELETED)</p>
-                <p className='text-[11px] opacity-90 mt-0.5'>
-                  Tài khoản không thể đăng nhập hay thay đổi vai trò. Bạn có thể bấm nút <strong>Khôi phục tài khoản</strong> bên dưới để kích hoạt lại.
-                </p>
+                <p className='font-semibold'><UiText value={"Tài khoản này đã bị xóa mềm (DELETED)"} /></p>
+                <p className='text-[11px] opacity-90 mt-0.5'><UiText value={"Tài khoản không thể đăng nhập hay thay đổi vai trò. Bạn có thể bấm nút "} /><strong><UiText value={"Khôi phục tài khoản"} /></strong><UiText value={" bên dưới để kích hoạt lại."} /></p>
               </div>
             </div>
           )}
@@ -225,10 +224,8 @@ export function UserDetailsDrawer({
             <div className='p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5'>
               <Clock className='size-4 text-amber-600 shrink-0 mt-0.5' />
               <div>
-                <p className='font-semibold'>Tài khoản đang ở trạng thái tạm ngưng (INACTIVE)</p>
-                <p className='text-[11px] opacity-90 mt-0.5'>
-                  Tài khoản chưa xác thực email hoặc đã lâu không đăng nhập. Người dùng cần <strong>xác thực lại email</strong> để đăng nhập lại (hoặc Quản trị viên có thể kích hoạt thủ công).
-                </p>
+                <p className='font-semibold'><UiText value={"Tài khoản đang ở trạng thái tạm ngưng (INACTIVE)"} /></p>
+                <p className='text-[11px] opacity-90 mt-0.5'><UiText value={"Tài khoản chưa xác thực email hoặc đã lâu không đăng nhập. Người dùng cần "} /><strong><UiText value={"xác thực lại email"} /></strong><UiText value={" để đăng nhập lại (hoặc Quản trị viên có thể kích hoạt thủ công)."} /></p>
               </div>
             </div>
           )}
@@ -238,7 +235,7 @@ export function UserDetailsDrawer({
             <div className='flex items-center gap-1.5'>
               <Badge variant='outline' className='flex items-center gap-1 text-xs py-1 px-2.5 font-medium'>
                 <User className='size-3.5 text-muted-foreground' />
-                <span>Role: {user.role}</span>
+                <span><UiText value={"Role: "} /><UiText value={user.role} /></span>
               </Badge>
               {!isDeleted && (
                 <Button
@@ -247,22 +244,22 @@ export function UserDetailsDrawer({
                   size='sm'
                   onClick={() => setRoleModalOpen(true)}
                   className='h-6 text-[10px] px-2 gap-1 font-semibold text-primary border-primary/30 hover:bg-primary/10 shadow-2xs'
-                  title='Gán hoặc thay đổi vai trò người dùng'
+                  title={uiCopy("Gán hoặc thay đổi vai trò người dùng")}
                 >
                   <UserCog className='size-3' />
-                  <span>Đổi vai trò</span>
+                  <span><UiText value={"Đổi vai trò"} /></span>
                 </Button>
               )}
             </div>
 
             <Badge variant='outline' className='flex items-center gap-1 text-xs py-1 px-2.5 font-medium bg-indigo-50/60 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'>
               <BadgeCheck className='size-3.5' />
-              <span>Enterprise Workspace Member</span>
+              <span><UiText value={"Enterprise Workspace Member"} /></span>
             </Badge>
 
             <Badge variant='outline' className='flex items-center gap-1 text-xs py-1 px-2.5 font-medium bg-emerald-50/60 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'>
               <Shield className='size-3.5' />
-              <span>MFA: {user.twoFactorEnabled ? 'Enabled' : 'Disabled'}</span>
+              <span><UiText value={"MFA: "} /><UiText value={user.twoFactorEnabled ? 'Enabled' : 'Disabled'} /></span>
             </Badge>
           </div>
 
@@ -271,25 +268,21 @@ export function UserDetailsDrawer({
             <div className='flex items-center justify-between mb-3 pb-2 border-b border-border'>
               <h3 className='text-sm font-semibold text-foreground flex items-center gap-1.5'>
                 <User className='size-4 text-primary' />
-                <span>Account &amp; Contact Information</span>
+                <span><UiText value={"Account & Contact Information"} /></span>
               </h3>
               <Badge variant='outline' className='text-[11px] font-medium bg-emerald-50 text-emerald-700 border-emerald-200'>
-                {user.kycStatus}
+                <UiText value={user.kycStatus} />
               </Badge>
             </div>
 
             <div className='grid grid-cols-2 gap-4 text-xs'>
               <div>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'>
-                  Full Legal Name
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'><UiText value={"Full Legal Name"} /></span>
                 <p className='font-medium text-foreground'>{user.legalName}</p>
               </div>
 
               <div>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'>
-                  Primary Email
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'><UiText value={"Primary Email"} /></span>
                 <p className='font-mono text-foreground flex items-center gap-1 truncate'>
                   <span>{user.email}</span>
                   <CheckCircle2 className='size-3 text-emerald-600 shrink-0' />
@@ -297,37 +290,27 @@ export function UserDetailsDrawer({
               </div>
 
               <div>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'>
-                  Phone Number
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'><UiText value={"Phone Number"} /></span>
                 <p className='font-medium text-foreground'>{user.phone}</p>
               </div>
 
               <div>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'>
-                  Company / Org
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'><UiText value={"Company / Org"} /></span>
                 <p className='font-medium text-foreground truncate'>{displayCompany}</p>
               </div>
 
               <div>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'>
-                  Registration IP
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'><UiText value={"Registration IP"} /></span>
                 <p className='font-mono text-foreground text-[11px]'>{user.registrationIp}</p>
               </div>
 
               <div>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'>
-                  Locale / Timezone
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'><UiText value={"Locale / Timezone"} /></span>
                 <p className='font-medium text-foreground'>{user.timezone}</p>
               </div>
 
               <div className='col-span-2 pt-2 border-t border-border/50'>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'>
-                  Ngày đăng ký tài khoản
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mb-0.5'><UiText value={"Ngày đăng ký tài khoản"} /></span>
                 <p className='font-medium text-foreground flex items-center gap-1.5'>
                   <Calendar className='size-3.5 text-primary' />
                   <span>{displayDate} {displayTime ? `(${displayTime})` : ''}</span>
@@ -341,14 +324,14 @@ export function UserDetailsDrawer({
             <div className='flex items-center justify-between mb-3 pb-2 border-b border-border'>
               <h3 className='text-sm font-semibold text-foreground flex items-center gap-1.5'>
                 <Shield className='size-4 text-primary' />
-                <span>Security &amp; Authentication</span>
+                <span><UiText value={"Security & Authentication"} /></span>
               </h3>
-              <span className='font-mono text-[11px] text-muted-foreground'>SecOps Tier A</span>
+              <span className='font-mono text-[11px] text-muted-foreground'><UiText value={"SecOps Tier A"} /></span>
             </div>
 
             <div className='space-y-2.5 text-xs'>
               <div className='flex items-center justify-between py-1 border-b border-border/50'>
-                <span className='text-muted-foreground'>Two-Factor Auth (2FA)</span>
+                <span className='text-muted-foreground'><UiText value={"Two-Factor Auth (2FA)"} /></span>
                 <span className='font-medium text-emerald-700 dark:text-emerald-300 flex items-center gap-1'>
                   <span className='size-1.5 rounded-full bg-emerald-500' />
                   {user.twoFactorMethod}
@@ -356,31 +339,30 @@ export function UserDetailsDrawer({
               </div>
 
               <div className='flex items-center justify-between py-1 border-b border-border/50'>
-                <span className='text-muted-foreground'>Last Login Timestamp</span>
+                <span className='text-muted-foreground'><UiText value={"Last Login Timestamp"} /></span>
                 <span className='font-mono text-foreground text-[11px]'>{user.lastLogin}</span>
               </div>
 
               <div className='flex items-center justify-between py-1 border-b border-border/50'>
-                <span className='text-muted-foreground'>Client Fingerprint</span>
+                <span className='text-muted-foreground'><UiText value={"Client Fingerprint"} /></span>
                 <span className='font-medium text-foreground'>{user.clientFingerprint}</span>
               </div>
 
               <div className='flex items-center justify-between py-1 border-b border-border/50'>
-                <span className='text-muted-foreground'>Consecutive Failed Logins</span>
+                <span className='text-muted-foreground'><UiText value={"Consecutive Failed Logins"} /></span>
                 <span className='font-mono px-1.5 py-0.5 bg-muted rounded text-[11px] text-foreground'>
-                  {user.consecutiveFailedLogins} (Normal risk profile)
-                </span>
+                  {user.consecutiveFailedLogins}<UiText value={" (Normal risk profile)"} /></span>
               </div>
 
               <div className='flex items-center justify-between py-1 border-b border-border/50'>
-                <span className='text-muted-foreground'>Session Root Key</span>
+                <span className='text-muted-foreground'><UiText value={"Session Root Key"} /></span>
                 <span className='font-mono text-muted-foreground text-[11px] truncate max-w-[200px]'>
                   {user.sessionRootKey}
                 </span>
               </div>
 
               <div className='flex items-center justify-between py-1'>
-                <span className='text-muted-foreground'>Password Last Changed</span>
+                <span className='text-muted-foreground'><UiText value={"Password Last Changed"} /></span>
                 <span className='font-medium text-foreground'>{user.passwordLastChanged}</span>
               </div>
             </div>
@@ -391,17 +373,15 @@ export function UserDetailsDrawer({
             <div className='flex items-center justify-between mb-3'>
               <h3 className='text-sm font-semibold text-foreground flex items-center gap-1.5'>
                 <Activity className='size-4 text-primary' />
-                <span>Platform Activity &amp; Usage</span>
+                <span><UiText value={"Platform Activity & Usage"} /></span>
               </h3>
-              <span className='text-xs text-muted-foreground'>Lifetime Aggregates</span>
+              <span className='text-xs text-muted-foreground'><UiText value={"Lifetime Aggregates"} /></span>
             </div>
 
             {/* 3 Mini KPI cards */}
             <div className='grid grid-cols-3 gap-3 mb-4'>
               <div className='bg-card border border-border p-3 rounded-lg text-center shadow-2xs'>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase'>
-                  Total Bookings
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase'><UiText value={"Total Bookings"} /></span>
                 <span className='text-xl font-bold text-foreground mt-0.5 block'>
                   {user.stats.totalBookings}
                 </span>
@@ -411,9 +391,7 @@ export function UserDetailsDrawer({
               </div>
 
               <div className='bg-card border border-border p-3 rounded-lg text-center shadow-2xs'>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase'>
-                  Active Escrows
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase'><UiText value={"Active Escrows"} /></span>
                 <span className='text-xl font-bold text-primary mt-0.5 block'>
                   {user.stats.activeEscrows}
                 </span>
@@ -423,28 +401,22 @@ export function UserDetailsDrawer({
               </div>
 
               <div className='bg-card border border-border p-3 rounded-lg text-center shadow-2xs'>
-                <span className='block text-muted-foreground text-[10px] font-semibold uppercase'>
-                  Disputes
-                </span>
+                <span className='block text-muted-foreground text-[10px] font-semibold uppercase'><UiText value={"Disputes"} /></span>
                 <span className='text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 block'>
                   {user.stats.disputesCount}
                 </span>
-                <span className='text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold'>
-                  Clean record
-                </span>
+                <span className='text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold'><UiText value={"Clean record"} /></span>
               </div>
             </div>
 
             {/* Recent activity feed */}
             <div className='border border-border rounded-lg bg-card p-3 space-y-2.5 shadow-2xs'>
-              <span className='text-muted-foreground text-[10px] font-semibold uppercase tracking-wider block'>
-                Recent Activity Log
-              </span>
+              <span className='text-muted-foreground text-[10px] font-semibold uppercase tracking-wider block'><UiText value={"Recent Activity Log"} /></span>
               {user.activityLogs.map((log) => (
                 <div key={log.id} className='flex items-start gap-2.5 text-xs'>
                   <span className='size-2 rounded-full bg-primary mt-1.5 shrink-0' />
                   <div className='flex-1 min-w-0'>
-                    <p className='font-medium text-foreground leading-snug'>{log.title}</p>
+                    <p className='font-medium text-foreground leading-snug'><UiText value={log.title} /></p>
                     <span className='text-[11px] text-muted-foreground font-mono block mt-0.5'>
                       {formatDateLabel(log.timestamp)}
                     </span>
@@ -458,14 +430,10 @@ export function UserDetailsDrawer({
           <div className='border-t border-border pt-5 space-y-3.5 bg-muted/30 -mx-6 px-6 pb-4'>
             <div className='flex items-center gap-2'>
               <AlertTriangle className='size-4 text-amber-600' />
-              <h4 className='text-xs font-semibold text-foreground uppercase tracking-wider'>
-                Administrative Account Controls
-              </h4>
+              <h4 className='text-xs font-semibold text-foreground uppercase tracking-wider'><UiText value={"Administrative Account Controls"} /></h4>
             </div>
 
-            <p className='text-xs text-muted-foreground leading-relaxed'>
-              Critical operations affect account credentials, active marketplace contracts, and escrow authorizations across the platform.
-            </p>
+            <p className='text-xs text-muted-foreground leading-relaxed'><UiText value={"Critical operations affect account credentials, active marketplace contracts, and escrow authorizations across the platform."} /></p>
 
             <div className='grid grid-cols-2 gap-2 pt-1'>
               {/* Primary Lifecycle Button: Restore / Activate / Unlock / Lock */}
@@ -490,7 +458,7 @@ export function UserDetailsDrawer({
                   <Lock className='size-3.5' />
                 )}
                 <span>
-                  {isUpdatingStatus || drawerStatusMutation.isPending
+                  <UiText value={isUpdatingStatus || drawerStatusMutation.isPending
                     ? 'Đang cập nhật...'
                     : isDeleted
                     ? 'Khôi phục tài khoản'
@@ -498,7 +466,7 @@ export function UserDetailsDrawer({
                     ? 'Kích hoạt tài khoản'
                     : isLocked
                     ? 'Mở khóa tài khoản'
-                    : 'Khóa tài khoản'}
+                    : 'Khóa tài khoản'} />
                 </span>
               </Button>
 
@@ -512,13 +480,13 @@ export function UserDetailsDrawer({
                 className='text-xs font-semibold h-9 gap-1.5 border-primary/30 text-primary hover:bg-primary/10 disabled:opacity-50'
               >
                 <UserCog className='size-3.5' />
-                <span>Gán / Đổi vai trò</span>
+                <span><UiText value={"Gán / Đổi vai trò"} /></span>
               </Button>
             </div>
 
             {!isDeleted && (
               <div className='grid grid-cols-2 gap-2'>
-                {isActive ? (
+                <UiText value={isActive ? (
                   <Button
                     variant='outline'
                     size='sm'
@@ -534,7 +502,7 @@ export function UserDetailsDrawer({
                     className='text-xs font-semibold h-8 gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/30'
                   >
                     <Clock className='size-3.5' />
-                    <span>Chuyển INACTIVE</span>
+                    <span><UiText value={"Chuyển INACTIVE"} /></span>
                   </Button>
                 ) : (
                   <Button
@@ -544,9 +512,9 @@ export function UserDetailsDrawer({
                     className='text-xs font-semibold h-8 gap-1.5'
                   >
                     <RotateCcw className='size-3.5' />
-                    <span>Force Reset</span>
+                    <span><UiText value={"Force Reset"} /></span>
                   </Button>
-                )}
+                )} />
 
                 {/* Soft Delete Account */}
                 <Button
@@ -556,14 +524,14 @@ export function UserDetailsDrawer({
                   className='text-xs text-red-700 hover:text-red-800 hover:bg-red-50/70 dark:text-red-400 dark:hover:bg-red-950/30 font-semibold h-8 gap-1.5 border border-transparent hover:border-red-200 dark:hover:border-red-900'
                 >
                   <Trash2 className='size-3.5' />
-                  <span>Xóa mềm (DELETED)</span>
+                  <span><UiText value={"Xóa mềm (DELETED)"} /></span>
                 </Button>
               </div>
             )}
 
             <div className='pt-2 border-t border-border/60 flex items-center gap-1.5 text-[10px] text-muted-foreground'>
               <Shield className='size-3 text-muted-foreground' />
-              <span>Mọi hành động quản trị đều được ghi vết tự động vào nhật ký kiểm toán bất biến (Audit Log).</span>
+              <span><UiText value={"Mọi hành động quản trị đều được ghi vết tự động vào nhật ký kiểm toán bất biến (Audit Log)."} /></span>
             </div>
           </div>
         </div>
@@ -601,17 +569,14 @@ export function UserDetailsDrawer({
       <Dialog open={resetModalOpen} onOpenChange={setResetModalOpen}>
         <DialogContent className='sm:max-w-md'>
           <DialogHeader>
-            <DialogTitle>Confirm Password Reset</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to invalidate all existing sessions and force a password reset for{' '}
+            <DialogTitle><UiText value={"Confirm Password Reset"} /></DialogTitle>
+            <DialogDescription><UiText value={"Are you sure you want to invalidate all existing sessions and force a password reset for"} />{' '}
               <strong className='text-foreground'>{user.name}</strong> ({user.email})?
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant='outline' onClick={() => setResetModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handlePasswordReset}>Dispatch Reset Link</Button>
+            <Button variant='outline' onClick={() => setResetModalOpen(false)}><UiText value={"Cancel"} /></Button>
+            <Button onClick={handlePasswordReset}><UiText value={"Dispatch Reset Link"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { LoadingPlaceholder } from '@/components/ui/loading-placeholder';
 import React from 'react';
 import { Heading } from '../ui/heading';
@@ -41,9 +43,7 @@ export default function PageContainer({
     return (
       <div className='flex flex-1 items-center justify-center min-w-0 w-full p-4 md:px-6'>
         {accessFallback ?? (
-          <div className='text-muted-foreground text-center text-lg'>
-            You do not have access to this page.
-          </div>
+          <div className='text-muted-foreground text-center text-lg'><UiText value={"You do not have access to this page."} /></div>
         )}
       </div>
     );

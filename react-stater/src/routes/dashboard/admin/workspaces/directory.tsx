@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React, { useMemo } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
@@ -6,7 +8,7 @@ import { zodValidator } from '@tanstack/zod-adapter';
 import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { FileDown, ArrowLeft, RefreshCw, AlertCircle } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   WorkspaceDirectoryItem,
   WorkspaceStatus,
@@ -286,15 +288,11 @@ function WorkspaceDirectoryPage() {
                 className='inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors'
               >
                 <ArrowLeft className='size-3.5' aria-hidden='true' />
-                <span>Workspace Administration</span>
+                <span><UiText value={"Workspace Administration"} /></span>
               </Link>
             </div>
-            <h1 className='text-2xl lg:text-3xl font-bold font-heading text-foreground tracking-tight'>
-              Workspace Directory &amp; Moderation
-            </h1>
-            <p className='text-xs sm:text-sm text-muted-foreground mt-1'>
-              Review, approve, suspend, or restore platform flexible office hubs and dedicated partner clusters.
-            </p>
+            <h1 className='text-2xl lg:text-3xl font-bold font-heading text-foreground tracking-tight'><UiText value={"Workspace Directory & Moderation"} /></h1>
+            <p className='text-xs sm:text-sm text-muted-foreground mt-1'><UiText value={"Review, approve, suspend, or restore platform flexible office hubs and dedicated partner clusters."} /></p>
           </div>
 
           <div className='flex items-center gap-3'>
@@ -305,8 +303,8 @@ function WorkspaceDirectoryPage() {
               onClick={() => refetch()}
               className='gap-2 shadow-2xs'
             >
-              {isFetching ? <Spinner className={`size-3.5 text-muted-foreground `} aria-hidden='true' /> : <RefreshCw className={`size-3.5 text-muted-foreground `} aria-hidden='true' />}
-              <span>Refresh</span>
+              {isFetching ? <Spinner className={"size-3.5 text-muted-foreground "} aria-hidden='true' /> : <RefreshCw className={"size-3.5 text-muted-foreground "} aria-hidden='true' />}
+              <span><UiText value={"Refresh"} /></span>
             </Button>
 
             <Button
@@ -316,7 +314,7 @@ function WorkspaceDirectoryPage() {
               className='gap-2 shadow-2xs'
             >
               <FileDown className='size-4 text-muted-foreground' aria-hidden='true' />
-              <span>Export Directory (CSV)</span>
+              <span><UiText value={"Export Directory (CSV)"} /></span>
             </Button>
           </div>
         </div>
@@ -337,20 +335,18 @@ function WorkspaceDirectoryPage() {
         {isLoading && (
           <div className='p-12 text-center bg-card rounded-xl border border-border shadow-2xs flex flex-col items-center justify-center gap-3'>
             <Spinner className='size-6 text-primary' aria-hidden='true' />
-            <p className='text-xs text-muted-foreground'>Loading platform workspaces from centralized REST API...</p>
+            <p className='text-xs text-muted-foreground'><UiText value={"Loading platform workspaces from centralized REST API..."} /></p>
           </div>
         )}
 
         {isError && (
           <div className='p-8 text-center bg-card rounded-xl border border-rose-300 dark:border-rose-900/60 shadow-2xs flex flex-col items-center justify-center gap-3'>
             <AlertCircle className='size-8 text-rose-600 dark:text-rose-400' aria-hidden='true' />
-            <h3 className='text-sm font-semibold text-foreground'>Failed to load workspace inventory</h3>
+            <h3 className='text-sm font-semibold text-foreground'><UiText value={"Failed to load workspace inventory"} /></h3>
             <p className='text-xs text-muted-foreground max-w-md'>
               {error instanceof Error ? error.message : 'The server returned an error while retrieving workspaces.'}
             </p>
-            <Button variant='outline' size='sm' onClick={() => refetch()} className='mt-2'>
-              Retry Request
-            </Button>
+            <Button variant='outline' size='sm' onClick={() => refetch()} className='mt-2'><UiText value={"Retry Request"} /></Button>
           </div>
         )}
 

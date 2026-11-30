@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import { formatBookingMoney } from '../format';
 import { useOrganizerCopy, type OrganizerCopy } from '@/hooks/use-organizer-copy';
@@ -161,9 +163,7 @@ export function BookingDetailDialog({
                 {c('Reservation Details & Audit Log', 'Chi tiết và lịch sử đặt chỗ')}
               </DialogTitle>
               <DialogDescription className='text-xs text-muted-foreground mt-0.5'>
-                {c('Created on', 'Ngày tạo')} {formatDateLabel(booking.createdAt)} • Real-time PayOS
-                Verified
-              </DialogDescription>
+                {c('Created on', 'Ngày tạo')} {formatDateLabel(booking.createdAt)}<UiText value={" • Real-time PayOS Verified"} /></DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -242,8 +242,7 @@ export function BookingDetailDialog({
           {/* Payment & Financial Ledger */}
           <section className='space-y-3'>
             <h3 className='text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2'>
-              <CreditCard className='w-3.5 h-3.5 text-primary' /> PayOS Financial Ledger
-            </h3>
+              <CreditCard className='w-3.5 h-3.5 text-primary' /><UiText value={" PayOS Financial Ledger"} /></h3>
             <div className='p-3.5 bg-muted/40 rounded-xl border border-border space-y-3'>
               <div className='flex items-center justify-between'>
                 <div>
@@ -319,9 +318,7 @@ export function BookingDetailDialog({
                   )}
                 </p>
                 <p className='text-[11px] text-muted-foreground mt-0.5'>
-                  {booking.checkInTime
-                    ? `Turnstile check-in logged at ${booking.checkInTime}`
-                    : 'Awaiting arrival at security turnstile'}
+                  {booking.checkInTime ? (<><UiText value={"Turnstile check-in logged at "} />{booking.checkInTime}</>) : (<UiText value={"Awaiting arrival at security turnstile"} />)}
                 </p>
               </div>
 
@@ -332,9 +329,7 @@ export function BookingDetailDialog({
                   className='text-xs'
                   onClick={() => onCheckInToggle(booking.id)}
                 >
-                  {booking.checkInState === 'CHECKED_IN'
-                    ? 'Force Check-Out'
-                    : 'Manual Turnstile Check-In'}
+                  {booking.checkInState === 'CHECKED_IN' ? (<UiText value={"Force Check-Out"} />) : (<UiText value={"Manual Turnstile Check-In"} />)}
                 </Button>
               )}
             </div>
@@ -355,9 +350,7 @@ export function BookingDetailDialog({
             <div className='p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg text-xs space-y-1'>
               <div>
                 <span className='font-semibold text-rose-700 dark:text-rose-400'>
-                  {booking.cancelSource === 'ORGANIZER'
-                    ? 'Lý do hủy bởi Organizer:'
-                    : 'Lý do hủy bởi Khách hàng:'}
+                  {booking.cancelSource === 'ORGANIZER' ? (<UiText value={"Lý do hủy bởi Organizer:"} />) : (<UiText value={"Lý do hủy bởi Khách hàng:"} />)}
                 </span>{' '}
                 <span className='text-foreground'>{booking.cancelReason}</span>
               </div>

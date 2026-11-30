@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { ArrowLeft, Building2, Phone, Info } from '@/components/ui/hugeicons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -20,6 +22,7 @@ export function ChatHeader({
   onBack,
   onToggleInfo
 }: ChatHeaderProps) {
+  const uiCopy = useUiString();
   const displayName = isCustomer
     ? conversation.organizerName || 'Ban Quản Lý Không Gian'
     : conversation.customerName || 'Khách Hàng';
@@ -37,7 +40,7 @@ export function ChatHeader({
             size='icon'
             onClick={onBack}
             className='lg:hidden h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer rounded-xl shrink-0 -ml-1'
-            aria-label='Quay lại danh sách'
+            aria-label={uiCopy("Quay lại danh sách")}
           >
             <ArrowLeft className='h-4 w-4' />
           </Button>
@@ -55,7 +58,7 @@ export function ChatHeader({
               'border-background absolute right-0 bottom-0 inline-flex h-2.5 w-2.5 rounded-full border-2 sm:h-3 sm:w-3',
               isConnected ? 'bg-emerald-500' : 'bg-muted-foreground/60'
             )}
-            aria-label={isConnected ? 'Trực tuyến' : 'Ngoại tuyến'}
+            aria-label={isConnected ? (uiCopy("Trực tuyến")) : (uiCopy("Ngoại tuyến"))}
           />
         </div>
 
@@ -89,7 +92,7 @@ export function ChatHeader({
           variant='secondary'
           className='hidden sm:inline-flex text-[11px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20'
         >
-          {conversation.bookingStatus || 'Đơn xác nhận'}
+          {conversation.bookingStatus || (<UiText value={"Đơn xác nhận"} />)}
         </Badge>
 
         <Button
@@ -97,8 +100,8 @@ export function ChatHeader({
           variant='ghost'
           size='icon'
           className='border-border/40 bg-background/60 text-muted-foreground hover:bg-muted/60 size-8 rounded-full border transition sm:size-9 cursor-pointer'
-          title='Hỗ trợ gọi thoại'
-          aria-label='Gọi thoại'
+          title={uiCopy("Hỗ trợ gọi thoại")}
+          aria-label={uiCopy("Gọi thoại")}
         >
           <Phone className='h-3.5 w-3.5 sm:h-4 sm:w-4' />
         </Button>
@@ -110,8 +113,8 @@ export function ChatHeader({
             size='icon'
             onClick={onToggleInfo}
             className='border-border/40 bg-background/60 text-muted-foreground hover:bg-muted/60 size-8 rounded-full border transition sm:size-9 cursor-pointer'
-            title='Thông tin đặt chỗ'
-            aria-label='Xem thông tin đặt chỗ'
+            title={uiCopy("Thông tin đặt chỗ")}
+            aria-label={uiCopy("Xem thông tin đặt chỗ")}
           >
             <Info className='h-3.5 w-3.5 sm:h-4 sm:w-4' />
           </Button>

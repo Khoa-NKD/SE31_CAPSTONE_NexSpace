@@ -10,6 +10,11 @@ import { useOrganizerTranslation } from '@/features/organizer-application/hooks/
 import { useApplicationNotice } from '@/features/organizer-application/hooks/use-application-notice';
 import { optimizeIdentityPhoto } from '../api/optimize-identity-photo';
 import { useEffect, useRef, useState } from 'react';
+import { ApiError } from '@/lib/api-client';
+import { identityNameError } from '@/features/organizer-application/api/identity-name';
+import { identityPairFeedback } from '../api/identity-pair-feedback';
+import { synchronizeDraftIdentity } from '../api/synchronize-draft-identity';
+import { currentApplication, saveApplicationDraft } from '@/features/organizer-application/api/application';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -62,6 +67,7 @@ import {
   checkIdentityPhoto,
   checkIdentityPair,
   saveIdentityPair,
+  ownerLifecycle,
   correctDocument,
   deleteDraftDocument,
   ownerLifecycleQueryOptions,
@@ -70,6 +76,12 @@ import {
 
 const identitySides = ['ID_CARD_FRONT', 'ID_CARD_BACK'] as const;
 const wrongIdentitySide = 'The photo shows the other side of the identity card';
+
+function identityFailureMessage(failure: unknown) {
+  return failure instanceof ApiError
+    ? failure.validationErrors?.representativeName ?? failure.message
+    : failure instanceof Error ? failure.message : 'Identity photo checking is temporarily unavailable. Try again.';
+}
 
 function SelectedPhoto({ file }: { file: File }) {
   const imageRef = useRef<HTMLImageElement>(null);
@@ -95,6 +107,7 @@ function SelectedPhoto({ file }: { file: File }) {
 export function CorrectionDocuments({
   focusRequest,
   businessType,
+  representativeName,
   actorId,
   context,
   disabled,
@@ -103,6 +116,7 @@ export function CorrectionDocuments({
 }: {
   focusRequest?: { documentId: number; requestId: number } | null;
   businessType?: ApplicationInput['businessType'];
+  representativeName?: string;
   actorId: number;
   context: LifecycleContext;
   disabled: boolean;
@@ -166,9 +180,13 @@ export function CorrectionDocuments({
     return () => cancelAnimationFrame(frame);
   }, [focusRequest, query.data]);
   const type = allowedTypes.includes(selectedType) ? selectedType : (allowedTypes[0] ?? '');
-  const [error, setError] = useState('');
+  const [uploadError, setUploadError] = useState({ message: '', name: representativeName });
+  const setError = (message: string) => setUploadError({ message, name: representativeName });
+  const identityMismatch = uploadError.message === 'The representative name must match the full name on the identity card.' ||
+    uploadError.message === 'The representative name must match the full name in the back MRZ.';
+  const error = identityMismatch && uploadError.name !== representativeName ? '' : uploadError.message;
   const [feedback, setFeedback] = useState('');
-  useApplicationNotice(feedback, error, disabled);
+  useApplicationNotice(feedback, error, disabled, true);
   const input = useRef<HTMLInputElement>(null);
   const submitting = useRef(false);
   const matching = (query.data?.documents ?? []).filter(
@@ -225,14 +243,15 @@ export function CorrectionDocuments({
     type: UploadDocumentType;
     applicationId: number;
     error: string | null;
+    holderName?: string | null;
   } | null>(null);
   useEffect(() => {
     if (!identityFile || !type) return;
     const controller = new AbortController();
     void checkIdentityPhoto(context.id, type, identityFile, controller.signal).then(
-      () => {
+      (result) => {
         if (!controller.signal.aborted)
-          setIdentityResult({ file: identityFile, type, applicationId: context.id, error: null });
+          setIdentityResult({ file: identityFile, type, applicationId: context.id, error: null, holderName: result.holderName });
       },
       (failure: unknown) => {
         if (!controller.signal.aborted)
@@ -241,9 +260,7 @@ export function CorrectionDocuments({
             type,
             applicationId: context.id,
             error:
-              failure instanceof Error
-                ? failure.message
-                : 'Identity photo checking is temporarily unavailable. Try again.'
+              identityFailureMessage(failure)
           });
       }
     );
@@ -253,7 +270,7 @@ export function CorrectionDocuments({
     identityResult?.file === identityFile &&
     identityResult.type === type &&
     identityResult.applicationId === context.id
-      ? identityResult
+      ? { ...identityResult, error: identityResult.error ?? identityNameError(representativeName, identityResult.holderName, type === 'ID_CARD_BACK' ? 'mrz' : 'printed') }
       : null;
   const [pair, setPair] = useState<{
     files: File[];
@@ -261,6 +278,7 @@ export function CorrectionDocuments({
     items: {
       side: (typeof identitySides)[number] | null;
       error: string | null;
+      holderName?: string | null;
     }[];
   } | null>(null);
   useEffect(() => {
@@ -274,8 +292,8 @@ export function CorrectionDocuments({
               files,
               applicationId: context.id,
               items: [
-                { side: result.firstIsFront ? 'ID_CARD_FRONT' : 'ID_CARD_BACK', error: null },
-                { side: result.firstIsFront ? 'ID_CARD_BACK' : 'ID_CARD_FRONT', error: null }
+                { side: result.firstIsFront ? 'ID_CARD_FRONT' : 'ID_CARD_BACK', error: null, holderName: result.holderName },
+                { side: result.firstIsFront ? 'ID_CARD_BACK' : 'ID_CARD_FRONT', error: null, holderName: result.holderName }
               ]
             });
         },
@@ -287,9 +305,7 @@ export function CorrectionDocuments({
               items: files.map(() => ({
                 side: null,
                 error:
-                  failure instanceof Error
-                    ? failure.message
-                    : 'Identity photo checking is temporarily unavailable. Try again.'
+                  identityFailureMessage(failure)
               }))
             });
         }
@@ -298,17 +314,14 @@ export function CorrectionDocuments({
     }
     const items = files.map(async (file) => {
       try {
-        await checkIdentityPhoto(context.id, 'ID_CARD_FRONT', file, controller.signal);
-        return { side: 'ID_CARD_FRONT' as const, error: null };
+        const result = await checkIdentityPhoto(context.id, 'ID_CARD_FRONT', file, controller.signal);
+        return { side: 'ID_CARD_FRONT' as const, error: null, holderName: result.holderName };
       } catch (failure) {
-        const error =
-          failure instanceof Error
-            ? failure.message
-            : 'Identity photo checking is temporarily unavailable. Try again.';
+        const error = identityFailureMessage(failure);
         if (error !== wrongIdentitySide) return { side: null, error };
         try {
-          await checkIdentityPhoto(context.id, 'ID_CARD_BACK', file, controller.signal);
-          return { side: 'ID_CARD_BACK' as const, error: null };
+          const result = await checkIdentityPhoto(context.id, 'ID_CARD_BACK', file, controller.signal);
+          return { side: 'ID_CARD_BACK' as const, error: null, holderName: result.holderName };
         } catch (backFailure) {
           return {
             side: null,
@@ -322,11 +335,17 @@ export function CorrectionDocuments({
     });
     return () => controller.abort();
   }, [checkingIdentityGroup, context.id, fileError, files]);
-  const pairItems = pair?.files === files && pair.applicationId === context.id ? pair.items : null;
+  const pairItems = pair?.files === files && pair.applicationId === context.id
+    ? pair.items.map((item) => ({ ...item, error: item.error ?? identityNameError(representativeName, item.holderName, item.side === 'ID_CARD_BACK' ? 'mrz' : 'printed') }))
+    : null;
   const pairReady =
     !!pairItems &&
-    pairItems.every((item) => item.side !== null) &&
+    pairItems.every((item) => item.side !== null && !item.error) &&
     new Set(pairItems.map((item) => item.side)).size === files.length;
+  const pairFeedback = pairItems ? identityPairFeedback(pairItems, files.length) : null;
+  const sharedPairError = pairItems?.length === 2 && pairItems[0].error &&
+    pairItems.every((item) => item.side === null && item.error === pairItems[0].error)
+    ? pairItems[0].error : null;
   const replacements = autoSortIdentity
     ? (query.data?.documents ?? []).filter((doc) =>
         pairItems?.some((item) => item.side === doc.documentType)
@@ -424,10 +443,16 @@ export function CorrectionDocuments({
         throw new Error('Identity photo checking is temporarily unavailable. Try again.');
       if (replacements.length && !confirmed)
         throw new Error('Confirm replacement of the current document.');
+      const uploadContext = isIdentityDocument(type)
+        ? await synchronizeDraftIdentity(context, representativeName, businessType, {
+            current: currentApplication, save: saveApplicationDraft, lifecycle: ownerLifecycle
+          })
+        : context;
+      if (uploadContext.revision !== context.revision) await syncDocuments(uploadContext);
       if (checkingIdentityGroup && pairItems) {
         if (files.length === 2)
-          return saveIdentityPair(context.id, context.revision, files[0], files[1]);
-        let latest = context;
+          return saveIdentityPair(uploadContext.id, uploadContext.revision, files[0], files[1]);
+        let latest = uploadContext;
         const saved = new Set<File>();
         try {
           for (const [index, item] of pairItems.entries()) {
@@ -463,7 +488,7 @@ export function CorrectionDocuments({
       }
       if (addingPages) return addDocumentPages(context.id, context.revision, type, files);
       if (files.length !== 1) throw new Error('Choose one file.');
-      return correctDocument(context.revision, type, current?.id ?? null, files[0]);
+      return correctDocument(uploadContext.revision, type, current?.id ?? null, files[0]);
     },
     onSuccess: async (value: LifecycleContext, deleteId) => {
       await syncDocuments(value, deleteId);
@@ -492,7 +517,7 @@ export function CorrectionDocuments({
     try {
       await mutation.mutateAsync(deleteId);
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Upload failed.');
+      setError(identityFailureMessage(failure));
     } finally {
       submitting.current = false;
       onBusyChange(false);
@@ -952,11 +977,23 @@ export function CorrectionDocuments({
                     : pairReady
                       ? files.length === 2
                         ? vi
-                          ? 'Đã đối chiếu: mặt trước và mặt sau có cùng số định danh.'
-                          : 'Front and back have matching identity numbers.'
+                          ? 'Đã đối chiếu số định danh và họ tên giữa hai mặt CCCD.'
+                          : 'Front and back have matching identity numbers and full names.'
                         : vi
-                          ? 'Đã kiểm tra ảnh. Hai mặt chỉ được xác nhận cùng người khi đọc được số định danh trùng nhau.'
-                          : 'Photo checked. Both sides are confirmed together only when their identity numbers match.'
+                          ? representativeName?.trim()
+                            ? pairItems[0]?.side === 'ID_CARD_BACK'
+                              ? 'Họ tên khớp với dòng MRZ mặt sau (đối chiếu không dấu).'
+                              : 'Họ tên khớp với mặt trước CCCD.'
+                            : 'Đã đọc ảnh CCCD. Nhập họ tên người đại diện để đối chiếu.'
+                          : representativeName?.trim()
+                            ? pairItems[0]?.side === 'ID_CARD_BACK'
+                              ? 'The full name matches the back MRZ (without diacritics).'
+                              : 'The full name matches the front of the identity card.'
+                            : 'Identity photo read. Enter the representative name to compare.'
+                      : pairFeedback?.issue === 'name'
+                        ? vi
+                          ? 'Họ tên người đại diện không khớp với CCCD. Kiểm tra lại tên đã nhập hoặc chọn đúng CCCD.'
+                          : 'The representative name does not match the identity card. Check the entered name or select the correct card.'
                       : pairItems.some((item) => item.error)
                         ? vi
                           ? 'Một hoặc nhiều ảnh chưa nhận diện được.'
@@ -965,16 +1002,17 @@ export function CorrectionDocuments({
                           ? 'Hai ảnh cùng một mặt. Hãy chọn thêm ảnh mặt còn lại.'
                           : 'Both photos show the same side. Choose the other side.'}
                 </p>
+                {sharedPairError && <p className='text-xs text-destructive'>{tr(sharedPairError)}</p>}
                 {pairItems &&
                   !pairReady &&
                   pairItems.map((item, index) => (
                     <div key={index} className='space-y-1'>
-                      {item.error && (
+                      {item.error && !sharedPairError && (
                         <p className='text-xs text-destructive'>
                           {files[index].name} · {tr(item.error)}
                         </p>
                       )}
-                      <Button
+                      {pairFeedback?.canKeepPhoto && <Button
                         key={index}
                         type='button'
                         size='sm'
@@ -987,7 +1025,7 @@ export function CorrectionDocuments({
                         }}
                       >
                         {vi ? 'Giữ ảnh' : 'Keep photo'} {index + 1}
-                      </Button>
+                      </Button>}
                     </div>
                   ))}
               </div>

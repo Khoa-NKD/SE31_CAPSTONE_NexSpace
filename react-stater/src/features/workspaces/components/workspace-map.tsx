@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { mapMarkerIcon } from '@/components/ui/map-marker-icon';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
@@ -113,6 +115,7 @@ export function WorkspaceMap({
   onLocateMe,
   isLocating = false
 }: WorkspaceMapProps) {
+  const uiCopy = useUiString();
   const { formatPrice } = useCurrency();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<MapLibreGL.Map | null>(null);
@@ -696,7 +699,7 @@ export function WorkspaceMap({
           className="flex items-center gap-1.5 rounded-full border border-border/80 bg-card/95 px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm backdrop-blur-md transition-all hover:border-primary hover:bg-card cursor-pointer"
         >
           <RefreshCw className="h-3 w-3 text-primary" />
-          <span>Bao quát ({workspaces.length})</span>
+          <span><UiText value={"Bao quát ("} />{workspaces.length})</span>
         </button>
       </div>
 
@@ -710,9 +713,7 @@ export function WorkspaceMap({
               ? 'bg-primary text-primary-foreground shadow-xs'
               : 'text-muted-foreground hover:bg-muted hover:text-foreground'
           }`}
-        >
-          Bản đồ
-        </button>
+        ><UiText value={"Bản đồ"} /></button>
         <button
           type="button"
           onClick={() => handleLayerSwitch('satellite')}
@@ -721,9 +722,7 @@ export function WorkspaceMap({
               ? 'bg-primary text-primary-foreground shadow-xs'
               : 'text-muted-foreground hover:bg-muted hover:text-foreground'
           }`}
-        >
-          Vệ tinh
-        </button>
+        ><UiText value={"Vệ tinh"} /></button>
       </div>
 
       {/* Bottom Right: Navigation & Zoom Stack (lifted to bottom-24 to prevent collision with floating widgets) */}
@@ -732,8 +731,8 @@ export function WorkspaceMap({
           type="button"
           onClick={onLocateMe}
           disabled={isLocating}
-          aria-label="Vị trí của tôi"
-          title="Vị trí của tôi"
+          aria-label={uiCopy("Vị trí của tôi")}
+          title={uiCopy("Vị trí của tôi")}
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-md transition-colors hover:bg-background hover:text-primary cursor-pointer disabled:opacity-50"
         >
           {isLocating ? (
@@ -747,8 +746,8 @@ export function WorkspaceMap({
           <button
             type="button"
             onClick={handleZoomIn}
-            aria-label="Phóng to"
-            title="Phóng to"
+            aria-label={uiCopy("Phóng to")}
+            title={uiCopy("Phóng to")}
             className="flex h-8 w-9 items-center justify-center border-b border-border text-foreground hover:bg-muted cursor-pointer"
           >
             <Plus className="h-4 w-4" />
@@ -756,8 +755,8 @@ export function WorkspaceMap({
           <button
             type="button"
             onClick={handleZoomOut}
-            aria-label="Thu nhỏ"
-            title="Thu nhỏ"
+            aria-label={uiCopy("Thu nhỏ")}
+            title={uiCopy("Thu nhỏ")}
             className="flex h-8 w-9 items-center justify-center text-foreground hover:bg-muted cursor-pointer"
           >
             <Minus className="h-4 w-4" />
@@ -773,7 +772,7 @@ export function WorkspaceMap({
           {userLocation && (
             <>
               <span className="text-muted-foreground/60">•</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">GPS Đang bật</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium"><UiText value={"GPS Đang bật"} /></span>
             </>
           )}
         </div>
@@ -833,15 +832,12 @@ export function WorkspaceMap({
 
               <div className="flex items-center justify-between pt-1">
                 <span className="text-xs font-bold text-primary">
-                  {!activePopupWorkspace.pricePerHour || activePopupWorkspace.pricePerHour <= 0
-                    ? 'Liên hệ'
-                    : `${formatPrice(activePopupWorkspace.pricePerHour)}/giờ`}
+                  {!activePopupWorkspace.pricePerHour || activePopupWorkspace.pricePerHour <= 0 ? (<UiText value={"Liên hệ"} />) : (<>{formatPrice(activePopupWorkspace.pricePerHour)}<UiText value={"/giờ"} /></>)}
                 </span>
                 <a
                   href={`/workspaces/${activePopupWorkspace.id}`}
                   className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
-                >
-                  Chi tiết <ExternalLink className="h-2.5 w-2.5" />
+                ><UiText value={"Chi tiết "} /><ExternalLink className="h-2.5 w-2.5" />
                 </a>
               </div>
             </div>
@@ -858,8 +854,8 @@ export function WorkspaceMap({
               onWorkspaceSelect?.(null);
             }}
             className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer text-xs"
-            title="Đóng"
-            aria-label="Đóng"
+            title={uiCopy("Đóng")}
+            aria-label={uiCopy("Đóng")}
           >
             <X className="h-3.5 w-3.5" />
           </button>

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import { Sun, RotateCcw } from '@/components/ui/hugeicons';
 import { SeatTourModal } from './seat-tour-modal';
@@ -60,8 +62,7 @@ export function SeatPhotoGallery({ photos, resource, floor, workspaceCover }: Se
             <div className='absolute top-4 left-4 flex flex-wrap gap-2'>
               <span className='inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50/90 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 shadow-sm backdrop-blur-md dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400'>
                 <span className='h-2 w-2 rounded-full bg-emerald-500 animate-pulse' />
-                {resource?.code ? `${resource.code} • ` : ''}{categoryLabel} Sẵn sàng
-              </span>
+                {resource?.code ? `${resource.code} • ` : ''}{categoryLabel}<UiText value={" Sẵn sàng"} /></span>
               <span className='bg-background/85 text-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md border border-border/50'>
                 <Sun className='text-amber-500 h-3 w-3' />
                 {locationLabel}
@@ -75,7 +76,7 @@ export function SeatPhotoGallery({ photos, resource, floor, workspaceCover }: Se
               className='bg-background/90 border-border text-foreground hover:bg-muted active:scale-95 absolute bottom-4 left-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold shadow-md backdrop-blur-md transition-all'
             >
               <RotateCcw className='text-primary h-3.5 w-3.5' />
-              <span>Xem ảnh chi tiết &amp; Không gian</span>
+              <span><UiText value={"Xem ảnh chi tiết & Không gian"} /></span>
             </button>
           </div>
 
@@ -89,7 +90,7 @@ export function SeatPhotoGallery({ photos, resource, floor, workspaceCover }: Se
                 src={sideShot1}
               />
               <span className='bg-background/80 text-foreground border-border/60 absolute bottom-2 left-2 rounded border px-2 py-0.5 text-[10px] font-medium backdrop-blur-xs'>
-                {resource?.typeName || 'Không gian tiêu chuẩn'}
+                {resource?.typeName || (<UiText value={"Không gian tiêu chuẩn"} />)}
               </span>
             </div>
 
@@ -101,7 +102,7 @@ export function SeatPhotoGallery({ photos, resource, floor, workspaceCover }: Se
                 src={sideShot2}
               />
               <span className='bg-background/80 text-foreground border-border/60 absolute bottom-2 left-2 rounded border px-2 py-0.5 text-[10px] font-medium backdrop-blur-xs'>
-                {resource?.zoneName || 'Khu vực làm việc'}
+                {resource?.zoneName || (<UiText value={"Khu vực làm việc"} />)}
               </span>
               {extraCount > 0 && (
                 <button
@@ -109,8 +110,7 @@ export function SeatPhotoGallery({ photos, resource, floor, workspaceCover }: Se
                   onClick={() => setTourOpen(true)}
                   className='bg-background/90 text-foreground border-border/70 hover:bg-muted absolute right-2 bottom-2 cursor-pointer rounded border px-2.5 py-1 text-[10px] font-semibold'
                 >
-                  +{extraCount} Hình ảnh
-                </button>
+                  +{extraCount}<UiText value={" Hình ảnh"} /></button>
               )}
             </div>
           </div>

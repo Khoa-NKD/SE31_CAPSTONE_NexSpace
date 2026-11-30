@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { TrendingUp, BarChart3 } from '@/components/ui/hugeicons';
 import { MOCK_GTV_MONTHLY_HISTORY } from '../data/mock-commissions';
@@ -29,9 +31,7 @@ export function GtvRevenueChart() {
             </p>
           </div>
           <span className='inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold shrink-0'>
-            <TrendingUp className='size-3.5 text-emerald-600 dark:text-emerald-400' />
-            +12.4% MoM
-          </span>
+            <TrendingUp className='size-3.5 text-emerald-600 dark:text-emerald-400' /><UiText value={"+12.4% MoM"} /></span>
         </div>
 
         {/* Legend */}
@@ -115,9 +115,7 @@ export function GtvRevenueChart() {
             ? 'Quyết toán đối soát trực tiếp qua PayOS & ngân hàng nội địa.'
             : 'Settled in VND & domestic banking via PayOS Gateway.'}
         </span>
-        <span className='font-mono text-[10px] font-semibold text-muted-foreground/80'>
-          Node: SG1-LEDGER-MAIN
-        </span>
+        <span className='font-mono text-[10px] font-semibold text-muted-foreground/80'><UiText value={"Node: SG1-LEDGER-MAIN"} /></span>
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { ShieldCheck } from '@/components/ui/hugeicons';
 import { MOCK_SLA_TIERS } from '../data/mock-reports-overview';
@@ -8,16 +10,10 @@ export function ReportsSlaCard() {
       <div>
         <div className='flex items-center justify-between pb-4 border-b border-border mb-5'>
           <div>
-            <h2 className='text-base font-bold text-foreground'>
-              Resolution SLA Performance
-            </h2>
-            <p className='text-xs text-muted-foreground mt-0.5'>
-              Target vs. realized response velocity by triage tier
-            </p>
+            <h2 className='text-base font-bold text-foreground'><UiText value={"Resolution SLA Performance"} /></h2>
+            <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Target vs. realized response velocity by triage tier"} /></p>
           </div>
-          <span className='px-2.5 py-1 rounded-md bg-muted text-muted-foreground border border-border text-xs font-semibold'>
-            SOC-2 Standard
-          </span>
+          <span className='px-2.5 py-1 rounded-md bg-muted text-muted-foreground border border-border text-xs font-semibold'><UiText value={"SOC-2 Standard"} /></span>
         </div>
 
         {/* Tier Progress Breakdown */}
@@ -27,9 +23,9 @@ export function ReportsSlaCard() {
               <div className='flex items-center justify-between text-xs mb-1.5'>
                 <div className='flex items-center gap-2'>
                   <span className='font-bold text-foreground'>
-                    {tier.tier} — {tier.title}
+                    {tier.tier} — <UiText value={tier.title} />
                   </span>
-                  <span className='text-[11px] text-muted-foreground'>(SLA: {tier.slaTarget})</span>
+                  <span className='text-[11px] text-muted-foreground'><UiText value={"(SLA: "} />{tier.slaTarget})</span>
                 </div>
                 <div className='flex items-center gap-1.5'>
                   <span
@@ -41,8 +37,7 @@ export function ReportsSlaCard() {
                           : 'text-amber-700 dark:text-amber-400'
                     }`}
                   >
-                    {tier.compliancePercentage}% compliant
-                  </span>
+                    {tier.compliancePercentage}<UiText value={"% compliant"} /></span>
                   <span className='text-muted-foreground text-[11px]'>• {tier.avgRealized}</span>
                 </div>
               </div>
@@ -69,13 +64,9 @@ export function ReportsSlaCard() {
       <div className='mt-6 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-xs'>
         <div className='flex items-center gap-2'>
           <ShieldCheck className='size-5 text-emerald-600 dark:text-emerald-400' />
-          <span className='font-semibold text-emerald-950 dark:text-emerald-200'>
-            96.4% Overall Platform SLA Adherence
-          </span>
+          <span className='font-semibold text-emerald-950 dark:text-emerald-200'><UiText value={"96.4% Overall Platform SLA Adherence"} /></span>
         </div>
-        <span className='font-bold text-emerald-700 dark:text-emerald-300 bg-background px-2 py-0.5 rounded border border-emerald-500/30 text-[11px]'>
-          +1.2% MoM
-        </span>
+        <span className='font-bold text-emerald-700 dark:text-emerald-300 bg-background px-2 py-0.5 rounded border border-emerald-500/30 text-[11px]'><UiText value={"+1.2% MoM"} /></span>
       </div>
     </div>
   );

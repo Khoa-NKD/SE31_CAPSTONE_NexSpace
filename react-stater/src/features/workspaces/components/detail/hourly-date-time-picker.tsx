@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useSearchCalendarQuery } from '../../api/queries';
 import { hasSearchHourlyStart, searchHourlySlots } from '../../utils/search-hourly-slots';
 import { searchCalendarMonthRange } from '../../utils/search-calendar-range';
@@ -41,6 +43,7 @@ export function HourlyDateTimePicker(
     onConfirm: (value: ScheduleSelection) => void;
   }
 ) {
+  const uiCopy = useUiString();
   const [now, setNow] = useState(() => new Date());
   const [validating, setValidating] = useState(false);
   const [notice, setNotice] = useState('');
@@ -256,14 +259,14 @@ export function HourlyDateTimePicker(
   return (
     <div>
       <div className='mb-2 space-y-1.5'>
-        <p className='text-xs font-semibold'>Ngày đặt chỗ</p>
+        <p className='text-xs font-semibold'><UiText value={"Ngày đặt chỗ"} /></p>
         <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
           <PopoverTrigger asChild>
             <Button
               type='button'
               variant='outline'
               className='h-10 w-full justify-between rounded-lg text-sm font-normal'
-              aria-label='Chọn ngày đặt chỗ'
+              aria-label={uiCopy("Chọn ngày đặt chỗ")}
             >
               <span>{formatDate(selectedDate)}</span>
               <CalendarDays className='size-4 text-primary' />
@@ -274,9 +277,7 @@ export function HourlyDateTimePicker(
             className='w-[300px] max-w-[calc(100vw-2rem)] rounded-xl p-3'
           >
             {monthCalendar.isPending && (
-              <p role='status' className='text-xs text-muted-foreground'>
-                Đang tải ngày khả dụng…
-              </p>
+              <p role='status' className='text-xs text-muted-foreground'><UiText value={"Đang tải ngày khả dụng…"} /></p>
             )}
             {monthCalendar.isError && (
               <Button
@@ -284,9 +285,7 @@ export function HourlyDateTimePicker(
                 variant='outline'
                 size='sm'
                 onClick={() => void monthCalendar.refetch()}
-              >
-                Tải lại lịch
-              </Button>
+              ><UiText value={"Tải lại lịch"} /></Button>
             )}
             <div className='pt-3 pb-2'>
               <div className='mb-2 flex items-center justify-between px-1'>
@@ -298,7 +297,7 @@ export function HourlyDateTimePicker(
                     type='button'
                     onClick={handlePrevMonth}
                     disabled={!canGoPrev}
-                    aria-label='Tháng trước'
+                    aria-label={uiCopy("Tháng trước")}
                     className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors outline-none ${
                       canGoPrev
                         ? 'border-border hover:bg-muted text-foreground cursor-pointer'
@@ -311,7 +310,7 @@ export function HourlyDateTimePicker(
                     type='button'
                     onClick={handleNextMonth}
                     disabled={!canGoNext}
-                    aria-label='Tháng sau'
+                    aria-label={uiCopy("Tháng sau")}
                     className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-colors outline-none ${
                       canGoNext
                         ? 'border-border hover:bg-muted text-foreground cursor-pointer'
@@ -350,7 +349,7 @@ export function HourlyDateTimePicker(
                     return (
                       <div
                         key={cell.key}
-                        title={cell.isClosed ? 'Không có giờ đặt phù hợp' : 'Không khả dụng'}
+                        title={cell.isClosed ? (uiCopy("Không có giờ đặt phù hợp")) : (uiCopy("Không khả dụng"))}
                         className={`flex h-8 flex-col items-center justify-center rounded-lg cursor-not-allowed text-[11px] font-medium ${
                           cell.isClosed
                             ? 'text-rose-400/60 bg-rose-500/5 line-through'
@@ -394,15 +393,15 @@ export function HourlyDateTimePicker(
               <div className='text-muted-foreground border-border/40 mt-1 flex items-center justify-between border-t px-1 pt-1.5 text-[10px] font-medium'>
                 <div className='flex items-center gap-1.5'>
                   <span className='bg-primary h-1.5 w-1.5 rounded-full' />
-                  <span>Đã chọn</span>
+                  <span><UiText value={"Đã chọn"} /></span>
                 </div>
                 <div className='flex items-center gap-1.5'>
                   <span className='border border-primary h-1.5 w-1.5 rounded-full' />
-                  <span>Hôm nay</span>
+                  <span><UiText value={"Hôm nay"} /></span>
                 </div>
                 <div className='flex items-center gap-1.5'>
                   <span className='h-1.5 w-1.5 rounded-full bg-rose-400' />
-                  <span>Đóng cửa</span>
+                  <span><UiText value={"Đóng cửa"} /></span>
                 </div>
               </div>
             </div>
@@ -422,13 +421,7 @@ export function HourlyDateTimePicker(
           <div className='flex items-center justify-between rounded-lg border bg-muted/60 px-2.5 py-1.5 text-[11px] text-muted-foreground'>
             <span className='flex items-center gap-1.5'>
               <Clock className='size-3.5 text-primary' />
-              {searching
-                ? 'Khung giờ tìm kiếm'
-                : row?.is24Hours
-                  ? 'Mở cửa 24/7'
-                  : row?.openTime && row?.closeTime
-                    ? 'Giờ mở: ' + row.openTime.slice(0, 5) + ' – ' + row.closeTime.slice(0, 5)
-                    : 'Chọn giờ sử dụng'}
+              {searching ? (<UiText value={"Khung giờ tìm kiếm"} />) : (row?.is24Hours ? (<UiText value={"Mở cửa 24/7"} />) : (row?.openTime && row?.closeTime ? ('Giờ mở: ' + row.openTime.slice(0, 5) + ' – ' + row.closeTime.slice(0, 5)) : (<UiText value={"Chọn giờ sử dụng"} />)))}
             </span>
             <span>{formatDate(selectedDate)}</span>
           </div>
@@ -443,9 +436,7 @@ export function HourlyDateTimePicker(
                 <label
                   htmlFor={startId}
                   className='text-foreground block text-[11px] font-semibold'
-                >
-                  Giờ bắt đầu
-                </label>
+                ><UiText value={"Giờ bắt đầu"} /></label>
               </div>
               <div className='relative'>
                 <div className='bg-card border-border hover:border-primary flex h-9 items-center justify-between rounded-lg border px-2.5 transition-colors'>
@@ -468,7 +459,7 @@ export function HourlyDateTimePicker(
                     }
                   }}
                   className='absolute inset-0 h-full w-full cursor-pointer opacity-0'
-                  aria-label='Chọn giờ bắt đầu'
+                  aria-label={uiCopy("Chọn giờ bắt đầu")}
                 >
                   {startTimeOptions.map((opt) => (
                     <option
@@ -476,7 +467,7 @@ export function HourlyDateTimePicker(
                       value={opt.minutes}
                       className='bg-card text-foreground'
                     >
-                      {opt.label}
+                      {<UiText value={opt.label} />}
                     </option>
                   ))}
                 </select>
@@ -484,9 +475,7 @@ export function HourlyDateTimePicker(
             </div>
 
             <div className='space-y-1'>
-              <label htmlFor={endId} className='text-foreground block text-[11px] font-semibold'>
-                Giờ kết thúc
-              </label>
+              <label htmlFor={endId} className='text-foreground block text-[11px] font-semibold'><UiText value={"Giờ kết thúc"} /></label>
               <div className='relative'>
                 <div className='bg-card border-border hover:border-primary flex h-9 items-center justify-between rounded-lg border px-2.5 transition-colors'>
                   <div className='flex items-center gap-1.5 overflow-hidden'>
@@ -502,7 +491,7 @@ export function HourlyDateTimePicker(
                   value={effectiveEndTimeMinutes}
                   onChange={(e) => setEndTimeMinutes(Number(e.target.value))}
                   className='absolute inset-0 h-full w-full cursor-pointer opacity-0'
-                  aria-label='Chọn giờ kết thúc'
+                  aria-label={uiCopy("Chọn giờ kết thúc")}
                 >
                   {endTimeOptions.map((opt) => (
                     <option
@@ -510,7 +499,7 @@ export function HourlyDateTimePicker(
                       value={opt.minutes}
                       className='bg-card text-foreground'
                     >
-                      {opt.label}
+                      {<UiText value={opt.label} />}
                     </option>
                   ))}
                 </select>
@@ -519,9 +508,7 @@ export function HourlyDateTimePicker(
           </div>
 
           <div className='space-y-1'>
-            <div className='text-muted-foreground text-[10px] font-semibold tracking-wide uppercase'>
-              Chọn nhanh
-            </div>
+            <div className='text-muted-foreground text-[10px] font-semibold tracking-wide uppercase'><UiText value={"Chọn nhanh"} /></div>
             <div className='flex flex-wrap items-center gap-1.5'>
               {[
                 { label: '1 giờ', hours: 1 },
@@ -553,7 +540,7 @@ export function HourlyDateTimePicker(
                           : 'border-border bg-card text-muted-foreground hover:border-primary hover:text-foreground cursor-pointer'
                     }`}
                   >
-                    {preset.label}
+                    {<UiText value={preset.label} />}
                   </button>
                 );
               })}
@@ -566,11 +553,10 @@ export function HourlyDateTimePicker(
         <div className='flex flex-col items-center py-2 border-t border-border/50 mt-1'>
           <div className='bg-primary/10 border-primary/15 text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold'>
             <TimerIcon className='h-3.5 w-3.5' />
-            <span>Tổng thời gian: {durationHours} giờ </span>
+            <span><UiText value={"Tổng thời gian: "} />{durationHours}<UiText value={" giờ "} /></span>
           </div>
           {pricePerHour > 0 && (
-            <p className='mt-1 text-center text-xs text-muted-foreground'>
-              Đơn giá: {money(pricePerHour)}/giờ · Tạm tính:{' '}
+            <p className='mt-1 text-center text-xs text-muted-foreground'><UiText value={"Đơn giá: "} />{money(pricePerHour)}<UiText value={"/giờ · Tạm tính:"} />{' '}
               <span className='font-bold text-foreground'>{money(estimatedCost)}</span>
             </p>
           )}
@@ -583,9 +569,7 @@ export function HourlyDateTimePicker(
           variant='outline'
           className='w-full'
           onClick={() => void calendar.refetch()}
-        >
-          Thử tải lại khung giờ
-        </Button>
+        ><UiText value={"Thử tải lại khung giờ"} /></Button>
       )}
       <Button
         type='button'
@@ -593,7 +577,7 @@ export function HourlyDateTimePicker(
         onClick={() => void confirm()}
         className='mt-2 h-10 w-full rounded-xl'
       >
-        {validating ? 'Đang kiểm tra…' : 'Áp dụng thời gian'}
+        {validating ? (<UiText value={"Đang kiểm tra…"} />) : (<UiText value={"Áp dụng thời gian"} />)}
         <ArrowRight className='size-4' />
       </Button>
     </div>

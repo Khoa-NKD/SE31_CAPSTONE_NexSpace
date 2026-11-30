@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { WizardStepIntro } from './wizard-step-intro';
 import { getAmenityIcon } from '@/features/amenities/components/amenity-icons';
 import { useLocation } from '@tanstack/react-router';
@@ -20,7 +22,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { WizardHeader } from './wizard-header';
 import { WizardStepper } from './wizard-stepper';
 import { useWizardStore } from '../store/wizard-store';
@@ -307,20 +309,13 @@ export function StepAmenitiesView() {
         />
         <div className='mb-5 grid gap-3 sm:grid-cols-2'>
           <div className='wizard-hint'>
-            <p className='mb-1 font-medium text-foreground'>Tiện ích miễn phí</p>Hiển thị trên trang
-            không gian và đã bao gồm trong tiền thuê.
-          </div>
+            <p className='mb-1 font-medium text-foreground'><UiText value={"Tiện ích miễn phí"} /></p><UiText value={"Hiển thị trên trang không gian và đã bao gồm trong tiền thuê."} /></div>
           <div className='wizard-hint'>
-            <p className='mb-1 font-medium text-foreground'>Tiện ích tính phí</p>Đặt đơn giá theo
-            giờ. Khách tự chọn trước khi thanh toán.
-          </div>
+            <p className='mb-1 font-medium text-foreground'><UiText value={"Tiện ích tính phí"} /></p><UiText value={"Đặt đơn giá theo giờ. Khách tự chọn trước khi thanh toán."} /></div>
         </div>
         {isError && (
-          <div role='alert' className='mb-4 rounded-lg border border-destructive p-4 text-sm'>
-            Không tải được danh mục tiện ích.{' '}
-            <Button variant='link' onClick={() => void refetch()}>
-              Thử lại
-            </Button>
+          <div role='alert' className='mb-4 rounded-lg border border-destructive p-4 text-sm'><UiText value={"Không tải được danh mục tiện ích."} />{' '}
+            <Button variant='link' onClick={() => void refetch()}><UiText value={"Thử lại"} /></Button>
           </div>
         )}
         {/* Validation Error Banner */}
@@ -428,9 +423,7 @@ export function StepAmenitiesView() {
               )}
             </p>
             <p className='text-xs text-muted-foreground mt-1 max-w-md mx-auto'>
-              {searchQuery
-                ? 'Thử tìm kiếm với từ khóa khác'
-                : 'Tổ chức của bạn chưa tạo tiện ích riêng nào. Hãy nhấn nút bên dưới để tạo các tiện ích độc quyền cho không gian làm việc này.'}
+              {searchQuery ? (<UiText value={"Thử tìm kiếm với từ khóa khác"} />) : (<UiText value={"Tổ chức của bạn chưa tạo tiện ích riêng nào. Hãy nhấn nút bên dưới để tạo các tiện ích độc quyền cho không gian làm việc này."} />)}
             </p>
             {!searchQuery && (
               <Button
@@ -463,7 +456,7 @@ export function StepAmenitiesView() {
                   <div className='flex items-center justify-between border-b border-border pb-2.5'>
                     <div className='flex items-center gap-2.5'>
                       <h2 className='text-sm sm:text-base font-bold text-foreground'>
-                        {meta.label}
+                        {<UiText value={meta.label} />}
                       </h2>
                       <span className='text-xs text-muted-foreground'>
                         ({selectedInCat}/{items.length} {c('selected)', 'đã chọn)')}
@@ -612,7 +605,7 @@ export function StepAmenitiesView() {
                             ) : (
                               <div className='flex items-center justify-between text-[10px] text-muted-foreground'>
                                 <span>
-                                  {item.isCommon ? 'Popular Essential' : 'Tiện ích không gian'}
+                                  {item.isCommon ? (<UiText value={"Popular Essential"} />) : (<UiText value={"Tiện ích không gian"} />)}
                                 </span>
                                 <span className='text-primary font-medium'>
                                   {c('Select to enable', 'Chọn để bật')}

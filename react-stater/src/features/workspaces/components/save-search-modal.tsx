@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -30,6 +32,7 @@ export function SaveSearchModal({
   isAuthenticated = false,
   isSaving = false
 }: SaveSearchModalProps) {
+  const uiCopy = useUiString();
   const [filterName, setFilterName] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [prevOpen, setPrevOpen] = useState(open);
@@ -98,18 +101,15 @@ export function SaveSearchModal({
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
                 <Bookmark className="h-4 w-4" />
               </div>
-              <DialogTitle className="text-base font-bold">Lưu bộ lọc tìm kiếm</DialogTitle>
+              <DialogTitle className="text-base font-bold"><UiText value={"Lưu bộ lọc tìm kiếm"} /></DialogTitle>
             </div>
-            <DialogDescription className="text-xs text-muted-foreground">
-              Lưu cấu hình tìm kiếm hiện tại để bạn có thể áp dụng lại nhanh chóng chỉ với một cú nhấp chuột.
-            </DialogDescription>
+            <DialogDescription className="text-xs text-muted-foreground"><UiText value={"Lưu cấu hình tìm kiếm hiện tại để bạn có thể áp dụng lại nhanh chóng chỉ với một cú nhấp chuột."} /></DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-3">
             {/* Filter Name Field */}
             <div className="space-y-1.5">
-              <label htmlFor="filter-name" className="text-xs font-semibold text-foreground">
-                Tên bộ lọc <span className="text-destructive">*</span>
+              <label htmlFor="filter-name" className="text-xs font-semibold text-foreground"><UiText value={"Tên bộ lọc "} /><span className="text-destructive">*</span>
               </label>
               <Input
                 id="filter-name"
@@ -119,7 +119,7 @@ export function SaveSearchModal({
                   if (errorMsg) setErrorMsg('');
                 }}
                 maxLength={100}
-                placeholder="Ví dụ: Phòng họp Q1 dưới 300k..."
+                placeholder={uiCopy("Ví dụ: Phòng họp Q1 dưới 300k...")}
                 className="h-9 text-xs"
                 autoFocus
               />
@@ -128,14 +128,10 @@ export function SaveSearchModal({
 
             {/* Criteria Summary Preview */}
             <div className="rounded-lg border border-border/60 bg-muted/20 p-3 space-y-2">
-              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
-                Tiêu chí đang áp dụng:
-              </span>
+              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block"><UiText value={"Tiêu chí đang áp dụng:"} /></span>
 
               {!hasAnyCriteria ? (
-                <p className="text-xs italic text-muted-foreground">
-                  (Chưa chọn tiêu chí cụ thể nào, bộ lọc này sẽ hiển thị tất cả không gian)
-                </p>
+                <p className="text-xs italic text-muted-foreground"><UiText value={"(Chưa chọn tiêu chí cụ thể nào, bộ lọc này sẽ hiển thị tất cả không gian)"} /></p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {criteria.search && (
@@ -175,20 +171,17 @@ export function SaveSearchModal({
                   {criteria.seatTypes && criteria.seatTypes.length > 0 && (
                     <Badge variant="secondary" className="text-[11px] font-normal gap-1">
                       <Layers className="h-3 w-3 text-primary" />
-                      {criteria.seatTypes.length} loại chỗ ngồi
-                    </Badge>
+                      {criteria.seatTypes.length}<UiText value={" loại chỗ ngồi"} /></Badge>
                   )}
                   {criteria.amenityIds && criteria.amenityIds.length > 0 && (
                     <Badge variant="secondary" className="text-[11px] font-normal gap-1">
                       <Tag className="h-3 w-3 text-primary" />
-                      {criteria.amenityIds.length} tiện ích
-                    </Badge>
+                      {criteria.amenityIds.length}<UiText value={" tiện ích"} /></Badge>
                   )}
                   {criteria.minRating !== undefined && (
                     <Badge variant="secondary" className="text-[11px] font-normal gap-1 text-amber-600 dark:text-amber-400">
                       <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
-                      ≥ {criteria.minRating} sao
-                    </Badge>
+                      ≥ {criteria.minRating}<UiText value={" sao"} /></Badge>
                   )}
                 </div>
               )}
@@ -197,8 +190,7 @@ export function SaveSearchModal({
             {/* Guest note if not logged in */}
             {!isAuthenticated && (
               <p className="text-[11px] text-muted-foreground/80 leading-relaxed bg-amber-500/10 border border-amber-500/20 rounded-md p-2">
-                💡 <span className="font-semibold text-amber-600 dark:text-amber-400">Lưu ý khách vãng lai:</span> Bộ lọc này sẽ được lưu an toàn trong trình duyệt này. Hãy đăng nhập tài khoản NexSpace để đồng bộ đám mây trên mọi thiết bị.
-              </p>
+                💡 <span className="font-semibold text-amber-600 dark:text-amber-400"><UiText value={"Lưu ý khách vãng lai:"} /></span><UiText value={" Bộ lọc này sẽ được lưu an toàn trong trình duyệt này. Hãy đăng nhập tài khoản NexSpace để đồng bộ đám mây trên mọi thiết bị."} /></p>
             )}
           </div>
 
@@ -210,9 +202,7 @@ export function SaveSearchModal({
               onClick={() => onOpenChange(false)}
               className="text-xs"
               disabled={isSaving}
-            >
-              Hủy
-            </Button>
+            ><UiText value={"Hủy"} /></Button>
             <Button
               type="submit"
               size="sm"
@@ -220,7 +210,7 @@ export function SaveSearchModal({
               disabled={isSaving || !filterName.trim()}
             >
               <Bookmark className="h-3.5 w-3.5" />
-              {isSaving ? 'Đang lưu...' : 'Lưu bộ lọc'}
+              {isSaving ? (<UiText value={"Đang lưu..."} />) : (<UiText value={"Lưu bộ lọc"} />)}
             </Button>
           </DialogFooter>
         </form>

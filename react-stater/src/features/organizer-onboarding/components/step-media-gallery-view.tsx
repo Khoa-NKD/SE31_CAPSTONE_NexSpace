@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { ImageIcon } from '@/components/ui/hugeicons';
 import { WizardStepIntro } from './wizard-step-intro';
 import { useLocation } from '@tanstack/react-router';
@@ -33,7 +35,7 @@ import {
   DialogTitle,
   DialogFooter
 } from '@/components/ui/dialog';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { WizardHeader } from './wizard-header';
 import { WizardStepper } from './wizard-stepper';
 import { useWizardStore } from '../store/wizard-store';
@@ -560,9 +562,7 @@ export function StepMediaGalleryView({
                         : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-800'
                     }`}
                   >
-                    {uploadedCount >= recommendedMin
-                      ? `${uploadedCount} ảnh đã tải · Đạt gợi ý`
-                      : `${uploadedCount} ảnh đã tải · Gợi ý từ ${recommendedMin} ảnh`}
+                    {uploadedCount >= recommendedMin ? (<>{uploadedCount}<UiText value={" ảnh đã tải · Đạt gợi ý"} /></>) : (<>{uploadedCount}<UiText value={" ảnh đã tải · Gợi ý từ "} />{recommendedMin}<UiText value={" ảnh"} /></>)}
                   </span>
                   <span className='text-xs font-bold text-foreground'>{progressPercent}%</span>
                 </div>
@@ -654,9 +654,7 @@ export function StepMediaGalleryView({
                   {c('No photos in your gallery yet', 'Chưa có ảnh nào trong thư viện')}
                 </h4>
                 <p className='text-xs text-muted-foreground max-w-sm mb-4 leading-relaxed'>
-                  {isEditMode
-                    ? 'Không gian này hiện chưa có ảnh tải lên. Bạn có thể kéo thả vào khung ở trên hoặc bấm nút dưới đây để thêm ảnh.'
-                    : 'Không gian tạo mới chưa có ảnh nào. Hãy thêm ảnh chất lượng cao để hiển thị trên marketplace.'}
+                  {isEditMode ? (<UiText value={"Không gian này hiện chưa có ảnh tải lên. Bạn có thể kéo thả vào khung ở trên hoặc bấm nút dưới đây để thêm ảnh."} />) : (<UiText value={"Không gian tạo mới chưa có ảnh nào. Hãy thêm ảnh chất lượng cao để hiển thị trên marketplace."} />)}
                 </p>
                 <Button
                   type='button'
@@ -1052,50 +1050,43 @@ export function StepMediaGalleryView({
             <div className='size-12 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-2'>
               <CheckCircle2 className='size-6' />
             </div>
-            <DialogTitle className='text-base sm:text-lg'>
-              Batch 2 Onboarding Draft Verified!
-            </DialogTitle>
-            <DialogDescription className='text-xs sm:text-sm text-muted-foreground'>
-              You have completed all 5 steps of the Workspace Onboarding Wizard.
-            </DialogDescription>
+            <DialogTitle className='text-base sm:text-lg'><UiText value={"Batch 2 Onboarding Draft Verified!"} /></DialogTitle>
+            <DialogDescription className='text-xs sm:text-sm text-muted-foreground'><UiText value={"You have completed all 5 steps of the Workspace Onboarding Wizard."} /></DialogDescription>
           </DialogHeader>
 
           <div className='space-y-3 py-2 text-xs sm:text-sm'>
             <div className='rounded-lg border border-border bg-muted/30 p-3 space-y-2'>
               <div className='flex justify-between items-center'>
-                <span className='text-muted-foreground'>Workspace:</span>
+                <span className='text-muted-foreground'><UiText value={"Workspace:"} /></span>
                 <span className='font-semibold text-foreground'>{basicInfo.name}</span>
               </div>
               <div className='flex justify-between items-center'>
-                <span className='text-muted-foreground'>Location:</span>
+                <span className='text-muted-foreground'><UiText value={"Location:"} /></span>
                 <span className='font-semibold text-foreground'>
-                  {location.city || 'Set from linked building'}
+                  {location.city || (<UiText value={"Set from linked building"} />)}
                 </span>
               </div>
               <div className='flex justify-between items-center'>
-                <span className='text-muted-foreground'>Schedule:</span>
+                <span className='text-muted-foreground'><UiText value={"Schedule:"} /></span>
                 <span className='font-semibold text-foreground'>
-                  {operatingHours.is247 ? '24/7 Access' : 'Custom Weekly Hours'}
+                  {operatingHours.is247 ? (<UiText value={"24/7 Access"} />) : (<UiText value={"Custom Weekly Hours"} />)}
                 </span>
               </div>
               <div className='flex justify-between items-center'>
-                <span className='text-muted-foreground'>Amenities:</span>
+                <span className='text-muted-foreground'><UiText value={"Amenities:"} /></span>
                 <span className='font-semibold text-foreground'>
                   {amenities.length} {c('selected', 'đã chọn')}
                 </span>
               </div>
               <div className='flex justify-between items-center'>
-                <span className='text-muted-foreground'>Gallery:</span>
-                <span className='font-semibold text-foreground'>{media.items.length} photos</span>
+                <span className='text-muted-foreground'><UiText value={"Gallery:"} /></span>
+                <span className='font-semibold text-foreground'>{media.items.length}<UiText value={" photos"} /></span>
               </div>
             </div>
 
             <div className='p-3 rounded-lg bg-primary/5 bg-primary/5 border border-primary/25 border-primary/25 text-primary text-primary text-xs leading-relaxed'>
-              <p className='font-semibold mb-1'>Next Stage: Floor Plan &amp; Zones Setup (O10)</p>
-              <p className='opacity-90'>
-                All draft configuration is securely stored in local persistence. Proceed to define
-                your workspace architectural floor layout and functional zones.
-              </p>
+              <p className='font-semibold mb-1'><UiText value={"Next Stage: Floor Plan & Zones Setup (O10)"} /></p>
+              <p className='opacity-90'><UiText value={"All draft configuration is securely stored in local persistence. Proceed to define your workspace architectural floor layout and functional zones."} /></p>
             </div>
           </div>
 
@@ -1119,7 +1110,7 @@ export function StepMediaGalleryView({
               }}
               className='h-10 px-5 text-xs sm:text-sm font-medium bg-primary hover:bg-primary/90 text-white shadow-xs flex items-center gap-1.5'
             >
-              <span>Continue to Floor Plan &amp; Zones (O10)</span>
+              <span><UiText value={"Continue to Floor Plan & Zones (O10)"} /></span>
               <ArrowRight className='size-4' />
             </Button>
           </DialogFooter>

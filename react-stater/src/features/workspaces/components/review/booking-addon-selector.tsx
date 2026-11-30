@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { getAmenityIcon } from '@/features/amenities/components/amenity-icons';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -48,24 +50,18 @@ export function BookingAddonSelector({
   const paid = query.data?.filter((item) => Number(item.addonPricePerHour) > 0) ?? [];
   if (query.isError)
     return (
-      <div role='alert' className='rounded-lg border p-3 text-sm'>
-        Không tải được tiện ích bổ sung.{' '}
-        <Button size='sm' variant='link' onClick={() => void query.refetch()}>
-          Thử lại
-        </Button>
+      <div role='alert' className='rounded-lg border p-3 text-sm'><UiText value={"Không tải được tiện ích bổ sung."} />{' '}
+        <Button size='sm' variant='link' onClick={() => void query.refetch()}><UiText value={"Thử lại"} /></Button>
       </div>
     );
   if (query.isPending)
-    return <p className='text-xs text-muted-foreground'>Đang tải tiện ích bổ sung…</p>;
+    return <p className='text-xs text-muted-foreground'><UiText value={"Đang tải tiện ích bổ sung…"} /></p>;
   if (!paid.length) return null;
   return (
     <section className='space-y-3 border-b pb-4'>
-      <h3 className='text-sm font-semibold'>
-        Thêm tiện ích <span className='font-normal text-muted-foreground'>(tùy chọn)</span>
+      <h3 className='text-sm font-semibold'><UiText value={"Thêm tiện ích "} /><span className='font-normal text-muted-foreground'><UiText value={"(tùy chọn)"} /></span>
       </h3>
-      <p className='text-xs text-muted-foreground'>
-        Tính theo số giờ sử dụng thực tế, cộng VAT vào tổng thanh toán.
-      </p>
+      <p className='text-xs text-muted-foreground'><UiText value={"Tính theo số giờ sử dụng thực tế, cộng VAT vào tổng thanh toán."} /></p>
       {paid.map((item) => {
         const Icon = getAmenityIcon(item.icon || item.name);
         return (
@@ -84,13 +80,12 @@ export function BookingAddonSelector({
             </span>
             <span className='flex-1'>{item.name}</span>
             <span className='text-xs text-muted-foreground'>
-              {Number(item.addonPricePerHour).toLocaleString('vi-VN')} ₫/giờ
-            </span>
+              {Number(item.addonPricePerHour).toLocaleString('vi-VN')}<UiText value={" ₫/giờ"} /></span>
           </label>
         );
       })}
       {locked && (
-        <p className='text-xs text-muted-foreground'>Tiện ích đã chốt theo phiên thanh toán.</p>
+        <p className='text-xs text-muted-foreground'><UiText value={"Tiện ích đã chốt theo phiên thanh toán."} /></p>
       )}
       {error && (
         <p role='alert' className='text-xs text-destructive'>

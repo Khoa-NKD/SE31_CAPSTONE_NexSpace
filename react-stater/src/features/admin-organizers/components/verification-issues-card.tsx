@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { Lightbulb } from '@/components/ui/hugeicons';
 import { DropoffIssueStat } from '../data/mock-organizers';
@@ -11,12 +13,8 @@ export function VerificationIssuesCard({ issues }: VerificationIssuesCardProps) 
     <div className='lg:col-span-5 bg-card rounded-xl border border-border p-6 shadow-2xs flex flex-col justify-between'>
       <div>
         <div className='pb-3 border-b border-border'>
-          <h2 className='text-base font-bold font-heading text-foreground'>
-            Common Verification Issues &amp; Drop-offs
-          </h2>
-          <p className='text-xs text-muted-foreground mt-0.5'>
-            Breakdown of non-compliant rejections &amp; documentation requests over the past quarter.
-          </p>
+          <h2 className='text-base font-bold font-heading text-foreground'><UiText value={"Common Verification Issues & Drop-offs"} /></h2>
+          <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Breakdown of non-compliant rejections & documentation requests over the past quarter."} /></p>
         </div>
 
         {/* Breakdown Progress Bars */}
@@ -24,12 +22,11 @@ export function VerificationIssuesCard({ issues }: VerificationIssuesCardProps) 
           {issues.map((issue) => (
             <div key={issue.id} className='space-y-1.5'>
               <div className='flex items-center justify-between text-xs font-medium'>
-                <span className='text-foreground'>{issue.title}</span>
+                <span className='text-foreground'><UiText value={issue.title} /></span>
                 <span className='font-semibold text-foreground'>
                   {issue.percentage}%{' '}
                   <span className='text-muted-foreground font-normal'>
-                    ({issue.casesCount} cases)
-                  </span>
+                    ({issue.casesCount}<UiText value={" cases)"} /></span>
                 </span>
               </div>
               <div className='w-full bg-muted rounded-full h-2 overflow-hidden border border-border/60'>
@@ -60,8 +57,7 @@ export function VerificationIssuesCard({ issues }: VerificationIssuesCardProps) 
           <Lightbulb className='size-4' aria-hidden='true' />
         </div>
         <p className='text-xs text-muted-foreground leading-relaxed'>
-          <strong className='font-semibold text-foreground'>Automated OCR pre-screening</strong> has intercepted 62% of illegible image defects before routing into the manual agent queue.
-        </p>
+          <strong className='font-semibold text-foreground'><UiText value={"Automated OCR pre-screening"} /></strong><UiText value={" has intercepted 62% of illegible image defects before routing into the manual agent queue."} /></p>
       </div>
     </div>
   );

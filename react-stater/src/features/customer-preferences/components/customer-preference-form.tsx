@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -63,6 +65,7 @@ function formatCurrency(val: string) {
 }
 
 export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormProps) {
+  const uiCopy = useUiString();
   const saveMutation = useSaveCustomerPreferenceMutation();
   const deleteMutation = useDeleteCustomerPreferenceMutation();
 
@@ -246,16 +249,10 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
       <div className='space-y-3'>
         <div className='flex items-center justify-between'>
           <Label className='text-base font-semibold flex items-center gap-2'>
-            <MapPin className='w-4 h-4 text-primary' />
-            Khu vực ưu tiên tìm kiếm
-          </Label>
-          <span className='text-xs font-medium text-muted-foreground'>
-            Đã chọn {districts.length}/5 khu vực
-          </span>
+            <MapPin className='w-4 h-4 text-primary' /><UiText value={"Khu vực ưu tiên tìm kiếm"} /></Label>
+          <span className='text-xs font-medium text-muted-foreground'><UiText value={"Đã chọn "} />{districts.length}<UiText value={"/5 khu vực"} /></span>
         </div>
-        <p className='text-xs text-muted-foreground'>
-          Chọn tối đa 5 quận/huyện trên toàn quốc từ danh sách để nhận đề xuất không gian gần nhất. Có thể nhấp để chọn hoặc bỏ chọn dễ dàng.
-        </p>
+        <p className='text-xs text-muted-foreground'><UiText value={"Chọn tối đa 5 quận/huyện trên toàn quốc từ danh sách để nhận đề xuất không gian gần nhất. Có thể nhấp để chọn hoặc bỏ chọn dễ dàng."} /></p>
 
         {/* Dropdown Multi-Select Combobox & Custom Input */}
         <div className='flex flex-col sm:flex-row gap-2 max-w-2xl'>
@@ -268,9 +265,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
               >
                 <span className='flex items-center gap-2 truncate text-xs sm:text-sm text-foreground'>
                   <MapPin className='w-4 h-4 text-primary shrink-0' />
-                  {districts.length === 0
-                    ? 'Chọn tỉnh thành, quận/huyện... (Tối đa 5 khu vực)'
-                    : `Đã chọn ${districts.length}/5 khu vực`}
+                  {districts.length === 0 ? (<UiText value={"Chọn tỉnh thành, quận/huyện... (Tối đa 5 khu vực)"} />) : (<><UiText value={"Đã chọn "} />{districts.length}<UiText value={"/5 khu vực"} /></>)}
                 </span>
                 <ChevronsUpDown className='w-4 h-4 text-muted-foreground opacity-70 shrink-0 ml-2' />
               </Button>
@@ -280,7 +275,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
               <div className='relative mb-2.5'>
                 <Search className='w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground' />
                 <Input
-                  placeholder='Tìm quận/huyện, tỉnh thành (Hải Châu, Quận 1, Cầu Giấy...)'
+                  placeholder={uiCopy("Tìm quận/huyện, tỉnh thành (Hải Châu, Quận 1, Cầu Giấy...)")}
                   value={districtSearchTerm}
                   onChange={(e) => setDistrictSearchTerm(e.target.value)}
                   className='pl-8 h-8 text-xs'
@@ -290,9 +285,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
               {/* Scrollable list grouped by Province */}
               <div className='max-h-64 overflow-y-auto pr-1 space-y-3 [scrollbar-width:thin]'>
                 {filteredProvinceGroups.length === 0 ? (
-                  <div className='text-center py-4 text-xs text-muted-foreground'>
-                    Không tìm thấy khu vực phù hợp.
-                  </div>
+                  <div className='text-center py-4 text-xs text-muted-foreground'><UiText value={"Không tìm thấy khu vực phù hợp."} /></div>
                 ) : (
                   filteredProvinceGroups.map((group) => (
                     <div key={group.province} className='space-y-1'>
@@ -336,7 +329,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
           {/* Nhập khu vực tùy chỉnh khác (nếu có) */}
           <div className='flex items-center gap-1.5 w-full sm:w-auto'>
             <Input
-              placeholder='Hoặc nhập khu vực khác...'
+              placeholder={uiCopy("Hoặc nhập khu vực khác...")}
               value={customDistrict}
               onChange={(e) => setCustomDistrict(e.target.value)}
               onKeyDown={(e) => {
@@ -356,9 +349,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
               disabled={!customDistrict.trim() || districts.length >= 5}
               className='h-10 px-3 shrink-0'
             >
-              <Plus className='w-3.5 h-3.5 mr-1' />
-              Thêm
-            </Button>
+              <Plus className='w-3.5 h-3.5 mr-1' /><UiText value={"Thêm"} /></Button>
           </div>
         </div>
 
@@ -366,16 +357,13 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
         {districts.length > 0 && (
           <div className='space-y-1.5 pt-1.5'>
             <div className='flex items-center justify-between'>
-              <span className='text-[11px] font-medium text-muted-foreground'>
-                Khu vực đã chọn ({districts.length}/5):
+              <span className='text-[11px] font-medium text-muted-foreground'><UiText value={"Khu vực đã chọn ("} />{districts.length}/5):
               </span>
               <button
                 type='button'
                 onClick={() => setDistricts([])}
                 className='text-[11px] text-destructive hover:underline cursor-pointer'
-              >
-                Bỏ chọn tất cả
-              </button>
+              ><UiText value={"Bỏ chọn tất cả"} /></button>
             </div>
             <div className='flex flex-wrap gap-2'>
               {districts.map((d) => (
@@ -388,7 +376,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
                   <span>{d}</span>
                   <button
                     type='button'
-                    aria-label={`Bỏ chọn ${d}`}
+                    aria-label={uiCopy("Bỏ chọn ") + (d) + ""}
                     onClick={() => handleToggleDistrict(d)}
                     className='text-muted-foreground hover:text-destructive transition-colors ml-0.5 cursor-pointer'
                   >
@@ -404,12 +392,8 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
       {/* 2. LOẠI HÌNH KHÔNG GIAN */}
       <div className='space-y-3'>
         <Label className='text-base font-semibold flex items-center gap-2'>
-          <Layers className='w-4 h-4 text-primary' />
-          Loại hình không gian ưu tiên
-        </Label>
-        <p className='text-xs text-muted-foreground'>
-          Bạn có nhu cầu làm việc cá nhân hay hội họp nhóm?
-        </p>
+          <Layers className='w-4 h-4 text-primary' /><UiText value={"Loại hình không gian ưu tiên"} /></Label>
+        <p className='text-xs text-muted-foreground'><UiText value={"Bạn có nhu cầu làm việc cá nhân hay hội họp nhóm?"} /></p>
 
         <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1'>
           {/* DESK */}
@@ -431,10 +415,8 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
             >
               <Laptop className='w-5 h-5' />
             </div>
-            <span className='font-semibold text-sm'>Bàn làm việc</span>
-            <span className='text-xs text-muted-foreground'>
-              Bàn đơn, chỗ ngồi linh hoạt, cá nhân
-            </span>
+            <span className='font-semibold text-sm'><UiText value={"Bàn làm việc"} /></span>
+            <span className='text-xs text-muted-foreground'><UiText value={"Bàn đơn, chỗ ngồi linh hoạt, cá nhân"} /></span>
           </button>
 
           {/* ROOM */}
@@ -456,10 +438,8 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
             >
               <Users2 className='w-5 h-5' />
             </div>
-            <span className='font-semibold text-sm'>Phòng họp / Riêng</span>
-            <span className='text-xs text-muted-foreground'>
-              Phòng làm việc nhóm, phòng họp kín
-            </span>
+            <span className='font-semibold text-sm'><UiText value={"Phòng họp / Riêng"} /></span>
+            <span className='text-xs text-muted-foreground'><UiText value={"Phòng làm việc nhóm, phòng họp kín"} /></span>
           </button>
 
           {/* ANY */}
@@ -481,10 +461,8 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
             >
               <Sparkles className='w-5 h-5' />
             </div>
-            <span className='font-semibold text-sm'>Bất kỳ loại nào</span>
-            <span className='text-xs text-muted-foreground'>
-              Linh hoạt tùy theo không gian phù hợp
-            </span>
+            <span className='font-semibold text-sm'><UiText value={"Bất kỳ loại nào"} /></span>
+            <span className='text-xs text-muted-foreground'><UiText value={"Linh hoạt tùy theo không gian phù hợp"} /></span>
           </button>
         </div>
       </div>
@@ -494,9 +472,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
         {/* Mức độ ồn */}
         <div className='space-y-3'>
           <Label className='text-sm font-semibold flex items-center gap-2'>
-            <Volume2 className='w-4 h-4 text-primary' />
-            Mức độ yên tĩnh mong muốn
-          </Label>
+            <Volume2 className='w-4 h-4 text-primary' /><UiText value={"Mức độ yên tĩnh mong muốn"} /></Label>
           <div className='grid grid-cols-3 gap-2'>
             {[
               { id: 'QUIET', label: 'Yên tĩnh', icon: VolumeX, desc: 'Tập trung cao' },
@@ -517,7 +493,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
                   }`}
                 >
                   <IconComp className='w-4 h-4 mx-auto mb-1' />
-                  <div className='text-xs font-semibold text-foreground'>{item.label}</div>
+                  <div className='text-xs font-semibold text-foreground'>{<UiText value={item.label} />}</div>
                   <div className='text-[10px] text-muted-foreground mt-0.5'>{item.desc}</div>
                 </button>
               );
@@ -528,9 +504,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
         {/* Mục đích sử dụng */}
         <div className='space-y-3'>
           <Label className='text-sm font-semibold flex items-center gap-2'>
-            <Briefcase className='w-4 h-4 text-primary' />
-            Mục đích làm việc chính
-          </Label>
+            <Briefcase className='w-4 h-4 text-primary' /><UiText value={"Mục đích làm việc chính"} /></Label>
           <div className='grid grid-cols-3 gap-2'>
             {[
               { id: 'FREELANCE', label: 'Freelance', icon: Laptop },
@@ -554,7 +528,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
                   }`}
                 >
                   <IconComp className='w-4 h-4 mx-auto mb-1' />
-                  <div className='text-xs text-foreground'>{item.label}</div>
+                  <div className='text-xs text-foreground'>{<UiText value={item.label} />}</div>
                 </button>
               );
             })}
@@ -564,14 +538,12 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
 
       {/* 4. KHOẢNG NGÂN SÁCH DỰ KIẾN */}
       <div className='space-y-3'>
-        <Label className='text-base font-semibold'>Khoảng ngân sách dự kiến (VNĐ)</Label>
-        <p className='text-xs text-muted-foreground'>
-          Thiết lập mức giá tối thiểu và tối đa bạn sẵn sàng chi trả để bộ lọc gợi ý đúng tầm giá.
-        </p>
+        <Label className='text-base font-semibold'><UiText value={"Khoảng ngân sách dự kiến (VNĐ)"} /></Label>
+        <p className='text-xs text-muted-foreground'><UiText value={"Thiết lập mức giá tối thiểu và tối đa bạn sẵn sàng chi trả để bộ lọc gợi ý đúng tầm giá."} /></p>
 
         <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg'>
           <div>
-            <Label className='text-xs text-muted-foreground mb-1 block'>Ngân sách tối thiểu</Label>
+            <Label className='text-xs text-muted-foreground mb-1 block'><UiText value={"Ngân sách tối thiểu"} /></Label>
             <div className='relative'>
               <Input
                 type='number'
@@ -594,7 +566,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
           </div>
 
           <div>
-            <Label className='text-xs text-muted-foreground mb-1 block'>Ngân sách tối đa</Label>
+            <Label className='text-xs text-muted-foreground mb-1 block'><UiText value={"Ngân sách tối đa"} /></Label>
             <div className='relative'>
               <Input
                 type='number'
@@ -619,7 +591,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
 
         {/* Preset quick buttons */}
         <div className='flex flex-wrap gap-2 pt-1'>
-          <span className='text-xs text-muted-foreground self-center mr-1'>Gợi ý nhanh:</span>
+          <span className='text-xs text-muted-foreground self-center mr-1'><UiText value={"Gợi ý nhanh:"} /></span>
           {[
             { label: 'Dưới 50k', min: '0', max: '50000' },
             { label: '50k - 100k', min: '50000', max: '100000' },
@@ -638,7 +610,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
                 setValidationError(null);
               }}
             >
-              {preset.label}
+              {<UiText value={preset.label} />}
             </Button>
           ))}
         </div>
@@ -647,19 +619,15 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
       {/* 5. TIỆN ÍCH MONG MUỐN */}
       <div className='space-y-3'>
         <div className='flex items-center justify-between'>
-          <Label className='text-base font-semibold'>Tiện ích mong muốn</Label>
-          <span className='text-xs text-muted-foreground'>
-            Đã chọn {amenityIds.length}/10 tiện ích
-          </span>
+          <Label className='text-base font-semibold'><UiText value={"Tiện ích mong muốn"} /></Label>
+          <span className='text-xs text-muted-foreground'><UiText value={"Đã chọn "} />{amenityIds.length}<UiText value={"/10 tiện ích"} /></span>
         </div>
-        <p className='text-xs text-muted-foreground'>
-          Chọn tối đa 10 tiện ích bạn cần có (như Wi-Fi tốc độ cao, máy in, ổ cắm điện, máy lạnh...).
-        </p>
+        <p className='text-xs text-muted-foreground'><UiText value={"Chọn tối đa 10 tiện ích bạn cần có (như Wi-Fi tốc độ cao, máy in, ổ cắm điện, máy lạnh...)."} /></p>
 
         {isLoadingAmenities ? (
-          <div className='text-xs text-muted-foreground py-2'>Đang tải danh mục tiện ích...</div>
+          <div className='text-xs text-muted-foreground py-2'><UiText value={"Đang tải danh mục tiện ích..."} /></div>
         ) : !Array.isArray(availableAmenities) || availableAmenities.length === 0 ? (
-          <div className='text-xs text-muted-foreground py-2'>Không có danh mục tiện ích nào.</div>
+          <div className='text-xs text-muted-foreground py-2'><UiText value={"Không có danh mục tiện ích nào."} /></div>
         ) : (
           <div className='flex flex-wrap gap-2 pt-1'>
             {availableAmenities.map((amenity) => {
@@ -695,26 +663,19 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
               className='text-destructive hover:bg-destructive/10'
               disabled={deleteMutation.isPending || saveMutation.isPending}
             >
-              <RotateCcw className='w-4 h-4 mr-2' />
-              Đặt lại mặc định
-            </Button>
+              <RotateCcw className='w-4 h-4 mr-2' /><UiText value={"Đặt lại mặc định"} /></Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Đặt lại sở thích không gian?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Thao tác này sẽ xóa toàn bộ cấu hình khu vực, ngân sách và tiện ích bạn đã lưu.
-                Hệ thống sẽ chuyển về trạng thái mặc định chưa thiết lập.
-              </AlertDialogDescription>
+              <AlertDialogTitle><UiText value={"Đặt lại sở thích không gian?"} /></AlertDialogTitle>
+              <AlertDialogDescription><UiText value={"Thao tác này sẽ xóa toàn bộ cấu hình khu vực, ngân sách và tiện ích bạn đã lưu. Hệ thống sẽ chuyển về trạng thái mặc định chưa thiết lập."} /></AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Hủy</AlertDialogCancel>
+              <AlertDialogCancel><UiText value={"Hủy"} /></AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleResetToDefault}
                 className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
-              >
-                Xác nhận đặt lại
-              </AlertDialogAction>
+              ><UiText value={"Xác nhận đặt lại"} /></AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -727,14 +688,10 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
         >
           {saveMutation.isPending ? (
             <span className='flex items-center gap-2'>
-              <Spinner className='size-4' aria-hidden='true' />
-              Đang lưu...
-            </span>
+              <Spinner className='size-4' aria-hidden='true' /><UiText value={"Đang lưu..."} /></span>
           ) : (
             <>
-              <Save className='w-4 h-4 mr-2' />
-              Lưu sở thích
-            </>
+              <Save className='w-4 h-4 mr-2' /><UiText value={"Lưu sở thích"} /></>
           )}
         </Button>
       </div>

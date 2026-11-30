@@ -1,10 +1,12 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Download, RefreshCw, Calendar, AlertCircle } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { adminPlatformAnalyticsQueryOptions } from '@/features/admin-analytics/api/queries';
 import { AnalyticsKpiGrid } from '@/features/admin-analytics/components/analytics-kpi-grid';
 import { AnalyticsMacroCharts } from '@/features/admin-analytics/components/analytics-macro-charts';
@@ -37,6 +39,7 @@ export const Route = createFileRoute('/dashboard/admin/analytics')({
 });
 
 function PlatformAnalyticsDashboardPage() {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const [activeRange, setActiveRange] = useState<'7D' | '30D' | '90D' | 'YTD' | 'CUSTOM'>('30D');
   const [isSyncing, setIsSyncing] = useState(false);
@@ -80,9 +83,9 @@ function PlatformAnalyticsDashboardPage() {
       <div className='flex flex-col gap-5 max-w-[1440px] mx-auto w-full pb-12'>
         {/* Breadcrumb */}
         <div className='flex items-center gap-1.5 text-xs text-muted-foreground font-medium'>
-          <span>Platform Ops</span>
+          <span><UiText value={"Platform Ops"} /></span>
           <span>/</span>
-          <span>Overview</span>
+          <span><UiText value={"Overview"} /></span>
           <span>/</span>
           <span className='text-foreground font-semibold'>
             {language === 'vi' ? 'Phân tích & Kinh doanh' : 'Analytics Dashboard'}
@@ -161,7 +164,7 @@ function PlatformAnalyticsDashboardPage() {
               onClick={handleLiveSync}
               disabled={isSyncing || isLoading}
               className='text-xs font-semibold gap-1.5 shadow-2xs'
-              title='Force Telemetry Sync'
+              title={uiCopy("Force Telemetry Sync")}
             >
               <RefreshCw className={`size-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
               <span className='hidden sm:inline'>{language === 'vi' ? 'Đồng bộ' : 'Sync'}</span>

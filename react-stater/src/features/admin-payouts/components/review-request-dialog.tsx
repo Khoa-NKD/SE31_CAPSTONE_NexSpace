@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -79,8 +81,7 @@ export const ReviewRequestDialog: React.FC<ReviewRequestDialogProps> = ({
                 : language === 'vi' ? 'Duyệt hủy Auto Payout quay về Manual' : 'Approve Revert to Manual'
               : language === 'vi' ? 'Từ chối yêu cầu thay đổi chế độ Payout' : 'Reject Payout Mode Change Request'}
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Organizer:{' '}
+          <DialogDescription className="text-xs text-muted-foreground"><UiText value={"Organizer:"} />{' '}
             <strong className="text-foreground">
               {setting.organizerName || setting.organizerEmail || `ID #${setting.organizerId}`}
             </strong>

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import type { SeatItem } from '../../types/seat';
 import { SeatCard } from './seat-card';
@@ -23,10 +25,8 @@ export function SeatsList({ seats }: SeatsListProps) {
         <div className='bg-muted text-muted-foreground mb-4 flex h-14 w-14 items-center justify-center rounded-full'>
           <Chair className='h-7 w-7' />
         </div>
-        <h3 className='text-foreground text-base font-bold'>No resources found</h3>
-        <p className='text-muted-foreground mt-1 max-w-sm text-xs'>
-          Try selecting another category or adjusting your booking schedule to find available seats.
-        </p>
+        <h3 className='text-foreground text-base font-bold'><UiText value={"No resources found"} /></h3>
+        <p className='text-muted-foreground mt-1 max-w-sm text-xs'><UiText value={"Try selecting another category or adjusting your booking schedule to find available seats."} /></p>
       </div>
     );
   }

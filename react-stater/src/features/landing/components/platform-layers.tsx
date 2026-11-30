@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -170,13 +172,9 @@ export function PlatformLayers() {
                     <div className='border-border/60 mb-4 flex items-center justify-between border-b pb-3'>
                       <div className='flex items-center gap-2'>
                         <span className='bg-emerald-500 h-2.5 w-2.5 animate-pulse rounded-full' />
-                        <span className='text-foreground text-xs font-bold'>
-                          Live Space Availability Map
-                        </span>
+                        <span className='text-foreground text-xs font-bold'><UiText value={"Live Space Availability Map"} /></span>
                       </div>
-                      <span className='bg-indigo-50 text-[#4b41e1] dark:bg-indigo-950 dark:text-indigo-300 rounded-md px-2 py-0.5 text-xs font-semibold'>
-                        GPS Auto-Routing
-                      </span>
+                      <span className='bg-indigo-50 text-[#4b41e1] dark:bg-indigo-950 dark:text-indigo-300 rounded-md px-2 py-0.5 text-xs font-semibold'><UiText value={"GPS Auto-Routing"} /></span>
                     </div>
 
                     <div className='space-y-3'>
@@ -186,12 +184,8 @@ export function PlatformLayers() {
                             D1
                           </div>
                           <div>
-                            <p className='text-foreground text-xs font-bold'>
-                              Sky Tower Flex Suite
-                            </p>
-                            <p className='text-muted-foreground text-[11px]'>
-                              District 1, HCMC · 8 desks open
-                            </p>
+                            <p className='text-foreground text-xs font-bold'><UiText value={"Sky Tower Flex Suite"} /></p>
+                            <p className='text-muted-foreground text-[11px]'><UiText value={"District 1, HCMC · 8 desks open"} /></p>
                           </div>
                         </div>
                         <span className='text-foreground text-xs font-bold'>$3/hr</span>
@@ -203,12 +197,8 @@ export function PlatformLayers() {
                             TH
                           </div>
                           <div>
-                            <p className='text-foreground text-xs font-bold'>
-                              Westlake Loft Lounge
-                            </p>
-                            <p className='text-muted-foreground text-[11px]'>
-                              Tay Ho, Hanoi · Acoustic booth free
-                            </p>
+                            <p className='text-foreground text-xs font-bold'><UiText value={"Westlake Loft Lounge"} /></p>
+                            <p className='text-muted-foreground text-[11px]'><UiText value={"Tay Ho, Hanoi · Acoustic booth free"} /></p>
                           </div>
                         </div>
                         <span className='text-foreground text-xs font-bold'>$3.5/hr</span>
@@ -220,10 +210,8 @@ export function PlatformLayers() {
                             DN
                           </div>
                           <div>
-                            <p className='text-foreground text-xs font-bold'>My Khe Coastal Hub</p>
-                            <p className='text-muted-foreground text-[11px]'>
-                              Son Tra, Da Nang · 12-person suite
-                            </p>
+                            <p className='text-foreground text-xs font-bold'><UiText value={"My Khe Coastal Hub"} /></p>
+                            <p className='text-muted-foreground text-[11px]'><UiText value={"Son Tra, Da Nang · 12-person suite"} /></p>
                           </div>
                         </div>
                         <span className='text-foreground text-xs font-bold'>$2.5/hr</span>
@@ -237,19 +225,15 @@ export function PlatformLayers() {
                     <div className='border-border/60 mb-4 flex items-center justify-between border-b pb-3'>
                       <div className='flex items-center gap-2'>
                         <ShieldCheck className='h-4 w-4 text-[#4b41e1]' />
-                        <span className='text-foreground text-xs font-bold'>
-                          Corporate Policy &amp; Budget Controls
-                        </span>
+                        <span className='text-foreground text-xs font-bold'><UiText value={"Corporate Policy & Budget Controls"} /></span>
                       </div>
-                      <span className='text-muted-foreground text-[11px] font-semibold'>
-                        Monthly Quota: $24,500
-                      </span>
+                      <span className='text-muted-foreground text-[11px] font-semibold'><UiText value={"Monthly Quota: $24,500"} /></span>
                     </div>
 
                     <div className='space-y-3'>
                       <div className='border-border/60 rounded-xl border p-3.5'>
                         <div className='flex justify-between text-xs font-semibold'>
-                          <span className='text-foreground'>Engineering Team (140 members)</span>
+                          <span className='text-foreground'><UiText value={"Engineering Team (140 members)"} /></span>
                           <span className='text-emerald-600 dark:text-emerald-400'>
                             $8,420 / $12,000
                           </span>
@@ -261,7 +245,7 @@ export function PlatformLayers() {
 
                       <div className='border-border/60 rounded-xl border p-3.5'>
                         <div className='flex justify-between text-xs font-semibold'>
-                          <span className='text-foreground'>Product &amp; Design (45 members)</span>
+                          <span className='text-foreground'><UiText value={"Product & Design (45 members)"} /></span>
                           <span className='text-emerald-600 dark:text-emerald-400'>
                             $3,150 / $6,000
                           </span>
@@ -274,13 +258,9 @@ export function PlatformLayers() {
                       <div className='bg-indigo-50/70 border-indigo-200 dark:bg-indigo-950/40 dark:border-indigo-800 flex items-center justify-between rounded-xl border p-3 text-xs'>
                         <div className='flex items-center gap-2'>
                           <CreditCard className='text-[#4b41e1] h-4 w-4' />
-                          <span className='text-foreground font-semibold'>
-                            PayOS Instant Bank Payouts
-                          </span>
+                          <span className='text-foreground font-semibold'><UiText value={"PayOS Instant Bank Payouts"} /></span>
                         </div>
-                        <span className='text-emerald-600 dark:text-emerald-400 font-bold'>
-                          Auto-Settled
-                        </span>
+                        <span className='text-emerald-600 dark:text-emerald-400 font-bold'><UiText value={"Auto-Settled"} /></span>
                       </div>
                     </div>
                   </div>
@@ -291,48 +271,35 @@ export function PlatformLayers() {
                     <div className='border-border/60 mb-4 flex items-center justify-between border-b pb-3'>
                       <div className='flex items-center gap-2'>
                         <TrendingDown className='h-4 w-4 text-emerald-500' />
-                        <span className='text-foreground text-xs font-bold'>
-                          Portfolio ROI &amp; Space Yield Modeler
-                        </span>
+                        <span className='text-foreground text-xs font-bold'><UiText value={"Portfolio ROI & Space Yield Modeler"} /></span>
                       </div>
-                      <span className='rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400'>
-                        -38% Over-Leasing
-                      </span>
+                      <span className='rounded bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400'><UiText value={"-38% Over-Leasing"} /></span>
                     </div>
 
                     <div className='space-y-4'>
                       <div className='bg-muted/40 grid grid-cols-3 gap-2 rounded-xl p-3 text-center'>
                         <div>
-                          <span className='text-muted-foreground block text-[10px] uppercase'>
-                            Traditional Lease
-                          </span>
+                          <span className='text-muted-foreground block text-[10px] uppercase'><UiText value={"Traditional Lease"} /></span>
                           <span className='text-foreground text-sm font-bold line-through opacity-70'>
                             $48,000/mo
                           </span>
                         </div>
                         <div>
-                          <span className='text-muted-foreground block text-[10px] uppercase'>
-                            NexSpace Flex
-                          </span>
+                          <span className='text-muted-foreground block text-[10px] uppercase'><UiText value={"NexSpace Flex"} /></span>
                           <span className='text-sm font-bold text-[#4b41e1]'>$29,760/mo</span>
                         </div>
                         <div>
-                          <span className='text-muted-foreground block text-[10px] uppercase'>
-                            Annual Savings
-                          </span>
+                          <span className='text-muted-foreground block text-[10px] uppercase'><UiText value={"Annual Savings"} /></span>
                           <span className='text-sm font-extrabold text-emerald-600'>$218,880</span>
                         </div>
                       </div>
 
                       <div className='border-border/60 space-y-2 rounded-xl border p-3.5 text-xs'>
                         <div className='flex justify-between font-semibold'>
-                          <span className='text-foreground'>Monetize Unused Floor Area</span>
-                          <span className='text-indigo-600'>+$3,400/mo Earned</span>
+                          <span className='text-foreground'><UiText value={"Monetize Unused Floor Area"} /></span>
+                          <span className='text-indigo-600'><UiText value={"+$3,400/mo Earned"} /></span>
                         </div>
-                        <p className='text-muted-foreground text-[11px] leading-relaxed'>
-                          Interactive 2D floor plans automatically open vacant executive suites to
-                          vetted enterprise network tenants.
-                        </p>
+                        <p className='text-muted-foreground text-[11px] leading-relaxed'><UiText value={"Interactive 2D floor plans automatically open vacant executive suites to vetted enterprise network tenants."} /></p>
                       </div>
                     </div>
                   </div>
@@ -347,30 +314,20 @@ export function PlatformLayers() {
       <Dialog open={isVideoModalOpen} onOpenChange={setIsVideoModalOpen}>
         <DialogContent className='sm:max-w-[700px]'>
           <DialogHeader>
-            <DialogTitle className='font-display text-xl font-bold'>
-              NexSpace Platform Tour
-            </DialogTitle>
-            <DialogDescription className='text-sm text-muted-foreground'>
-              See how modern enterprises unify flexible workspace, team credits, and portfolio
-              strategy.
-            </DialogDescription>
+            <DialogTitle className='font-display text-xl font-bold'><UiText value={"NexSpace Platform Tour"} /></DialogTitle>
+            <DialogDescription className='text-sm text-muted-foreground'><UiText value={"See how modern enterprises unify flexible workspace, team credits, and portfolio strategy."} /></DialogDescription>
           </DialogHeader>
 
           <div className='bg-slate-950 relative aspect-video overflow-hidden rounded-xl border border-slate-800 text-white flex flex-col items-center justify-center p-6 text-center'>
             <div className='h-16 w-16 rounded-full bg-white/10 flex items-center justify-center text-[#38BDF8] border border-white/20 mb-3 animate-pulse'>
               <Sparkles className='h-8 w-8' />
             </div>
-            <h4 className='text-base font-bold'>Interactive Architecture Walkthrough</h4>
-            <p className='text-xs text-slate-400 max-w-md mt-1'>
-              Demonstrating on-demand booking across 500+ regional hubs, dynamic budget governance,
-              and 2D floorplan monetization telemetry.
-            </p>
+            <h4 className='text-base font-bold'><UiText value={"Interactive Architecture Walkthrough"} /></h4>
+            <p className='text-xs text-slate-400 max-w-md mt-1'><UiText value={"Demonstrating on-demand booking across 500+ regional hubs, dynamic budget governance, and 2D floorplan monetization telemetry."} /></p>
             <Button
               onClick={() => setIsVideoModalOpen(false)}
               className='mt-6 bg-[#4b41e1] hover:bg-[#4338CA] text-white text-xs cursor-pointer'
-            >
-              Explore Live Network Instead
-            </Button>
+            ><UiText value={"Explore Live Network Instead"} /></Button>
           </div>
         </DialogContent>
       </Dialog>

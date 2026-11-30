@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   MousePointer2,
@@ -28,6 +30,7 @@ export function FloorplanToolbelt({
   isMinimapVisible,
   onToggleMinimap
 }: FloorplanToolbeltProps) {
+  const uiCopy = useUiString();
   const tools: { id: FloorplanTool; label: string; icon: React.ReactNode; shortcut: string }[] = [
     {
       id: 'select',
@@ -57,7 +60,7 @@ export function FloorplanToolbelt({
 
   return (
     <TooltipProvider delayDuration={200}>
-      <nav aria-label="Floorplan tools" className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 bg-card/95 backdrop-blur-md border border-border/80 shadow-xl rounded-xl p-1 select-none">
+      <nav aria-label={uiCopy("Floorplan tools")} className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 bg-card/95 backdrop-blur-md border border-border/80 shadow-xl rounded-xl p-1 select-none">
         {tools.map((t) => {
           const isActive = activeTool === t.id;
           return (
@@ -78,7 +81,7 @@ export function FloorplanToolbelt({
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top">
-                {t.label} <span className="opacity-60 text-[10px]">({t.shortcut})</span>
+                {<UiText value={t.label} />} <span className="opacity-60 text-[10px]">({t.shortcut})</span>
               </TooltipContent>
             </Tooltip>
           );
@@ -93,7 +96,7 @@ export function FloorplanToolbelt({
               variant="ghost"
               size="icon"
               onClick={onToggleGrid}
-              aria-label="Toggle CAD Grid (G)"
+              aria-label={uiCopy("Toggle CAD Grid (G)")}
               className={`h-8 w-8 rounded-lg transition-all ${
                 isGridVisible
                   ? 'bg-muted text-foreground'
@@ -103,7 +106,7 @@ export function FloorplanToolbelt({
               <Grid3X3 className="w-4 h-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="top">Toggle CAD Grid (G)</TooltipContent>
+          <TooltipContent side="top"><UiText value={"Toggle CAD Grid (G)"} /></TooltipContent>
         </Tooltip>
 
         {/* Toggle Minimap */}
@@ -113,7 +116,7 @@ export function FloorplanToolbelt({
               variant="ghost"
               size="icon"
               onClick={onToggleMinimap}
-              aria-label="Toggle Radar Minimap"
+              aria-label={uiCopy("Toggle Radar Minimap")}
               className={`h-8 w-8 rounded-lg transition-all ${
                 isMinimapVisible
                   ? 'bg-muted text-foreground'
@@ -123,7 +126,7 @@ export function FloorplanToolbelt({
               <MapPin className="w-4 h-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="top">Toggle Radar Minimap</TooltipContent>
+          <TooltipContent side="top"><UiText value={"Toggle Radar Minimap"} /></TooltipContent>
         </Tooltip>
       </nav>
     </TooltipProvider>

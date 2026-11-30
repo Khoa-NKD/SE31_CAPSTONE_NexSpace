@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { WizardStepIntro } from './wizard-step-intro';
 import { useWizardDraftSync } from '../hooks/use-wizard-draft-sync';
 import { useWizardStore } from '../store/wizard-store';
@@ -367,7 +369,7 @@ function SiteForm({
         >
           {showFloors && (
             <span className='rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground'>
-              <strong className='text-foreground'>{floors.length}</strong> tầng{' '}
+              <strong className='text-foreground'>{floors.length}</strong><UiText value={" tầng"} />{' '}
               <span className='mx-2'>·</span>
               <strong className='text-primary'>{format(totalArea)} m²</strong>
             </span>

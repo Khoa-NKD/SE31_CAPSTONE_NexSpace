@@ -1,11 +1,14 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 
 export default function CtaGithub() {
+  const uiCopy = useUiString();
   return (
     <Button variant='ghost' size='sm' className='group hidden sm:flex' asChild>
       <a
-        aria-label='View on GitHub'
+        aria-label={uiCopy("View on GitHub")}
         href='https://github.com/Kiranism/next-shadcn-dashboard-starter'
         rel='noopener noreferrer'
         target='_blank'

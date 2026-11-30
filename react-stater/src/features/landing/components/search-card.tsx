@@ -1,4 +1,6 @@
-import { toast } from 'sonner';
+
+import { UiText } from '@/components/ui/ui-text';
+import { toast } from '@/lib/toast';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   publicWorkspacesQueryOptions,
@@ -349,9 +351,7 @@ export function SearchCard({
           <span
             className='invisible hidden md:block text-xs font-semibold select-none'
             aria-hidden='true'
-          >
-            &nbsp;
-          </span>
+          ><UiText value={" "} /></span>
           <Button
             type='submit'
             disabled={checkingSearch}

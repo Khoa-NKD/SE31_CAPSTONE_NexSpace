@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { useState } from 'react';
 import { WorkspaceHeader } from '../workspace-header';
@@ -37,6 +39,7 @@ const POPULAR_BANKS = [
 ];
 
 export function BookingHistoryPage() {
+  const uiCopy = useUiString();
   const [selectedTab, setSelectedTab] = useState<StatusFilterTab>('ALL');
   const [page, setPage] = useState<number>(1);
   const pageSize = 10;
@@ -126,21 +129,15 @@ export function BookingHistoryPage() {
         {/* Page Title & Breadcrumb */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Link to="/workspaces" className="hover:text-foreground transition-colors">
-              Không gian làm việc
-            </Link>
+            <Link to="/workspaces" className="hover:text-foreground transition-colors"><UiText value={"Không gian làm việc"} /></Link>
             <span>/</span>
-            <span className="font-semibold text-foreground">Lịch sử đặt chỗ</span>
+            <span className="font-semibold text-foreground"><UiText value={"Lịch sử đặt chỗ"} /></span>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                Lịch sử đặt chỗ của bạn
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Quản lý các vé điện tử, kiểm tra thời gian giữ chỗ và xem lại toàn bộ giao dịch đặt chỗ.
-              </p>
+              <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl"><UiText value={"Lịch sử đặt chỗ của bạn"} /></h1>
+              <p className="mt-1 text-sm text-muted-foreground"><UiText value={"Quản lý các vé điện tử, kiểm tra thời gian giữ chỗ và xem lại toàn bộ giao dịch đặt chỗ."} /></p>
             </div>
 
             <Link to="/workspaces">
@@ -150,7 +147,7 @@ export function BookingHistoryPage() {
                 className="gap-2 cursor-pointer shadow-sm hover:border-primary hover:text-primary transition-all"
               >
                 <Search className="size-4" />
-                <span>Đặt thêm chỗ ngồi</span>
+                <span><UiText value={"Đặt thêm chỗ ngồi"} /></span>
               </Button>
             </Link>
           </div>
@@ -164,7 +161,7 @@ export function BookingHistoryPage() {
               <Ticket className="size-6" />
             </div>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">Tổng số đơn đặt chỗ</p>
+              <p className="text-xs font-medium text-muted-foreground"><UiText value={"Tổng số đơn đặt chỗ"} /></p>
               <p className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                 {totalCount}
               </p>
@@ -177,7 +174,7 @@ export function BookingHistoryPage() {
               <CheckCircle2 className="size-6" />
             </div>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">Vé đang hoạt động / Sắp tới</p>
+              <p className="text-xs font-medium text-muted-foreground"><UiText value={"Vé đang hoạt động / Sắp tới"} /></p>
               <p className="text-xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 sm:text-2xl">
                 {activeCount}
               </p>
@@ -190,7 +187,7 @@ export function BookingHistoryPage() {
               <Clock className="size-6" />
             </div>
             <div>
-              <p className="text-xs font-medium text-muted-foreground">Chờ hoàn tất thanh toán</p>
+              <p className="text-xs font-medium text-muted-foreground"><UiText value={"Chờ hoàn tất thanh toán"} /></p>
               <p className="text-xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400 sm:text-2xl">
                 {pendingCount}
               </p>
@@ -212,7 +209,7 @@ export function BookingHistoryPage() {
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
-                <span>{tab.label}</span>
+                <span>{<UiText value={tab.label} />}</span>
                 {typeof tab.count === 'number' && (
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-bold ${
@@ -234,22 +231,20 @@ export function BookingHistoryPage() {
           {isLoading && (
             <div className="flex min-h-[300px] flex-col items-center justify-center gap-3 text-center">
               <Loader2 className="size-8 text-primary" />
-              <p className="text-sm text-muted-foreground">Đang tải danh sách lịch sử đặt chỗ...</p>
+              <p className="text-sm text-muted-foreground"><UiText value={"Đang tải danh sách lịch sử đặt chỗ..."} /></p>
             </div>
           )}
 
           {error && !isLoading && (
             <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-6 text-center text-red-700 dark:text-red-300">
-              <p className="font-semibold">Không thể tải danh sách đơn đặt chỗ</p>
-              <p className="mt-1 text-xs">Vui lòng thử lại sau hoặc liên hệ bộ phận hỗ trợ kỹ thuật.</p>
+              <p className="font-semibold"><UiText value={"Không thể tải danh sách đơn đặt chỗ"} /></p>
+              <p className="mt-1 text-xs"><UiText value={"Vui lòng thử lại sau hoặc liên hệ bộ phận hỗ trợ kỹ thuật."} /></p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => refetch()}
                 className="mt-3 cursor-pointer"
-              >
-                Tải lại trang
-              </Button>
+              ><UiText value={"Tải lại trang"} /></Button>
             </div>
           )}
 
@@ -258,17 +253,13 @@ export function BookingHistoryPage() {
               <div className="flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
                 <Inbox className="size-7" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-foreground sm:text-lg">
-                Chưa có đơn đặt chỗ nào
-              </h3>
+              <h3 className="mt-4 text-base font-bold text-foreground sm:text-lg"><UiText value={"Chưa có đơn đặt chỗ nào"} /></h3>
               <p className="mt-1 max-w-md text-xs text-muted-foreground">
-                {selectedTab === 'ALL'
-                  ? 'Bạn chưa thực hiện đơn đặt chỗ nào trên hệ thống NexSpace. Hãy tìm và trải nghiệm không gian làm việc chất lượng cao ngay!'
-                  : `Không có đơn đặt chỗ nào trong trạng thái "${tabs.find((t) => t.key === selectedTab)?.label}".`}
+                {selectedTab === 'ALL' ? (<UiText value={"Bạn chưa thực hiện đơn đặt chỗ nào trên hệ thống NexSpace. Hãy tìm và trải nghiệm không gian làm việc chất lượng cao ngay!"} />) : (<><UiText value={"Không có đơn đặt chỗ nào trong trạng thái \""} />{tabs.find((t) => t.key === selectedTab)?.label}{"\"."}</>)}
               </p>
               <Link to="/workspaces" className="mt-5">
                 <Button className="gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-md shadow-indigo-500/20 hover:from-indigo-500 hover:to-violet-500 cursor-pointer">
-                  <span>Khám phá không gian làm việc</span>
+                  <span><UiText value={"Khám phá không gian làm việc"} /></span>
                   <ArrowRight className="size-4" />
                 </Button>
               </Link>
@@ -290,10 +281,8 @@ export function BookingHistoryPage() {
               {/* Pagination Controls */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-between border-t border-border/80 pt-4 text-xs text-muted-foreground">
-                  <div>
-                    Hiển thị trang <span className="font-bold text-foreground">{page}</span> /{' '}
-                    <span className="font-bold text-foreground">{totalPages}</span> ({totalElements} đơn đặt chỗ)
-                  </div>
+                  <div><UiText value={"Hiển thị trang "} /><span className="font-bold text-foreground">{page}</span> /{' '}
+                    <span className="font-bold text-foreground">{totalPages}</span> ({totalElements}<UiText value={" đơn đặt chỗ)"} /></div>
 
                   <div className="flex items-center gap-2">
                     <Button
@@ -304,7 +293,7 @@ export function BookingHistoryPage() {
                       className="gap-1 cursor-pointer"
                     >
                       <ChevronLeft className="size-4" />
-                      <span>Trước</span>
+                      <span><UiText value={"Trước"} /></span>
                     </Button>
 
                     <Button
@@ -314,7 +303,7 @@ export function BookingHistoryPage() {
                       disabled={page >= totalPages}
                       className="gap-1 cursor-pointer"
                     >
-                      <span>Tiếp</span>
+                      <span><UiText value={"Tiếp"} /></span>
                       <ChevronRight className="size-4" />
                     </Button>
                   </div>
@@ -335,16 +324,14 @@ export function BookingHistoryPage() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-foreground">
-                  {bookingToCancel.status === 'CONFIRMED' ? 'Xác nhận hủy đặt chỗ & Hoàn tiền' : 'Xác nhận hủy giữ chỗ'}
+                  {bookingToCancel.status === 'CONFIRMED' ? (<UiText value={"Xác nhận hủy đặt chỗ & Hoàn tiền"} />) : (<UiText value={"Xác nhận hủy giữ chỗ"} />)}
                 </h3>
-                <p className="text-xs text-muted-foreground">Mã đơn: {bookingToCancel.bookingCode}</p>
+                <p className="text-xs text-muted-foreground"><UiText value={"Mã đơn: "} />{bookingToCancel.bookingCode}</p>
               </div>
             </div>
 
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Bạn có chắc chắn muốn hủy đặt chỗ cho không gian{' '}
-              <strong className="text-foreground">{bookingToCancel.workspaceName}</strong> ({bookingToCancel.resourceCode}) không? Chỗ ngồi sẽ được giải phóng ngay lập tức cho khách hàng khác.
-            </p>
+            <p className="text-xs text-muted-foreground leading-relaxed"><UiText value={"Bạn có chắc chắn muốn hủy đặt chỗ cho không gian"} />{' '}
+              <strong className="text-foreground">{bookingToCancel.workspaceName}</strong> ({bookingToCancel.resourceCode}<UiText value={") không? Chỗ ngồi sẽ được giải phóng ngay lập tức cho khách hàng khác."} /></p>
 
             {/* Cancellation Policy Preview for Confirmed Bookings */}
             {bookingToCancel.status === 'CONFIRMED' && (
@@ -352,12 +339,12 @@ export function BookingHistoryPage() {
                 {isPreviewLoading ? (
                   <div className="flex items-center gap-2 p-3 rounded-xl bg-muted/40 text-xs text-muted-foreground">
                     <Loader2 className="size-4 text-primary" />
-                    <span>Đang kiểm tra chính sách hoàn tiền...</span>
+                    <span><UiText value={"Đang kiểm tra chính sách hoàn tiền..."} /></span>
                   </div>
                 ) : cancelPreview ? (
                   <div className="space-y-2.5 rounded-xl border border-border/80 bg-muted/30 p-3 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-foreground">Số tiền hoàn dự kiến:</span>
+                      <span className="font-semibold text-foreground"><UiText value={"Số tiền hoàn dự kiến:"} /></span>
                       <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400">
                         {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(cancelPreview.refundAmount || 0)}
                         <span className="ml-1 text-[11px] font-normal text-muted-foreground">
@@ -370,11 +357,11 @@ export function BookingHistoryPage() {
                     </p>
                     {cancelPreview.rules && cancelPreview.rules.length > 0 && (
                       <div className="border-t border-border/60 pt-2 text-[10px] text-muted-foreground space-y-0.5">
-                        <span className="font-semibold text-foreground">Mốc hoàn tiền quy định:</span>
+                        <span className="font-semibold text-foreground"><UiText value={"Mốc hoàn tiền quy định:"} /></span>
                         {cancelPreview.rules.map((r, idx) => (
                           <div key={idx} className="flex justify-between">
-                            <span>Trước {r.minHoursBeforeStart} giờ:</span>
-                            <span className="font-medium text-foreground">Hoàn {r.refundPercent}%</span>
+                            <span><UiText value={"Trước "} />{r.minHoursBeforeStart}<UiText value={" giờ:"} /></span>
+                            <span className="font-medium text-foreground"><UiText value={"Hoàn "} />{r.refundPercent}%</span>
                           </div>
                         ))}
                       </div>
@@ -385,12 +372,10 @@ export function BookingHistoryPage() {
                 {/* Bank Information Form for Refund */}
                 {cancelPreview && cancelPreview.refundAmount > 0 && (
                   <div className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs">
-                    <span className="font-semibold text-foreground block">
-                      Tài khoản nhận tiền hoàn (Napas 24/7):
-                    </span>
+                    <span className="font-semibold text-foreground block"><UiText value={"Tài khoản nhận tiền hoàn (Napas 24/7):"} /></span>
                     <div className="space-y-2">
                       <div>
-                        <label htmlFor="refund-bank-bin" className="text-[11px] text-muted-foreground block mb-0.5">Ngân hàng:</label>
+                        <label htmlFor="refund-bank-bin" className="text-[11px] text-muted-foreground block mb-0.5"><UiText value={"Ngân hàng:"} /></label>
                         <select
                           id="refund-bank-bin"
                           value={bankBin}
@@ -410,7 +395,7 @@ export function BookingHistoryPage() {
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label htmlFor="refund-bank-account-number" className="text-[11px] text-muted-foreground block mb-0.5">Số tài khoản (*):</label>
+                          <label htmlFor="refund-bank-account-number" className="text-[11px] text-muted-foreground block mb-0.5"><UiText value={"Số tài khoản (*):"} /></label>
                           <input
                             id="refund-bank-account-number"
                             type="text"
@@ -422,13 +407,13 @@ export function BookingHistoryPage() {
                           />
                         </div>
                         <div>
-                          <label htmlFor="refund-bank-account-name" className="text-[11px] text-muted-foreground block mb-0.5">Tên chủ tài khoản (*):</label>
+                          <label htmlFor="refund-bank-account-name" className="text-[11px] text-muted-foreground block mb-0.5"><UiText value={"Tên chủ tài khoản (*):"} /></label>
                           <input
                             id="refund-bank-account-name"
                             type="text"
                             value={bankAccountName}
                             onChange={(e) => setBankAccountName(e.target.value)}
-                            placeholder="VD: NGUYEN VAN A"
+                            placeholder={uiCopy("VD: NGUYEN VAN A")}
                             className="w-full rounded-lg border border-border bg-background p-2 text-xs uppercase text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                             required
                           />
@@ -441,14 +426,12 @@ export function BookingHistoryPage() {
             )}
 
             <div className="space-y-1.5">
-              <label htmlFor="cancel-reason-input" className="text-xs font-semibold text-foreground">
-                Lý do hủy (không bắt buộc):
-              </label>
+              <label htmlFor="cancel-reason-input" className="text-xs font-semibold text-foreground"><UiText value={"Lý do hủy (không bắt buộc):"} /></label>
               <textarea
                 id="cancel-reason-input"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="Nhập lý do thay đổi kế hoạch..."
+                placeholder={uiCopy("Nhập lý do thay đổi kế hoạch...")}
                 rows={2}
                 className="w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               />
@@ -461,9 +444,7 @@ export function BookingHistoryPage() {
                 onClick={() => setBookingToCancel(null)}
                 disabled={cancelMutation.isPending}
                 className="cursor-pointer"
-              >
-                Giữ lại
-              </Button>
+              ><UiText value={"Giữ lại"} /></Button>
               <Button
                 size="sm"
                 onClick={handleConfirmCancel}
@@ -471,7 +452,7 @@ export function BookingHistoryPage() {
                 className="bg-red-600 text-white hover:bg-red-700 cursor-pointer gap-2"
               >
                 {cancelMutation.isPending && <Loader2 className="size-3.5" />}
-                <span>{bookingToCancel.status === 'CONFIRMED' ? 'Xác nhận hủy đặt chỗ' : 'Xác nhận hủy chỗ'}</span>
+                <span>{bookingToCancel.status === 'CONFIRMED' ? (<UiText value={"Xác nhận hủy đặt chỗ"} />) : (<UiText value={"Xác nhận hủy chỗ"} />)}</span>
               </Button>
             </div>
           </div>

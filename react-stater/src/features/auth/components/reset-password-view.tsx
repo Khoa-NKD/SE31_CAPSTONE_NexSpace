@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Link } from '@tanstack/react-router';
 import { NexSpaceLogo } from '@/components/brand/logo';
 import { ChevronDown, Check, ArrowLeft, Building2, ShieldCheck, Gauge } from '@/components/ui/hugeicons';
@@ -14,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { motion } from 'motion/react';
 
 export default function ResetPasswordViewPage() {
+  const uiCopy = useUiString();
   const { language, setLanguage, t } = useLanguage();
 
   return (
@@ -28,7 +31,7 @@ export default function ResetPasswordViewPage() {
         {/* Background Asset */}
         <img
           src='https://lh3.googleusercontent.com/aida-public/AB6AXuCl4gF0jK0Fes5_FTSU4HUixywxC48EjhF5h9tIDRp3e372ESWNcR1f3ylN2GHs6xEwxcjwl_IYJ4-LPmSkKG4GAhE6If4amR4LlU4H-VyjYEpo32skeg6ZbvOhMY5yJFyS-cGkQebWtMwEhPAg-uDSkSygLkCB5mFSlD39rUScTTChB7BBnMOZiTsU7x3VzvDksxU-6Dq4OlMmlvJwTXuL5trZVjYAMH6JhLDgVh8M1KdF-G7B5ozqGQ'
-          alt='Premium Workspace Security'
+          alt={uiCopy("Premium Workspace Security")}
           className='absolute inset-0 h-full w-full object-cover object-center scale-105 motion-safe:transition-transform motion-safe:duration-1000'
           fetchPriority='high'
           decoding='async'
@@ -45,37 +48,27 @@ export default function ResetPasswordViewPage() {
             <Link
               to='/'
               className='inline-flex items-center outline-none transition-transform active:scale-95 cursor-pointer'
-              aria-label='Return to homepage'
+              aria-label={uiCopy("Return to homepage")}
             >
               <NexSpaceLogo variant='horizontal' inverted className='h-10 w-auto' />
             </Link>
             <div className='inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-sm'>
               <ShieldCheck className='w-3.5 h-3.5 text-emerald-400' />
-              <span className='font-caption-code text-caption-code tracking-wider uppercase font-semibold text-white'>
-                Bank-Grade Security
-              </span>
+              <span className='font-caption-code text-caption-code tracking-wider uppercase font-semibold text-white'><UiText value={"Bank-Grade Security"} /></span>
             </div>
           </div>
 
           {/* Center Architectural Motif */}
           <div className='hidden lg:flex my-auto py-12 flex-col items-start opacity-70 hover:opacity-100 transition-opacity duration-300'>
             <div className='border-l-2 border-indigo-400/40 pl-6 space-y-2'>
-              <div className='font-caption-code text-caption-code uppercase tracking-widest text-indigo-400'>
-                Security Protocol • Auth Zero
-              </div>
-              <div className='font-headline-sm text-headline-sm text-white font-semibold tracking-tight'>
-                Encrypted Identity Management
-              </div>
+              <div className='font-caption-code text-caption-code uppercase tracking-widest text-indigo-400'><UiText value={"Security Protocol • Auth Zero"} /></div>
+              <div className='font-headline-sm text-headline-sm text-white font-semibold tracking-tight'><UiText value={"Encrypted Identity Management"} /></div>
               <div className='flex items-center gap-3 pt-2 text-slate-300'>
                 <span className='inline-flex items-center gap-1.5 font-label-sm text-label-sm'>
-                  <ShieldCheck className='w-4 h-4' />
-                  256-bit SSL
-                </span>
+                  <ShieldCheck className='w-4 h-4' /><UiText value={"256-bit SSL"} /></span>
                 <span className='text-slate-500'>•</span>
                 <span className='inline-flex items-center gap-1.5 font-label-sm text-label-sm'>
-                  <Gauge className='w-4 h-4' />
-                  Continuous Telemetry
-                </span>
+                  <Gauge className='w-4 h-4' /><UiText value={"Continuous Telemetry"} /></span>
               </div>
             </div>
           </div>
@@ -86,27 +79,18 @@ export default function ResetPasswordViewPage() {
               <div className='font-display-hero text-white/30 leading-none select-none font-serif text-5xl'>
                 "
               </div>
-              <p className='font-headline-sm text-headline-sm lg:text-headline-md font-semibold text-white tracking-tight -mt-4 leading-snug'>
-                Your digital workspace is protected by enterprise-grade security protocols.
-              </p>
-              <p className='font-body-base text-body-base text-slate-300'>
-                Trusted by security-conscious organizations to protect their sensitive corporate
-                real estate data.
-              </p>
+              <p className='font-headline-sm text-headline-sm lg:text-headline-md font-semibold text-white tracking-tight -mt-4 leading-snug'><UiText value={"Your digital workspace is protected by enterprise-grade security protocols."} /></p>
+              <p className='font-body-base text-body-base text-slate-300'><UiText value={"Trusted by security-conscious organizations to protect their sensitive corporate real estate data."} /></p>
             </div>
 
             <div className='flex flex-wrap items-center gap-3 pt-2'>
               <div className='px-3.5 py-1.5 rounded-lg bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-2'>
                 <Building2 className='w-4 h-4 text-indigo-400' />
-                <span className='font-label-base text-label-base font-semibold text-white'>
-                  SSO Ready
-                </span>
+                <span className='font-label-base text-label-base font-semibold text-white'><UiText value={"SSO Ready"} /></span>
               </div>
               <div className='px-3.5 py-1.5 rounded-lg bg-white/10 backdrop-blur-md border border-white/15 flex items-center gap-2'>
                 <ShieldCheck className='w-4 h-4 text-white' />
-                <span className='font-label-base text-label-base font-semibold text-white'>
-                  SOC-2 Type II
-                </span>
+                <span className='font-label-base text-label-base font-semibold text-white'><UiText value={"SOC-2 Type II"} /></span>
               </div>
             </div>
           </div>
@@ -138,7 +122,7 @@ export default function ResetPasswordViewPage() {
               <DropdownMenuTrigger asChild>
                 <button
                   type='button'
-                  aria-label='Chuyển đổi ngôn ngữ / Switch Language'
+                  aria-label={uiCopy("Chuyển đổi ngôn ngữ / Switch Language")}
                   className='flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white transition-all duration-150 active:scale-95 outline-none'
                 >
                   <span className='text-sm leading-none'>{language === 'vi' ? '🇻🇳' : '🇺🇸'}</span>
@@ -158,7 +142,7 @@ export default function ResetPasswordViewPage() {
                 >
                   <div className='flex items-center gap-2'>
                     <span className='text-base leading-none'>🇻🇳</span>
-                    <span>Tiếng Việt (VI)</span>
+                    <span><UiText value={"Tiếng Việt (VI)"} /></span>
                   </div>
                   {language === 'vi' && (
                     <Check className='h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400' />
@@ -175,7 +159,7 @@ export default function ResetPasswordViewPage() {
                 >
                   <div className='flex items-center gap-2'>
                     <span className='text-base leading-none'>🇺🇸</span>
-                    <span>English (EN)</span>
+                    <span><UiText value={"English (EN)"} /></span>
                   </div>
                   {language === 'en' && (
                     <Check className='h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400' />

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
@@ -35,6 +37,7 @@ export function ResourceLivePreviewCard({
   primaryPhoto,
   selectedAmenities
 }: ResourceLivePreviewCardProps) {
+  const uiCopy = useUiString();
   const [isFavorited, setIsFavorited] = useState(false);
 
   // Derive short location subtitle e.g. "Floor 12 • Zone A (Quiet Zone) • 1 Person"
@@ -55,12 +58,10 @@ export function ResourceLivePreviewCard({
       <div className='bg-card border border-border rounded-2xl overflow-hidden shadow-lg'>
         {/* Card Header Bar */}
         <div className='px-4 py-2.5 border-b border-border flex items-center justify-between bg-muted/40'>
-          <span className='text-[10px] font-bold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-sm uppercase tracking-wider'>
-            Live Customer Preview
-          </span>
+          <span className='text-[10px] font-bold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-sm uppercase tracking-wider'><UiText value={"Live Customer Preview"} /></span>
           <span className='text-xs text-muted-foreground flex items-center gap-1.5'>
             <Eye className='size-3.5' aria-hidden='true' />
-            <span>Public View</span>
+            <span><UiText value={"Public View"} /></span>
           </span>
         </div>
 
@@ -83,7 +84,7 @@ export function ResourceLivePreviewCard({
             type='button'
             onClick={() => setIsFavorited(!isFavorited)}
             className='absolute top-3 right-3 bg-background/90 backdrop-blur-md rounded-full size-8 flex items-center justify-center text-foreground hover:scale-110 shadow-sm border border-border/60 transition-transform cursor-pointer'
-            aria-label='Save to favorites'
+            aria-label={uiCopy("Save to favorites")}
           >
             <Heart
               className={cn(
@@ -100,14 +101,14 @@ export function ResourceLivePreviewCard({
         <div className='p-5 space-y-3.5'>
           {/* Title */}
           <h3 className='font-bold text-foreground text-base leading-snug line-clamp-2'>
-            {displayName || 'Untitled Resource'}
+            {displayName || (<UiText value={"Untitled Resource"} />)}
           </h3>
 
           {/* Location & Capacity */}
           <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
             <MapPin className='size-3.5 text-muted-foreground/80 shrink-0' aria-hidden='true' />
             <span className='truncate'>
-              {floorShort} • {zoneShort} • {capacity} {capacity === 1 ? 'Person' : 'People'}
+              {floorShort} • {zoneShort} • {capacity} {capacity === 1 ? (<UiText value={"Person"} />) : (<UiText value={"People"} />)}
             </span>
           </div>
 
@@ -118,7 +119,7 @@ export function ResourceLivePreviewCard({
               <span>4.9</span>
             </div>
             <span className='text-muted-foreground/50'>•</span>
-            <span className='text-muted-foreground'>(18 verified bookings)</span>
+            <span className='text-muted-foreground'><UiText value={"(18 verified bookings)"} /></span>
           </div>
 
           {/* Selected Amenity Icons Grid */}
@@ -132,7 +133,7 @@ export function ResourceLivePreviewCard({
               <div className='size-8 rounded-lg bg-muted flex items-center justify-center text-primary'>
                 <Wifi className='size-4' aria-hidden='true' />
               </div>
-              <span className='text-[10px] text-muted-foreground font-medium'>1 Gbps</span>
+              <span className='text-[10px] text-muted-foreground font-medium'><UiText value={"1 Gbps"} /></span>
             </div>
 
             <div
@@ -144,7 +145,7 @@ export function ResourceLivePreviewCard({
               <div className='size-8 rounded-lg bg-muted flex items-center justify-center text-primary'>
                 <Monitor className='size-4' aria-hidden='true' />
               </div>
-              <span className='text-[10px] text-muted-foreground font-medium'>Dual 4K</span>
+              <span className='text-[10px] text-muted-foreground font-medium'><UiText value={"Dual 4K"} /></span>
             </div>
 
             <div
@@ -156,7 +157,7 @@ export function ResourceLivePreviewCard({
               <div className='size-8 rounded-lg bg-muted flex items-center justify-center text-primary'>
                 <Coffee className='size-4' aria-hidden='true' />
               </div>
-              <span className='text-[10px] text-muted-foreground font-medium'>Espresso</span>
+              <span className='text-[10px] text-muted-foreground font-medium'><UiText value={"Espresso"} /></span>
             </div>
 
             <div
@@ -168,7 +169,7 @@ export function ResourceLivePreviewCard({
               <div className='size-8 rounded-lg bg-muted flex items-center justify-center text-primary'>
                 <Zap className='size-4' aria-hidden='true' />
               </div>
-              <span className='text-[10px] text-muted-foreground font-medium'>USB-C PD</span>
+              <span className='text-[10px] text-muted-foreground font-medium'><UiText value={"USB-C PD"} /></span>
             </div>
           </div>
 
@@ -177,10 +178,8 @@ export function ResourceLivePreviewCard({
             type='button'
             disabled
             className='w-full h-10 font-medium text-xs bg-primary/75 text-primary-foreground shadow-sm cursor-not-allowed opacity-90'
-            title='Preview mode only: customer checkout flow'
-          >
-            Select Seat &amp; Hold (10 Min)
-          </Button>
+            title={uiCopy("Preview mode only: customer checkout flow")}
+          ><UiText value={"Select Seat & Hold (10 Min)"} /></Button>
         </div>
       </div>
 
@@ -193,23 +192,17 @@ export function ResourceLivePreviewCard({
 
           <div className='min-w-0 space-y-1.5'>
             <div className='flex items-center gap-2 flex-wrap'>
-              <span className='text-xs font-semibold text-foreground'>
-                Floor Plan Position: Not Assigned
-              </span>
-              <span className='text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-1.5 py-0.2 rounded'>
-                Unmapped
-              </span>
+              <span className='text-xs font-semibold text-foreground'><UiText value={"Floor Plan Position: Not Assigned"} /></span>
+              <span className='text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-1.5 py-0.2 rounded'><UiText value={"Unmapped"} /></span>
             </div>
 
-            <p className='text-[11px] text-muted-foreground leading-relaxed'>
-              This seat will be listed on marketplace search (C01 &amp; C04). You can also place it onto the visual 2D floor plan map (C05) later.
-            </p>
+            <p className='text-[11px] text-muted-foreground leading-relaxed'><UiText value={"This seat will be listed on marketplace search (C01 & C04). You can also place it onto the visual 2D floor plan map (C05) later."} /></p>
 
             <Link
               to='/dashboard/organizer/floorplan'
               className='text-xs text-primary font-semibold hover:underline inline-flex items-center gap-1 pt-1'
             >
-              <span>Assign on 2D Floor Plan (O12)</span>
+              <span><UiText value={"Assign on 2D Floor Plan (O12)"} /></span>
               <ArrowRight className='size-3' aria-hidden='true' />
             </Link>
           </div>

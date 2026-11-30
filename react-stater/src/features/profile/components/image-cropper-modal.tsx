@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState, useRef, useCallback } from 'react';
 import {
   Dialog,
@@ -18,7 +20,7 @@ import {
   Check,
   Zap
 } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 export type CropShape = 'circle';
 
@@ -42,6 +44,7 @@ export function ImageCropperModal({
   fileName = 'avatar.png',
   onCropComplete
 }: ImageCropperModalProps) {
+  const uiCopy = useUiString();
   const [zoom, setZoom] = useState<number>(1);
   const [rotation, setRotation] = useState<number>(0);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -247,11 +250,9 @@ export function ImageCropperModal({
         <DialogHeader className='text-left pb-1'>
           <DialogTitle className='flex items-center gap-2 text-base font-semibold text-foreground'>
             <Crop className='w-4 h-4 text-indigo-600 dark:text-indigo-400' />
-            <span>Cắt & Căn chỉnh ảnh đại diện</span>
+            <span><UiText value={"Cắt & Căn chỉnh ảnh đại diện"} /></span>
           </DialogTitle>
-          <DialogDescription className='text-xs text-muted-foreground'>
-            Kéo thả và phóng to để căn giữa khuôn mặt trong khung tròn chuẩn avatar.
-          </DialogDescription>
+          <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Kéo thả và phóng to để căn giữa khuôn mặt trong khung tròn chuẩn avatar."} /></DialogDescription>
         </DialogHeader>
 
         {/* Interactive Cropper Viewport */}
@@ -280,7 +281,7 @@ export function ImageCropperModal({
               <img
                 ref={imgRef}
                 src={imageSrc}
-                alt='Crop preview'
+                alt={uiCopy("Crop preview")}
                 onLoad={handleImageLoad}
                 crossOrigin='anonymous'
                 className='max-w-none pointer-events-none select-none'
@@ -387,7 +388,7 @@ export function ImageCropperModal({
             variant='outline'
             size='icon-sm'
             onClick={handleRotate}
-            title='Xoay 90 độ'
+            title={uiCopy("Xoay 90 độ")}
             className='shrink-0 h-8 w-8 text-xs cursor-pointer'
           >
             <RotateCw className='w-3.5 h-3.5' />
@@ -398,7 +399,7 @@ export function ImageCropperModal({
             variant='ghost'
             size='icon-sm'
             onClick={handleReset}
-            title='Đặt lại vị trí'
+            title={uiCopy("Đặt lại vị trí")}
             className='shrink-0 h-8 w-8 text-xs text-muted-foreground cursor-pointer'
           >
             <RotateCcw className='w-3.5 h-3.5' />
@@ -413,9 +414,7 @@ export function ImageCropperModal({
             size='sm'
             onClick={() => onOpenChange(false)}
             className='text-xs'
-          >
-            Hủy
-          </Button>
+          ><UiText value={"Hủy"} /></Button>
 
           <div className='flex items-center gap-2'>
             <Button
@@ -427,7 +426,7 @@ export function ImageCropperModal({
               className='text-xs flex items-center gap-1.5 cursor-pointer'
             >
               <Check className='w-3.5 h-3.5' />
-              <span>Cắt & Xem lại</span>
+              <span><UiText value={"Cắt & Xem lại"} /></span>
             </Button>
 
             <Button
@@ -438,7 +437,7 @@ export function ImageCropperModal({
               className='bg-indigo-600 hover:bg-indigo-700 text-white text-xs flex items-center gap-1.5 shadow-sm cursor-pointer'
             >
               <Zap className='w-3.5 h-3.5' />
-              <span>Cắt & Lưu ngay</span>
+              <span><UiText value={"Cắt & Lưu ngay"} /></span>
             </Button>
           </div>
         </DialogFooter>

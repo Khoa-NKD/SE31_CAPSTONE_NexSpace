@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useEffect, useSyncExternalStore } from 'react';
 import { createFileRoute, Outlet, useLocation, useRouter, redirect } from '@tanstack/react-router';
@@ -9,7 +11,7 @@ import { InfobarProvider } from '@/components/ui/infobar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { checkRouteAccess, getUserRole } from '@/features/auth/utils/role-guard';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ShieldAlert } from '@/components/ui/hugeicons';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -74,7 +76,7 @@ function DashboardLayout() {
       <div className='flex min-h-screen items-center justify-center bg-background'>
         <div className='flex flex-col items-center gap-3 p-6 max-w-sm text-center'>
           <ShieldAlert className='size-10 text-destructive animate-pulse' />
-          <h2 className='text-lg font-semibold text-foreground'>Access Restricted</h2>
+          <h2 className='text-lg font-semibold text-foreground'><UiText value={"Access Restricted"} /></h2>
           <p className='text-xs text-muted-foreground'>
             {access.reason || 'Redirecting to your authorized workspace...'}
           </p>
@@ -103,9 +105,7 @@ function DashboardLayout() {
         <a
           href='#main-content'
           className='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring'
-        >
-          Skip to content
-        </a>
+        ><UiText value={"Skip to content"} /></a>
         <AppSidebar />
         <SidebarInset id='main-content' tabIndex={-1}>
           <Header />
@@ -133,10 +133,10 @@ function OrganizerOperationalNotice({ userId }: { userId: number }) {
   return (
     <Alert variant='destructive' className='mx-4 mt-4 w-auto sm:mx-7'>
       <ShieldAlert className='size-4' />
-      <AlertTitle>Quyền hoạt động đối tác đang tạm ngưng</AlertTitle>
+      <AlertTitle><UiText value={"Quyền hoạt động đối tác đang tạm ngưng"} /></AlertTitle>
       <AlertDescription>
-        <p>Bạn vẫn có thể xem hồ sơ và xử lý booking đã tạo. Các workspace tạm ngưng nhận đặt mới.</p>
-        {status.data.reason && <p className='whitespace-pre-wrap break-words'>Lý do tạm ngưng · {status.data.reason}</p>}
+        <p><UiText value={"Bạn vẫn có thể xem hồ sơ và xử lý booking đã tạo. Các workspace tạm ngưng nhận đặt mới."} /></p>
+        {status.data.reason && <p className='whitespace-pre-wrap break-words'><UiText value={"Lý do tạm ngưng · "} />{status.data.reason}</p>}
       </AlertDescription>
     </Alert>
   );

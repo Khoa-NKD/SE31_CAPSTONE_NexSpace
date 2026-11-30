@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React, { useState, useEffect, useCallback, useTransition } from 'react';
 import { useNavigate } from '@tanstack/react-router';
@@ -6,7 +8,7 @@ import { useLanguage } from '../../landing/context/language-context';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { authService } from '../api/auth-service';
 import { ApiError } from '@/lib/api-client';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { broadcastAuthSync, subscribeAuthSync } from '../utils/auth-sync';
 
 interface EmailVerificationModalProps {
@@ -162,14 +164,9 @@ export function EmailVerificationModal({
             </div>
 
             <div className='space-y-2'>
-              <h1 className='text-2xl font-bold tracking-tight text-slate-900 dark:text-white'>
-                Xác thực email thành công!
-              </h1>
-              <p className='text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm mx-auto'>
-                Tài khoản <span className='font-semibold text-slate-900 dark:text-white'>{email}</span> đã được kích hoạt thành công.
-              </p>
-              <p className='text-xs font-medium text-indigo-600 dark:text-indigo-400 animate-pulse'>
-                Tự động chuyển hướng về trang Đăng nhập sau {countdown}s...
+              <h1 className='text-2xl font-bold tracking-tight text-slate-900 dark:text-white'><UiText value={"Xác thực email thành công!"} /></h1>
+              <p className='text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm mx-auto'><UiText value={"Tài khoản "} /><span className='font-semibold text-slate-900 dark:text-white'>{email}</span><UiText value={" đã được kích hoạt thành công."} /></p>
+              <p className='text-xs font-medium text-indigo-600 dark:text-indigo-400 animate-pulse'><UiText value={"Tự động chuyển hướng về trang Đăng nhập sau "} />{countdown}s...
               </p>
             </div>
 
@@ -178,7 +175,7 @@ export function EmailVerificationModal({
               onClick={handleGoToSignIn}
               className='w-full h-11 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold rounded-lg flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.98] transition-all outline-none focus:ring-4 focus:ring-indigo-600/25 cursor-pointer mt-2'
             >
-              <span>Đăng nhập lại ngay</span>
+              <span><UiText value={"Đăng nhập lại ngay"} /></span>
               <ArrowRight className='w-4 h-4 stroke-[2.5]' />
             </button>
           </div>
@@ -192,12 +189,8 @@ export function EmailVerificationModal({
             </div>
 
             {/* Headline & Instructions */}
-            <h1 className='text-headline-md font-headline-md font-bold text-slate-900 dark:text-white text-center mt-5 text-[24px] tracking-tight'>
-              Xác thực tài khoản của bạn
-            </h1>
-            <p className='text-body-base font-body-base text-slate-600 dark:text-slate-300 text-center mt-2.5 leading-relaxed'>
-              Chúng tôi đã gửi link kích hoạt đến email:
-              <span className='block mt-1 font-semibold text-slate-900 dark:text-white break-all'>
+            <h1 className='text-headline-md font-headline-md font-bold text-slate-900 dark:text-white text-center mt-5 text-[24px] tracking-tight'><UiText value={"Xác thực tài khoản của bạn"} /></h1>
+            <p className='text-body-base font-body-base text-slate-600 dark:text-slate-300 text-center mt-2.5 leading-relaxed'><UiText value={"Chúng tôi đã gửi link kích hoạt đến email:"} /><span className='block mt-1 font-semibold text-slate-900 dark:text-white break-all'>
                 {email}
               </span>
             </p>
@@ -206,18 +199,14 @@ export function EmailVerificationModal({
             <div className='mt-5 p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs text-indigo-950 dark:text-indigo-200 leading-relaxed text-left w-full space-y-2'>
               <div className='flex items-center gap-2 text-indigo-700 dark:text-indigo-300 font-semibold'>
                 <div className='w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-ping shrink-0' />
-                <span>Đang chờ bạn mở liên kết từ email...</span>
+                <span><UiText value={"Đang chờ bạn mở liên kết từ email..."} /></span>
               </div>
-              <p className='text-slate-600 dark:text-slate-300'>
-                Vui lòng mở hộp thư Gmail và nhấn nút <strong>"Xác thực email"</strong>. Màn hình này sẽ tự động nhận diện và hoàn tất kích hoạt mà không cần nhập bất kỳ mã token nào.
-              </p>
+              <p className='text-slate-600 dark:text-slate-300'><UiText value={"Vui lòng mở hộp thư Gmail và nhấn nút "} /><strong><UiText value={"\"Xác thực email\""} /></strong><UiText value={". Màn hình này sẽ tự động nhận diện và hoàn tất kích hoạt mà không cần nhập bất kỳ mã token nào."} /></p>
             </div>
 
             {/* Secondary Resend Trigger */}
             <div className='mt-6 text-center w-full'>
-              <p className='text-body-sm font-body-sm text-slate-600 dark:text-slate-400'>
-                Chưa nhận được email?
-                <button
+              <p className='text-body-sm font-body-sm text-slate-600 dark:text-slate-400'><UiText value={"Chưa nhận được email?"} /><button
                   type='button'
                   onClick={handleResend}
                   disabled={resendCooldown > 0 || isResending}
@@ -225,7 +214,7 @@ export function EmailVerificationModal({
                 >
                   {isResending && <Spinner className='w-3 h-3' />}
                   <span>
-                    {resendCooldown > 0 ? `Gửi lại sau (${resendCooldown}s)` : 'Gửi lại email'}
+                    {resendCooldown > 0 ? (<><UiText value={"Gửi lại sau ("} />{resendCooldown}{"s)"}</>) : (<UiText value={"Gửi lại email"} />)}
                   </span>
                 </button>
               </p>

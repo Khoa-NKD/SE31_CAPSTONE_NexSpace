@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState, useMemo, useDeferredValue } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +16,7 @@ import {
   DialogFooter
 } from '@/components/ui/dialog';
 import { FileDown, UserPlus, AlertCircle, RefreshCw } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   adminUsersQueryOptions,
   adminUserDetailQueryOptions,
@@ -161,12 +163,8 @@ function AdminUsersListPage() {
         {/* Header Row */}
         <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6'>
           <div>
-            <h1 className='text-2xl font-bold tracking-tight text-foreground font-heading'>
-              User Accounts
-            </h1>
-            <p className='text-sm text-muted-foreground mt-0.5'>
-              Inspect, manage, and moderate platform accounts across all operational roles.
-            </p>
+            <h1 className='text-2xl font-bold tracking-tight text-foreground font-heading'><UiText value={"User Accounts"} /></h1>
+            <p className='text-sm text-muted-foreground mt-0.5'><UiText value={"Inspect, manage, and moderate platform accounts across all operational roles."} /></p>
           </div>
 
           <div className='flex items-center gap-3'>
@@ -177,7 +175,7 @@ function AdminUsersListPage() {
               className='h-8 text-xs font-semibold gap-1.5 shadow-2xs'
             >
               <FileDown className='size-3.5 text-muted-foreground' />
-              <span>Export CSV</span>
+              <span><UiText value={"Export CSV"} /></span>
             </Button>
 
             <Button
@@ -186,7 +184,7 @@ function AdminUsersListPage() {
               className='h-8 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground shadow-2xs hover:bg-primary/90'
             >
               <UserPlus className='size-3.5' />
-              <span>+ New User</span>
+              <span><UiText value={"+ New User"} /></span>
             </Button>
           </div>
         </div>
@@ -210,9 +208,8 @@ function AdminUsersListPage() {
             <div className='flex items-center gap-2'>
               <AlertCircle className='size-4 text-red-600 shrink-0' />
               <span>
-                <strong>Unable to connect to Mock REST API:</strong>{' '}
-                {error instanceof Error ? error.message : 'HTTP request failed'}. Please ensure the mock server is running on port 4000.
-              </span>
+                <strong><UiText value={"Unable to connect to Mock REST API:"} /></strong>{' '}
+                {error instanceof Error ? error.message : 'HTTP request failed'}<UiText value={". Please ensure the mock server is running on port 4000."} /></span>
             </div>
             <Button
               variant='outline'
@@ -221,7 +218,7 @@ function AdminUsersListPage() {
               className='h-7 text-xs gap-1 border-red-300 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/50'
             >
               <RefreshCw className='size-3' />
-              <span>Retry Request</span>
+              <span><UiText value={"Retry Request"} /></span>
             </Button>
           </div>
         )}
@@ -258,26 +255,18 @@ function AdminUsersListPage() {
             <DialogHeader>
               <DialogTitle className='flex items-center gap-2'>
                 <UserPlus className='size-5 text-indigo-600' />
-                <span>Create User Account (Simulated)</span>
+                <span><UiText value={"Create User Account (Simulated)"} /></span>
               </DialogTitle>
-              <DialogDescription className='pt-1 text-xs text-muted-foreground'>
-                Account provisioning is managed through verified email invites in production.
-              </DialogDescription>
+              <DialogDescription className='pt-1 text-xs text-muted-foreground'><UiText value={"Account provisioning is managed through verified email invites in production."} /></DialogDescription>
             </DialogHeader>
 
             <div className='p-3.5 bg-muted/40 rounded-lg text-xs space-y-2 border border-border text-foreground'>
-              <p>
-                In production, new user accounts register via the public portal or through enterprise SAML SSO.
-              </p>
-              <p className='text-muted-foreground text-[11px]'>
-                Administrative invitation flow will connect to backend user management endpoints in future releases.
-              </p>
+              <p><UiText value={"In production, new user accounts register via the public portal or through enterprise SAML SSO."} /></p>
+              <p className='text-muted-foreground text-[11px]'><UiText value={"Administrative invitation flow will connect to backend user management endpoints in future releases."} /></p>
             </div>
 
             <DialogFooter>
-              <Button variant='outline' onClick={() => setShowNewUserModal(false)}>
-                Close
-              </Button>
+              <Button variant='outline' onClick={() => setShowNewUserModal(false)}><UiText value={"Close"} /></Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

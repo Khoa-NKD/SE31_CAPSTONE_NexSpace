@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { mapMarkerIcon } from '@/components/ui/map-marker-icon';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useState, useEffect, useRef } from 'react';
@@ -18,7 +20,7 @@ import {
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { searchLandmarks } from '../data/vietnam-locations';
 
 interface RealInteractiveMapProps {
@@ -146,6 +148,7 @@ export function RealInteractiveMap({
   onCoordinatesChange,
   onAddressSelect
 }: RealInteractiveMapProps) {
+  const uiCopy = useUiString();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<MapLibreGL.Map | null>(null);
   const markerInstanceRef = useRef<MapLibreGL.Marker | null>(null);
@@ -729,9 +732,9 @@ export function RealInteractiveMap({
               onFocus={() => {
                 if (suggestions.length > 0) setIsDropdownOpen(true);
               }}
-              placeholder='Tìm kiếm địa chỉ, tòa nhà, đường phố...'
+              placeholder={uiCopy("Tìm kiếm địa chỉ, tòa nhà, đường phố...")}
               className='h-9 pl-8 pr-16 text-xs sm:text-sm bg-muted/60 focus:bg-background transition-colors'
-              aria-label='Tìm kiếm địa chỉ hoặc tòa nhà'
+              aria-label={uiCopy("Tìm kiếm địa chỉ hoặc tòa nhà")}
             />
             <div className='absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-muted-foreground'>
               {isSearching && <Loader2 className='size-3.5 text-indigo-600' />}
@@ -744,7 +747,7 @@ export function RealInteractiveMap({
                     setIsDropdownOpen(false);
                   }}
                   className='p-1 hover:text-foreground transition-colors'
-                  title='Xóa tìm kiếm'
+                  title={uiCopy("Xóa tìm kiếm")}
                 >
                   <X className='size-3.5' />
                 </button>
@@ -759,10 +762,10 @@ export function RealInteractiveMap({
                 <span className='flex items-center gap-1.5'>
                   <MapPinned className='size-3 text-indigo-600' />
                   <span>
-                    {isGoongApiActive ? 'GỢI Ý TỪ GOONG MAP' : 'GỢI Ý ĐỊA CHỈ & ĐỊA DANH'}
+                    {isGoongApiActive ? (<UiText value={"GỢI Ý TỪ GOONG MAP"} />) : (<UiText value={"GỢI Ý ĐỊA CHỈ & ĐỊA DANH"} />)}
                   </span>
                 </span>
-                <span className='font-mono text-indigo-600 dark:text-indigo-400'>{suggestions.length} kết quả</span>
+                <span className='font-mono text-indigo-600 dark:text-indigo-400'>{suggestions.length}<UiText value={" kết quả"} /></span>
               </div>
               <ul className='divide-y divide-border/40'>
                 {suggestions.map((item) => (
@@ -798,13 +801,11 @@ export function RealInteractiveMap({
           {isLoaded && mapProvider === 'goong' && (
             <span className='inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 text-[11px] font-medium'>
               <CheckCircle2 className='size-3 text-emerald-600' />
-              <span>Bản đồ Goong</span>
+              <span><UiText value={"Bản đồ Goong"} /></span>
             </span>
           )}
           {isLoaded && mapProvider === 'street' && streetProvider === 'goong' && (
-            <Button type='button' variant='ghost' size='sm' onClick={handleRetryMap} title='Thử tải lại bản đồ Goong'>
-              Đang dùng bản đồ dự phòng
-            </Button>
+            <Button type='button' variant='ghost' size='sm' onClick={handleRetryMap} title={uiCopy("Thử tải lại bản đồ Goong")}><UiText value={"Đang dùng bản đồ dự phòng"} /></Button>
           )}
           <div className='inline-flex rounded-lg bg-muted p-1 border border-border text-xs font-medium'>
             <button
@@ -815,9 +816,7 @@ export function RealInteractiveMap({
                   ? 'bg-card text-foreground shadow-xs font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
-            >
-              Bản đồ đường phố
-            </button>
+            ><UiText value={"Bản đồ đường phố"} /></button>
             <button
               type='button'
               onClick={() => handleLayerChange('satellite')}
@@ -826,9 +825,7 @@ export function RealInteractiveMap({
                   ? 'bg-card text-foreground shadow-xs font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
-            >
-              Vệ tinh
-            </button>
+            ><UiText value={"Vệ tinh"} /></button>
           </div>
         </div>
       </div>
@@ -842,15 +839,15 @@ export function RealInteractiveMap({
           <div role='status' className='pointer-events-none absolute inset-x-0 bottom-4 z-15 flex justify-center'>
             <div className='flex items-center gap-2.5 px-4 py-2 rounded-lg bg-card border border-border shadow-md text-xs font-medium text-foreground'>
               <Spinner className='size-4 ' />
-              <span>Đang tải bản đồ tương tác...</span>
+              <span><UiText value={"Đang tải bản đồ tương tác..."} /></span>
             </div>
           </div>
         )}
         {mapStatus === 'error' && (
           <div className='pointer-events-none absolute inset-0 flex items-center justify-center z-15 px-4'>
             <div className='pointer-events-auto flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm shadow-md'>
-              <span role='status'>Không tải được nền bản đồ.</span>
-              <Button type='button' variant='outline' size='sm' onClick={handleRetryMap}>Thử lại</Button>
+              <span role='status'><UiText value={"Không tải được nền bản đồ."} /></span>
+              <Button type='button' variant='outline' size='sm' onClick={handleRetryMap}><UiText value={"Thử lại"} /></Button>
             </div>
           </div>
         )}
@@ -863,7 +860,7 @@ export function RealInteractiveMap({
               size='icon'
               onClick={handleZoomIn}
               className='size-8 rounded-none border-b border-border'
-              title='Phóng to (Zoom in)'
+              title={uiCopy("Phóng to (Zoom in)")}
             >
               <Plus className='size-4' />
             </Button>
@@ -872,7 +869,7 @@ export function RealInteractiveMap({
               size='icon'
               onClick={handleZoomOut}
               className='size-8 rounded-none'
-              title='Thu nhỏ (Zoom out)'
+              title={uiCopy("Thu nhỏ (Zoom out)")}
             >
               <Minus className='size-4' />
             </Button>
@@ -889,7 +886,7 @@ export function RealInteractiveMap({
                 ? 'text-indigo-600 animate-pulse'
                 : 'text-blue-600 dark:text-blue-400 hover:text-blue-700'
             }`}
-            title='Định vị vị trí hiện tại của tôi (GPS)'
+            title={uiCopy("Định vị vị trí hiện tại của tôi (GPS)")}
           >
             {isLocating ? (
               <Loader2 className='size-4 text-indigo-600' />
@@ -904,7 +901,7 @@ export function RealInteractiveMap({
             size='icon'
             onClick={handleResetOrientation}
             className='size-8 bg-card shadow-sm border border-border text-indigo-600 dark:text-indigo-400'
-            title='Đặt lại hướng Bắc chuẩn'
+            title={uiCopy("Đặt lại hướng Bắc chuẩn")}
           >
             <Compass className='size-4' />
           </Button>
@@ -919,14 +916,14 @@ export function RealInteractiveMap({
             onClick={handleLocateCurrentPosition}
             disabled={isLocating}
             className='h-8 bg-card/95 backdrop-blur shadow-sm border border-border text-xs font-medium gap-1.5 hover:bg-card text-foreground px-2.5'
-            title='Định vị vị trí hiện tại của bạn qua GPS'
+            title={uiCopy("Định vị vị trí hiện tại của bạn qua GPS")}
           >
             {isLocating ? (
               <Loader2 className='size-3.5 text-blue-600' />
             ) : (
               <LocateFixed className='size-3.5 text-blue-600 dark:text-blue-400' />
             )}
-            <span>Vị trí của tôi</span>
+            <span><UiText value={"Vị trí của tôi"} /></span>
           </Button>
 
           {/* Recenter Venue Pin Button */}
@@ -935,10 +932,10 @@ export function RealInteractiveMap({
             size='sm'
             onClick={handleRecenter}
             className='h-8 bg-card/95 backdrop-blur shadow-sm border border-border text-xs font-medium gap-1.5 hover:bg-card text-foreground px-2.5'
-            title='Quay lại vị trí ghim của mặt bằng'
+            title={uiCopy("Quay lại vị trí ghim của mặt bằng")}
           >
             <Navigation className='size-3 text-indigo-600 dark:text-indigo-400 fill-indigo-600/20' />
-            <span>Vị trí ghim</span>
+            <span><UiText value={"Vị trí ghim"} /></span>
           </Button>
 
           {/* Panoramic Vietnam Overview Button */}
@@ -947,10 +944,10 @@ export function RealInteractiveMap({
             size='sm'
             onClick={handleOverviewVietnam}
             className='h-8 bg-card/95 backdrop-blur shadow-sm border border-border text-xs font-medium gap-1.5 hover:bg-card text-foreground px-2.5'
-            title='Xem toàn cảnh lãnh thổ Việt Nam'
+            title={uiCopy("Xem toàn cảnh lãnh thổ Việt Nam")}
           >
             <Globe className='size-3.5 text-emerald-600 dark:text-emerald-400' />
-            <span>Toàn cảnh VN</span>
+            <span><UiText value={"Toàn cảnh VN"} /></span>
           </Button>
         </div>
       </div>

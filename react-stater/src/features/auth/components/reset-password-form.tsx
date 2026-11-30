@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React, { useState, useEffect, useTransition } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -18,7 +20,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { authService } from '../api/auth-service';
 import { ApiError } from '@/lib/api-client';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { broadcastAuthSync, subscribeAuthSync } from '../utils/auth-sync';
 
 // Schemas
@@ -374,11 +376,8 @@ export function ResetPasswordForm() {
         <div className='w-12 h-12 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center mb-2'>
           <ShieldCheck className='w-6 h-6 text-indigo-600 dark:text-indigo-400' />
         </div>
-        <h1 className='font-display-hero text-2xl font-bold tracking-tight text-slate-900 dark:text-white'>
-          Kiểm tra email của bạn
-        </h1>
-        <p className='text-slate-600 dark:text-slate-300 font-body-base text-body-base mt-1.5 leading-relaxed'>
-          Chúng tôi đã gửi link đặt lại mật khẩu đến{' '}
+        <h1 className='font-display-hero text-2xl font-bold tracking-tight text-slate-900 dark:text-white'><UiText value={"Kiểm tra email của bạn"} /></h1>
+        <p className='text-slate-600 dark:text-slate-300 font-body-base text-body-base mt-1.5 leading-relaxed'><UiText value={"Chúng tôi đã gửi link đặt lại mật khẩu đến"} />{' '}
           <span className='font-semibold text-slate-900 dark:text-white'>{email}</span>.
         </p>
       </div>
@@ -386,13 +385,13 @@ export function ResetPasswordForm() {
       <div className='p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs text-indigo-950 dark:text-indigo-200 leading-relaxed text-left flex items-start gap-2.5 shadow-sm'>
         <div className='w-2.5 h-2.5 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-ping mt-1 shrink-0' />
         <div>
-          <strong>Tự động đồng bộ:</strong> Khi bạn bấm nút <em>"Đặt lại mật khẩu"</em> trong email, trang này sẽ <strong>tự động chuyển sang bước tạo mật khẩu mới</strong> mà bạn <strong>không cần phải nhập token</strong>.
+          <strong><UiText value={"Tự động đồng bộ:"} /></strong><UiText value={" Khi bạn bấm nút "} /><em><UiText value={"\"Đặt lại mật khẩu\""} /></em><UiText value={" trong email, trang này sẽ "} /><strong><UiText value={"tự động chuyển sang bước tạo mật khẩu mới"} /></strong><UiText value={" mà bạn "} /><strong><UiText value={"không cần phải nhập token"} /></strong>.
         </div>
       </div>
 
       <div className='p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 leading-relaxed text-left flex items-center gap-3'>
         <Spinner className='w-5 h-5 shrink-0' />
-        <span>Hệ thống đang chờ bạn mở liên kết từ email...</span>
+        <span><UiText value={"Hệ thống đang chờ bạn mở liên kết từ email..."} /></span>
       </div>
 
       {errorMessage && (
@@ -412,7 +411,7 @@ export function ResetPasswordForm() {
           disabled={resendCooldown > 0 || isPending}
           className='text-indigo-600 dark:text-indigo-400 font-semibold hover:underline disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer'
         >
-          {resendCooldown > 0 ? `Gửi lại email sau (${resendCooldown}s)` : 'Chưa nhận được email? Gửi lại liên kết'}
+          {resendCooldown > 0 ? (<><UiText value={"Gửi lại email sau ("} />{resendCooldown}{"s)"}</>) : (<UiText value={"Chưa nhận được email? Gửi lại liên kết"} />)}
         </button>
 
         <button
@@ -422,9 +421,7 @@ export function ResetPasswordForm() {
             setStep('request');
           }}
           className='text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors cursor-pointer mt-1'
-        >
-          ← Dùng địa chỉ email khác
-        </button>
+        ><UiText value={"← Dùng địa chỉ email khác"} /></button>
       </div>
     </motion.div>
   );
@@ -561,15 +558,14 @@ export function ResetPasswordForm() {
       <p className='text-slate-600 dark:text-slate-300 font-body-base text-body-base mt-1.5 leading-relaxed'>
         {t('auth.resetPassword.successSubtitle')}
       </p>
-      <p className='text-xs font-semibold text-indigo-600 dark:text-indigo-400 animate-pulse'>
-        Tự động chuyển về trang Đăng nhập sau {successCountdown}s...
+      <p className='text-xs font-semibold text-indigo-600 dark:text-indigo-400 animate-pulse'><UiText value={"Tự động chuyển về trang Đăng nhập sau "} />{successCountdown}s...
       </p>
 
       <Link
         to='/auth/sign-in'
         className='w-full h-11 mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg flex items-center justify-center gap-2 shadow-md transition-all focus:outline-none focus:ring-4 focus:ring-indigo-600/25 outline-none'
       >
-        <span>Đăng nhập lại ngay</span>
+        <span><UiText value={"Đăng nhập lại ngay"} /></span>
         <ArrowRight className='w-4 h-4 stroke-[2.5]' />
       </Link>
     </motion.div>

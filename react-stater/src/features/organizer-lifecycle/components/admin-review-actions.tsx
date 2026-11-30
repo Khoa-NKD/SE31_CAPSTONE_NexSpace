@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -41,6 +43,7 @@ export function AdminReviewActions({
   applicationId: string;
   documents: AdminOrganizerDocument[];
 }) {
+  const uiCopy = useUiString();
   const actor = useAuthStore((state) => state.user);
   const query = useQuery({
     ...adminLifecycleQueryOptions(actor?.id ?? 0, applicationId),
@@ -110,21 +113,19 @@ export function AdminReviewActions({
       submitting.current = false;
     }
   }
-  if (query.isPending) return <p role='status'>Loading review permissions…</p>;
+  if (query.isPending) return <p role='status'><UiText value={"Loading review permissions…"} /></p>;
   if (query.isError)
     return (
       <div className='space-y-2'>
         <p role='alert'>{query.error.message}</p>
-        <Button variant='outline' onClick={() => void query.refetch()}>
-          Reload review permissions
-        </Button>
+        <Button variant='outline' onClick={() => void query.refetch()}><UiText value={"Reload review permissions"} /></Button>
       </div>
     );
   const data = query.data;
   return (
     <section
       className='lg:col-span-2 space-y-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-6'
-      aria-label='Application review actions'
+      aria-label={uiCopy("Application review actions")}
     >
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <div className='flex items-center gap-3'>
@@ -132,10 +133,8 @@ export function AdminReviewActions({
             <ShieldCheck className='size-5' aria-hidden='true' />
           </span>
           <div>
-            <h2 className='text-sm font-semibold'>Application review</h2>
-            <p className='mt-1 text-xs text-muted-foreground'>
-              Approve, request specific document changes, or reject the application.
-            </p>
+            <h2 className='text-sm font-semibold'><UiText value={"Application review"} /></h2>
+            <p className='mt-1 text-xs text-muted-foreground'><UiText value={"Approve, request specific document changes, or reject the application."} /></p>
           </div>
         </div>
         <div className='flex flex-wrap items-center gap-2'>
@@ -145,9 +144,7 @@ export function AdminReviewActions({
                 <Button
                   className='rounded-xl px-5 text-xs shadow-none'
                   disabled={mutation.isPending || query.isFetching}
-                >
-                  Review actions
-                  <ChevronDown className='size-4' aria-hidden='true' />
+                ><UiText value={"Review actions"} /><ChevronDown className='size-4' aria-hidden='true' />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align='end' className='w-72 rounded-xl p-1.5'>
@@ -158,10 +155,8 @@ export function AdminReviewActions({
                 >
                   <CheckCircle2 className='size-4 text-emerald-600' />
                   <span>
-                    <span className='block text-sm font-medium'>Approve application</span>
-                    <span className='text-xs text-muted-foreground'>
-                      Verify documents and grant Organizer access
-                    </span>
+                    <span className='block text-sm font-medium'><UiText value={"Approve application"} /></span>
+                    <span className='text-xs text-muted-foreground'><UiText value={"Verify documents and grant Organizer access"} /></span>
                   </span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -171,10 +166,8 @@ export function AdminReviewActions({
                 >
                   <FilePenLine className='size-4 text-amber-600' />
                   <span>
-                    <span className='block text-sm font-medium'>Request changes</span>
-                    <span className='text-xs text-muted-foreground'>
-                      Specify documents that need replacement
-                    </span>
+                    <span className='block text-sm font-medium'><UiText value={"Request changes"} /></span>
+                    <span className='text-xs text-muted-foreground'><UiText value={"Specify documents that need replacement"} /></span>
                   </span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -185,10 +178,8 @@ export function AdminReviewActions({
                 >
                   <XCircle className='size-4' />
                   <span>
-                    <span className='block text-sm font-medium'>Reject application</span>
-                    <span className='text-xs text-muted-foreground'>
-                      Final decision; no editing or resubmission
-                    </span>
+                    <span className='block text-sm font-medium'><UiText value={"Reject application"} /></span>
+                    <span className='text-xs text-muted-foreground'><UiText value={"Final decision; no editing or resubmission"} /></span>
                   </span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -198,31 +189,26 @@ export function AdminReviewActions({
             variant='outline'
             size='icon'
             className='rounded-xl shadow-none'
-            aria-label='Refresh review permissions'
-            title='Refresh review permissions'
+            aria-label={uiCopy("Refresh review permissions")}
+            title={uiCopy("Refresh review permissions")}
             disabled={query.isFetching || mutation.isPending}
             onClick={() => void query.refetch()}
           >
             {query.isFetching ? <Spinner
-              className={`size-4 `}
+              className={"size-4 "}
               aria-hidden='true'
             /> : <RefreshCw
-              className={`size-4 `}
+              className={"size-4 "}
               aria-hidden='true'
             />}
           </Button>
         </div>
       </div>
       {data.status === 'PENDING_REVIEW' && !data.canApprove && (
-        <p className='text-sm text-muted-foreground'>
-          Approval requires an eligible applicant, complete business information and valid current
-          documents.
-        </p>
+        <p className='text-sm text-muted-foreground'><UiText value={"Approval requires an eligible applicant, complete business information and valid current documents."} /></p>
       )}
       {data.status === 'REVISION_REQUESTED' && data.canReject && (
-        <p className='text-sm text-muted-foreground'>
-          The tax ID is already in use. Reject this application so the applicant can start a new one with the correct tax ID.
-        </p>
+        <p className='text-sm text-muted-foreground'><UiText value={"The tax ID is already in use. Reject this application so the applicant can start a new one with the correct tax ID."} /></p>
       )}
       {feedback && <p role='status'>{feedback}</p>}
       <Dialog
@@ -235,26 +221,14 @@ export function AdminReviewActions({
           <DialogContent className='max-h-[85dvh] overflow-y-auto rounded-2xl sm:max-w-xl [&_textarea]:rounded-xl [&_textarea]:p-3 [&_textarea]:outline-none [&_textarea]:focus-visible:ring-2 [&_textarea]:focus-visible:ring-ring/30'>
             <DialogHeader>
               <DialogTitle>
-                {decision.action === 'approve'
-                  ? 'Approve this application?'
-                  : decision.action === 'reject'
-                    ? 'Reject this application?'
-                    : 'Request document changes'}
+                {decision.action === 'approve' ? (<UiText value={"Approve this application?"} />) : (decision.action === 'reject' ? (<UiText value={"Reject this application?"} />) : (<UiText value={"Request document changes"} />))}
               </DialogTitle>
               <DialogDescription>
-                {decision.action === 'approve'
-                  ? 'This verifies the current documents and issues an agreement. The applicant must confirm it by email OTP before Organizer access is granted. Inspect every document before confirming.'
-                  : decision.action === 'reject'
-                    ? 'This is a final rejection. The applicant will see your reason but cannot edit or resubmit this application.'
-                    : 'Select the current documents that must be replaced and explain why. The applicant must replace every selected document before resubmitting.'}
+                {decision.action === 'approve' ? (<UiText value={"This verifies the current documents and issues an agreement. The applicant must confirm it by email OTP before Organizer access is granted. Inspect every document before confirming."} />) : (decision.action === 'reject' ? (<UiText value={"This is a final rejection. The applicant will see your reason but cannot edit or resubmit this application."} />) : (<UiText value={"Select the current documents that must be replaced and explain why. The applicant must replace every selected document before resubmitting."} />))}
               </DialogDescription>
             </DialogHeader>
             <label className='space-y-2 text-sm'>
-              {decision.action === 'approve'
-                ? 'Review note (optional)'
-                : decision.action === 'request-changes'
-                  ? 'Review summary (required)'
-                  : 'Reason (required)'}
+              {decision.action === 'approve' ? (<UiText value={"Review note (optional)"} />) : (decision.action === 'request-changes' ? (<UiText value={"Review summary (required)"} />) : (<UiText value={"Reason (required)"} />))}
               <textarea
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
@@ -265,11 +239,8 @@ export function AdminReviewActions({
             </label>
             {decision.action === 'request-changes' && !!decision.documentIds?.length && (
               <fieldset disabled={mutation.isPending} className='space-y-3 rounded-md border p-3'>
-                <legend className='px-1 text-sm font-medium'>Required document replacements</legend>
-                <p className='text-sm text-muted-foreground'>
-                  Select at least one document. Each selected document requires a reason, up to 500
-                  characters.
-                </p>
+                <legend className='px-1 text-sm font-medium'><UiText value={"Required document replacements"} /></legend>
+                <p className='text-sm text-muted-foreground'><UiText value={"Select at least one document. Each selected document requires a reason, up to 500 characters."} /></p>
                 {decision.documentIds.map((id) => {
                   const document = documents.find((item) => item.id === id);
                   return (
@@ -288,18 +259,14 @@ export function AdminReviewActions({
                             )
                           }
                         />
-                        {document
-                          ? `${DOCUMENT_LABELS[document.documentType]} · ${document.fileName}`
-                          : `Document #${id}`}
+                        {document ? (`${DOCUMENT_LABELS[document.documentType]} · ${document.fileName}`) : (<><UiText value={"Document #"} />{id}</>)}
                       </label>
                       {selectedDocuments.includes(id) && (
                         <>
                           <label
                             htmlFor={`document-feedback-${id}`}
                             className='block break-words text-sm font-medium'
-                          >
-                            Reason for replacement (required)
-                          </label>
+                          ><UiText value={"Reason for replacement (required)"} /></label>
                           <textarea
                             id={`document-feedback-${id}`}
                             value={documentFeedbacks[id] ?? ''}
@@ -328,10 +295,7 @@ export function AdminReviewActions({
                   onChange={(event) => setConfirmed(event.target.checked)}
                   disabled={mutation.isPending}
                 />
-                <span>
-                  I have inspected all {decision.documentIds?.length ?? 0} current documents and
-                  confirm they are valid.
-                </span>
+                <span><UiText value={"I have inspected all "} />{decision.documentIds?.length ?? 0}<UiText value={" current documents and confirm they are valid."} /></span>
               </label>
             )}
             {error && <p role='alert'>{error}</p>}
@@ -340,9 +304,7 @@ export function AdminReviewActions({
                 variant='outline'
                 disabled={mutation.isPending}
                 onClick={() => setDecision(null)}
-              >
-                Cancel
-              </Button>
+              ><UiText value={"Cancel"} /></Button>
               <Button
                 variant={decision.action === 'reject' ? 'destructive' : 'default'}
                 className='rounded-xl'
@@ -355,13 +317,7 @@ export function AdminReviewActions({
                 }
                 onClick={() => void submit()}
               >
-                {mutation.isPending
-                  ? 'Processing…'
-                  : decision.action === 'request-changes'
-                    ? 'Send change request'
-                    : decision.action === 'reject'
-                      ? 'Reject application'
-                      : 'Approve application'}
+                {mutation.isPending ? (<UiText value={"Processing…"} />) : (decision.action === 'request-changes' ? (<UiText value={"Send change request"} />) : (decision.action === 'reject' ? (<UiText value={"Reject application"} />) : (<UiText value={"Approve application"} />)))}
               </Button>
             </div>
           </DialogContent>

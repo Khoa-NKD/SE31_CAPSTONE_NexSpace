@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Icons } from '@/components/icons';
 import { useRouter } from '@tanstack/react-router';
 
@@ -80,9 +82,7 @@ export function NavUser({
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>
-                <Icons.sparkles className='mr-2 h-4 w-4' />
-                Upgrade to Pro
-              </DropdownMenuItem>
+                <Icons.sparkles className='mr-2 h-4 w-4' /><UiText value={"Upgrade to Pro"} /></DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
@@ -90,23 +90,15 @@ export function NavUser({
                 className='cursor-pointer'
                 onClick={() => router.navigate({ to: '/dashboard/settings' })}
               >
-                <Icons.circleCheck className='mr-2 h-4 w-4 text-indigo-600' />
-                Hồ sơ cá nhân
-              </DropdownMenuItem>
+                <Icons.circleCheck className='mr-2 h-4 w-4 text-indigo-600' /><UiText value={"Hồ sơ cá nhân"} /></DropdownMenuItem>
               <DropdownMenuItem>
-                <Icons.creditCard className='mr-2 h-4 w-4' />
-                Billing
-              </DropdownMenuItem>
+                <Icons.creditCard className='mr-2 h-4 w-4' /><UiText value={"Billing"} /></DropdownMenuItem>
               <DropdownMenuItem>
-                <Icons.notification className='mr-2 h-4 w-4' />
-                Notifications
-              </DropdownMenuItem>
+                <Icons.notification className='mr-2 h-4 w-4' /><UiText value={"Notifications"} /></DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
-              <Icons.logout className='mr-2 h-4 w-4' />
-              Log out
-            </DropdownMenuItem>
+              <Icons.logout className='mr-2 h-4 w-4' /><UiText value={"Log out"} /></DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   SlidersHorizontal,
@@ -40,6 +42,7 @@ export function FloorplanInspector({
   onDuplicate,
   onDelete
 }: FloorplanInspectorProps) {
+  const uiCopy = useUiString();
   const [newAmenityText, setNewAmenityText] = useState('');
 
   if (!selectedNode) {
@@ -48,11 +51,8 @@ export function FloorplanInspector({
         <div className="w-12 h-12 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground mb-3">
           <SlidersHorizontal className="w-5 h-5" />
         </div>
-        <h2 className="text-sm font-semibold text-foreground">No Element Selected</h2>
-        <p className="text-xs text-muted-foreground mt-1 max-w-[240px] leading-relaxed">
-          Click on any workstation, meeting room, or spatial element on the canvas to configure
-          spatial bounds, pricing, and operational settings.
-        </p>
+        <h2 className="text-sm font-semibold text-foreground"><UiText value={"No Element Selected"} /></h2>
+        <p className="text-xs text-muted-foreground mt-1 max-w-[240px] leading-relaxed"><UiText value={"Click on any workstation, meeting room, or spatial element on the canvas to configure spatial bounds, pricing, and operational settings."} /></p>
       </aside>
     );
   }
@@ -99,7 +99,7 @@ export function FloorplanInspector({
           size="icon"
           className="h-7 w-7 text-muted-foreground hover:text-foreground"
           onClick={onDeselect}
-          aria-label="Deselect element"
+          aria-label={uiCopy("Deselect element")}
         >
           <X className="w-4 h-4" />
         </Button>
@@ -111,15 +111,13 @@ export function FloorplanInspector({
         <div className="space-y-3">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             <Tag className="w-3.5 h-3.5 text-primary" />
-            <span>Identity & Assignment</span>
+            <span><UiText value={"Identity & Assignment"} /></span>
           </div>
 
           <div className="space-y-2.5">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <Label htmlFor="node-code" className="text-[11px] text-muted-foreground">
-                  Node Code
-                </Label>
+                <Label htmlFor="node-code" className="text-[11px] text-muted-foreground"><UiText value={"Node Code"} /></Label>
                 <Input
                   id="node-code"
                   value={selectedNode.code}
@@ -128,13 +126,11 @@ export function FloorplanInspector({
                 />
               </div>
               <div>
-                <Label htmlFor="node-rfid" className="text-[11px] text-muted-foreground">
-                  RFID / BLE Tag
-                </Label>
+                <Label htmlFor="node-rfid" className="text-[11px] text-muted-foreground"><UiText value={"RFID / BLE Tag"} /></Label>
                 <Input
                   id="node-rfid"
                   value={selectedNode.rfidCode || ''}
-                  placeholder="e.g. RFID-88219"
+                  placeholder={uiCopy("e.g. RFID-88219")}
                   onChange={(e) => handleFieldChange('rfidCode', e.target.value)}
                   className="h-8 font-mono text-xs mt-1"
                 />
@@ -142,9 +138,7 @@ export function FloorplanInspector({
             </div>
 
             <div>
-              <Label htmlFor="node-name" className="text-[11px] text-muted-foreground">
-                Display Name
-              </Label>
+              <Label htmlFor="node-name" className="text-[11px] text-muted-foreground"><UiText value={"Display Name"} /></Label>
               <Input
                 id="node-name"
                 value={selectedNode.displayName}
@@ -154,9 +148,7 @@ export function FloorplanInspector({
             </div>
 
             <div>
-              <Label htmlFor="node-zone" className="text-[11px] text-muted-foreground">
-                Assigned Zone
-              </Label>
+              <Label htmlFor="node-zone" className="text-[11px] text-muted-foreground"><UiText value={"Assigned Zone"} /></Label>
               <Select
                 value={selectedNode.zone}
                 onValueChange={(val) => {
@@ -176,13 +168,13 @@ export function FloorplanInspector({
                 }}
               >
                 <SelectTrigger id="node-zone" className="h-8 text-xs mt-1">
-                  <SelectValue placeholder="Select Zone" />
+                  <SelectValue placeholder={uiCopy("Select Zone")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ZONE_A">Zone A — Quiet Focus</SelectItem>
-                  <SelectItem value="ZONE_B">Zone B — Team Collab</SelectItem>
-                  <SelectItem value="BOARDROOM">Executive Boardroom Alpha</SelectItem>
-                  <SelectItem value="PANTRY">Kitchen & Coffee Bar Lounge</SelectItem>
+                  <SelectItem value="ZONE_A"><UiText value={"Zone A — Quiet Focus"} /></SelectItem>
+                  <SelectItem value="ZONE_B"><UiText value={"Zone B — Team Collab"} /></SelectItem>
+                  <SelectItem value="BOARDROOM"><UiText value={"Executive Boardroom Alpha"} /></SelectItem>
+                  <SelectItem value="PANTRY"><UiText value={"Kitchen & Coffee Bar Lounge"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -193,7 +185,7 @@ export function FloorplanInspector({
         <div className="space-y-3 pt-3 border-t border-border/80">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             <Maximize2 className="w-3.5 h-3.5 text-primary" />
-            <span>Spatial Bounds & Transform</span>
+            <span><UiText value={"Spatial Bounds & Transform"} /></span>
           </div>
 
           <div className="grid grid-cols-4 gap-1.5">
@@ -237,7 +229,7 @@ export function FloorplanInspector({
 
           {/* Rotation Quick Buttons */}
           <div className="space-y-1.5">
-            <Label className="text-[11px] text-muted-foreground">Orientation ({selectedNode.rotation}°)</Label>
+            <Label className="text-[11px] text-muted-foreground"><UiText value={"Orientation ("} />{selectedNode.rotation}°)</Label>
             <div className="grid grid-cols-4 gap-1">
               {[0, 90, 180, 270].map((deg) => (
                 <Button
@@ -260,12 +252,12 @@ export function FloorplanInspector({
         <div className="space-y-3 pt-3 border-t border-border/80">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             <DollarSign className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Monetization & Capacity</span>
+            <span><UiText value={"Monetization & Capacity"} /></span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <Label className="text-[10px] text-muted-foreground">Capacity (Pax)</Label>
+              <Label className="text-[10px] text-muted-foreground"><UiText value={"Capacity (Pax)"} /></Label>
               <Input
                 type="number"
                 value={selectedNode.capacity}
@@ -274,7 +266,7 @@ export function FloorplanInspector({
               />
             </div>
             <div>
-              <Label className="text-[10px] text-muted-foreground">Hourly ($)</Label>
+              <Label className="text-[10px] text-muted-foreground"><UiText value={"Hourly ($)"} /></Label>
               <Input
                 type="number"
                 step="0.5"
@@ -284,7 +276,7 @@ export function FloorplanInspector({
               />
             </div>
             <div>
-              <Label className="text-[10px] text-muted-foreground">Daily ($)</Label>
+              <Label className="text-[10px] text-muted-foreground"><UiText value={"Daily ($)"} /></Label>
               <Input
                 type="number"
                 step="1"
@@ -297,13 +289,13 @@ export function FloorplanInspector({
 
           <div className="flex items-center justify-between p-2 rounded-lg bg-muted/30 border border-border/60">
             <div>
-              <p className="text-xs font-medium text-foreground">Custom Overwrite</p>
-              <p className="text-[10px] text-muted-foreground">Bypass global zone pricing rule</p>
+              <p className="text-xs font-medium text-foreground"><UiText value={"Custom Overwrite"} /></p>
+              <p className="text-[10px] text-muted-foreground"><UiText value={"Bypass global zone pricing rule"} /></p>
             </div>
             <Switch
               checked={selectedNode.customRateOverwrite}
               onCheckedChange={(checked) => handleFieldChange('customRateOverwrite', checked)}
-              aria-label="Custom pricing overwrite toggle"
+              aria-label={uiCopy("Custom pricing overwrite toggle")}
             />
           </div>
         </div>
@@ -311,12 +303,9 @@ export function FloorplanInspector({
         {/* Section 4: Hardware & Amenities */}
         <div className="space-y-3 pt-3 border-t border-border/80">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Amenities & Hardware
-            </span>
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider"><UiText value={"Amenities & Hardware"} /></span>
             <span className="text-[10px] font-mono text-muted-foreground">
-              {selectedNode.amenities.length} items
-            </span>
+              {selectedNode.amenities.length}<UiText value={" items"} /></span>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
@@ -330,7 +319,7 @@ export function FloorplanInspector({
                 <button
                   type="button"
                   onClick={() => handleRemoveAmenity(amenity)}
-                  aria-label={`Remove amenity ${amenity}`}
+                  aria-label={uiCopy("Remove amenity ") + (amenity) + ""}
                   className="hover:text-rose-500 rounded p-0.5"
                 >
                   <X className="w-3 h-3" />
@@ -343,7 +332,7 @@ export function FloorplanInspector({
             <Input
               value={newAmenityText}
               onChange={(e) => setNewAmenityText(e.target.value)}
-              placeholder="e.g. Ergonomic Footrest"
+              placeholder={uiCopy("e.g. Ergonomic Footrest")}
               className="h-8 text-xs"
             />
             <Button
@@ -352,7 +341,7 @@ export function FloorplanInspector({
               variant="outline"
               disabled={!newAmenityText.trim()}
               className="h-8 px-2.5 text-xs shrink-0"
-              aria-label="Add amenity"
+              aria-label={uiCopy("Add amenity")}
             >
               <Plus className="w-3.5 h-3.5" />
             </Button>
@@ -361,23 +350,21 @@ export function FloorplanInspector({
 
         {/* Section 5: Operational Controls */}
         <div className="space-y-2.5 pt-3 border-t border-border/80">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Operational Controls
-          </span>
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider"><UiText value={"Operational Controls"} /></span>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between p-2 rounded-lg border border-border/60 bg-muted/20">
               <div className="flex items-center gap-2">
                 <CalendarCheck className="w-4 h-4 text-emerald-500" />
                 <div>
-                  <p className="text-xs font-medium text-foreground">Marketplace Bookable</p>
-                  <p className="text-[10px] text-muted-foreground">Available for tenant reservation</p>
+                  <p className="text-xs font-medium text-foreground"><UiText value={"Marketplace Bookable"} /></p>
+                  <p className="text-[10px] text-muted-foreground"><UiText value={"Available for tenant reservation"} /></p>
                 </div>
               </div>
               <Switch
                 checked={selectedNode.isBookable}
                 onCheckedChange={(checked) => handleFieldChange('isBookable', checked)}
-                aria-label="Toggle marketplace bookable status"
+                aria-label={uiCopy("Toggle marketplace bookable status")}
               />
             </div>
 
@@ -385,14 +372,14 @@ export function FloorplanInspector({
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-amber-500" />
                 <div>
-                  <p className="text-xs font-medium text-foreground">Maintenance Lock</p>
-                  <p className="text-[10px] text-muted-foreground">Temporarily block for repairs</p>
+                  <p className="text-xs font-medium text-foreground"><UiText value={"Maintenance Lock"} /></p>
+                  <p className="text-[10px] text-muted-foreground"><UiText value={"Temporarily block for repairs"} /></p>
                 </div>
               </div>
               <Switch
                 checked={selectedNode.isMaintenanceLocked}
                 onCheckedChange={(checked) => handleFieldChange('isMaintenanceLocked', checked)}
-                aria-label="Toggle maintenance lock"
+                aria-label={uiCopy("Toggle maintenance lock")}
               />
             </div>
           </div>
@@ -408,7 +395,7 @@ export function FloorplanInspector({
           className="h-8 text-xs gap-1.5"
         >
           <Copy className="w-3.5 h-3.5" />
-          <span>Duplicate</span>
+          <span><UiText value={"Duplicate"} /></span>
         </Button>
         <Button
           variant="outline"
@@ -417,7 +404,7 @@ export function FloorplanInspector({
           className="h-8 text-xs gap-1.5 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 border-rose-500/30"
         >
           <Trash2 className="w-3.5 h-3.5" />
-          <span>Delete Node</span>
+          <span><UiText value={"Delete Node"} /></span>
         </Button>
       </div>
     </aside>

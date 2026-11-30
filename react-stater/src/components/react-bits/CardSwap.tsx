@@ -1,4 +1,6 @@
 'use client';
+import { useUiString } from '@/components/ui/ui-text';
+
 
 import {
   Children,
@@ -295,6 +297,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
     },
     ref
   ) => {
+  const uiCopy = useUiString();
     const rootRef = useRef<HTMLDivElement>(null);
     const stageRef = useRef<HTMLDivElement>(null);
     const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -917,7 +920,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
         tabIndex={0}
         role="region"
         aria-roledescription="carousel"
-        aria-label="Card stack"
+        aria-label={uiCopy("Card stack")}
         onKeyDown={onKeyDown}
       >
         <div className="card-swap-sizer" aria-hidden="true">

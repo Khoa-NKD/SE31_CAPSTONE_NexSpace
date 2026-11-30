@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { mapMarkerIcon } from '@/components/ui/map-marker-icon';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useEffect, useRef, useState, useMemo } from 'react';
@@ -91,6 +93,7 @@ export function WorkspaceGoongMap({
   className = '',
   height = 240
 }: WorkspaceGoongMapProps) {
+  const uiCopy = useUiString();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<MapLibreGL.Map | null>(null);
   const markerRef = useRef<MapLibreGL.Marker | null>(null);
@@ -292,7 +295,7 @@ export function WorkspaceGoongMap({
       {!isLoaded && !loadError && (
         <div className='absolute inset-0 bg-slate-900/90 flex flex-col items-center justify-center gap-2 text-white z-10'>
           <Loader2 className='size-5 text-primary' />
-          <span className='text-xs font-medium text-slate-300'>Đang tải bản đồ Goong Map...</span>
+          <span className='text-xs font-medium text-slate-300'><UiText value={"Đang tải bản đồ Goong Map..."} /></span>
         </div>
       )}
 
@@ -300,17 +303,15 @@ export function WorkspaceGoongMap({
       {loadError && (
         <div className='absolute inset-0 bg-slate-950 flex flex-col items-center justify-center p-4 text-center z-10'>
           <MapPin className='size-6 text-amber-400 mb-1.5' />
-          <p className='text-xs font-medium text-white'>Không thể hiển thị bản đồ trực tuyến</p>
-          <p className='text-[10px] text-slate-400 mt-0.5'>{loadError}</p>
+          <p className='text-xs font-medium text-white'><UiText value={"Không thể hiển thị bản đồ trực tuyến"} /></p>
+          <p className='text-[10px] text-slate-400 mt-0.5'><UiText value={loadError} /></p>
           <Button
             variant='outline'
             size='sm'
             onClick={openInGoogleMaps}
             className='mt-2.5 h-7 text-xs gap-1 border-slate-700 bg-slate-900 text-white hover:bg-slate-800'
           >
-            <ExternalLink className='size-3' />
-            Mở trên Google Maps
-          </Button>
+            <ExternalLink className='size-3' /><UiText value={"Mở trên Google Maps"} /></Button>
         </div>
       )}
 
@@ -334,8 +335,8 @@ export function WorkspaceGoongMap({
             type='button'
             onClick={handleZoomIn}
             className='p-1.5 hover:bg-muted text-foreground transition-colors border-b border-border/50'
-            title='Phóng to'
-            aria-label='Zoom in'
+            title={uiCopy("Phóng to")}
+            aria-label={uiCopy("Zoom in")}
           >
             <Plus className='size-3.5' />
           </button>
@@ -343,8 +344,8 @@ export function WorkspaceGoongMap({
             type='button'
             onClick={handleZoomOut}
             className='p-1.5 hover:bg-muted text-foreground transition-colors'
-            title='Thu nhỏ'
-            aria-label='Zoom out'
+            title={uiCopy("Thu nhỏ")}
+            aria-label={uiCopy("Zoom out")}
           >
             <Minus className='size-3.5' />
           </button>
@@ -354,8 +355,8 @@ export function WorkspaceGoongMap({
           type='button'
           onClick={handleRecenter}
           className='p-1.5 rounded-lg bg-card/90 backdrop-blur-md border border-border text-foreground hover:bg-muted transition-colors shadow-md'
-          title='Đưa về vị trí không gian'
-          aria-label='Recenter map'
+          title={uiCopy("Đưa về vị trí không gian")}
+          aria-label={uiCopy("Recenter map")}
         >
           <LocateFixed className='size-3.5' />
         </button>
@@ -369,7 +370,7 @@ export function WorkspaceGoongMap({
               : 'bg-card/90 border-border text-foreground hover:bg-muted'
           }`}
           title={layerMode === 'streets' ? 'Chuyển sang ảnh Vệ tinh' : 'Chuyển sang bản đồ Đường phố'}
-          aria-label='Toggle map layer'
+          aria-label={uiCopy("Toggle map layer")}
         >
           <Layers className='size-3.5' />
         </button>
@@ -378,8 +379,8 @@ export function WorkspaceGoongMap({
           type='button'
           onClick={openInGoogleMaps}
           className='p-1.5 rounded-lg bg-card/90 backdrop-blur-md border border-border text-foreground hover:bg-muted transition-colors shadow-md'
-          title='Mở vị trí ngoài Google Maps'
-          aria-label='Open in Google Maps'
+          title={uiCopy("Mở vị trí ngoài Google Maps")}
+          aria-label={uiCopy("Open in Google Maps")}
         >
           <ExternalLink className='size-3.5' />
         </button>
@@ -392,7 +393,7 @@ export function WorkspaceGoongMap({
         </div>
         <div className='px-2 py-0.5 rounded bg-emerald-950/80 backdrop-blur-sm text-emerald-300 border border-emerald-800/80 shadow-sm font-semibold flex items-center gap-1'>
           <span className='size-1.5 rounded-full bg-emerald-400'></span>
-          <span>Geofence 50m</span>
+          <span><UiText value={"Geofence 50m"} /></span>
         </div>
       </div>
     </div>

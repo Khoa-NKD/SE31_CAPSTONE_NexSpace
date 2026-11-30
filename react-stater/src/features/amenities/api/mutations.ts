@@ -1,6 +1,6 @@
 import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { amenityService } from './service';
 import { amenityQueries } from './queries';
 import type {

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { Map, List } from '@/components/ui/hugeicons';
 import { WorkspaceHeader } from './workspace-header';
@@ -265,12 +267,12 @@ export function WorkspacesPage() {
               {mobileTab === 'list' ? (
                 <>
                   <Map className='h-4 w-4' />
-                  <span>Xem bản đồ</span>
+                  <span><UiText value={"Xem bản đồ"} /></span>
                 </>
               ) : (
                 <>
                   <List className='h-4 w-4' />
-                  <span>Xem danh sách</span>
+                  <span><UiText value={"Xem danh sách"} /></span>
                 </>
               )}
             </button>

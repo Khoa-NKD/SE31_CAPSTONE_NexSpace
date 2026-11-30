@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { PhysicalFloorMeasurements } from './physical-floor-measurements';
 import { geometryDisplay, geometryInput } from '../utils/metric-units';
 import { AreaPlacementEditor } from './area-placement-editor';
@@ -140,8 +142,7 @@ export function FloorBatchSelector({
             <option value={0}>{c('Choose a floor', 'Chọn tầng')}</option>
             {building.floors.map((f) => (
               <option key={f.id} value={f.id}>
-                {c('Floor', 'Tầng')} {f.floorNumber} · {f.occupants.length} workspace
-              </option>
+                {c('Floor', 'Tầng')} {f.floorNumber} · {f.occupants.length}<UiText value={" workspace"} /></option>
             ))}
           </select>
         </label>

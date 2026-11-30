@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +16,7 @@ import { Icons } from '@/components/icons';
 import { useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface CellActionProps {
   data: Product;
@@ -46,22 +48,20 @@ export function CellAction({ data }: CellActionProps) {
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button variant='ghost' className='h-8 w-8 p-0'>
-            <span className='sr-only'>Open menu</span>
+            <span className='sr-only'><UiText value={"Open menu"} /></span>
             <Icons.ellipsis className='h-4 w-4' />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel><UiText value={"Actions"} /></DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuItem
             onClick={() => router.navigate({ to: `/dashboard/product/${data.id}` })}
           >
-            <Icons.edit className='mr-2 h-4 w-4' /> Update
-          </DropdownMenuItem>
+            <Icons.edit className='mr-2 h-4 w-4' /><UiText value={" Update"} /></DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpen(true)}>
-            <Icons.trash className='mr-2 h-4 w-4' /> Delete
-          </DropdownMenuItem>
+            <Icons.trash className='mr-2 h-4 w-4' /><UiText value={" Delete"} /></DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </>

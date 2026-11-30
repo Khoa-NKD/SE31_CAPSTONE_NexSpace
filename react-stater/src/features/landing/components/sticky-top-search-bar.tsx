@@ -1,3 +1,6 @@
+import { UiText } from '@/components/ui/ui-text';
+
+import { useUiString } from '@/components/ui/ui-text';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { MapPin, Calendar, Building2, Users, Search, ChevronDown, Check, X } from '@/components/ui/hugeicons';
@@ -23,6 +26,7 @@ export function StickyTopSearchBar({
   onSearch,
   onFilterChange
 }: StickyTopSearchBarProps) {
+  const uiCopy = useUiString();
   const [isVisible, setIsVisible] = useState(false);
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -87,7 +91,7 @@ export function StickyTopSearchBar({
 
   return (
     <aside
-      aria-label='Sticky Search Header'
+      aria-label={uiCopy("Sticky Search Header")}
       className={`ns-sticky-search fixed top-0 left-0 right-0 z-50 w-full border-b border-slate-200/90 bg-white/95 backdrop-blur-md transition-all duration-300 ease-in-out dark:border-slate-800 dark:bg-slate-950/95 shadow-lg shadow-slate-900/5 py-2.5 sm:py-3.5 ${
         isVisible
           ? 'translate-y-0 opacity-100 pointer-events-auto'
@@ -117,7 +121,7 @@ export function StickyTopSearchBar({
                 <button
                   type='button'
                   onClick={() => handleUpdate({ location: '' })}
-                  aria-label='Xóa địa điểm'
+                  aria-label={uiCopy("Xóa địa điểm")}
                   className='absolute right-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5'
                 >
                   <X className='h-3.5 w-3.5' />
@@ -137,7 +141,7 @@ export function StickyTopSearchBar({
                     className='flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-800 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white focus:outline-none'
                   >
                     <Calendar className='h-4 w-4 text-slate-400' />
-                    <span className='max-w-[150px] truncate'>{selectedDate.label}</span>
+                    <span className='max-w-[150px] truncate'>{<UiText value={selectedDate.label} />}</span>
                     <ChevronDown className='h-3.5 w-3.5 opacity-60' />
                   </button>
                 </DropdownMenuTrigger>
@@ -152,7 +156,7 @@ export function StickyTopSearchBar({
                           : 'text-foreground hover:bg-muted'
                       }`}
                     >
-                      <span>{opt.label}</span>
+                      <span>{<UiText value={opt.label} />}</span>
                       {criteria.dateTime === opt.value && (
                         <Check className='h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400' />
                       )}

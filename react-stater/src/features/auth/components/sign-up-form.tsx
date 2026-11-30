@@ -1,8 +1,10 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { useAppForm } from '@/lib/form';
 import { useTransition } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import * as z from 'zod';
 import GoogleSignInButton from './google-auth-button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -97,6 +99,7 @@ function PasswordStrengthMeter({ password, t }: { password?: string; t: (k: stri
 import { useLanguage } from '../../landing/context/language-context';
 
 export default function SignUpForm({ onSuccess }: { onSuccess?: (email: string) => void }) {
+  const uiCopy = useUiString();
   const [loading, startTransition] = useTransition();
   const { t, language } = useLanguage();
 
@@ -153,7 +156,7 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: (email: string) 
             children={(field) => (
               <field.TextField
                 label={language === 'vi' ? 'Tên đăng nhập' : 'Username'}
-                placeholder='example.user'
+                placeholder={uiCopy("example.user")}
                 disabled={loading}
               />
             )}

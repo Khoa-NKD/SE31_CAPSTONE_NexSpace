@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { Search, RotateCcw, X, RefreshCw } from '@/components/ui/hugeicons';
 import { Input } from '@/components/ui/input';
@@ -32,6 +34,7 @@ export function TransactionsFilterBar({
   isRefreshing = false,
   language = 'vi'
 }: TransactionsFilterBarProps) {
+  const uiCopy = useUiString();
   const isVi = language === 'vi';
   const isFiltered = searchQuery !== '' || statusFilter !== 'all' || selectedGateway !== 'all';
 
@@ -99,7 +102,7 @@ export function TransactionsFilterBar({
               : 'Search Transaction ID, Booking Ref (#NX-...), Order Code...'
           }
           className='pl-9 pr-8 h-9 text-xs bg-background border-border shadow-none focus-visible:ring-1'
-          aria-label='Search transactions'
+          aria-label={uiCopy("Search transactions")}
         />
         {searchQuery && (
           <button
@@ -118,7 +121,7 @@ export function TransactionsFilterBar({
         {/* Status Segmented Tabs */}
         <div
           role='tablist'
-          aria-label='Filter transactions by settlement status'
+          aria-label={uiCopy("Filter transactions by settlement status")}
           className='inline-flex p-1 bg-muted/60 rounded-lg border border-border/80'
         >
           {STATUS_TABS.map((tab) => {
@@ -158,12 +161,12 @@ export function TransactionsFilterBar({
         <select
           value={selectedGateway}
           onChange={(e) => onGatewayChange(e.target.value)}
-          aria-label='Filter by Payment Gateway'
+          aria-label={uiCopy("Filter by Payment Gateway")}
           className='h-8.5 px-2.5 rounded-lg border border-border bg-background text-xs font-medium text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring'
         >
           <option value='all'>{isVi ? 'Tất cả cổng thanh toán' : 'All Gateways'}</option>
-          <option value='PayOS Banking QR'>PayOS Banking QR</option>
-          <option value='Visa / MasterCard'>Visa / MasterCard</option>
+          <option value='PayOS Banking QR'><UiText value={"PayOS Banking QR"} /></option>
+          <option value='Visa / MasterCard'><UiText value={"Visa / MasterCard"} /></option>
         </select>
 
         {/* Reset Filter Button */}

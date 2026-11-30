@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { getAmenityIcon } from '@/features/amenities/components/amenity-icons';
 import React, { useState } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -34,6 +36,7 @@ interface WorkspaceCardProps {
 }
 
 export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardProps) {
+  const uiCopy = useUiString();
   const { formatPrice } = useCurrency();
   const [imageError, setImageError] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
@@ -148,21 +151,17 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
         <div className='absolute left-2.5 top-2.5 z-10 flex flex-col gap-1'>
           {isFastFilling ? (
             <Badge className='h-5 px-2 text-[10px] font-semibold bg-amber-500/90 hover:bg-amber-500 text-white border-none shadow-xs rounded-full'>
-              <Clock className='h-2.5 w-2.5 mr-1' />
-              Sắp kín
-            </Badge>
+              <Clock className='h-2.5 w-2.5 mr-1' /><UiText value={"Sắp kín"} /></Badge>
           ) : (
             <Badge className='h-5 px-2 text-[10px] font-semibold bg-emerald-600/90 hover:bg-emerald-600 text-white border-none shadow-xs rounded-full'>
-              <Building className='h-2.5 w-2.5 mr-1' />
-              Xác thực
-            </Badge>
+              <Building className='h-2.5 w-2.5 mr-1' /><UiText value={"Xác thực"} /></Badge>
           )}
         </div>
 
         {/* Favorite Button */}
         <button
           type='button'
-          aria-label='Lưu vào danh sách yêu thích'
+          aria-label={uiCopy("Lưu vào danh sách yêu thích")}
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -212,9 +211,7 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
                 </>
               ) : (
                 <span className='inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.2 rounded-full'>
-                  <Star className='h-2.5 w-2.5 fill-amber-500 text-amber-500' />
-                  Mới
-                </span>
+                  <Star className='h-2.5 w-2.5 fill-amber-500 text-amber-500' /><UiText value={"Mới"} /></span>
               )}
             </div>
           </div>
@@ -234,7 +231,7 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
         {/* Row 2: Specs & Amenities Chips */}
         <div className='my-1.5 flex flex-wrap items-center gap-1.5'>
           <span className='inline-flex items-center text-[10.5px] font-medium text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-md border border-border/40'>
-            {availableDesks > 0 ? `${availableDesks} chỗ làm việc` : categoryLabel}
+            {availableDesks > 0 ? (<>{availableDesks}<UiText value={" chỗ làm việc"} /></>) : (categoryLabel)}
           </span>
           {normalizedAmenities.map((amenity, idx) => {
             const Icon = getAmenityIcon(amenity.icon);
@@ -259,15 +256,15 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
                 <span className='text-sm sm:text-base font-bold text-foreground'>
                   {formatPrice(pricePerHour)}
                 </span>
-                <span className='text-[11px] text-muted-foreground'>/giờ</span>
+                <span className='text-[11px] text-muted-foreground'><UiText value={"/giờ"} /></span>
               </>
             ) : (
-              <span className='text-xs font-bold text-primary'>Liên hệ báo giá</span>
+              <span className='text-xs font-bold text-primary'><UiText value={"Liên hệ báo giá"} /></span>
             )}
           </div>
 
           <span className='inline-flex items-center gap-1 text-xs font-semibold text-primary transition-transform group-hover:translate-x-0.5'>
-            <span>Chi tiết</span>
+            <span><UiText value={"Chi tiết"} /></span>
             <ArrowRight className='h-3 w-3' />
           </span>
         </div>

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   SlidersHorizontal,
@@ -43,16 +45,11 @@ export function PricingRulesCardList({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Active Tier Rules & Formulas
-          </h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground"><UiText value={"Active Tier Rules & Formulas"} /></h2>
           <Badge variant="secondary" className="text-xs font-mono">
-            {rules.length} Tiers
-          </Badge>
+            {rules.length}<UiText value={" Tiers"} /></Badge>
         </div>
-        <span className="text-xs text-muted-foreground">
-          Auto-synchronized with floorplan inventory
-        </span>
+        <span className="text-xs text-muted-foreground"><UiText value={"Auto-synchronized with floorplan inventory"} /></span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -78,7 +75,7 @@ export function PricingRulesCardList({
                     className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] px-1.5 py-0.5 rounded-full flex items-center gap-1"
                   >
                     <CheckCircle2 className="w-2.5 h-2.5" />
-                    <span>Active</span>
+                    <span><UiText value={"Active"} /></span>
                   </Badge>
                 </div>
 
@@ -86,26 +83,24 @@ export function PricingRulesCardList({
                 <h3 className="text-sm font-semibold text-foreground mt-2 line-clamp-1 group-hover:text-primary transition-colors">
                   {rule.name}
                 </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Applies to {rule.targetCount} resources on Floor 12
-                </p>
+                <p className="text-xs text-muted-foreground mt-0.5"><UiText value={"Applies to "} />{rule.targetCount}<UiText value={" resources on Floor 12"} /></p>
 
                 {/* Rates 3-column pill */}
                 <div className="grid grid-cols-3 gap-1.5 p-2 rounded-lg bg-muted/40 border border-border/60 mt-3 text-center">
                   <div>
-                    <span className="text-[10px] text-muted-foreground block">Hourly</span>
+                    <span className="text-[10px] text-muted-foreground block"><UiText value={"Hourly"} /></span>
                     <span className="text-xs font-bold font-mono text-foreground">
                       ${rule.hourlyRate.toFixed(2)}
                     </span>
                   </div>
                   <div className="border-x border-border/60">
-                    <span className="text-[10px] text-muted-foreground block">Daily (8h)</span>
+                    <span className="text-[10px] text-muted-foreground block"><UiText value={"Daily (8h)"} /></span>
                     <span className="text-xs font-bold font-mono text-foreground">
                       ${rule.dailyRate.toFixed(2)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block">Monthly</span>
+                    <span className="text-[10px] text-muted-foreground block"><UiText value={"Monthly"} /></span>
                     <span className="text-xs font-bold font-mono text-foreground">
                       ${rule.monthlyRate.toFixed(0)}
                     </span>
@@ -121,13 +116,11 @@ export function PricingRulesCardList({
                     >
                       <Clock className="w-2.5 h-2.5" />
                       <span>
-                        -{rule.durationDiscountPercent}% for ≥{rule.durationThresholdHours}h
+                        -{rule.durationDiscountPercent}<UiText value={"% for ≥"} />{rule.durationThresholdHours}h
                       </span>
                     </Badge>
                   ) : (
-                    <Badge variant="outline" className="text-[10px] text-muted-foreground px-1.5 py-0.5">
-                      No Duration Discount
-                    </Badge>
+                    <Badge variant="outline" className="text-[10px] text-muted-foreground px-1.5 py-0.5"><UiText value={"No Duration Discount"} /></Badge>
                   )}
 
                   {rule.weekendSurchargeEnabled && (
@@ -136,7 +129,7 @@ export function PricingRulesCardList({
                       className="text-[10px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 gap-1 px-1.5 py-0.5"
                     >
                       <SunMedium className="w-2.5 h-2.5" />
-                      <span>+${rule.weekendSurchargePerHour.toFixed(2)}/h Wknd</span>
+                      <span>+${rule.weekendSurchargePerHour.toFixed(2)}<UiText value={"/h Wknd"} /></span>
                     </Badge>
                   )}
                 </div>
@@ -150,7 +143,7 @@ export function PricingRulesCardList({
                 className="w-full h-8 text-xs font-medium gap-1.5 border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all mt-2"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Configure Rate Matrix</span>
+                <span><UiText value={"Configure Rate Matrix"} /></span>
               </Button>
             </CardContent>
           </Card>

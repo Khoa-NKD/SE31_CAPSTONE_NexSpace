@@ -2,7 +2,7 @@ import { Spinner as LoaderCircle } from '@/components/ui/spinner';
 import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link2, Plus } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { Button } from '@/components/ui/button';

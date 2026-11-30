@@ -1,8 +1,10 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
 import React, { useState, useMemo } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ShieldCheck, RefreshCw } from '@/components/ui/hugeicons';
 import { useQuery } from '@tanstack/react-query';
 import { BookingItem, BookingStatus, BookingResourceType, BookingsKpiSummary } from '../types';
@@ -521,11 +523,8 @@ export function BookingsManagementView({ initialWorkspaceId }: { initialWorkspac
       <footer className='flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-muted/30 border border-border/80 rounded-xl text-xs text-muted-foreground'>
         <div className='flex items-center gap-2'>
           <ShieldCheck className='w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0' />
-          <span>
-            PayOS Webhook Gateway status:{' '}
-            <strong className='text-foreground'>Live &amp; Connected</strong> • Encrypted PCI-DSS
-            Level 1 compliant
-          </span>
+          <span><UiText value={"PayOS Webhook Gateway status:"} />{' '}
+            <strong className='text-foreground'><UiText value={"Live & Connected"} /></strong><UiText value={" • Encrypted PCI-DSS Level 1 compliant"} /></span>
         </div>
 
         <div className='flex items-center gap-3'>
@@ -534,9 +533,7 @@ export function BookingsManagementView({ initialWorkspaceId }: { initialWorkspac
               <span className='animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75'></span>
               <span className='relative inline-flex rounded-full h-2 w-2 bg-emerald-500'></span>
             </span>
-            <span className='text-[11px] font-medium text-foreground'>
-              Turnstile IoT Nodes Active
-            </span>
+            <span className='text-[11px] font-medium text-foreground'><UiText value={"Turnstile IoT Nodes Active"} /></span>
           </div>
 
           <div className='h-3 w-px bg-border' />
@@ -547,7 +544,7 @@ export function BookingsManagementView({ initialWorkspaceId }: { initialWorkspac
             className='flex items-center gap-1 text-[11px] text-primary hover:underline font-medium cursor-pointer'
           >
             {isFetching ? <Spinner className={`w-3 h-3 `} /> : <RefreshCw className={`w-3 h-3 `} />}
-            {isFetching ? 'Syncing...' : 'Ping Gateway'}
+            {isFetching ? (<UiText value={"Syncing..."} />) : (<UiText value={"Ping Gateway"} />)}
           </button>
         </div>
       </footer>
@@ -642,7 +639,7 @@ export function BookingsManagementView({ initialWorkspaceId }: { initialWorkspac
               disabled={cancelMutation.isPending}
               onClick={handleConfirmCancelReservation}
             >
-              {cancelMutation.isPending ? 'Đang hủy...' : 'Xác nhận hủy & Hoàn 100%'}
+              {cancelMutation.isPending ? (<UiText value={"Đang hủy..."} />) : (<UiText value={"Xác nhận hủy & Hoàn 100%"} />)}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { Calendar as CalendarIcon, Clock, CheckCircle2 } from '@/components/ui/hugeicons';
 import { Badge } from '@/components/ui/badge';
@@ -56,27 +58,25 @@ export function ScheduleMonthCalendar({
         <div className="flex items-center gap-2.5">
           <CalendarIcon className="w-5 h-5 text-primary" />
           <h2 className="text-lg font-bold text-foreground">
-            {monthNames[month]} {year} Overview
-          </h2>
+            {monthNames[month]} {year}<UiText value={" Overview"} /></h2>
           <Badge variant="outline" className="text-xs font-semibold bg-muted/60">
-            {bookings.length} Total Reservations
-          </Badge>
+            {bookings.length}<UiText value={" Total Reservations"} /></Badge>
         </div>
 
         <div className="text-xs text-muted-foreground flex items-center gap-2">
-          <span>Click on any date to inspect the daily Gantt timeline</span>
+          <span><UiText value={"Click on any date to inspect the daily Gantt timeline"} /></span>
         </div>
       </div>
 
       {/* Weekday Labels Header */}
       <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-muted-foreground uppercase tracking-wider py-1">
-        <span>Sun</span>
-        <span>Mon</span>
-        <span>Tue</span>
-        <span>Wed</span>
-        <span>Thu</span>
-        <span>Fri</span>
-        <span>Sat</span>
+        <span><UiText value={"Sun"} /></span>
+        <span><UiText value={"Mon"} /></span>
+        <span><UiText value={"Tue"} /></span>
+        <span><UiText value={"Wed"} /></span>
+        <span><UiText value={"Thu"} /></span>
+        <span><UiText value={"Fri"} /></span>
+        <span><UiText value={"Sat"} /></span>
       </div>
 
       {/* Month Days Grid */}
@@ -132,8 +132,7 @@ export function ScheduleMonthCalendar({
 
                 {dayBookings.length > 0 && (
                   <span className="text-[10px] font-semibold text-muted-foreground">
-                    {occupancyPercent}% occ.
-                  </span>
+                    {occupancyPercent}<UiText value={"% occ."} /></span>
                 )}
               </div>
 
@@ -142,28 +141,24 @@ export function ScheduleMonthCalendar({
                 {confirmedCount > 0 && (
                   <div className="flex items-center gap-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded-sm">
                     <CheckCircle2 className="w-3 h-3 shrink-0" />
-                    <span>{confirmedCount} Confirmed</span>
+                    <span>{confirmedCount}<UiText value={" Confirmed"} /></span>
                   </div>
                 )}
 
                 {pendingCount > 0 && (
                   <div className="flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded-sm animate-pulse">
                     <Clock className="w-3 h-3 shrink-0" />
-                    <span>{pendingCount} Pending Hold</span>
+                    <span>{pendingCount}<UiText value={" Pending Hold"} /></span>
                   </div>
                 )}
 
                 {dayBookings.length === 0 && (
-                  <span className="text-[10px] text-muted-foreground/60 italic block pt-1">
-                    Available
-                  </span>
+                  <span className="text-[10px] text-muted-foreground/60 italic block pt-1"><UiText value={"Available"} /></span>
                 )}
               </div>
 
               {/* Bottom quick view button indicator on hover */}
-              <div className="pt-1 text-[10px] text-primary font-medium opacity-0 hover:opacity-100 transition-opacity">
-                Inspect timeline →
-              </div>
+              <div className="pt-1 text-[10px] text-primary font-medium opacity-0 hover:opacity-100 transition-opacity"><UiText value={"Inspect timeline →"} /></div>
             </button>
           );
         })}

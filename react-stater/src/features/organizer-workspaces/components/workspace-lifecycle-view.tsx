@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import {
   WorkspaceOverviewHero,
   WorkspaceOverviewNavigation
@@ -50,17 +52,13 @@ export function WorkspaceLifecycleView({
   const mutation = useWorkspaceLifecycleMutation();
   if (query.isPending)
     return (
-      <p role='status' className='p-6 text-sm text-muted-foreground'>
-        Đang tải không gian…
-      </p>
+      <p role='status' className='p-6 text-sm text-muted-foreground'><UiText value={"Đang tải không gian…"} /></p>
     );
   if (query.isError || !query.data)
     return (
       <div className='p-6'>
-        <p role='alert'>Không tải được thông tin không gian.</p>
-        <Button variant='outline' onClick={() => void query.refetch()}>
-          Thử lại
-        </Button>
+        <p role='alert'><UiText value={"Không tải được thông tin không gian."} /></p>
+        <Button variant='outline' onClick={() => void query.refetch()}><UiText value={"Thử lại"} /></Button>
       </div>
     );
   const data = query.data,
@@ -97,10 +95,8 @@ export function WorkspaceLifecycleView({
           to='/dashboard/organizer/workspaces'
           className='inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground'
         >
-          <ArrowLeft className='size-3.5' />
-          Không gian của tôi
-        </Link>
-        <span className='text-[11px] text-muted-foreground'>Chi tiết không gian</span>
+          <ArrowLeft className='size-3.5' /><UiText value={"Không gian của tôi"} /></Link>
+        <span className='text-[11px] text-muted-foreground'><UiText value={"Chi tiết không gian"} /></span>
       </div>
       <section className='overview-hero-shell'>
         <WorkspaceOverviewHero
@@ -114,36 +110,36 @@ export function WorkspaceLifecycleView({
               {site.data && (
                 <>
                   <div>
-                    <dt>Tầng</dt>
+                    <dt><UiText value={"Tầng"} /></dt>
                     <dd>{value.floors.length}</dd>
                   </div>
                   <div>
-                    <dt>Diện tích cấu hình</dt>
+                    <dt><UiText value={"Diện tích cấu hình"} /></dt>
                     <dd>{formatOverviewNumber(totalArea)} m²</dd>
                   </div>
                 </>
               )}
               {amenities.data && (
                 <div>
-                  <dt>Tiện ích</dt>
+                  <dt><UiText value={"Tiện ích"} /></dt>
                   <dd>{value.amenities.length}</dd>
                 </div>
               )}
               {media.data && (
                 <div>
-                  <dt>Hình ảnh</dt>
+                  <dt><UiText value={"Hình ảnh"} /></dt>
                   <dd>{value.media.length}</dd>
                 </div>
               )}
               {workspace.desksCount != null && (
                 <div>
-                  <dt>Ghế</dt>
+                  <dt><UiText value={"Ghế"} /></dt>
                   <dd>{workspace.desksCount}</dd>
                 </div>
               )}
               {workspace.meetingRoomsCount != null && (
                 <div>
-                  <dt>Phòng họp</dt>
+                  <dt><UiText value={"Phòng họp"} /></dt>
                   <dd>{workspace.meetingRoomsCount}</dd>
                 </div>
               )}
@@ -157,16 +153,12 @@ export function WorkspaceLifecycleView({
                   to='/dashboard/organizer/workspaces/create'
                   search={{ id: String(data.id), mode: 'edit' }}
                 >
-                  <Pencil className='size-3.5' />
-                  Chỉnh sửa hồ sơ
-                </Link>
+                  <Pencil className='size-3.5' /><UiText value={"Chỉnh sửa hồ sơ"} /></Link>
               </Button>
               {(workspace.status === 'ACTIVE' || workspace.status === 'HOLIDAY') && (
                 <Button asChild variant='outline' size='sm'>
                   <Link to='/workspaces/$workspaceId' params={{ workspaceId: String(data.id) }}>
-                    <ExternalLink className='size-3.5' />
-                    Trang công khai
-                  </Link>
+                    <ExternalLink className='size-3.5' /><UiText value={"Trang công khai"} /></Link>
                 </Button>
               )}
             </>
@@ -175,15 +167,11 @@ export function WorkspaceLifecycleView({
         <div className='overview-management-bar'>
           <Button asChild size='sm' variant='ghost'>
             <Link to='/dashboard/organizer/floorplan' search={{ workspaceId: Number(data.id) }}>
-              <Layers3 className='size-4' />
-              Sơ đồ tầng
-            </Link>
+              <Layers3 className='size-4' /><UiText value={"Sơ đồ tầng"} /></Link>
           </Button>
           <Button asChild size='sm' variant='ghost'>
             <Link to='/dashboard/organizer/blockout' search={{ workspaceId: Number(data.id) }}>
-              <Wrench className='size-4' />
-              Lịch bảo trì
-            </Link>
+              <Wrench className='size-4' /><UiText value={"Lịch bảo trì"} /></Link>
           </Button>
           {!restricted && (
             <div className='ml-auto flex flex-wrap gap-2'>
@@ -194,9 +182,7 @@ export function WorkspaceLifecycleView({
                   disabled={mutation.isPending}
                   onClick={() => transition('DRAFT')}
                 >
-                  <PauseCircle className='size-3.5' />
-                  Ngưng hoạt động
-                </Button>
+                  <PauseCircle className='size-3.5' /><UiText value={"Ngưng hoạt động"} /></Button>
               ) : (
                 workspace.status !== 'MAINTENANCE' && (
                   <Button
@@ -205,9 +191,7 @@ export function WorkspaceLifecycleView({
                     disabled={mutation.isPending}
                     onClick={() => transition('ACTIVATE')}
                   >
-                    <PlayCircle className='size-3.5' />
-                    Bật hoạt động
-                  </Button>
+                    <PlayCircle className='size-3.5' /><UiText value={"Bật hoạt động"} /></Button>
                 )
               )}
               {workspace.status !== 'MAINTENANCE' && (
@@ -221,9 +205,7 @@ export function WorkspaceLifecycleView({
                     })
                   }
                 >
-                  <Wrench className='size-3.5' />
-                  Bảo trì toàn không gian
-                </Button>
+                  <Wrench className='size-3.5' /><UiText value={"Bảo trì toàn không gian"} /></Button>
               )}
             </div>
           )}
@@ -236,23 +218,17 @@ export function WorkspaceLifecycleView({
         </p>
       )}
       {site.isError || amenities.isError || media.isError ? (
-        <div className='wizard-hint' role='alert'>
-          Một số thông tin chưa tải được.
-          <Button
+        <div className='wizard-hint' role='alert'><UiText value={"Một số thông tin chưa tải được."} /><Button
             variant='link'
             onClick={() => {
               void site.refetch();
               void amenities.refetch();
               void media.refetch();
             }}
-          >
-            Tải lại
-          </Button>
+          ><UiText value={"Tải lại"} /></Button>
         </div>
       ) : site.isPending || amenities.isPending || media.isPending ? (
-        <p role='status' className='text-xs text-muted-foreground'>
-          Đang tải tầng, tiện ích và hình ảnh…
-        </p>
+        <p role='status' className='text-xs text-muted-foreground'><UiText value={"Đang tải tầng, tiện ích và hình ảnh…"} /></p>
       ) : null}
       <WorkspaceOverviewNavigation />
       <WorkspaceOverviewCards

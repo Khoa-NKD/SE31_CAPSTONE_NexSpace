@@ -3,6 +3,8 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components
 import { DayPicker, getDefaultClassNames, type DayButton } from 'react-day-picker';
 
 import { cn } from '@/lib/utils';
+import { enUS, vi } from 'date-fns/locale';
+import { useUiLanguage } from '@/features/landing/context/language-context';
 import { Button, buttonVariants } from '@/components/ui/button';
 
 function Calendar({
@@ -17,6 +19,7 @@ function Calendar({
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>['variant'];
 }) {
+  const language = useUiLanguage();
   const defaultClassNames = getDefaultClassNames();
 
   return (
@@ -30,7 +33,7 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString('default', { month: 'short' }),
+        formatMonthDropdown: (date) => date.toLocaleString(language === 'vi' ? 'vi-VN' : 'en-US', { month: 'short' }),
         ...formatters
       }}
       classNames={{
@@ -133,6 +136,14 @@ function Calendar({
         ...components
       }}
       {...props}
+      locale={props.locale ?? (language === 'vi' ? vi : enUS)}
+      labels={{
+        labelNext: () => language === 'vi' ? 'Tháng sau' : 'Next month',
+        labelPrevious: () => language === 'vi' ? 'Tháng trước' : 'Previous month',
+        labelMonthDropdown: () => language === 'vi' ? 'Chọn tháng' : 'Choose month',
+        labelYearDropdown: () => language === 'vi' ? 'Chọn năm' : 'Choose year',
+        ...props.labels
+      }}
     />
   );
 }

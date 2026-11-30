@@ -42,7 +42,7 @@ import {
   SidebarMenuSubItem,
   SidebarRail
 } from '@/components/ui/sidebar';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useLanguage } from '@/features/landing/context/language-context';
 
 const dashboardMenuVietnamese: Record<string, string> = {

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import * as React from 'react';
 import { useStore } from '@tanstack/react-form';
 import * as z from 'zod';
@@ -110,6 +112,7 @@ type DemoFormValues = {
 };
 
 export default function DemoForm() {
+  const uiCopy = useUiString();
   const form = useAppForm({
     defaultValues: {
       name: '',
@@ -150,10 +153,8 @@ export default function DemoForm() {
     <div className='grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]'>
       <Card>
         <CardHeader>
-          <CardTitle className='text-2xl font-bold'>All Form Inputs Demo</CardTitle>
-          <p className='text-muted-foreground'>
-            Every possible form input — built with TanStack Form + shadcn/ui
-          </p>
+          <CardTitle className='text-2xl font-bold'><UiText value={"All Form Inputs Demo"} /></CardTitle>
+          <p className='text-muted-foreground'><UiText value={"Every possible form input — built with TanStack Form + shadcn/ui"} /></p>
         </CardHeader>
         <CardContent>
           <form
@@ -166,13 +167,13 @@ export default function DemoForm() {
             }}
           >
             {/* ─── TEXT INPUTS ─── */}
-            <SectionTitle>Text Inputs</SectionTitle>
+            <SectionTitle><UiText value={"Text Inputs"} /></SectionTitle>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <form.AppField
                 name='name'
                 children={(field) => (
-                  <field.TextField label='Full Name' required placeholder='John Doe' />
+                  <field.TextField label='Full Name' required placeholder={uiCopy("John Doe")} />
                 )}
               />
 
@@ -207,7 +208,7 @@ export default function DemoForm() {
                     label='Password'
                     required
                     type='password'
-                    placeholder='Min 8 characters'
+                    placeholder={uiCopy("Min 8 characters")}
                   />
                 )}
               />
@@ -253,7 +254,7 @@ export default function DemoForm() {
                 <field.TextareaField
                   label='Bio'
                   required
-                  placeholder='Tell us about yourself...'
+                  placeholder={uiCopy("Tell us about yourself...")}
                   maxLength={500}
                   rows={4}
                   showCount
@@ -262,7 +263,7 @@ export default function DemoForm() {
             />
 
             {/* ─── SELECT & COMBOBOX ─── */}
-            <SectionTitle>Select & Combobox</SectionTitle>
+            <SectionTitle><UiText value={"Select & Combobox"} /></SectionTitle>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <form.AppField
@@ -272,7 +273,7 @@ export default function DemoForm() {
                     label='Country'
                     required
                     options={countryOptions}
-                    placeholder='Select your country'
+                    placeholder={uiCopy("Select your country")}
                   />
                 )}
               />
@@ -285,14 +286,14 @@ export default function DemoForm() {
                     required
                     description='Searchable dropdown'
                     options={frameworkOptions}
-                    placeholder='Search frameworks...'
+                    placeholder={uiCopy("Search frameworks...")}
                   />
                 )}
               />
             </FieldGroup>
 
             {/* ─── CHECKBOX & RADIO ─── */}
-            <SectionTitle>Checkbox & Radio</SectionTitle>
+            <SectionTitle><UiText value={"Checkbox & Radio"} /></SectionTitle>
 
             <form.AppField
               name='interests'
@@ -325,7 +326,7 @@ export default function DemoForm() {
             />
 
             {/* ─── TOGGLE & SWITCH ─── */}
-            <SectionTitle>Toggle & Switch</SectionTitle>
+            <SectionTitle><UiText value={"Toggle & Switch"} /></SectionTitle>
 
             <form.AppField
               name='newsletter'
@@ -345,13 +346,13 @@ export default function DemoForm() {
                   label='Text Formatting'
                   description='Multi-select toggle group'
                 >
-                  <ToggleGroupItem value='bold' aria-label='Bold'>
+                  <ToggleGroupItem value='bold' aria-label={uiCopy("Bold")}>
                     <Icons.bold className='h-4 w-4' />
                   </ToggleGroupItem>
-                  <ToggleGroupItem value='italic' aria-label='Italic'>
+                  <ToggleGroupItem value='italic' aria-label={uiCopy("Italic")}>
                     <Icons.italic className='h-4 w-4' />
                   </ToggleGroupItem>
-                  <ToggleGroupItem value='underline' aria-label='Underline'>
+                  <ToggleGroupItem value='underline' aria-label={uiCopy("Underline")}>
                     <Icons.underline className='h-4 w-4' />
                   </ToggleGroupItem>
                 </field.ToggleGroupField>
@@ -366,7 +367,7 @@ export default function DemoForm() {
             />
 
             {/* ─── SLIDER ─── */}
-            <SectionTitle>Slider</SectionTitle>
+            <SectionTitle><UiText value={"Slider"} /></SectionTitle>
 
             <form.AppField
               name='rating'
@@ -382,7 +383,7 @@ export default function DemoForm() {
             />
 
             {/* ─── DATE & TIME ─── */}
-            <SectionTitle>Date & Time</SectionTitle>
+            <SectionTitle><UiText value={"Date & Time"} /></SectionTitle>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <form.AppField
@@ -407,7 +408,7 @@ export default function DemoForm() {
             />
 
             {/* ─── SPECIAL INPUTS ─── */}
-            <SectionTitle>Special Inputs</SectionTitle>
+            <SectionTitle><UiText value={"Special Inputs"} /></SectionTitle>
 
             <FieldGroup className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <form.AppField
@@ -445,7 +446,7 @@ export default function DemoForm() {
             />
 
             {/* ─── FILE UPLOAD ─── */}
-            <SectionTitle>File Upload</SectionTitle>
+            <SectionTitle><UiText value={"File Upload"} /></SectionTitle>
 
             <form.AppField
               name='avatar'
@@ -467,11 +468,9 @@ export default function DemoForm() {
                 variant='outline'
                 onClick={() => form.reset()}
                 className='flex-1'
-              >
-                Reset
-              </Button>
+              ><UiText value={"Reset"} /></Button>
               <form.AppForm>
-                <form.SubmitButton className='flex-1'>Submit Form</form.SubmitButton>
+                <form.SubmitButton className='flex-1'><UiText value={"Submit Form"} /></form.SubmitButton>
               </form.AppForm>
             </div>
           </form>
@@ -482,7 +481,7 @@ export default function DemoForm() {
       <div className='xl:sticky xl:top-16 xl:self-start'>
         <Card>
           <CardHeader>
-            <CardTitle>Form Data Preview</CardTitle>
+            <CardTitle><UiText value={"Form Data Preview"} /></CardTitle>
           </CardHeader>
           <CardContent>
             <pre className='bg-muted max-h-[calc(100vh-8rem)] overflow-auto rounded-lg p-4 text-xs'>

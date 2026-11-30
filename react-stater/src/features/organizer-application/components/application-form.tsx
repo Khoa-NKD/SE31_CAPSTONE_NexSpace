@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import { DOCUMENT_LABELS } from '@/features/organizer-verification-documents/api/documents';
 import { ContractPanel } from '@/features/organizer-contract/components/contract-panel';
@@ -53,6 +55,7 @@ import {
 } from '@/features/organizer-application-status/api/status';
 import { useBusinessTypes } from '../hooks/use-business-types';
 import { useApplicationNotice } from '../hooks/use-application-notice';
+import { useRepresentativeIdentityValidation } from '../hooks/use-representative-identity-validation';
 import {
   ownerLifecycle,
   resubmit,
@@ -104,6 +107,7 @@ export function ApplicationForm() {
 }
 
 function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
+  const uiCopy = useUiString();
   const tr = useOrganizerTranslation();
   const businessTypes = useBusinessTypes();
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -125,6 +129,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
     enabled: !!user && !!details
   });
   const form = useForm<ApplicationInput>({ defaultValues: formValues(null) });
+  const representativeName = useRepresentativeIdentityValidation(form, details, user?.id);
   const isDirty = form.formState.isDirty;
   const [focusRequest, setFocusRequest] = useState<{
     documentId: number;
@@ -313,7 +318,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
             field === 'registrationReason' ||
             fields.some(([name]) => name === field)
           )
-            form.setError(field as keyof ApplicationInput, { message });
+            form.setError(field as keyof ApplicationInput, { type: field === 'representativeName' ? 'identityMatch' : 'server', message });
         }
         if ([401, 403].includes(failure.status)) setAccessError(failure.message);
         if (failure.status === 409) {
@@ -412,7 +417,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
       {details ? (
         <section
           id='organizer-application-progress'
-          aria-label='Application status and review feedback'
+          aria-label={uiCopy("Application status and review feedback")}
           className='scroll-mt-24 rounded-2xl border bg-card p-5 shadow-sm sm:p-6'
         >
           <div className='flex flex-wrap items-start justify-between gap-4'>
@@ -568,7 +573,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
             disabled={busy}
             onClick={() => void refreshStatus()}
           >
-            {busy ? <Spinner className={`size-4 `} aria-hidden='true' /> : <RefreshCw className={`size-4 `} aria-hidden='true' />}{' '}
+            {busy ? <Spinner className={"size-4 "} aria-hidden='true' /> : <RefreshCw className={"size-4 "} aria-hidden='true' />}{' '}
             {tr('Refresh status')}{' '}
           </Button>
           {details.status === 'REJECTED' && (
@@ -732,6 +737,9 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
                   {name === 'taxId' && !legacyBusinessType && !form.formState.errors.taxId && (
                     <p className='text-muted-foreground text-xs'>{tr(householdBusiness ? '12 digits' : '10 digits')}</p>
                   )}
+                  {name === 'representativeName' && ['SOLE_PROPRIETOR', 'HOUSEHOLD_BUSINESS'].includes(selectedBusinessType) && (
+                    <p className='text-muted-foreground text-xs'>{tr('Enter the full name exactly as shown on the identity card.')}</p>
+                  )}
                   {form.formState.errors[name] && (
                     <p id={`${name}-error`} role='alert' className='text-sm text-red-600'>
                       {tr(form.formState.errors[name]?.message)}
@@ -814,6 +822,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
           {details.status === 'DRAFT' ? (
             <DraftVerificationDocuments
               businessType={selectedBusinessType}
+              representativeName={representativeName}
               actorId={user.id}
               disabled={busy}
               onBusyChange={(value) => {
@@ -824,6 +833,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
           ) : correcting && lifecycle ? (
             <CorrectionDocuments
               businessType={details.businessType}
+              representativeName={details.representativeName}
               actorId={user.id}
               context={lifecycle}
               focusRequest={focusRequest}

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -27,6 +29,7 @@ export function UserFiltersBar({
   onKycChange,
   onResetAll
 }: UserFiltersBarProps) {
+  const uiCopy = useUiString();
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
     selectedRole !== 'all' ||
@@ -42,66 +45,60 @@ export function UserFiltersBar({
           <Input
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder='Search by name, email, or user ID (e.g. USR-8821)...'
+            placeholder={uiCopy("Search by name, email, or user ID (e.g. USR-8821)...")}
             className='h-9 pl-9 pr-3 text-xs bg-card'
           />
         </div>
 
         {/* Role Dropdown (2 cols) */}
         <div className='lg:col-span-2 relative'>
-          <label htmlFor='user-role-filter' className='sr-only'>
-            Filter users by role
-          </label>
+          <label htmlFor='user-role-filter' className='sr-only'><UiText value={"Filter users by role"} /></label>
           <select
             id='user-role-filter'
-            aria-label='Filter users by role'
+            aria-label={uiCopy("Filter users by role")}
             value={selectedRole}
             onChange={(e) => onRoleChange(e.target.value)}
             className='w-full h-9 pl-3 pr-8 text-xs bg-card border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer'
           >
-            <option value='all'>All Roles (18,420)</option>
-            <option value='Customer'>Customer</option>
-            <option value='Organizer'>Organizer</option>
-            <option value='Administrator'>Administrator</option>
+            <option value='all'><UiText value={"All Roles (18,420)"} /></option>
+            <option value='Customer'><UiText value={"Customer"} /></option>
+            <option value='Organizer'><UiText value={"Organizer"} /></option>
+            <option value='Administrator'><UiText value={"Administrator"} /></option>
           </select>
         </div>
 
         {/* Account Status Dropdown (2 cols) */}
         <div className='lg:col-span-2 relative'>
-          <label htmlFor='user-status-filter' className='sr-only'>
-            Filter users by account status
-          </label>
+          <label htmlFor='user-status-filter' className='sr-only'><UiText value={"Filter users by account status"} /></label>
           <select
             id='user-status-filter'
-            aria-label='Filter users by account status'
+            aria-label={uiCopy("Filter users by account status")}
             value={selectedStatus}
             onChange={(e) => onStatusChange(e.target.value)}
             className='w-full h-9 pl-3 pr-8 text-xs bg-card border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer'
           >
-            <option value='all'>All Statuses</option>
-            <option value='Active'>Hoạt động (Active)</option>
-            <option value='Inactive'>Không hoạt động (Inactive)</option>
-            <option value='Locked'>Đã khóa (Locked)</option>
-            <option value='Deleted'>Đã xóa mềm (Deleted)</option>
+            <option value='all'><UiText value={"All Statuses"} /></option>
+            <option value='Active'><UiText value={"Hoạt động (Active)"} /></option>
+            <option value='Inactive'><UiText value={"Không hoạt động (Inactive)"} /></option>
+            <option value='Locked'><UiText value={"Đã khóa (Locked)"} /></option>
+            <option value='Deleted'><UiText value={"Đã xóa mềm (Deleted)"} /></option>
           </select>
         </div>
 
         {/* KYC Verification Dropdown (2 cols) */}
         <div className='lg:col-span-2 relative'>
-          <label htmlFor='user-kyc-filter' className='sr-only'>
-            Filter users by KYC verification status
-          </label>
+          <label htmlFor='user-kyc-filter' className='sr-only'><UiText value={"Filter users by KYC verification status"} /></label>
           <select
             id='user-kyc-filter'
-            aria-label='Filter users by KYC verification status'
+            aria-label={uiCopy("Filter users by KYC verification status")}
             value={selectedKyc}
             onChange={(e) => onKycChange(e.target.value)}
             className='w-full h-9 pl-3 pr-8 text-xs bg-card border border-border rounded-lg text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer'
           >
-            <option value='all'>All KYC Status</option>
-            <option value='Verified KYC'>Verified KYC</option>
-            <option value='Pending KYC'>Pending KYC</option>
-            <option value='Unverified'>Unverified</option>
+            <option value='all'><UiText value={"All KYC Status"} /></option>
+            <option value='Verified KYC'><UiText value={"Verified KYC"} /></option>
+            <option value='Pending KYC'><UiText value={"Pending KYC"} /></option>
+            <option value='Unverified'><UiText value={"Unverified"} /></option>
           </select>
         </div>
 
@@ -112,7 +109,7 @@ export function UserFiltersBar({
             size='sm'
             className='h-9 flex-1 flex items-center justify-between text-xs px-2.5 font-normal'
           >
-            <span className='truncate'>Last 30 Days</span>
+            <span className='truncate'><UiText value={"Last 30 Days"} /></span>
             <Calendar className='size-3.5 text-muted-foreground' />
           </Button>
 
@@ -120,7 +117,7 @@ export function UserFiltersBar({
             variant='outline'
             size='icon'
             onClick={onResetAll}
-            title='Clear Filters'
+            title={uiCopy("Clear Filters")}
             disabled={!hasActiveFilters}
             className='h-9 w-9 shrink-0'
           >
@@ -132,13 +129,11 @@ export function UserFiltersBar({
       {/* Active Filter Chips Bar */}
       {hasActiveFilters && (
         <div className='flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-border/60 text-xs text-muted-foreground'>
-          <span className='font-medium text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider'>
-            Active Filters:
-          </span>
+          <span className='font-medium text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider'><UiText value={"Active Filters:"} /></span>
 
           {searchQuery.trim() !== '' && (
             <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-muted text-foreground border border-border text-[11px] font-medium'>
-              <span>Query: "{searchQuery}"</span>
+              <span><UiText value={"Query: \""} />{searchQuery}"</span>
               <button
                 type='button'
                 onClick={() => onSearchChange('')}
@@ -151,7 +146,7 @@ export function UserFiltersBar({
 
           {selectedRole !== 'all' && (
             <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-muted text-foreground border border-border text-[11px] font-medium'>
-              <span>Role: {selectedRole}</span>
+              <span><UiText value={"Role: "} /><UiText value={selectedRole} /></span>
               <button
                 type='button'
                 onClick={() => onRoleChange('all')}
@@ -164,7 +159,7 @@ export function UserFiltersBar({
 
           {selectedStatus !== 'all' && (
             <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-muted text-foreground border border-border text-[11px] font-medium'>
-              <span>Status: {selectedStatus}</span>
+              <span><UiText value={"Status: "} /><UiText value={selectedStatus} /></span>
               <button
                 type='button'
                 onClick={() => onStatusChange('all')}
@@ -177,7 +172,7 @@ export function UserFiltersBar({
 
           {selectedKyc !== 'all' && (
             <span className='inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-muted text-foreground border border-border text-[11px] font-medium'>
-              <span>KYC: {selectedKyc}</span>
+              <span><UiText value={"KYC: "} /><UiText value={selectedKyc} /></span>
               <button
                 type='button'
                 onClick={() => onKycChange('all')}
@@ -192,9 +187,7 @@ export function UserFiltersBar({
             type='button'
             onClick={onResetAll}
             className='text-primary text-xs font-semibold hover:underline ml-1'
-          >
-            Reset all
-          </button>
+          ><UiText value={"Reset all"} /></button>
         </div>
       )}
     </Card>

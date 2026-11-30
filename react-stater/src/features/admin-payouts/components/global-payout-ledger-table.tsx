@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -53,6 +55,7 @@ export const GlobalPayoutLedgerTable: React.FC<GlobalPayoutLedgerTableProps> = (
   onPageChange,
   onPageSizeChange
 }) => {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const isVi = language === 'vi';
   const retryMutation = useRetryWithdrawalMutation();
@@ -139,7 +142,7 @@ export const GlobalPayoutLedgerTable: React.FC<GlobalPayoutLedgerTableProps> = (
               value={statusFilter}
               onChange={(e) => onStatusChange?.(e.target.value)}
               className='h-8.5 px-2.5 text-xs rounded-lg border border-border bg-background text-foreground'
-              aria-label='Filter by status'
+              aria-label={uiCopy("Filter by status")}
             >
               <option value='all'>{isVi ? 'Tất cả trạng thái' : 'All Statuses'}</option>
               <option value='PAID'>{isVi ? 'Thành công (PAID)' : 'Paid (Success)'}</option>
@@ -152,7 +155,7 @@ export const GlobalPayoutLedgerTable: React.FC<GlobalPayoutLedgerTableProps> = (
               value={typeFilter}
               onChange={(e) => onTypeChange?.(e.target.value)}
               className='h-8.5 px-2.5 text-xs rounded-lg border border-border bg-background text-foreground'
-              aria-label='Filter by payout type'
+              aria-label={uiCopy("Filter by payout type")}
             >
               <option value='all'>{isVi ? 'Tất cả loại hình' : 'All Types'}</option>
               <option value='AUTO_DAILY'>{isVi ? 'Tự động (Auto Daily)' : 'Auto Daily'}</option>
@@ -221,12 +224,10 @@ export const GlobalPayoutLedgerTable: React.FC<GlobalPayoutLedgerTableProps> = (
                       <TableCell className='px-3.5 py-2.5'>
                         {isAuto ? (
                           <Badge className='bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 text-[10px] font-semibold gap-1 whitespace-nowrap'>
-                            <Sparkles className='size-2.5' /> Auto Daily
-                          </Badge>
+                            <Sparkles className='size-2.5' /><UiText value={" Auto Daily"} /></Badge>
                         ) : (
                           <Badge variant='outline' className='text-muted-foreground text-[10px] font-semibold gap-1 border-border whitespace-nowrap'>
-                            <ArrowDownLeft className='size-2.5 text-muted-foreground' /> Manual
-                          </Badge>
+                            <ArrowDownLeft className='size-2.5 text-muted-foreground' /><UiText value={" Manual"} /></Badge>
                         )}
                       </TableCell>
 

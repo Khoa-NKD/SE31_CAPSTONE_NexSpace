@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import { CheckCircle2, Clock, Ban, Lock, MinusCircle } from '@/components/ui/hugeicons';
 import { Badge } from '@/components/ui/badge';
@@ -27,9 +29,7 @@ export const DeskAvailabilityBadge: React.FC<DeskAvailabilityBadgeProps> = ({
             className
           )}
         >
-          {showIcon && <CheckCircle2 className="mr-1 size-3.5 text-emerald-600 dark:text-emerald-400" />}
-          Còn trống
-        </Badge>
+          {showIcon && <CheckCircle2 className="mr-1 size-3.5 text-emerald-600 dark:text-emerald-400" />}<UiText value={"Còn trống"} /></Badge>
       );
 
     case 'HOLDING':
@@ -69,9 +69,7 @@ export const DeskAvailabilityBadge: React.FC<DeskAvailabilityBadgeProps> = ({
             className
           )}
         >
-          {showIcon && <Lock className="mr-1 size-3.5 text-zinc-500" />}
-          Tạm khóa bảo trì
-        </Badge>
+          {showIcon && <Lock className="mr-1 size-3.5 text-zinc-500" />}<UiText value={"Tạm khóa bảo trì"} /></Badge>
       );
 
     case 'DISABLED':
@@ -84,9 +82,7 @@ export const DeskAvailabilityBadge: React.FC<DeskAvailabilityBadgeProps> = ({
             className
           )}
         >
-          {showIcon && <MinusCircle className="mr-1 size-3.5 text-zinc-400" />}
-          Ngừng phục vụ
-        </Badge>
+          {showIcon && <MinusCircle className="mr-1 size-3.5 text-zinc-400" />}<UiText value={"Ngừng phục vụ"} /></Badge>
       );
   }
 };

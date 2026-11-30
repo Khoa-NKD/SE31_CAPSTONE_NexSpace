@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import React from 'react';
 import { ArrowRight, Building, Building2, Store, Landmark, Layers } from '@/components/ui/hugeicons';
@@ -28,35 +30,19 @@ export function QueueRequestsTable({
         <table className='w-full text-left border-collapse'>
           <thead>
             <tr className='bg-muted/60 border-b border-border h-9'>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                Application ID
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                Organizer Legal Name &amp; Trade
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                Tax Code / MST
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                Submitted At
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                Documents
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
-                Status
-              </th>
-              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
-                Action
-              </th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"Application ID"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"Organizer Legal Name & Trade"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"Tax Code / MST"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"Submitted At"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"Documents"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'><UiText value={"Status"} /></th>
+              <th scope='col' className='py-2.5 px-4 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'><UiText value={"Action"} /></th>
             </tr>
           </thead>
           <tbody className='divide-y divide-border text-xs'>
             {applications.length === 0 ? (
               <tr>
-                <td colSpan={7} className='text-center py-12 text-muted-foreground'>
-                  No verification applications match your current filter criteria.
-                </td>
+                <td colSpan={7} className='text-center py-12 text-muted-foreground'><UiText value={"No verification applications match your current filter criteria."} /></td>
               </tr>
             ) : (
               applications.map((app) => {
@@ -94,8 +80,7 @@ export function QueueRequestsTable({
                           <div className='font-bold font-heading text-foreground leading-tight'>
                             {app.legalName}
                           </div>
-                          <div className='text-[11px] text-muted-foreground'>
-                            Trade: {app.tradeName} • {app.city}
+                          <div className='text-[11px] text-muted-foreground'><UiText value={"Trade: "} />{app.tradeName} • {app.city}
                           </div>
                         </div>
                       </div>
@@ -129,8 +114,7 @@ export function QueueRequestsTable({
                           }`}
                           aria-hidden='true'
                         ></span>
-                        {app.documentsUploadedCount}/{app.totalDocumentsCount} Uploaded
-                      </span>
+                        {app.documentsUploadedCount}/{app.totalDocumentsCount}<UiText value={" Uploaded"} /></span>
                     </td>
 
                     {/* Status */}
@@ -154,7 +138,7 @@ export function QueueRequestsTable({
                           }`}
                           aria-hidden='true'
                         ></span>
-                        {app.statusLabel}
+                        <UiText value={app.statusLabel} />
                       </span>
                     </td>
 
@@ -173,7 +157,7 @@ export function QueueRequestsTable({
                             : 'bg-card border border-border text-foreground hover:bg-muted/70 shadow-2xs'
                         }`}
                       >
-                        <span>Inspect</span>
+                        <span><UiText value={"Inspect"} /></span>
                         <ArrowRight className='size-3' aria-hidden='true' />
                       </button>
                     </td>

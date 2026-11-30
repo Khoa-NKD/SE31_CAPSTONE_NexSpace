@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from '@/components/ui/card';
 
@@ -40,18 +42,19 @@ const salesData = [
 ];
 
 export function RecentSales() {
+  const uiCopy = useUiString();
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Recent Sales</CardTitle>
-        <CardDescription>You made 265 sales this month.</CardDescription>
+        <CardTitle><UiText value={"Recent Sales"} /></CardTitle>
+        <CardDescription><UiText value={"You made 265 sales this month."} /></CardDescription>
       </CardHeader>
       <CardContent>
         <div className='space-y-8'>
           {salesData.map((sale, index) => (
             <div key={index} className='flex items-center'>
               <Avatar className='h-9 w-9'>
-                <AvatarImage src={sale.avatar} alt='Avatar' />
+                <AvatarImage src={sale.avatar} alt={uiCopy("Avatar")} />
                 <AvatarFallback>{sale.fallback}</AvatarFallback>
               </Avatar>
               <div className='ml-4 space-y-1'>

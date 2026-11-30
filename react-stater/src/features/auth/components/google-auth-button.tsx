@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useLanguage } from '../../landing/context/language-context';
@@ -6,7 +8,7 @@ import { useAuthStore } from '../store/auth-store';
 import { getRoleHomeUrl, getSignInReturnPath } from '../utils/role-guard';
 import { EmailVerificationModal } from './email-verification-modal';
 import { useRouter } from '@tanstack/react-router';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
@@ -67,6 +69,7 @@ export default function GoogleSignInButton({
   onRequireVerification,
   className
 }: GoogleSignInButtonProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
@@ -243,7 +246,7 @@ export default function GoogleSignInButton({
         type='button'
         disabled={isLoading}
         onClick={handleGoogleSignInClick}
-        aria-label='Tiếp tục với Google'
+        aria-label={uiCopy("Tiếp tục với Google")}
         className={cn(
           'w-full h-11 px-4 rounded-lg font-medium text-sm border flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer select-none outline-none shadow-sm hover:shadow active:scale-[0.99]',
           'bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 border-slate-300',

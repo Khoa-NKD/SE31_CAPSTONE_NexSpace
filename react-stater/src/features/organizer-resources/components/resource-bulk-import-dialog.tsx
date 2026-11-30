@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Dialog,
@@ -9,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Upload, FileSpreadsheet, Download, CheckCircle2 } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 interface ResourceBulkImportDialogProps {
   open: boolean;
@@ -28,6 +30,7 @@ export function ResourceBulkImportDialog({
   onOpenChange,
   onImportSuccess
 }: ResourceBulkImportDialogProps) {
+  const uiCopy = useUiString();
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -57,18 +60,16 @@ export function ResourceBulkImportDialog({
         <DialogHeader>
           <DialogTitle className='text-lg font-bold flex items-center gap-2'>
             <FileSpreadsheet className='size-5 text-primary' />
-            <span>Quick Bulk Import Resources</span>
+            <span><UiText value={"Quick Bulk Import Resources"} /></span>
           </DialogTitle>
-          <DialogDescription className='text-xs'>
-            Upload a standard CSV or Excel file to batch-provision desks, pods, and rooms across Floor 12.
-          </DialogDescription>
+          <DialogDescription className='text-xs'><UiText value={"Upload a standard CSV or Excel file to batch-provision desks, pods, and rooms across Floor 12."} /></DialogDescription>
         </DialogHeader>
 
         <div className='space-y-4 py-2 text-xs'>
           {/* Dropzone Button */}
           <button
             type='button'
-            aria-label='Upload CSV dropzone'
+            aria-label={uiCopy("Upload CSV dropzone")}
             onDragOver={(e) => {
               e.preventDefault();
               setIsDragging(true);
@@ -91,7 +92,7 @@ export function ResourceBulkImportDialog({
                 </div>
                 <div>
                   <p className='font-semibold text-foreground text-xs'>{selectedFileName}</p>
-                  <p className='text-[11px] text-muted-foreground'>47 resources detected • UTF-8 CSV</p>
+                  <p className='text-[11px] text-muted-foreground'><UiText value={"47 resources detected • UTF-8 CSV"} /></p>
                 </div>
               </>
             ) : (
@@ -100,12 +101,8 @@ export function ResourceBulkImportDialog({
                   <Upload className='size-5' />
                 </div>
                 <div>
-                  <p className='font-semibold text-foreground text-xs'>
-                    Drag and drop file here, or click to browse
-                  </p>
-                  <p className='text-[11px] text-muted-foreground mt-0.5'>
-                    Supports .CSV, .XLSX (Max file size: 10MB)
-                  </p>
+                  <p className='font-semibold text-foreground text-xs'><UiText value={"Drag and drop file here, or click to browse"} /></p>
+                  <p className='text-[11px] text-muted-foreground mt-0.5'><UiText value={"Supports .CSV, .XLSX (Max file size: 10MB)"} /></p>
                 </div>
               </>
             )}
@@ -116,8 +113,8 @@ export function ResourceBulkImportDialog({
             <div className='flex items-center gap-2'>
               <FileSpreadsheet className='size-4 text-muted-foreground' />
               <div className='text-left'>
-                <p className='font-medium text-foreground text-[11px]'>Download CSV Template</p>
-                <p className='text-[10px] text-muted-foreground'>Includes pre-mapped columns and sample entries</p>
+                <p className='font-medium text-foreground text-[11px]'><UiText value={"Download CSV Template"} /></p>
+                <p className='text-[10px] text-muted-foreground'><UiText value={"Includes pre-mapped columns and sample entries"} /></p>
               </div>
             </div>
             <Button
@@ -128,7 +125,7 @@ export function ResourceBulkImportDialog({
               className='h-7 px-2.5 text-[11px] gap-1'
             >
               <Download className='size-3' />
-              <span>Template</span>
+              <span><UiText value={"Template"} /></span>
             </Button>
           </div>
         </div>
@@ -140,9 +137,7 @@ export function ResourceBulkImportDialog({
             size='sm'
             onClick={() => onOpenChange(false)}
             className='text-xs'
-          >
-            Cancel
-          </Button>
+          ><UiText value={"Cancel"} /></Button>
           <Button
             type='button'
             size='sm'
@@ -150,7 +145,7 @@ export function ResourceBulkImportDialog({
             onClick={handleConfirmImport}
             className='text-xs font-semibold gap-1.5'
           >
-            {isProcessing ? 'Importing...' : 'Confirm Import (47 Units)'}
+            {isProcessing ? (<UiText value={"Importing..."} />) : (<UiText value={"Confirm Import (47 Units)"} />)}
           </Button>
         </DialogFooter>
       </DialogContent>

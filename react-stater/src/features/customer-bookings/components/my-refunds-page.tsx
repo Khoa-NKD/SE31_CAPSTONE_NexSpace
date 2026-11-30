@@ -1,3 +1,6 @@
+import { UiText } from '@/components/ui/ui-text';
+
+import { useUiString } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -52,7 +55,7 @@ import type {
   RefundSourceType
 } from '@/features/payments/api/types';
 import { useLanguage } from '@/features/landing/context/language-context';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 function formatCurrency(val?: number | null) {
   if (val == null || Number.isNaN(val)) return '0 ₫';
@@ -128,34 +131,34 @@ function renderSourceBadge(source: RefundSourceType, isVi: boolean) {
       return (
         <Badge className='bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25 gap-1 font-medium text-xs py-0.5 px-2.5'>
           <RotateCcw className='h-3 w-3 text-indigo-600 dark:text-indigo-400' />
-          <span>{label}</span>
+          <span>{<UiText value={label} />}</span>
         </Badge>
       );
     case 'CUSTOMER_CANCEL':
       return (
         <Badge className='bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25 gap-1 font-medium text-xs py-0.5 px-2.5'>
           <Ban className='h-3 w-3 text-sky-600 dark:text-sky-400' />
-          <span>{label}</span>
+          <span>{<UiText value={label} />}</span>
         </Badge>
       );
     case 'ADMIN_DISPUTE':
       return (
         <Badge className='bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25 gap-1 font-medium text-xs py-0.5 px-2.5'>
           <AlertCircle className='h-3 w-3 text-amber-600 dark:text-amber-400' />
-          <span>{label}</span>
+          <span>{<UiText value={label} />}</span>
         </Badge>
       );
     case 'ORGANIZER_CANCEL':
       return (
         <Badge className='bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25 gap-1 font-medium text-xs py-0.5 px-2.5'>
           <Building2 className='h-3 w-3 text-teal-600 dark:text-teal-400' />
-          <span>{label}</span>
+          <span>{<UiText value={label} />}</span>
         </Badge>
       );
     default:
       return (
         <Badge variant='outline' className='text-xs py-0.5 px-2.5'>
-          {label}
+          {<UiText value={label} />}
         </Badge>
       );
   }
@@ -271,6 +274,7 @@ export function MyRefundsPage({
   initialBookingId,
   initialRefundId
 }: MyRefundsPageProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const isVi = language === 'vi';
   const hasScrolledToTargetRef = useRef<string | null>(null);
@@ -1480,7 +1484,7 @@ export function MyRefundsPage({
                       type='text'
                       value={cancelAccountName}
                       onChange={(e) => setCancelAccountName(e.target.value)}
-                      placeholder='NGUYEN VAN A'
+                      placeholder={uiCopy("NGUYEN VAN A")}
                       className='w-full rounded-lg border border-border bg-background p-2 text-xs uppercase'
                     />
                   </div>
@@ -1722,7 +1726,7 @@ export function MyRefundsPage({
                       type='text'
                       value={complaintAccountName}
                       onChange={(e) => setComplaintAccountName(e.target.value)}
-                      placeholder='NGUYEN VAN A'
+                      placeholder={uiCopy("NGUYEN VAN A")}
                       className='w-full rounded-lg border border-border bg-background p-2 text-xs uppercase'
                     />
                   </div>

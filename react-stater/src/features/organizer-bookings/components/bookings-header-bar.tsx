@@ -1,3 +1,4 @@
+import { UiText } from '@/components/ui/ui-text';
 import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
 import { OrganizerPageHeader } from '@/components/layout/organizer-page-header';
 import React from 'react';
@@ -54,7 +55,7 @@ export function BookingsHeaderBar({
         >
           <Radio className='w-3 h-3 animate-pulse' />
           <span>
-            {c('Live Sync:', 'Đồng bộ trực tiếp:')} {lastSyncTime || 'Online'}
+            {c('Live Sync:', 'Đồng bộ trực tiếp:')} {lastSyncTime || (<UiText value={"Online"} />)}
           </span>
         </button>
         {/* Action CTAs */}

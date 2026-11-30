@@ -1,4 +1,4 @@
-import { ApiError, request } from '../../../lib/api-client.ts';
+import { ApiError, request, type RequestOptions } from '../../../lib/api-client.ts';
 import { useAuthStore } from '../store/auth-store.ts';
 import type { AuthResponse, UserDto } from './types.ts';
 
@@ -14,7 +14,8 @@ export async function backendRequest<T>(
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   body?: unknown,
   authenticated = true,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options?: Pick<RequestOptions, 'skipSessionTransitionWait'>
 ): Promise<T> {
   const token = typeof window !== 'undefined' ? useAuthStore.getState().accessToken : null;
   if (authenticated && !token) {
@@ -24,10 +25,12 @@ export async function backendRequest<T>(
     return await request<T>(endpoint, method, body, {
       baseUrl: import.meta.env?.VITE_BACKEND_API_URL || '/api',
       headers: authenticated && token ? { Authorization: `Bearer ${token}` } : {},
-      signal
+      signal,
+      ...options
     });
   } catch (error) {
-    if (authenticated && error instanceof ApiError && error.status === 401) clearSession();
+    if (authenticated && error instanceof ApiError && error.status === 401 &&
+        useAuthStore.getState().accessToken === token) clearSession();
     throw error;
   }
 }

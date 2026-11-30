@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { useRouter } from '@tanstack/react-router';
 import { SidebarTrigger } from '../ui/sidebar';
@@ -14,6 +16,7 @@ import { DashboardLanguageSwitcher } from './dashboard-language-switcher';
 import { useLanguage } from '@/features/landing/context/language-context';
 
 export default function Header() {
+  const uiCopy = useUiString();
   const router = useRouter();
   const { language } = useLanguage();
   const user = useAuthStore((state) => state.user);
@@ -87,7 +90,7 @@ export default function Header() {
           size='sm'
           onClick={() => router.navigate({ to: '/' })}
           className='h-7 px-2.5 text-xs font-semibold gap-1.5 border-border/80 bg-background hover:bg-muted/70 text-foreground transition-colors shadow-2xs cursor-pointer'
-          title='Về trang chủ Landing Page'
+          title={uiCopy("Về trang chủ Landing Page")}
         >
           <Home className='size-3.5 text-indigo-600 dark:text-indigo-400' />
           <span className='hidden sm:inline'>{language === 'vi' ? 'Trang chủ' : 'Home'}</span>

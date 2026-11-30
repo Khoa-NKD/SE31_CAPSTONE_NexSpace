@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -99,8 +101,7 @@ export const WithdrawalHistoryTable: React.FC<WithdrawalHistoryTableProps> = ({
                       <TableCell>
                         {isAuto ? (
                           <Badge className="bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800 text-[10px] font-semibold gap-1">
-                            <Sparkles className="h-2.5 w-2.5" /> Auto Daily
-                          </Badge>
+                            <Sparkles className="h-2.5 w-2.5" /><UiText value={" Auto Daily"} /></Badge>
                         ) : (
                           <Badge variant="outline" className="text-slate-600 text-[10px] font-semibold gap-1">
                             <ArrowDownLeft className="h-2.5 w-2.5 text-slate-400" />{' '}

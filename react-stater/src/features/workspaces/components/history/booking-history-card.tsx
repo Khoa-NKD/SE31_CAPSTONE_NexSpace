@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import { useState } from 'react';
@@ -120,6 +122,7 @@ export function BookingHistoryCard({
   onCancelBooking,
   isCancelling = false
 }: BookingHistoryCardProps) {
+  const uiCopy = useUiString();
   const [copiedCode, setCopiedCode] = useState(false);
   const [isHoldExpired] = useState(() =>
     booking.holdExpiresAt ? new Date(booking.holdExpiresAt).getTime() < Date.now() : false
@@ -146,16 +149,16 @@ export function BookingHistoryCard({
           <span className='font-mono text-sm font-bold text-foreground'>{booking.bookingCode}</span>
           <button
             onClick={handleCopyCode}
-            aria-label='Sao chép mã đặt chỗ'
+            aria-label={uiCopy("Sao chép mã đặt chỗ")}
             className='flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
-            title='Sao chép mã'
+            title={uiCopy("Sao chép mã")}
           >
             {copiedCode ? (
               <Check className='size-3.5 text-emerald-600' />
             ) : (
               <Copy className='size-3.5' />
             )}
-            <span className='text-[11px] font-medium'>{copiedCode ? 'Đã chép' : 'Chép'}</span>
+            <span className='text-[11px] font-medium'>{copiedCode ? (<UiText value={"Đã chép"} />) : (<UiText value={"Chép"} />)}</span>
           </button>
         </div>
 
@@ -170,7 +173,7 @@ export function BookingHistoryCard({
           {booking.status === 'COMPLETED' && <Sparkles className='size-3.5' />}
           {booking.status === 'CANCELLED' && <XCircle className='size-3.5' />}
           {booking.status === 'EXPIRED' && <AlertCircle className='size-3.5' />}
-          <span>{statusConfig.label}</span>
+          <span>{<UiText value={statusConfig.label} />}</span>
         </div>
       </div>
 
@@ -185,7 +188,7 @@ export function BookingHistoryCard({
           <div className='flex items-start gap-1.5 text-xs text-muted-foreground'>
             <MapPin className='mt-0.5 size-3.5 shrink-0 text-muted-foreground/80' />
             <span className='line-clamp-1'>
-              {booking.workspaceAddress || 'Khu đô thị công nghệ cao, TP.HCM'}
+              {booking.workspaceAddress || (<UiText value={"Khu đô thị công nghệ cao, TP.HCM"} />)}
             </span>
           </div>
 
@@ -198,7 +201,7 @@ export function BookingHistoryCard({
               ) : (
                 <Chair className='size-3.5 text-primary' />
               )}
-              <span>{booking.resourceCode || booking.resourceName || 'Chỗ ngồi tiêu chuẩn'}</span>
+              <span>{booking.resourceCode || booking.resourceName || (<UiText value={"Chỗ ngồi tiêu chuẩn"} />)}</span>
             </div>
 
             {booking.floorName && (
@@ -208,8 +211,7 @@ export function BookingHistoryCard({
             )}
 
             {booking.zoneName && (
-              <span className='rounded-lg bg-muted/60 px-2 py-1 font-medium'>
-                Khu: {booking.zoneName}
+              <span className='rounded-lg bg-muted/60 px-2 py-1 font-medium'><UiText value={"Khu: "} />{booking.zoneName}
               </span>
             )}
           </div>
@@ -234,7 +236,7 @@ export function BookingHistoryCard({
           </div>
 
           <div className='pt-2'>
-            <span className='text-[11px] font-medium text-muted-foreground'>Tổng thanh toán</span>
+            <span className='text-[11px] font-medium text-muted-foreground'><UiText value={"Tổng thanh toán"} /></span>
             <div className='text-lg font-bold tracking-tight text-foreground sm:text-xl'>
               {formatAmount(booking.finalPrice)}
             </div>
@@ -247,11 +249,8 @@ export function BookingHistoryCard({
         <div className='mt-4 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-700 dark:text-red-400 space-y-1'>
           <div className='flex items-center gap-1.5 font-semibold'>
             <XCircle className='size-4 shrink-0 text-red-600 dark:text-red-400' />
-            <span>
-              Đơn đã bị hủy{' '}
-              {booking.cancelSource === 'ORGANIZER'
-                ? 'bởi Organizer (Không gian)'
-                : 'bởi Bạn (Khách hàng)'}
+            <span><UiText value={"Đơn đã bị hủy"} />{' '}
+              {booking.cancelSource === 'ORGANIZER' ? (<UiText value={"bởi Organizer (Không gian)"} />) : (<UiText value={"bởi Bạn (Khách hàng)"} />)}
             </span>
           </div>
           {booking.cancelReason && (
@@ -260,8 +259,7 @@ export function BookingHistoryCard({
             </div>
           )}
           {booking.refundAmount != null && booking.refundAmount > 0 && (
-            <div className='text-[11px] font-medium text-emerald-600 dark:text-emerald-400 pl-5.5'>
-              Chính sách hoàn tiền: Hoàn {booking.refundPercent ?? 0}% (
+            <div className='text-[11px] font-medium text-emerald-600 dark:text-emerald-400 pl-5.5'><UiText value={"Chính sách hoàn tiền: Hoàn "} />{booking.refundPercent ?? 0}% (
               {formatAmount(booking.refundAmount)})
             </div>
           )}
@@ -273,10 +271,9 @@ export function BookingHistoryCard({
         <div className='mt-4 flex items-center justify-between rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 text-xs text-amber-700 dark:text-amber-300'>
           <div className='flex items-center gap-2 font-medium'>
             <Spinner className='size-4 text-amber-600 dark:text-amber-400' />
-            <span>Chỗ ngồi đang được tạm giữ. Vui lòng thanh toán trước khi hết hạn!</span>
+            <span><UiText value={"Chỗ ngồi đang được tạm giữ. Vui lòng thanh toán trước khi hết hạn!"} /></span>
           </div>
-          <span className='font-mono text-xs font-bold text-amber-800 dark:text-amber-200'>
-            Hết hạn:{' '}
+          <span className='font-mono text-xs font-bold text-amber-800 dark:text-amber-200'><UiText value={"Hết hạn:"} />{' '}
             {new Date(booking.holdExpiresAt).toLocaleTimeString('vi-VN', {
               hour: '2-digit',
               minute: '2-digit'
@@ -299,7 +296,7 @@ export function BookingHistoryCard({
                 className='gap-1.5 text-muted-foreground hover:text-red-600 hover:border-red-200 dark:hover:border-red-900 cursor-pointer'
               >
                 <Trash2 className='size-3.5' />
-                <span>Hủy đặt chỗ</span>
+                <span><UiText value={"Hủy đặt chỗ"} /></span>
               </Button>
             )}
 
@@ -313,7 +310,7 @@ export function BookingHistoryCard({
                 className='gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold shadow-sm hover:from-emerald-500 hover:to-teal-500 cursor-pointer'
               >
                 <QrCode className='size-4' />
-                <span>Xem vé & QR Check-in</span>
+                <span><UiText value={"Xem vé & QR Check-in"} /></span>
                 <ChevronRight className='size-3.5' />
               </Button>
             </Link>
@@ -332,7 +329,7 @@ export function BookingHistoryCard({
                 className='gap-1.5 text-muted-foreground hover:text-red-600 hover:border-red-200 dark:hover:border-red-900 cursor-pointer'
               >
                 <Trash2 className='size-3.5' />
-                <span>Hủy giữ chỗ</span>
+                <span><UiText value={"Hủy giữ chỗ"} /></span>
               </Button>
             )}
 
@@ -356,7 +353,7 @@ export function BookingHistoryCard({
                 className='gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold shadow-md shadow-indigo-500/20 hover:from-indigo-500 hover:to-violet-500 cursor-pointer'
               >
                 <CreditCard className='size-4' />
-                <span>Thanh toán ngay</span>
+                <span><UiText value={"Thanh toán ngay"} /></span>
                 <ChevronRight className='size-3.5' />
               </Button>
             </Link>
@@ -375,7 +372,7 @@ export function BookingHistoryCard({
               size='sm'
               className='gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer'
             >
-              <span>Đặt lại chỗ này</span>
+              <span><UiText value={"Đặt lại chỗ này"} /></span>
               <ExternalLink className='size-3.5' />
             </Button>
           </Link>

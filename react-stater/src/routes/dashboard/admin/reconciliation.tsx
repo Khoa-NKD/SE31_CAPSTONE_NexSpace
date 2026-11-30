@@ -8,7 +8,7 @@ import PageContainer from '@/components/layout/page-container';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { Button } from '@/components/ui/button';
 import { FileDown, CheckCircle2 } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   INITIAL_TRANSACTIONS,
   TransactionRecord,

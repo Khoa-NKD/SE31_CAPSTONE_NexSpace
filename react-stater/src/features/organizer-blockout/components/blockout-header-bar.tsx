@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { formatDateLabel } from '@/lib/format';
 import { OrganizerPageHeader } from '@/components/layout/organizer-page-header';
 import React from 'react';
@@ -15,23 +17,22 @@ interface BlockoutHeaderBarProps {
 }
 
 export function BlockoutHeaderBar({ metrics }: BlockoutHeaderBarProps) {
+  const uiCopy = useUiString();
   return (
     <div className="space-y-4">
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground select-none">
-        <Link to="/dashboard/organizer/workspaces" className="hover:text-foreground transition-colors">
-          Workspaces
-        </Link>
+      <nav aria-label={uiCopy("Breadcrumb")} className="flex items-center gap-1.5 text-xs text-muted-foreground select-none">
+        <Link to="/dashboard/organizer/workspaces" className="hover:text-foreground transition-colors"><UiText value={"Workspaces"} /></Link>
         <ChevronRight className="w-3 h-3 text-muted-foreground/60" />
-        <span>District 1, HCMC</span>
+        <span><UiText value={"District 1, HCMC"} /></span>
         <ChevronRight className="w-3 h-3 text-muted-foreground/60" />
-        <span className="text-muted-foreground">NexSpace Saigon Prime Hub</span>
+        <span className="text-muted-foreground"><UiText value={"NexSpace Saigon Prime Hub"} /></span>
         <ChevronRight className="w-3 h-3 text-muted-foreground/60" />
-        <span className="font-semibold text-foreground">Blockout Hours</span>
+        <span className="font-semibold text-foreground"><UiText value={"Blockout Hours"} /></span>
       </nav>
 
       <OrganizerPageHeader
-        title="Unavailability & Blockout Hours"
+        title={uiCopy("Unavailability & Blockout Hours")}
         description="Schedule downtime, maintenance and private reservations."
       >
         {/* Metric Indicator Pills (Data Density Bento Flow) */}
@@ -42,11 +43,9 @@ export function BlockoutHeaderBar({ metrics }: BlockoutHeaderBarProps) {
               <CalendarX2 className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Active Blocks
-              </p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><UiText value={"Active Blocks"} /></p>
               <p className="text-sm font-bold text-foreground">
-                {metrics.activeBlocksCount} Blocks{' '}
+                {metrics.activeBlocksCount}<UiText value={" Blocks"} />{' '}
                 <span className="text-xs font-normal text-muted-foreground">
                   ({metrics.activeBlocksHours}h)
                 </span>
@@ -60,9 +59,7 @@ export function BlockoutHeaderBar({ metrics }: BlockoutHeaderBarProps) {
               <Wrench className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Next Blockout
-              </p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><UiText value={"Next Blockout"} /></p>
               <p className="text-sm font-bold text-foreground">
                 {formatDateLabel(metrics.nextBlockoutDate)}{' '}
                 <span className="text-xs font-normal text-muted-foreground">
@@ -78,12 +75,10 @@ export function BlockoutHeaderBar({ metrics }: BlockoutHeaderBarProps) {
               <CheckCircle2 className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Availability
-              </p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground"><UiText value={"Availability"} /></p>
               <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                 {metrics.availabilityUptimePercent}%{' '}
-                <span className="text-xs font-normal text-muted-foreground">uptime</span>
+                <span className="text-xs font-normal text-muted-foreground"><UiText value={"uptime"} /></span>
               </p>
             </div>
           </div>

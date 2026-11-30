@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Timer, CheckCircle } from '@/components/ui/hugeicons';
 import { DailyThroughputPoint, OrganizerPipelineKpis } from '../data/mock-organizers';
@@ -16,22 +18,18 @@ export function ThroughputAnalytics({ data, kpis }: ThroughputAnalyticsProps) {
         {/* Card Header & Legend */}
         <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border'>
           <div>
-            <h2 className='text-base font-bold font-heading text-foreground'>
-              Submission Volume vs Approvals (Last 14 Days)
-            </h2>
-            <p className='text-xs text-muted-foreground mt-0.5'>
-              Daily throughput of incoming host organizer KYC applications vs compliance sign-offs.
-            </p>
+            <h2 className='text-base font-bold font-heading text-foreground'><UiText value={"Submission Volume vs Approvals (Last 14 Days)"} /></h2>
+            <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Daily throughput of incoming host organizer KYC applications vs compliance sign-offs."} /></p>
           </div>
           {/* Legend */}
           <div className='flex items-center gap-4 text-xs font-medium'>
             <div className='flex items-center gap-1.5'>
               <span className='w-2.5 h-2.5 rounded-xs bg-indigo-200 dark:bg-indigo-800' aria-hidden='true'></span>
-              <span className='text-muted-foreground'>Incoming</span>
+              <span className='text-muted-foreground'><UiText value={"Incoming"} /></span>
             </div>
             <div className='flex items-center gap-1.5'>
               <span className='w-2.5 h-2.5 rounded-xs bg-primary' aria-hidden='true'></span>
-              <span className='text-foreground font-semibold'>Approved</span>
+              <span className='text-foreground font-semibold'><UiText value={"Approved"} /></span>
             </div>
           </div>
         </div>
@@ -53,8 +51,8 @@ export function ThroughputAnalytics({ data, kpis }: ThroughputAnalyticsProps) {
               aria-live='polite'
             >
               <span className='font-bold'>{hoveredDay.dayLabel}</span>
-              <span>Incoming: <strong>{hoveredDay.incomingCount}</strong></span>
-              <span>Approved: <strong className='text-emerald-400'>{hoveredDay.approvedCount}</strong></span>
+              <span><UiText value={"Incoming: "} /><strong>{hoveredDay.incomingCount}</strong></span>
+              <span><UiText value={"Approved: "} /><strong className='text-emerald-400'>{hoveredDay.approvedCount}</strong></span>
             </div>
           )}
 
@@ -109,11 +107,8 @@ export function ThroughputAnalytics({ data, kpis }: ThroughputAnalyticsProps) {
           </div>
           <div>
             <div className='text-sm sm:text-base font-bold font-heading text-foreground'>
-              {kpis.slaAverageTurnaroundHours} Hours
-            </div>
-            <div className='text-xs text-muted-foreground'>
-              Average Turnaround SLA
-            </div>
+              {kpis.slaAverageTurnaroundHours}<UiText value={" Hours"} /></div>
+            <div className='text-xs text-muted-foreground'><UiText value={"Average Turnaround SLA"} /></div>
           </div>
         </div>
 
@@ -125,9 +120,7 @@ export function ThroughputAnalytics({ data, kpis }: ThroughputAnalyticsProps) {
             <div className='text-sm sm:text-base font-bold font-heading text-foreground'>
               {kpis.firstPassApprovalRatePercentage}%
             </div>
-            <div className='text-xs text-muted-foreground'>
-              First-Pass Approval Rate
-            </div>
+            <div className='text-xs text-muted-foreground'><UiText value={"First-Pass Approval Rate"} /></div>
           </div>
         </div>
       </div>

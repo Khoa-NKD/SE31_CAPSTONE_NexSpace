@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDateTime as formatDisplayDateTime } from '@/lib/format';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -40,7 +42,7 @@ import {
   DialogDescription,
   DialogFooter
 } from '@/components/ui/dialog';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { WorkspaceDirectoryItem, mapCanonicalToDirectoryItem } from '../data/mock-workspaces-directory';
 import {
   useWorkspaceDetailQuery,
@@ -104,6 +106,11 @@ export function WorkspaceDetailsDrawer({
   onToggleFeatured,
   isSubmitting = false
 }: WorkspaceDetailsDrawerProps) {
+  const uiCopy = useUiString();
+  const mediaLabel = (label: string) => {
+    const generatedPhoto = /^Ảnh cơ sở vật chất #(\d+)$/.exec(label);
+    return generatedPhoto ? `${uiCopy('Facility photo')} #${generatedPhoto[1]}` : uiCopy(label);
+  };
   const [activeTab, setActiveTab] = useState<'general' | 'media' | 'floor' | 'audit'>('general');
   const [isSuspendModalOpen, setIsSuspendModalOpen] = useState(false);
   const [suspendReasonInput, setSuspendReasonInput] = useState('');
@@ -284,39 +291,28 @@ export function WorkspaceDetailsDrawer({
         <div className='border-b border-border bg-card select-none shrink-0'>
           <div className='px-6 py-4 flex items-center justify-between'>
             <div className='flex items-center gap-2.5'>
-              <span className='font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted border border-border text-foreground'>
-                HUB #{targetId}
+              <span className='font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted border border-border text-foreground'><UiText value={"HUB #"} />{targetId}
               </span>
 
               {activeWorkspace?.status === 'pending' && (
                 <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'>
-                  <span className='w-1.5 h-1.5 rounded-full bg-amber-500' aria-hidden='true'></span>
-                  Pending (Đang xử lý)
-                </span>
+                  <span className='w-1.5 h-1.5 rounded-full bg-amber-500' aria-hidden='true'></span><UiText value={"Pending (Đang xử lý)"} /></span>
               )}
               {activeWorkspace?.status === 'maintenance' && (
                 <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800'>
-                  <span className='w-1.5 h-1.5 rounded-full bg-indigo-500' aria-hidden='true'></span>
-                  Maintenance (Đang bảo trì)
-                </span>
+                  <span className='w-1.5 h-1.5 rounded-full bg-indigo-500' aria-hidden='true'></span><UiText value={"Maintenance (Đang bảo trì)"} /></span>
               )}
               {activeWorkspace?.status === 'draft' && (
                 <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700'>
-                  <span className='w-1.5 h-1.5 rounded-full bg-slate-400' aria-hidden='true'></span>
-                  Draft (Bản nháp)
-                </span>
+                  <span className='w-1.5 h-1.5 rounded-full bg-slate-400' aria-hidden='true'></span><UiText value={"Draft (Bản nháp)"} /></span>
               )}
               {activeWorkspace?.status === 'active' && (
                 <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'>
-                  <span className='w-1.5 h-1.5 rounded-full bg-emerald-500' aria-hidden='true'></span>
-                  Active &amp; Bookable (Đang hoạt động)
-                </span>
+                  <span className='w-1.5 h-1.5 rounded-full bg-emerald-500' aria-hidden='true'></span><UiText value={"Active & Bookable (Đang hoạt động)"} /></span>
               )}
               {activeWorkspace?.status === 'suspended' && (
                 <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'>
-                  <span className='w-1.5 h-1.5 rounded-full bg-rose-500' aria-hidden='true'></span>
-                  Suspended (Đình chỉ)
-                </span>
+                  <span className='w-1.5 h-1.5 rounded-full bg-rose-500' aria-hidden='true'></span><UiText value={"Suspended (Đình chỉ)"} /></span>
               )}
             </div>
 
@@ -325,7 +321,7 @@ export function WorkspaceDetailsDrawer({
                 variant='ghost'
                 size='icon'
                 className='size-8 text-muted-foreground hover:text-foreground'
-                aria-label='Expand to fullscreen'
+                aria-label={uiCopy("Expand to fullscreen")}
               >
                 <Maximize2 className='size-4' aria-hidden='true' />
               </Button>
@@ -334,7 +330,7 @@ export function WorkspaceDetailsDrawer({
                 size='icon'
                 onClick={onClose}
                 className='size-8 text-muted-foreground hover:text-foreground'
-                aria-label='Close drawer'
+                aria-label={uiCopy("Close drawer")}
               >
                 <X className='size-4' aria-hidden='true' />
               </Button>
@@ -346,16 +342,15 @@ export function WorkspaceDetailsDrawer({
             <h2 className='text-lg sm:text-xl font-bold font-heading text-foreground tracking-tight'>
               {name}
             </h2>
-            <p className='text-xs text-muted-foreground mt-0.5'>
-              Submitted by <strong className='text-foreground font-semibold'>{organizerName}</strong>
-              {organizerId ? ` (ID: ${organizerId})` : ''} • {activeWorkspace?.submittedAt || 'Mới cập nhật'}
+            <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Submitted by "} /><strong className='text-foreground font-semibold'>{organizerName}</strong>
+              {organizerId ? ` (ID: ${organizerId})` : ''} • {activeWorkspace?.submittedAt || <UiText value='Mới cập nhật' />}
             </p>
           </div>
 
           {/* Tabs Navigation */}
           <div
             role='tablist'
-            aria-label='Workspace details tabs'
+            aria-label={uiCopy("Workspace details tabs")}
             className='px-6 flex gap-6 text-xs font-semibold border-t border-border overflow-x-auto'
           >
             <button
@@ -368,9 +363,7 @@ export function WorkspaceDetailsDrawer({
                   ? 'border-primary text-primary font-bold'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
-            >
-              General Info (Thông tin chung)
-            </button>
+            ><UiText value={"General Info (Thông tin chung)"} /></button>
             <button
               type='button'
               role='tab'
@@ -381,9 +374,7 @@ export function WorkspaceDetailsDrawer({
                   ? 'border-primary text-primary font-bold'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
-            >
-              Amenities &amp; Media ({effectiveGallery.length} ảnh • {effectiveAmenities.length} tiện ích)
-            </button>
+            ><UiText value={"Amenities & Media ("} />{effectiveGallery.length}<UiText value={" ảnh • "} />{effectiveAmenities.length}<UiText value={" tiện ích)"} /></button>
             <button
               type='button'
               role='tab'
@@ -394,9 +385,7 @@ export function WorkspaceDetailsDrawer({
                   ? 'border-primary text-primary font-bold'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
-            >
-              Floor Plan &amp; Rates (Mặt bằng &amp; Giá)
-            </button>
+            ><UiText value={"Floor Plan & Rates (Mặt bằng & Giá)"} /></button>
             <button
               type='button'
               role='tab'
@@ -407,9 +396,7 @@ export function WorkspaceDetailsDrawer({
                   ? 'border-primary text-primary font-bold'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
-            >
-              Review &amp; Governance (Kiểm duyệt)
-            </button>
+            ><UiText value={"Review & Governance (Kiểm duyệt)"} /></button>
           </div>
         </div>
 
@@ -418,22 +405,20 @@ export function WorkspaceDetailsDrawer({
           {isLoadingDetail && !activeWorkspace && (
             <div className='p-12 text-center flex flex-col items-center justify-center gap-2'>
               <Spinner className='size-6 text-primary' />
-              <p className='text-xs text-muted-foreground'>Đang tải thông tin chi tiết không gian làm việc...</p>
+              <p className='text-xs text-muted-foreground'><UiText value={"Đang tải thông tin chi tiết không gian làm việc..."} /></p>
             </div>
           )}
 
           {activeTab === 'general' && (
             <>
               {/* SECTION: GENERAL OVERVIEW & DESCRIPTION */}
-              <section aria-label='General Overview' className='space-y-3'>
+              <section aria-label={uiCopy("General Overview")} className='space-y-3'>
                 <div className='flex items-center justify-between'>
                   <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                    <Info className='size-3.5 text-primary' aria-hidden='true' />
-                    Mô tả &amp; Thông số cơ bản
-                  </h3>
+                    <Info className='size-3.5 text-primary' aria-hidden='true' /><UiText value={"Mô tả & Thông số cơ bản"} /></h3>
                   <div className='flex items-center gap-1.5'>
                     <Badge variant='outline' className='text-[10px] font-semibold bg-primary/10 text-primary border-primary/20'>
-                      {categoryLabel}
+                      <UiText value={categoryLabel} />
                     </Badge>
                   </div>
                 </div>
@@ -443,16 +428,14 @@ export function WorkspaceDetailsDrawer({
                     {description}
                   </div>
                 ) : (
-                  <div className='p-3 rounded-lg border border-dashed border-border text-xs text-muted-foreground italic'>
-                    Chưa có phần giới thiệu mô tả cho không gian này.
-                  </div>
+                  <div className='p-3 rounded-lg border border-dashed border-border text-xs text-muted-foreground italic'><UiText value={"Chưa có phần giới thiệu mô tả cho không gian này."} /></div>
                 )}
 
                 {entryInstructions && (
                   <div className='p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 text-xs'>
                     <div className='font-semibold text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5 mb-1'>
                       <Car className='size-3.5' aria-hidden='true' />
-                      <span>Hướng dẫn ra vào &amp; Gửi xe</span>
+                      <span><UiText value={"Hướng dẫn ra vào & Gửi xe"} /></span>
                     </div>
                     <p className='text-indigo-900/90 dark:text-indigo-200/90 leading-relaxed whitespace-pre-line'>
                       {entryInstructions}
@@ -462,31 +445,28 @@ export function WorkspaceDetailsDrawer({
 
                 <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1'>
                   <div className='p-3 rounded-lg border border-border bg-card text-xs'>
-                    <span className='text-[11px] text-muted-foreground block'>Số lượng Booking</span>
+                    <span className='text-[11px] text-muted-foreground block'><UiText value={"Số lượng Booking"} /></span>
                     <span className='font-bold font-mono text-foreground mt-0.5 block'>
-                      {(detailData?.bookingCount ?? detailData?.totalBookings ?? activeWorkspace?.bookingCount ?? 0).toLocaleString('en-US')} lượt đặt
-                    </span>
+                      {(detailData?.bookingCount ?? detailData?.totalBookings ?? activeWorkspace?.bookingCount ?? 0).toLocaleString('en-US')}<UiText value={" lượt đặt"} /></span>
                   </div>
                   <div className='p-3 rounded-lg border border-border bg-card text-xs'>
-                    <span className='text-[11px] text-muted-foreground block'>Hình thức xác nhận đặt chỗ</span>
-                    <span className='font-semibold text-foreground mt-0.5 block'>{bookingModeLabel}</span>
+                    <span className='text-[11px] text-muted-foreground block'><UiText value={"Hình thức xác nhận đặt chỗ"} /></span>
+                    <span className='font-semibold text-foreground mt-0.5 block'><UiText value={bookingModeLabel} /></span>
                   </div>
                   <div className='p-3 rounded-lg border border-border bg-card text-xs'>
-                    <span className='text-[11px] text-muted-foreground block'>Hotline hỗ trợ trực tiếp</span>
+                    <span className='text-[11px] text-muted-foreground block'><UiText value={"Hotline hỗ trợ trực tiếp"} /></span>
                     <span className='font-semibold font-mono text-foreground mt-0.5 block'>
-                      {supportPhone || 'Chưa cung cấp'}
+                      {supportPhone || <UiText value='Chưa cung cấp' />}
                     </span>
                   </div>
                 </div>
               </section>
 
               {/* SECTION: LOCATION & FACILITY SPECS */}
-              <section aria-label='Location & Specs' className='space-y-4 pt-2'>
+              <section aria-label={uiCopy("Location & Specs")} className='space-y-4 pt-2'>
                 <div className='flex items-center justify-between'>
                   <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                    <MapPin className='size-3.5 text-primary' aria-hidden='true' />
-                    Vị trí &amp; Tọa độ bản đồ
-                  </h3>
+                    <MapPin className='size-3.5 text-primary' aria-hidden='true' /><UiText value={"Vị trí & Tọa độ bản đồ"} /></h3>
                   <span className='font-mono text-[10px] text-muted-foreground'>{activeWorkspace?.coordinates}</span>
                 </div>
 
@@ -502,32 +482,26 @@ export function WorkspaceDetailsDrawer({
 
                   <div className='space-y-2 text-xs'>
                     <div>
-                      <span className='text-[11px] text-muted-foreground'>Địa chỉ vật lý</span>
+                      <span className='text-[11px] text-muted-foreground'><UiText value={"Địa chỉ vật lý"} /></span>
                       <div className='font-medium text-foreground mt-0.5'>{fullAddress}</div>
                     </div>
 
                     <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60'>
                       <div>
                         <span className='text-[11px] text-muted-foreground flex items-center gap-1'>
-                          <Clock className='size-3 text-muted-foreground' aria-hidden='true' />
-                          Tiếp tân &amp; Quản lý tòa nhà
-                        </span>
+                          <Clock className='size-3 text-muted-foreground' aria-hidden='true' /><UiText value={"Tiếp tân & Quản lý tòa nhà"} /></span>
                         <div className='font-medium text-foreground mt-0.5'>{activeWorkspace?.receptionHours}</div>
                       </div>
                       <div>
                         <span className='text-[11px] text-muted-foreground flex items-center gap-1'>
-                          <Radio className='size-3 text-primary' aria-hidden='true' />
-                          Phương thức vào cửa
-                        </span>
+                          <Radio className='size-3 text-primary' aria-hidden='true' /><UiText value={"Phương thức vào cửa"} /></span>
                         <div className='font-medium text-primary mt-0.5'>{activeWorkspace?.accessMethod}</div>
                       </div>
                     </div>
 
                     <div className='pt-2 border-t border-border/60'>
                       <span className='text-[11px] text-muted-foreground flex items-center gap-1'>
-                        <Phone className='size-3 text-muted-foreground' aria-hidden='true' />
-                        Người đại diện phụ trách
-                      </span>
+                        <Phone className='size-3 text-muted-foreground' aria-hidden='true' /><UiText value={"Người đại diện phụ trách"} /></span>
                       <div className='font-medium text-foreground mt-0.5'>
                         {organizerName} •{' '}
                         <span className='font-mono text-muted-foreground'>{supportPhone || activeWorkspace?.operatorContactPhone}</span>
@@ -538,25 +512,22 @@ export function WorkspaceDetailsDrawer({
               </section>
 
               {/* SECTION: AMENITIES HIGHLIGHTS PREVIEW */}
-              <section aria-label='Amenities Highlights' className='space-y-2.5 pt-2'>
+              <section aria-label={uiCopy("Amenities Highlights")} className='space-y-2.5 pt-2'>
                 <div className='flex items-center justify-between'>
                   <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                    <Sparkles className='size-3.5 text-primary' aria-hidden='true' />
-                    Tiện ích &amp; Cơ sở vật chất ({effectiveAmenities.length})
+                    <Sparkles className='size-3.5 text-primary' aria-hidden='true' /><UiText value={"Tiện ích & Cơ sở vật chất ("} />{effectiveAmenities.length})
                   </h3>
                   <button
                     type='button'
                     onClick={() => setActiveTab('media')}
                     className='text-[11px] text-primary hover:underline font-medium cursor-pointer'
-                  >
-                    Xem chi tiết ({effectiveAmenities.length}) &rarr;
-                  </button>
+                  ><UiText value={"Xem chi tiết ("} />{effectiveAmenities.length}<UiText value={") →"} /></button>
                 </div>
 
                 {isLoadingAmenities ? (
                   <div className='p-4 rounded-xl border border-border bg-muted/30 flex items-center justify-center gap-2 text-xs text-muted-foreground'>
                     <Spinner className='size-3.5 text-primary' />
-                    <span>Đang tải tiện ích không gian...</span>
+                    <span><UiText value={"Đang tải tiện ích không gian..."} /></span>
                   </div>
                 ) : effectiveAmenities.length > 0 ? (
                   <div className='flex flex-wrap gap-1.5'>
@@ -568,39 +539,32 @@ export function WorkspaceDetailsDrawer({
                         <AmenityIconHelper icon={am.icon} category={am.category} className='size-3 text-primary' />
                         <span>{am.name}</span>
                         {am.complimentary || am.isComplimentary ? (
-                          <span className='text-[9px] px-1 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold'>
-                            Miễn phí
-                          </span>
+                          <span className='text-[9px] px-1 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold'><UiText value={"Miễn phí"} /></span>
                         ) : am.addonPricePerHour ? (
                           <span className='text-[9px] px-1 py-0.2 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-mono'>
-                            +{am.addonPricePerHour} VND/h
-                          </span>
+                            +{am.addonPricePerHour}<UiText value={" VND/h"} /></span>
                         ) : null}
                       </span>
                     ))}
                   </div>
                 ) : (
-                  <div className='p-3 rounded-lg border border-dashed border-border text-xs text-muted-foreground italic'>
-                    Chưa có tiện ích nào được gán cho không gian này.
-                  </div>
+                  <div className='p-3 rounded-lg border border-dashed border-border text-xs text-muted-foreground italic'><UiText value={"Chưa có tiện ích nào được gán cho không gian này."} /></div>
                 )}
               </section>
 
               {/* Operating Hours schedule if configured */}
               {operatingHours && operatingHours.length > 0 && (
-                <section aria-label='Operating Hours' className='space-y-2 pt-2'>
+                <section aria-label={uiCopy("Operating Hours")} className='space-y-2 pt-2'>
                   <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                    <Clock className='size-3.5 text-primary' aria-hidden='true' />
-                    Lịch mở cửa hàng tuần
-                  </h3>
+                    <Clock className='size-3.5 text-primary' aria-hidden='true' /><UiText value={"Lịch mở cửa hàng tuần"} /></h3>
                   <div className='grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-mono'>
                     {operatingHours.map((h, i) => (
                       <div key={i} className='flex items-center justify-between p-2 rounded-lg bg-card border border-border'>
                         <span className='text-muted-foreground font-sans text-[11px]'>
-                          {DAY_NAMES[h.dayOfWeek % 7] || `Ngày ${h.dayOfWeek}`}
+                          <UiText value={DAY_NAMES[h.dayOfWeek % 7] || `Ngày ${h.dayOfWeek}`} />
                         </span>
                         <span className='font-semibold text-foreground text-[11px]'>
-                          {h.isClosed ? 'Đóng cửa' : h.is24Hours ? 'Mở cửa 24/24' : `${h.openTime} – ${h.closeTime}`}
+                          <UiText value={h.isClosed ? 'Đóng cửa' : h.is24Hours ? 'Mở cửa 24/24' : `${h.openTime} – ${h.closeTime}`} />
                         </span>
                       </div>
                     ))}
@@ -609,14 +573,13 @@ export function WorkspaceDetailsDrawer({
               )}
 
               {/* SECTION: FACILITY MEDIA VERIFICATION */}
-              <section aria-label='Media Verification' className='space-y-3 pt-2'>
+              <section aria-label={uiCopy("Media Verification")} className='space-y-3 pt-2'>
                 <div className='flex items-center justify-between'>
                   <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                    <ImageIcon className='size-3.5 text-primary' aria-hidden='true' />
-                    Hình ảnh không gian ({effectiveGallery.length})
+                    <ImageIcon className='size-3.5 text-primary' aria-hidden='true' /><UiText value={"Hình ảnh không gian ("} />{effectiveGallery.length})
                   </h3>
                   <span className='text-[11px] text-muted-foreground font-semibold'>
-                    {effectiveGallery.length > 0 ? `${effectiveGallery.length} ảnh đã tải lên` : 'Chưa có ảnh'}
+                    {effectiveGallery.length > 0 ? <>{effectiveGallery.length} <UiText value="photos uploaded" /></> : <UiText value="Chưa có ảnh" />}
                   </span>
                 </div>
 
@@ -632,7 +595,7 @@ export function WorkspaceDetailsDrawer({
                         {img.url ? (
                           <img
                             src={img.url}
-                            alt={img.label}
+                            alt={mediaLabel(img.label)}
                             className='w-full h-full object-cover transition-transform duration-200 group-hover:scale-105'
                           />
                         ) : (
@@ -643,13 +606,11 @@ export function WorkspaceDetailsDrawer({
                         <div className='absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex flex-col justify-between p-2'>
                           <div className='flex justify-between items-start'>
                             {img.label.includes('Cover') && (
-                              <span className='px-1.5 py-0.5 text-[9px] font-bold rounded bg-indigo-600 text-white'>
-                                COVER
-                              </span>
+                              <span className='px-1.5 py-0.5 text-[9px] font-bold rounded bg-indigo-600 text-white'><UiText value={"COVER"} /></span>
                             )}
                           </div>
                           <div className='text-[10px] text-white font-medium truncate flex items-center justify-between'>
-                            <span>{img.label}</span>
+                            <span>{mediaLabel(img.label)}</span>
                             <Eye className='size-3 opacity-0 group-hover:opacity-100 transition-opacity' />
                           </div>
                         </div>
@@ -659,7 +620,7 @@ export function WorkspaceDetailsDrawer({
                 ) : (
                   <div className='p-6 rounded-xl border border-dashed border-border text-center text-xs text-muted-foreground'>
                     <ImageIcon className='size-6 mx-auto mb-1.5 opacity-40' />
-                    <span>Không gian này chưa có ảnh tải lên trong hệ thống.</span>
+                    <span><UiText value={"Không gian này chưa có ảnh tải lên trong hệ thống."} /></span>
                   </div>
                 )}
               </section>
@@ -670,10 +631,8 @@ export function WorkspaceDetailsDrawer({
             <div className='space-y-4'>
               <div className='flex items-center justify-between'>
                 <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                  <ImageIcon className='size-3.5 text-primary' />
-                  Toàn bộ hồ sơ hình ảnh ({effectiveGallery.length} ảnh)
-                </h3>
-                <span className='text-[11px] text-muted-foreground'>Nhấn vào ảnh để xem kích thước lớn</span>
+                  <ImageIcon className='size-3.5 text-primary' /><UiText value={"Toàn bộ hồ sơ hình ảnh ("} />{effectiveGallery.length}<UiText value={" ảnh)"} /></h3>
+                <span className='text-[11px] text-muted-foreground'><UiText value={"Nhấn vào ảnh để xem kích thước lớn"} /></span>
               </div>
 
               {effectiveGallery.length > 0 ? (
@@ -689,7 +648,7 @@ export function WorkspaceDetailsDrawer({
                         {item.url ? (
                           <img
                             src={item.url}
-                            alt={item.label}
+                            alt={mediaLabel(item.label)}
                             className='w-full h-full object-cover group-hover:scale-105 transition-transform duration-200'
                           />
                         ) : (
@@ -697,13 +656,13 @@ export function WorkspaceDetailsDrawer({
                         )}
                         <div className='absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/80 backdrop-blur-sm text-white text-[10px] flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity'>
                           <Eye className='size-3' />
-                          <span>Xem ảnh lớn</span>
+                          <span><UiText value={"Xem ảnh lớn"} /></span>
                         </div>
                       </div>
                       <div className='flex items-center justify-between text-xs'>
-                        <strong className='text-foreground truncate max-w-[200px]'>{item.label}</strong>
+                        <strong className='text-foreground truncate max-w-[200px]'>{mediaLabel(item.label)}</strong>
                         {item.label.includes('Cover') && (
-                          <Badge className='text-[10px] bg-indigo-600 text-white'>Ảnh bìa chính</Badge>
+                          <Badge className='text-[10px] bg-indigo-600 text-white'><UiText value={"Ảnh bìa chính"} /></Badge>
                         )}
                       </div>
                     </button>
@@ -712,8 +671,8 @@ export function WorkspaceDetailsDrawer({
               ) : (
                 <div className='p-8 rounded-xl border border-dashed border-border text-center text-xs text-muted-foreground'>
                   <ImageIcon className='size-8 mx-auto mb-2 opacity-40' />
-                  <p className='font-semibold text-foreground'>Chưa có ảnh nào được tải lên</p>
-                  <p className='text-[11px] text-muted-foreground mt-1'>Thư viện hình ảnh của không gian làm việc này đang trống.</p>
+                  <p className='font-semibold text-foreground'><UiText value={"Chưa có ảnh nào được tải lên"} /></p>
+                  <p className='text-[11px] text-muted-foreground mt-1'><UiText value={"Thư viện hình ảnh của không gian làm việc này đang trống."} /></p>
                 </div>
               )}
 
@@ -721,18 +680,16 @@ export function WorkspaceDetailsDrawer({
               <div className='pt-4 space-y-3 border-t border-border'>
                 <div className='flex items-center justify-between'>
                   <h4 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                    <Sparkles className='size-3.5 text-primary' />
-                    Tiện ích &amp; Cơ sở vật chất đã chọn ({effectiveAmenities.length})
+                    <Sparkles className='size-3.5 text-primary' /><UiText value={"Tiện ích & Cơ sở vật chất đã chọn ("} />{effectiveAmenities.length})
                   </h4>
                   <Badge variant='outline' className='text-[10px] font-mono'>
-                    {effectiveAmenities.length} tiện ích
-                  </Badge>
+                    {effectiveAmenities.length}<UiText value={" tiện ích"} /></Badge>
                 </div>
 
                 {isLoadingAmenities ? (
                   <div className='p-8 rounded-xl border border-border bg-card flex items-center justify-center gap-2 text-xs text-muted-foreground'>
                     <Spinner className='size-4 text-primary' />
-                    <span>Đang tải danh sách tiện ích từ máy chủ...</span>
+                    <span><UiText value={"Đang tải danh sách tiện ích từ máy chủ..."} /></span>
                   </div>
                 ) : effectiveAmenities.length > 0 ? (
                   <div className='grid grid-cols-1 sm:grid-cols-2 gap-2.5'>
@@ -752,16 +709,13 @@ export function WorkspaceDetailsDrawer({
                             <Badge
                               variant='secondary'
                               className='text-[10px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0 font-medium'
-                            >
-                              Miễn phí
-                            </Badge>
+                            ><UiText value={"Miễn phí"} /></Badge>
                           ) : (
                             <Badge
                               variant='outline'
                               className='text-[10px] bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20 shrink-0 font-mono'
                             >
-                              +{am.addonPricePerHour || 0} VND/h
-                            </Badge>
+                              +{am.addonPricePerHour || 0}<UiText value={" VND/h"} /></Badge>
                           )}
                         </div>
                         {am.description && (
@@ -781,7 +735,7 @@ export function WorkspaceDetailsDrawer({
                 ) : (
                   <div className='p-6 rounded-xl border border-dashed border-border text-center text-xs text-muted-foreground'>
                     <Sparkles className='size-6 mx-auto mb-1.5 opacity-40' />
-                    <span>Không gian này chưa được gán tiện ích hoặc cơ sở vật chất nào.</span>
+                    <span><UiText value={"Không gian này chưa được gán tiện ích hoặc cơ sở vật chất nào."} /></span>
                   </div>
                 )}
               </div>
@@ -791,45 +745,43 @@ export function WorkspaceDetailsDrawer({
           {activeTab === 'floor' && (
             <div className='space-y-4'>
               <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                <Layers className='size-3.5 text-primary' />
-                Sơ đồ mặt bằng, Quy mô &amp; Biểu phí
-              </h3>
+                <Layers className='size-3.5 text-primary' /><UiText value={"Sơ đồ mặt bằng, Quy mô & Biểu phí"} /></h3>
 
               <div className='p-4 rounded-xl border border-border bg-muted/30 space-y-3 text-xs'>
                 <div className='flex justify-between py-1.5 border-b border-border'>
-                  <span className='text-muted-foreground'>Chỗ ngồi linh hoạt (Hot Desks)</span>
+                  <span className='text-muted-foreground'><UiText value={"Chỗ ngồi linh hoạt (Hot Desks)"} /></span>
                   <strong className='text-foreground'>
                     {activeWorkspace?.capacityDesks && activeWorkspace.capacityDesks > 0
-                      ? `${activeWorkspace.capacityDesks} chỗ ngồi`
-                      : 'Chưa thiết lập'}
+                      ? <>{activeWorkspace.capacityDesks} <UiText value="seats" /></>
+                      : <UiText value='Chưa thiết lập' />}
                   </strong>
                 </div>
                 <div className='flex justify-between py-1.5 border-b border-border'>
-                  <span className='text-muted-foreground'>Phòng họp (Meeting Rooms)</span>
+                  <span className='text-muted-foreground'><UiText value={"Phòng họp (Meeting Rooms)"} /></span>
                   <strong className='text-foreground'>
                     {activeWorkspace?.meetingRooms && activeWorkspace.meetingRooms > 0
-                      ? `${activeWorkspace.meetingRooms} phòng`
-                      : 'Chưa thiết lập'}
+                      ? <>{activeWorkspace.meetingRooms} <UiText value="rooms" /></>
+                      : <UiText value='Chưa thiết lập' />}
                   </strong>
                 </div>
                 <div className='flex justify-between py-1.5 border-b border-border'>
-                  <span className='text-muted-foreground'>Buồng cách âm (Focus &amp; Phone Pods)</span>
+                  <span className='text-muted-foreground'><UiText value={"Buồng cách âm (Focus & Phone Pods)"} /></span>
                   <strong className='text-foreground'>
                     {activeWorkspace?.focusPods && activeWorkspace.focusPods > 0
-                      ? `${activeWorkspace.focusPods} buồng`
-                      : 'Chưa thiết lập'}
+                      ? <>{activeWorkspace.focusPods} <UiText value="pods" /></>
+                      : <UiText value='Chưa thiết lập' />}
                   </strong>
                 </div>
                 {activeWorkspace?.pricePerHour ? (
                   <div className='flex justify-between py-1.5 border-b border-border'>
-                    <span className='text-muted-foreground'>Đơn giá theo giờ</span>
-                    <strong className='text-foreground font-mono'>{activeWorkspace.pricePerHour.toLocaleString()} VND / giờ</strong>
+                    <span className='text-muted-foreground'><UiText value={"Đơn giá theo giờ"} /></span>
+                    <strong className='text-foreground font-mono'>{activeWorkspace.pricePerHour.toLocaleString()}<UiText value={" VND / giờ"} /></strong>
                   </div>
                 ) : null}
                 {activeWorkspace?.pricePerDay ? (
                   <div className='flex justify-between py-1.5 border-b border-border'>
-                    <span className='text-muted-foreground'>Đơn giá theo ngày</span>
-                    <strong className='text-foreground font-mono'>{activeWorkspace.pricePerDay.toLocaleString()} VND / ngày</strong>
+                    <span className='text-muted-foreground'><UiText value={"Đơn giá theo ngày"} /></span>
+                    <strong className='text-foreground font-mono'>{activeWorkspace.pricePerDay.toLocaleString()}<UiText value={" VND / ngày"} /></strong>
                   </div>
                 ) : null}
               </div>
@@ -837,19 +789,16 @@ export function WorkspaceDetailsDrawer({
               {activeWorkspace?.floorsList && activeWorkspace.floorsList.length > 0 ? (
                 <div className='space-y-2 pt-2'>
                   <h4 className='text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5'>
-                    <Layers className='size-3.5' aria-hidden='true' />
-                    Phân bổ tầng ({activeWorkspace.floorsList.length} tầng)
-                  </h4>
+                    <Layers className='size-3.5' aria-hidden='true' /><UiText value={"Phân bổ tầng ("} />{activeWorkspace.floorsList.length}<UiText value={" tầng)"} /></h4>
                   <div className='space-y-2'>
                     {activeWorkspace.floorsList.map((flp) => (
                       <div key={flp.id} className='p-3 rounded-lg border border-border bg-card flex justify-between items-center text-xs'>
                         <div>
                           <span className='font-semibold text-foreground'>{flp.name}</span>
-                          <span className='text-muted-foreground ml-2 text-[11px]'>(Tầng {flp.floorNumber})</span>
+                          <span className='text-muted-foreground ml-2 text-[11px]'><UiText value={"(Tầng "} />{flp.floorNumber})</span>
                         </div>
                         <div className='text-muted-foreground text-[11px] font-mono'>
-                          {flp.totalDesks || 0} Chỗ • {flp.totalRooms || 0} Phòng
-                        </div>
+                          {flp.totalDesks || 0}<UiText value={" Chỗ • "} />{flp.totalRooms || 0}<UiText value={" Phòng"} /></div>
                       </div>
                     ))}
                   </div>
@@ -857,12 +806,8 @@ export function WorkspaceDetailsDrawer({
               ) : (
                 <div className='p-4 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/20 text-xs text-indigo-900 dark:text-indigo-200 space-y-1'>
                   <p className='font-semibold flex items-center gap-1.5'>
-                    <Info className='size-3.5' />
-                    Chưa thiết lập sơ đồ phân tầng chi tiết
-                  </p>
-                  <p className='opacity-90 leading-relaxed'>
-                    Không gian này hiện tại chưa bổ sung sơ đồ mặt bằng chi tiết theo từng tầng (Bước O10). Admin có thể thẩm định trước thông tin cơ sở hạ tầng hoặc yêu cầu bổ sung qua ghi chú kiểm duyệt.
-                  </p>
+                    <Info className='size-3.5' /><UiText value={"Chưa thiết lập sơ đồ phân tầng chi tiết"} /></p>
+                  <p className='opacity-90 leading-relaxed'><UiText value={"Không gian này hiện tại chưa bổ sung sơ đồ mặt bằng chi tiết theo từng tầng (Bước O10). Admin có thể thẩm định trước thông tin cơ sở hạ tầng hoặc yêu cầu bổ sung qua ghi chú kiểm duyệt."} /></p>
                 </div>
               )}
             </div>
@@ -871,60 +816,58 @@ export function WorkspaceDetailsDrawer({
           {activeTab === 'audit' && (
             <div className='space-y-4'>
               <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
-                <FileText className='size-3.5 text-primary' aria-hidden='true' />
-                Thông tin thẩm định &amp; Quản trị đối tác
-              </h3>
+                <FileText className='size-3.5 text-primary' aria-hidden='true' /><UiText value={"Thông tin thẩm định & Quản trị đối tác"} /></h3>
               <div className='p-4 rounded-xl border border-border bg-muted/30 space-y-3 text-xs'>
                 <div className='flex items-center justify-between py-1 border-b border-border'>
-                  <span className='text-muted-foreground'>Đơn vị / Đối tác Organizer</span>
+                  <span className='text-muted-foreground'><UiText value={"Đơn vị / Đối tác Organizer"} /></span>
                   <span className='font-semibold text-foreground'>{organizerName}</span>
                 </div>
                 {organizerId && (
                   <div className='flex items-center justify-between py-1 border-b border-border'>
-                    <span className='text-muted-foreground'>Mã định danh đối tác (Organizer ID)</span>
+                    <span className='text-muted-foreground'><UiText value={"Mã định danh đối tác (Organizer ID)"} /></span>
                     <span className='font-mono font-semibold text-foreground'>#{organizerId}</span>
                   </div>
                 )}
                 <div className='flex items-center justify-between py-1 border-b border-border'>
-                  <span className='text-muted-foreground'>Mã số thuế / Đăng ký kinh doanh</span>
-                  <span className='font-mono text-foreground'>{activeWorkspace?.organizerTaxId || 'Chưa cung cấp'}</span>
+                  <span className='text-muted-foreground'><UiText value={"Mã số thuế / Đăng ký kinh doanh"} /></span>
+                  <span className='font-mono text-foreground'>{activeWorkspace?.organizerTaxId || <UiText value='Chưa cung cấp' />}</span>
                 </div>
                 <div className='flex items-center justify-between py-1 border-b border-border'>
-                  <span className='text-muted-foreground'>Trạng thái hồ sơ thẩm định</span>
+                  <span className='text-muted-foreground'><UiText value={"Trạng thái hồ sơ thẩm định"} /></span>
                   <span className='font-semibold text-amber-600 dark:text-amber-400'>
-                    {activeWorkspace?.reviewStatus === 'Pending' ? 'Chờ kiểm duyệt (Pending)' : activeWorkspace?.reviewStatus}
+                    <UiText value={activeWorkspace?.reviewStatus === 'Pending' ? 'Chờ kiểm duyệt (Pending)' : activeWorkspace?.reviewStatus} />
                   </span>
                 </div>
                 <div className='flex items-center justify-between py-1 border-b border-border'>
-                  <span className='text-muted-foreground'>Thời điểm nộp hồ sơ</span>
-                  <span className='text-foreground'>{activeWorkspace?.submittedAt || 'Chưa ghi nhận'}</span>
+                  <span className='text-muted-foreground'><UiText value={"Thời điểm nộp hồ sơ"} /></span>
+                  <span className='text-foreground'>{activeWorkspace?.submittedAt || <UiText value='Chưa ghi nhận' />}</span>
                 </div>
                 {activeWorkspace?.reviewedBy && (
                   <div className='flex items-center justify-between py-1 border-b border-border'>
-                    <span className='text-muted-foreground'>Người duyệt gần nhất</span>
+                    <span className='text-muted-foreground'><UiText value={"Người duyệt gần nhất"} /></span>
                     <span className='font-mono text-foreground'>{activeWorkspace.reviewedBy}</span>
                   </div>
                 )}
                 {activeWorkspace?.reviewedAt && (
                   <div className='flex items-center justify-between py-1 border-b border-border'>
-                    <span className='text-muted-foreground'>Thời gian phê duyệt gần nhất</span>
+                    <span className='text-muted-foreground'><UiText value={"Thời gian phê duyệt gần nhất"} /></span>
                     <span className='text-muted-foreground'>{formatDisplayDateTime(new Date(activeWorkspace.reviewedAt))}</span>
                   </div>
                 )}
                 {activeWorkspace?.reviewFeedback && (
                   <div className='py-1 border-b border-border'>
-                    <span className='text-muted-foreground block mb-0.5'>Ghi chú phản hồi duyệt gần nhất:</span>
+                    <span className='text-muted-foreground block mb-0.5'><UiText value={"Ghi chú phản hồi duyệt gần nhất:"} /></span>
                     <span className='text-foreground'>{activeWorkspace.reviewFeedback}</span>
                   </div>
                 )}
                 <div className='flex items-center justify-between py-1 border-b border-border'>
-                  <span className='text-muted-foreground'>Tình trạng điều hành (Moderation)</span>
+                  <span className='text-muted-foreground'><UiText value={"Tình trạng điều hành (Moderation)"} /></span>
                   <span className={`font-semibold ${activeWorkspace?.moderationStatus === 'Suspended' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                    {activeWorkspace?.moderationStatus === 'Suspended' ? 'Đang đình chỉ (Suspended)' : 'Bình thường (Normal)'}
+                    <UiText value={activeWorkspace?.moderationStatus === 'Suspended' ? 'Đang đình chỉ (Suspended)' : 'Bình thường (Normal)'} />
                   </span>
                 </div>
                 <div className='flex items-center justify-between py-1'>
-                  <span className='text-muted-foreground'>Phiên bản dữ liệu (OCC Version)</span>
+                  <span className='text-muted-foreground'><UiText value={"Phiên bản dữ liệu (OCC Version)"} /></span>
                   <span className='font-mono text-foreground font-semibold'>v{activeWorkspace?.version || 1}</span>
                 </div>
               </div>
@@ -936,12 +879,9 @@ export function WorkspaceDetailsDrawer({
         {activeWorkspace && (
           <div className='border-t border-border bg-card p-4 space-y-3 shrink-0'>
             <div className='flex items-center gap-1.5 text-[11px] text-muted-foreground justify-between'>
-              <span>
-                Canonical Hub: <strong className='font-mono text-foreground'>#{targetId}</strong> • Version: <strong className='font-mono text-foreground'>v{activeWorkspace.version}</strong>
+              <span><UiText value={"Canonical Hub: "} /><strong className='font-mono text-foreground'>#{targetId}</strong><UiText value={" • Version: "} /><strong className='font-mono text-foreground'>v{activeWorkspace.version}</strong>
               </span>
-              <span className='text-[10px] text-muted-foreground'>
-                Status: {activeWorkspace.status} • Auto-Approval Enabled
-              </span>
+              <span className='text-[10px] text-muted-foreground'><UiText value={"Status: "} /><UiText value={activeWorkspace.status} /><UiText value={" • Auto-Approval Enabled"} /></span>
             </div>
 
             <div className='flex items-center gap-3'>
@@ -959,7 +899,7 @@ export function WorkspaceDetailsDrawer({
                     }`}
                   >
                     <Star className={`size-3.5 mr-1.5 ${activeWorkspace.featuredOrder ? 'fill-white text-white' : ''}`} aria-hidden='true' />
-                    <span>{activeWorkspace.featuredOrder ? `Featured (#${activeWorkspace.featuredOrder})` : 'Feature on Marketplace'}</span>
+                    <span>{activeWorkspace.featuredOrder ? <><UiText value='Featured' /> (#{activeWorkspace.featuredOrder})</> : <UiText value='Feature on Marketplace' />}</span>
                   </Button>
                   <Button
                     type='button'
@@ -972,7 +912,7 @@ export function WorkspaceDetailsDrawer({
                     className='flex-1 h-10 border-amber-300 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/50 text-xs font-semibold'
                   >
                     <AlertTriangle className='size-3.5 mr-1.5' aria-hidden='true' />
-                    <span>Suspend Listing</span>
+                    <span><UiText value={"Suspend Listing"} /></span>
                   </Button>
                 </div>
               )}
@@ -985,7 +925,7 @@ export function WorkspaceDetailsDrawer({
                   className='w-full h-10 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold'
                 >
                   <CheckCircle2 className='size-3.5 mr-1.5' aria-hidden='true' />
-                  <span>{isSubmitting ? 'Restoring...' : 'Restore to Active Marketplace'}</span>
+                  <span><UiText value={isSubmitting ? 'Restoring...' : 'Restore to Active Marketplace'} /></span>
                 </Button>
               )}
             </div>
@@ -998,10 +938,9 @@ export function WorkspaceDetailsDrawer({
         <DialogContent className='max-w-3xl p-4 overflow-hidden bg-card border border-border'>
           <DialogHeader>
             <DialogTitle className='text-sm sm:text-base font-semibold truncate'>
-              {previewImageUrl?.label || 'Xem ảnh cơ sở vật chất'}
+              {previewImageUrl?.label ? mediaLabel(previewImageUrl.label) : <UiText value='Xem ảnh cơ sở vật chất' />}
             </DialogTitle>
-            <DialogDescription className='text-xs text-muted-foreground'>
-              Hồ sơ hình ảnh xác thực thẩm định của {name}
+            <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Hồ sơ hình ảnh xác thực thẩm định của "} />{name}
             </DialogDescription>
           </DialogHeader>
 
@@ -1022,9 +961,7 @@ export function WorkspaceDetailsDrawer({
               size='sm'
               onClick={() => setPreviewImageUrl(null)}
               className='h-8 text-xs px-4'
-            >
-              Đóng
-            </Button>
+            ><UiText value={"Đóng"} /></Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -1037,23 +974,17 @@ export function WorkspaceDetailsDrawer({
               <div className='w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 flex items-center justify-center'>
                 <AlertTriangle className='size-5' aria-hidden='true' />
               </div>
-              <DialogTitle className='text-base font-bold font-heading text-foreground'>
-                Suspend Workspace Listing
-              </DialogTitle>
-              <DialogDescription className='text-xs text-muted-foreground'>
-                Please specify the reason for suspending <strong>{activeWorkspace.name}</strong> ({activeWorkspace.id}). The workspace will be immediately hidden from the customer marketplace.
-              </DialogDescription>
+              <DialogTitle className='text-base font-bold font-heading text-foreground'><UiText value={"Suspend Workspace Listing"} /></DialogTitle>
+              <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Please specify the reason for suspending "} /><strong>{activeWorkspace.name}</strong> ({activeWorkspace.id}<UiText value={"). The workspace will be immediately hidden from the customer marketplace."} /></DialogDescription>
             </DialogHeader>
 
             <div className='space-y-2 py-2'>
-              <label htmlFor='suspendReason' className='text-xs font-semibold text-foreground'>
-                Suspension Reason (Required, min 5 chars)
-              </label>
+              <label htmlFor='suspendReason' className='text-xs font-semibold text-foreground'><UiText value={"Suspension Reason (Required, min 5 chars)"} /></label>
               <Textarea
                 id='suspendReason'
                 value={suspendReasonInput}
                 onChange={(e) => setSuspendReasonInput(e.target.value)}
-                placeholder='e.g., Immediate safety audit due to noisy machinery complaint or unverified lease extension...'
+                placeholder={uiCopy("e.g., Immediate safety audit due to noisy machinery complaint or unverified lease extension...")}
                 rows={3}
                 className='text-xs bg-background'
               />
@@ -1065,9 +996,7 @@ export function WorkspaceDetailsDrawer({
                 variant='outline'
                 size='sm'
                 onClick={() => setIsSuspendModalOpen(false)}
-              >
-                Cancel
-              </Button>
+              ><UiText value={"Cancel"} /></Button>
               <Button
                 type='button'
                 size='sm'
@@ -1083,9 +1012,7 @@ export function WorkspaceDetailsDrawer({
                   onToggleSuspend(activeWorkspace, suspendReasonInput.trim());
                 }}
                 className='bg-rose-600 hover:bg-rose-700 text-white font-semibold'
-              >
-                Confirm Suspension
-              </Button>
+              ><UiText value={"Confirm Suspension"} /></Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

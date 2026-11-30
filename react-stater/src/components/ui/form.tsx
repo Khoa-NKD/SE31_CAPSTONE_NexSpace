@@ -14,6 +14,7 @@ import {
 } from 'react-hook-form';
 
 import { cn } from '@/lib/utils';
+import { UiText } from '@/components/ui/ui-text';
 import { Label } from '@/components/ui/label';
 
 const Form = FormProvider;
@@ -135,7 +136,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
       className={cn('text-sm text-destructive', className)}
       {...props}
     >
-      {body}
+      <UiText value={body} />
     </p>
   );
 }

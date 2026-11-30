@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import type { ReactNode } from 'react';
 import { Building2, MapPin, ImageIcon, ArrowUpRight } from '@/components/ui/hugeicons';
 import '../styles/workspace-wizard.css';
@@ -26,7 +28,7 @@ export function WorkspaceOverviewHero({
       <div className='overview-hero-content'>
         <div className='overview-hero-eyebrow'>
           <span />
-          {preview ? 'Bản xem trước' : 'Tổng quan không gian'}
+          {preview ? (<UiText value={"Bản xem trước"} />) : (<UiText value={"Tổng quan không gian"} />)}
         </div>
         <div className='overview-hero-title'>
           {preview ? <h2>{name}</h2> : <h1>{name}</h1>}
@@ -34,7 +36,7 @@ export function WorkspaceOverviewHero({
         </div>
         <p className='overview-hero-address'>
           <MapPin className='size-3.5 shrink-0' />
-          <span>{address || 'Chưa thiết lập địa chỉ'}</span>
+          <span>{address || (<UiText value={"Chưa thiết lập địa chỉ"} />)}</span>
         </p>
         {children && <div className='overview-hero-actions'>{children}</div>}
         <div className='overview-hero-metrics'>{metrics}</div>
@@ -45,14 +47,13 @@ export function WorkspaceOverviewHero({
         ) : (
           <div className='overview-hero-cover-empty'>
             <Building2 className='size-10' />
-            <span>Chưa có ảnh bìa</span>
+            <span><UiText value={"Chưa có ảnh bìa"} /></span>
           </div>
         )}
         {photoCount != null && photoCount > 0 && (
           <span className='overview-hero-photo-count'>
             <ImageIcon className='size-3.5' />
-            {photoCount} ảnh
-          </span>
+            {photoCount}<UiText value={" ảnh"} /></span>
         )}
       </div>
     </div>
@@ -62,14 +63,15 @@ export function WorkspaceOverviewHero({
 const sections = ['Thông tin', 'Địa điểm', 'Mặt bằng', 'Giờ hoạt động', 'Tiện ích', 'Hình ảnh'];
 
 export function WorkspaceOverviewNavigation({ changes = [] }: { changes?: boolean[] }) {
+  const uiCopy = useUiString();
   return (
-    <nav className='overview-section-nav' aria-label='Chuyển nhanh đến nhóm thông tin'>
+    <nav className='overview-section-nav' aria-label={uiCopy("Chuyển nhanh đến nhóm thông tin")}>
       {sections.map((title, index) => (
         <a key={title} href={'#overview-section-' + (index + 1)} data-changed={!!changes[index]}>
           <span>{String(index + 1).padStart(2, '0')}</span>
-          {title}
+          {<UiText value={title} />}
           {changes[index] ? (
-            <span className='overview-nav-change' aria-label='Có thay đổi' />
+            <span className='overview-nav-change' aria-label={uiCopy("Có thay đổi")} />
           ) : (
             <ArrowUpRight className='size-3 opacity-40' />
           )}

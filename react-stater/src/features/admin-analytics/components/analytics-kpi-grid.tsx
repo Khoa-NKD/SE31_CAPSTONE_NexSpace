@@ -1,3 +1,5 @@
+
+import { useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { DoorOpen, Wallet, Store, ArrowUp } from '@/components/ui/hugeicons';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,12 +12,13 @@ interface AnalyticsKpiGridProps {
 }
 
 export function AnalyticsKpiGrid({ summary, isLoading }: AnalyticsKpiGridProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
 
   if (isLoading || !summary) {
     return (
       <section
-        aria-label='Operational Utilization & Growth KPI Cards'
+        aria-label={uiCopy("Operational Utilization & Growth KPI Cards")}
         className='grid grid-cols-1 md:grid-cols-3 gap-4'
       >
         {Array.from({ length: 3 }).map((_, i) => (
@@ -45,7 +48,7 @@ export function AnalyticsKpiGrid({ summary, isLoading }: AnalyticsKpiGridProps) 
 
   return (
     <section
-      aria-label='Operational Utilization & Growth KPI Cards'
+      aria-label={uiCopy("Operational Utilization & Growth KPI Cards")}
       className='grid grid-cols-1 md:grid-cols-3 gap-4'
     >
       {/* Card 1: Average Occupancy */}

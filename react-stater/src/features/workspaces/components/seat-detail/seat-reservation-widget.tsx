@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDateLabel } from '@/lib/format';
 import React, { useMemo, useState } from 'react';
@@ -18,7 +20,7 @@ import { formatBookingMoney } from '../../utils/booking-money';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { useCurrentPendingBooking } from '@/features/payments/api';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { DateTimePickerModal, type ScheduleSelection } from '../detail/date-time-picker-modal';
 import type { MapResource, CustomerFloor } from '../detail/public-floor-map';
 import type { PublicWorkspaceDetail } from '../../api/types';
@@ -270,7 +272,7 @@ export function SeatReservationWidget({
             <span className='font-sans text-2xl font-bold tracking-tight text-primary sm:text-3xl'>
               {formatPrice(hourlyRate)}
             </span>
-            <span className='text-muted-foreground text-xs font-medium'> / giờ</span>
+            <span className='text-muted-foreground text-xs font-medium'><UiText value={" / giờ"} /></span>
           </div>
         </div>
 
@@ -280,17 +282,13 @@ export function SeatReservationWidget({
             <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75' />
             <span className='relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600' />
           </span>
-          <span className='text-xs font-semibold text-emerald-900 dark:text-emerald-300'>
-            Xác nhận tức thì • Miễn phí giữ chỗ 10 phút
-          </span>
+          <span className='text-xs font-semibold text-emerald-900 dark:text-emerald-300'><UiText value={"Xác nhận tức thì • Miễn phí giữ chỗ 10 phút"} /></span>
         </div>
 
         {/* Reservation Details Box with DateTimePickerModal */}
         <div className='border-border/80 bg-muted/30 rounded-xl border p-4'>
           <div className='mb-2 flex items-center justify-between'>
-            <span className='text-muted-foreground text-[10px] font-bold tracking-wider uppercase'>
-              Khung giờ đã chọn
-            </span>
+            <span className='text-muted-foreground text-[10px] font-bold tracking-wider uppercase'><UiText value={"Khung giờ đã chọn"} /></span>
             <DateTimePickerModal
               workspaceId={effectiveWorkspaceId}
               workspaceName={workspace?.name}
@@ -304,9 +302,7 @@ export function SeatReservationWidget({
               <button
                 type='button'
                 className='text-primary hover:text-primary/80 cursor-pointer text-xs font-semibold underline underline-offset-2'
-              >
-                Thay đổi
-              </button>
+              ><UiText value={"Thay đổi"} /></button>
             </DateTimePickerModal>
           </div>
 
@@ -315,8 +311,7 @@ export function SeatReservationWidget({
             <div className='text-xs'>
               <p className='text-foreground font-semibold'>{displayDate}</p>
               <p className='text-muted-foreground text-[11px]'>
-                {displayStartTime} – {displayEndTime} ({hours} giờ sử dụng)
-              </p>
+                {displayStartTime} – {displayEndTime} ({hours}<UiText value={" giờ sử dụng)"} /></p>
             </div>
           </div>
         </div>
@@ -329,7 +324,7 @@ export function SeatReservationWidget({
               {displaySeat}
             </span>
           </div>
-          <span className='text-emerald-600 dark:text-emerald-400 font-bold'>Đang chọn</span>
+          <span className='text-emerald-600 dark:text-emerald-400 font-bold'><UiText value={"Đang chọn"} /></span>
         </div>
 
         {/* Cost Breakdown List */}
@@ -342,20 +337,20 @@ export function SeatReservationWidget({
           </div>
 
           <div className='flex justify-between text-muted-foreground'>
-            <span>Phí dịch vụ khách</span>
-            <span className='text-emerald-600 dark:text-emerald-400 font-medium'>Miễn phí</span>
+            <span><UiText value={"Phí dịch vụ khách"} /></span>
+            <span className='text-emerald-600 dark:text-emerald-400 font-medium'><UiText value={"Miễn phí"} /></span>
           </div>
 
           <div className='flex justify-between text-muted-foreground'>
             <span className='flex items-center gap-1'>
-              <span>Thuế GTGT / VAT theo báo giá</span>
+              <span><UiText value={"Thuế GTGT / VAT theo báo giá"} /></span>
               <Info className='h-3 w-3' />
             </span>
             <span className='text-foreground font-medium'>{formatPrice(vatAmount)}</span>
           </div>
 
           <div className='border-border/60 flex items-baseline justify-between border-t pt-3'>
-            <span className='text-foreground text-sm font-bold'>Tổng thanh toán</span>
+            <span className='text-foreground text-sm font-bold'><UiText value={"Tổng thanh toán"} /></span>
             <div className='text-right'>
               <span className='text-primary font-sans text-xl font-bold tracking-tight'>
                 {formatPrice(totalDue)}
@@ -367,11 +362,7 @@ export function SeatReservationWidget({
         {/* Primary Booking Action (links to /workspaces/review) */}
         {!quote && (
           <p role={quoteError ? 'alert' : 'status'} className='text-sm text-muted-foreground'>
-            {loadingQuote
-              ? 'Đang tải giá...'
-              : quoteError
-                ? 'Không tải được giá. Vui lòng thử lại.'
-                : 'Chọn ghế/phòng và thời gian để xem giá.'}
+            {loadingQuote ? (<UiText value={"Đang tải giá..."} />) : (quoteError ? (<UiText value={"Không tải được giá. Vui lòng thử lại."} />) : (<UiText value={"Chọn ghế/phòng và thời gian để xem giá."} />))}
           </p>
         )}
         {/* Banner Cảnh báo khi người dùng bị khóa đặt chỗ do quá số lần hold cho phép không thanh toán hoặc còn 0 lượt */}
@@ -440,9 +431,7 @@ export function SeatReservationWidget({
                 endTime: endTime,
                 view: 'list'
               }}
-            >
-              Xem các vị trí khác
-            </Link>
+            ><UiText value={"Xem các vị trí khác"} /></Link>
           </Button>
           <Button asChild variant='outline' className='cursor-pointer text-xs font-medium h-9'>
             <Link
@@ -456,9 +445,7 @@ export function SeatReservationWidget({
                 endTime: endTime,
                 view: 'map'
               }}
-            >
-              Xem trên sơ đồ
-            </Link>
+            ><UiText value={"Xem trên sơ đồ"} /></Link>
           </Button>
         </div>
 
@@ -466,15 +453,15 @@ export function SeatReservationWidget({
         <div className='border-border/60 space-y-2 border-t pt-4 text-xs text-muted-foreground'>
           <div className='flex items-center gap-2'>
             <ShieldCheck className='text-primary h-4 w-4 shrink-0' />
-            <span>Thanh toán bảo mật chuẩn VietQR PayOS</span>
+            <span><UiText value={"Thanh toán bảo mật chuẩn VietQR PayOS"} /></span>
           </div>
           <div className='flex items-center gap-2'>
             <CalendarCheck className='text-primary h-4 w-4 shrink-0' />
-            <span>Miễn phí hủy trong 10 phút giữ chỗ</span>
+            <span><UiText value={"Miễn phí hủy trong 10 phút giữ chỗ"} /></span>
           </div>
           <div className='flex items-center gap-2'>
             <QrCode className='text-primary h-4 w-4 shrink-0' />
-            <span>Nhận mã QR Check-in tức thì</span>
+            <span><UiText value={"Nhận mã QR Check-in tức thì"} /></span>
           </div>
         </div>
       </div>

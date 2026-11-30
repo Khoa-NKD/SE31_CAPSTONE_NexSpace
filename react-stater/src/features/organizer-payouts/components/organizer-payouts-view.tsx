@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { LoadingPlaceholder } from '@/components/ui/loading-placeholder';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -95,27 +97,17 @@ export const OrganizerPayoutsView: React.FC = () => {
           </AlertTitle>
           <AlertDescription className="text-xs text-rose-700 dark:text-rose-300 mt-1">
             {language === 'vi' ? (
-              <>
-                Bạn cần cập nhật và xác thực số tài khoản ngân hàng trong{' '}
+              <><UiText value={"Bạn cần cập nhật và xác thực số tài khoản ngân hàng trong"} />{' '}
                 <Link
                   to="/dashboard/organizer/business-profile"
                   className="font-bold underline hover:text-rose-950 dark:hover:text-rose-100"
-                >
-                  Hồ sơ doanh nghiệp
-                </Link>{' '}
-                để có thể thực hiện rút tiền hoặc kích hoạt tính năng Auto Payout.
-              </>
+                ><UiText value={"Hồ sơ doanh nghiệp"} /></Link>{' '}<UiText value={"để có thể thực hiện rút tiền hoặc kích hoạt tính năng Auto Payout."} /></>
             ) : (
-              <>
-                You need to update and verify your bank account details in{' '}
+              <><UiText value={"You need to update and verify your bank account details in"} />{' '}
                 <Link
                   to="/dashboard/organizer/business-profile"
                   className="font-bold underline hover:text-rose-950 dark:hover:text-rose-100"
-                >
-                  Business Profile
-                </Link>{' '}
-                to withdraw funds or activate Auto Payout.
-              </>
+                ><UiText value={"Business Profile"} /></Link>{' '}<UiText value={"to withdraw funds or activate Auto Payout."} /></>
             )}
           </AlertDescription>
         </Alert>

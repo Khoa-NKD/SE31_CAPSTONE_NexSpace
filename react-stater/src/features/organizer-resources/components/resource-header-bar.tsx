@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { Link } from '@tanstack/react-router';
 import {
@@ -42,37 +44,34 @@ export function ResourceHeaderBar({
   activeCount,
   occupancyPercent
 }: ResourceHeaderBarProps) {
+  const uiCopy = useUiString();
   return (
     <div className='flex flex-col gap-4'>
       {/* 1. Breadcrumbs */}
-      <nav aria-label='Breadcrumb' className='flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap overflow-x-auto py-1'>
+      <nav aria-label={uiCopy("Breadcrumb")} className='flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap overflow-x-auto py-1'>
         <Link
           to='/dashboard/organizer/workspaces'
           className='hover:text-foreground transition-colors flex items-center gap-1.5'
         >
           <Building2 className='size-3.5' aria-hidden='true' />
-          <span>Workspaces</span>
+          <span><UiText value={"Workspaces"} /></span>
         </Link>
         <ChevronRight className='size-3 text-muted-foreground/60' aria-hidden='true' />
-        <span className='hover:text-foreground transition-colors cursor-pointer'>District 1, HCMC</span>
+        <span className='hover:text-foreground transition-colors cursor-pointer'><UiText value={"District 1, HCMC"} /></span>
         <ChevronRight className='size-3 text-muted-foreground/60' aria-hidden='true' />
         <Link
           to='/dashboard/organizer/workspaces'
           className='hover:text-foreground transition-colors'
-        >
-          NexSpace Saigon Prime Hub
-        </Link>
+        ><UiText value={"NexSpace Saigon Prime Hub"} /></Link>
         <ChevronRight className='size-3 text-muted-foreground/60' aria-hidden='true' />
-        <span className='text-foreground font-semibold'>Resource Table</span>
+        <span className='text-foreground font-semibold'><UiText value={"Resource Table"} /></span>
       </nav>
 
       {/* 2. Top Title & Quick Actions Row */}
       <div className='flex flex-col lg:flex-row lg:items-center justify-between gap-4'>
         <div className='flex flex-col gap-1.5'>
           <div className='flex flex-wrap items-center gap-3'>
-            <h1 className='text-2xl sm:text-3xl font-bold font-heading text-foreground tracking-tight'>
-              Resource Inventory &amp; Table Management
-            </h1>
+            <h1 className='text-2xl sm:text-3xl font-bold font-heading text-foreground tracking-tight'><UiText value={"Resource Inventory & Table Management"} /></h1>
 
             {/* Floor Selector Dropdown */}
             <DropdownMenu>
@@ -80,7 +79,7 @@ export function ResourceHeaderBar({
                 <button
                   type='button'
                   className='inline-flex items-center gap-2 px-3 py-1.5 bg-card hover:bg-muted/70 border border-border rounded-lg shadow-2xs text-xs font-medium text-foreground transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-                  aria-label='Select floor'
+                  aria-label={uiCopy("Select floor")}
                 >
                   <span className='size-2 rounded-full bg-emerald-500 animate-pulse' aria-hidden='true' />
                   <span className='font-semibold'>{currentFloor}</span>
@@ -88,9 +87,7 @@ export function ResourceHeaderBar({
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align='start' className='w-64'>
-                <DropdownMenuLabel className='text-xs text-muted-foreground font-normal'>
-                  Available Venue Floors
-                </DropdownMenuLabel>
+                <DropdownMenuLabel className='text-xs text-muted-foreground font-normal'><UiText value={"Available Venue Floors"} /></DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {FLOORS.map((f) => (
                   <DropdownMenuItem
@@ -111,9 +108,7 @@ export function ResourceHeaderBar({
             </DropdownMenu>
           </div>
 
-          <p className='text-xs sm:text-sm text-muted-foreground max-w-2xl'>
-            Granular control over all bookable desks, pods, private cabins, and conference rooms across Floor 12.
-          </p>
+          <p className='text-xs sm:text-sm text-muted-foreground max-w-2xl'><UiText value={"Granular control over all bookable desks, pods, private cabins, and conference rooms across Floor 12."} /></p>
         </div>
 
         {/* Right side stats & Bulk Import */}
@@ -122,15 +117,15 @@ export function ResourceHeaderBar({
           <div className='hidden xl:flex items-center gap-2 border-r border-border pr-3.5 text-xs'>
             <div className='px-2.5 py-1 rounded-md bg-muted/70 text-foreground border border-border flex items-center gap-1.5'>
               <span className='size-1.5 rounded-full bg-muted-foreground' aria-hidden='true' />
-              <span>Total: <strong className='font-semibold'>{totalCount} Units</strong></span>
+              <span><UiText value={"Total: "} /><strong className='font-semibold'>{totalCount}<UiText value={" Units"} /></strong></span>
             </div>
             <div className='px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5'>
               <span className='size-1.5 rounded-full bg-emerald-500' aria-hidden='true' />
-              <span>Active: <strong className='font-semibold'>{activeCount} Units</strong></span>
+              <span><UiText value={"Active: "} /><strong className='font-semibold'>{activeCount}<UiText value={" Units"} /></strong></span>
             </div>
             <div className='px-2.5 py-1 rounded-md bg-primary/10 text-primary dark:text-primary-foreground border border-primary/20 flex items-center gap-1.5'>
               <span className='size-1.5 rounded-full bg-primary' aria-hidden='true' />
-              <span>Occupancy: <strong className='font-semibold'>{occupancyPercent}%</strong></span>
+              <span><UiText value={"Occupancy: "} /><strong className='font-semibold'>{occupancyPercent}%</strong></span>
             </div>
           </div>
 
@@ -143,7 +138,7 @@ export function ResourceHeaderBar({
             className='h-9 gap-2 shadow-2xs text-xs font-semibold'
           >
             <Upload className='size-4 text-muted-foreground' aria-hidden='true' />
-            <span>Quick Bulk Import</span>
+            <span><UiText value={"Quick Bulk Import"} /></span>
           </Button>
 
           {/* Create Resource CTA */}
@@ -154,7 +149,7 @@ export function ResourceHeaderBar({
           >
             <Link to='/dashboard/organizer/resources/create'>
               <Plus className='size-4' aria-hidden='true' />
-              <span>Create Resource</span>
+              <span><UiText value={"Create Resource"} /></span>
             </Link>
           </Button>
         </div>

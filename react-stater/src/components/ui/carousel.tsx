@@ -1,4 +1,6 @@
 'use client';
+import { UiText } from '@/components/ui/ui-text';
+
 
 import * as React from 'react';
 import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react';
@@ -186,7 +188,7 @@ function CarouselPrevious({
       {...props}
     >
       <ArrowLeft />
-      <span className='sr-only'>Previous slide</span>
+      <span className='sr-only'><UiText value={"Previous slide"} /></span>
     </Button>
   );
 }
@@ -216,7 +218,7 @@ function CarouselNext({
       {...props}
     >
       <ArrowRight />
-      <span className='sr-only'>Next slide</span>
+      <span className='sr-only'><UiText value={"Next slide"} /></span>
     </Button>
   );
 }

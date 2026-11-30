@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React from 'react';
 import { Search, RotateCcw } from '@/components/ui/hugeicons';
 import { Input } from '@/components/ui/input';
@@ -25,6 +27,7 @@ export function WorkspaceDirectoryFilters({
   kpis,
   onReset
 }: WorkspaceDirectoryFiltersProps) {
+  const uiCopy = useUiString();
   const isFiltered = searchQuery !== '' || statusFilter !== 'all' || selectedCity !== 'all';
 
   return (
@@ -39,9 +42,9 @@ export function WorkspaceDirectoryFilters({
           type='text'
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder='Search by Workspace Name, Hub ID (WS-...), Organizer...'
+          placeholder={uiCopy("Search by Workspace Name, Hub ID (WS-...), Organizer...")}
           className='pl-9 h-10 text-xs sm:text-sm bg-background border-border shadow-none'
-          aria-label='Filter workspaces by name, Hub ID, or organizer'
+          aria-label={uiCopy("Filter workspaces by name, Hub ID, or organizer")}
         />
       </div>
 
@@ -50,7 +53,7 @@ export function WorkspaceDirectoryFilters({
         {/* Status Filter Buttons */}
         <div
           role='tablist'
-          aria-label='Filter workspaces by status'
+          aria-label={uiCopy("Filter workspaces by status")}
           className='inline-flex p-1 bg-muted/60 rounded-lg border border-border'
         >
           <button
@@ -63,8 +66,7 @@ export function WorkspaceDirectoryFilters({
                 ? 'bg-card text-foreground shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            All ({kpis.totalCount})
+          ><UiText value={"All ("} />{kpis.totalCount})
           </button>
           <button
             type='button'
@@ -76,8 +78,7 @@ export function WorkspaceDirectoryFilters({
                 ? 'bg-card text-foreground shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Active ({kpis.activeCount})
+          ><UiText value={"Active ("} />{kpis.activeCount})
           </button>
           <button
             type='button'
@@ -89,8 +90,7 @@ export function WorkspaceDirectoryFilters({
                 ? 'bg-card text-foreground shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Pending ({kpis.pendingCount})
+          ><UiText value={"Pending ("} />{kpis.pendingCount})
           </button>
           <button
             type='button'
@@ -102,8 +102,7 @@ export function WorkspaceDirectoryFilters({
                 ? 'bg-card text-foreground shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Maintenance ({kpis.maintenanceCount})
+          ><UiText value={"Maintenance ("} />{kpis.maintenanceCount})
           </button>
           <button
             type='button'
@@ -115,8 +114,7 @@ export function WorkspaceDirectoryFilters({
                 ? 'bg-card text-foreground shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Draft ({kpis.draftCount})
+          ><UiText value={"Draft ("} />{kpis.draftCount})
           </button>
           <button
             type='button'
@@ -128,8 +126,7 @@ export function WorkspaceDirectoryFilters({
                 ? 'bg-card text-foreground shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
-          >
-            Suspended ({kpis.suspendedCount})
+          ><UiText value={"Suspended ("} />{kpis.suspendedCount})
           </button>
           {typeof kpis.archivedCount === 'number' && kpis.archivedCount > 0 && (
             <button
@@ -142,8 +139,7 @@ export function WorkspaceDirectoryFilters({
                   ? 'bg-card text-foreground shadow-2xs'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
-            >
-              Archived ({kpis.archivedCount})
+            ><UiText value={"Archived ("} />{kpis.archivedCount})
             </button>
           )}
         </div>
@@ -152,13 +148,13 @@ export function WorkspaceDirectoryFilters({
         <select
           value={selectedCity}
           onChange={(e) => onCityChange(e.target.value)}
-          aria-label='Filter by Metro Hub City'
+          aria-label={uiCopy("Filter by Metro Hub City")}
           className='h-9 px-3 rounded-lg border border-border bg-background text-xs font-medium text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring'
         >
-          <option value='all'>All Metro Hubs</option>
-          <option value='Ho Chi Minh City'>Ho Chi Minh City</option>
-          <option value='Hanoi'>Hanoi</option>
-          <option value='Da Nang'>Da Nang</option>
+          <option value='all'><UiText value={"All Metro Hubs"} /></option>
+          <option value='Ho Chi Minh City'><UiText value={"Ho Chi Minh City"} /></option>
+          <option value='Hanoi'><UiText value={"Hanoi"} /></option>
+          <option value='Da Nang'><UiText value={"Da Nang"} /></option>
         </select>
 
         {/* Reset button */}
@@ -171,7 +167,7 @@ export function WorkspaceDirectoryFilters({
             className='h-9 px-2.5 text-xs text-muted-foreground hover:text-foreground'
           >
             <RotateCcw className='size-3.5 mr-1.5' aria-hidden='true' />
-            <span>Reset</span>
+            <span><UiText value={"Reset"} /></span>
           </Button>
         )}
       </div>

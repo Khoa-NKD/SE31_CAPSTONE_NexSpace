@@ -7,7 +7,7 @@ import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from '@tanstack/react-router';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useWizardSaveFeedback } from '../components/wizard-save-feedback';
 import { getWizardValidationMessage } from '../utils/wizard-copy';
 import { useWizardStore } from '../store/wizard-store';

@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import React from 'react';
 import {
   Dialog,
@@ -51,35 +53,29 @@ export function DisputeResolutionDialog({
             <div className='size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center'>
               <Gavel className='size-4' />
             </div>
-            <DialogTitle className='text-base font-bold'>
-              Confirm Dispute Adjudication
-            </DialogTitle>
+            <DialogTitle className='text-base font-bold'><UiText value={"Confirm Dispute Adjudication"} /></DialogTitle>
           </div>
-          <DialogDescription className='text-xs text-muted-foreground'>
-            You are about to record an immutable resolution decision for case {disputeCase.caseNumber}. This action is logged under SOC-2 compliance.
-          </DialogDescription>
+          <DialogDescription className='text-xs text-muted-foreground'><UiText value={"You are about to record an immutable resolution decision for case "} />{disputeCase.caseNumber}<UiText value={". This action is logged under SOC-2 compliance."} /></DialogDescription>
         </DialogHeader>
 
         <div className='space-y-3 py-2 text-xs'>
           <div className='p-3 rounded-lg bg-muted/60 space-y-1.5 border border-border'>
             <div className='flex justify-between'>
-              <span className='text-muted-foreground'>Case ID:</span>
+              <span className='text-muted-foreground'><UiText value={"Case ID:"} /></span>
               <span className='font-mono font-semibold'>{disputeCase.caseNumber}</span>
             </div>
             <div className='flex justify-between'>
-              <span className='text-muted-foreground'>Reporter:</span>
+              <span className='text-muted-foreground'><UiText value={"Reporter:"} /></span>
               <span className='font-medium'>{disputeCase.reporterName}</span>
             </div>
             <div className='flex justify-between'>
-              <span className='text-muted-foreground'>Decision Mode:</span>
+              <span className='text-muted-foreground'><UiText value={"Decision Mode:"} /></span>
               <span className='font-bold text-foreground'>{getDecisionLabel(decisionType)}</span>
             </div>
           </div>
 
           <div>
-            <span className='text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1'>
-              Legal & Audit Justification
-            </span>
+            <span className='text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1'><UiText value={"Legal & Audit Justification"} /></span>
             <div className='p-2.5 rounded bg-background border border-border text-foreground text-[11px] leading-relaxed italic'>
               "{justification}"
             </div>
@@ -92,9 +88,7 @@ export function DisputeResolutionDialog({
             variant='outline'
             onClick={() => onOpenChange(false)}
             className='text-xs h-9'
-          >
-            Review Changes
-          </Button>
+          ><UiText value={"Review Changes"} /></Button>
           <Button
             type='button'
             onClick={() => {
@@ -102,9 +96,7 @@ export function DisputeResolutionDialog({
               onOpenChange(false);
             }}
             className='text-xs h-9 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground'
-          >
-            Submit Binding Resolution
-          </Button>
+          ><UiText value={"Submit Binding Resolution"} /></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

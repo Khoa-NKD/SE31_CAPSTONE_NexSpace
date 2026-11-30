@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import type { Column, Table } from '@tanstack/react-table';
 import * as React from 'react';
 
@@ -20,6 +22,7 @@ export function DataTableToolbar<TData>({
   className,
   ...props
 }: DataTableToolbarProps<TData>) {
+  const uiCopy = useUiString();
   const isFiltered = table.getState().columnFilters.length > 0;
 
   const columns = React.useMemo(
@@ -44,15 +47,13 @@ export function DataTableToolbar<TData>({
         ))}
         {isFiltered && (
           <Button
-            aria-label='Reset filters'
+            aria-label={uiCopy("Reset filters")}
             variant='outline'
             size='sm'
             className='border-dashed'
             onClick={onReset}
           >
-            <Icons.close />
-            Reset
-          </Button>
+            <Icons.close /><UiText value={"Reset"} /></Button>
         )}
       </div>
       <div className='flex items-center gap-2'>

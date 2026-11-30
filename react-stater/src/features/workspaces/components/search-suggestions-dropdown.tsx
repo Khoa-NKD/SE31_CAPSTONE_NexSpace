@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useEffect, useRef } from 'react';
 import { Building2, MapPin, Tag, Star, ExternalLink, ChevronRight } from '@/components/ui/hugeicons';
@@ -107,12 +109,10 @@ export function SearchSuggestionsDropdown({
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground font-medium">
           <Loader2 className="h-4 w-4 text-primary" />
-          <span>Đang tìm gợi ý phù hợp...</span>
+          <span><UiText value={"Đang tìm gợi ý phù hợp..."} /></span>
         </div>
       ) : !hasResults ? (
-        <div className="py-5 text-center text-xs text-muted-foreground">
-          Không tìm thấy gợi ý nào cho &ldquo;<span className="font-semibold text-foreground">{query}</span>&rdquo;
-        </div>
+        <div className="py-5 text-center text-xs text-muted-foreground"><UiText value={"Không tìm thấy gợi ý nào cho “"} /><span className="font-semibold text-foreground">{query}</span><UiText value={"”"} /></div>
       ) : (
         <div className="max-h-[380px] overflow-y-auto space-y-3 p-1">
           {/* Section 1: Workspaces */}
@@ -120,7 +120,7 @@ export function SearchSuggestionsDropdown({
             <div>
               <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <Building2 className="h-3 w-3 text-primary" />
-                <span>Không gian làm việc</span>
+                <span><UiText value={"Không gian làm việc"} /></span>
               </div>
               <div className="mt-1 space-y-0.5">
                 {suggestions!.workspaces.map((w) => {
@@ -187,7 +187,7 @@ export function SearchSuggestionsDropdown({
             <div>
               <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 border-t border-border/50 pt-2">
                 <MapPin className="h-3 w-3 text-primary" />
-                <span>Khu vực / Địa điểm</span>
+                <span><UiText value={"Khu vực / Địa điểm"} /></span>
               </div>
               <div className="mt-1 space-y-0.5">
                 {suggestions!.locations.map((loc, idx) => {
@@ -209,7 +209,7 @@ export function SearchSuggestionsDropdown({
                         <span className="text-xs font-medium truncate">{loc.label}</span>
                       </div>
                       <span className="text-[10px] uppercase font-bold text-muted-foreground/70 shrink-0 bg-muted px-1.5 py-0.5 rounded">
-                        {loc.type === 'DISTRICT' ? 'Quận' : 'Thành phố'}
+                        {loc.type === 'DISTRICT' ? (<UiText value={"Quận"} />) : (<UiText value={"Thành phố"} />)}
                       </span>
                     </button>
                   );
@@ -223,7 +223,7 @@ export function SearchSuggestionsDropdown({
             <div>
               <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 border-t border-border/50 pt-2">
                 <Tag className="h-3 w-3 text-primary" />
-                <span>Loại hình không gian</span>
+                <span><UiText value={"Loại hình không gian"} /></span>
               </div>
               <div className="mt-1 space-y-0.5">
                 {suggestions!.categories.map((cat, idx) => {
@@ -242,7 +242,7 @@ export function SearchSuggestionsDropdown({
                     >
                       <div className="flex items-center gap-2 truncate">
                         <Tag className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                        <span className="text-xs font-medium truncate">{cat.label}</span>
+                        <span className="text-xs font-medium truncate">{<UiText value={cat.label} />}</span>
                       </div>
                       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                     </button>

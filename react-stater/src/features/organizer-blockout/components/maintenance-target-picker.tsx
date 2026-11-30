@@ -1,3 +1,4 @@
+import { UiText } from '@/components/ui/ui-text';
 import { DecorationIcon } from '@/features/organizer-resources/components/decoration-visual';
 import { matchFurnishingIcon } from '@/features/organizer-resources/utils/furnishing-icon-catalog';
 import { useState } from 'react';
@@ -214,7 +215,7 @@ export function MaintenanceTargetPicker({
                 ])
               }
             >
-              {floor === 'all' ? 'Chọn tất cả' : 'Chọn cả tầng'}
+              {floor === 'all' ? (<UiText value={"Chọn tất cả"} />) : (<UiText value={"Chọn cả tầng"} />)}
             </Button>
             <Button
               type='button'

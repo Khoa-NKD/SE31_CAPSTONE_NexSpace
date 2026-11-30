@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
@@ -12,7 +14,7 @@ import {
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { CommissionRule } from '../data/mock-commissions';
 import { CommissionActionDialog } from './commission-action-dialog';
 import { useLanguage } from '@/features/landing/context/language-context';
@@ -35,6 +37,7 @@ function CommissionRuleForm({
   onClose,
   onRuleUpdated
 }: CommissionRuleFormProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const [ruleTitle, setRuleTitle] = useState(
     language === 'vi' ? (rule.nameVi || rule.name) : rule.name
@@ -172,44 +175,24 @@ function CommissionRuleForm({
               id='rule-scope-select'
               value={scope}
               onChange={(e) => setScope(e.target.value)}
-              aria-label='Target Application Scope'
+              aria-label={uiCopy("Target Application Scope")}
               className='w-full text-xs border border-input rounded-lg p-2.5 text-foreground bg-background focus:ring-1 focus:ring-primary focus:outline-none'
             >
               {language === 'vi' ? (
                 <>
-                  <option value='Toàn bộ sàn (Tất cả không gian)'>
-                    Toàn bộ sàn (Tất cả không gian)
-                  </option>
-                  <option value='Khách hàng Doanh nghiệp Tier-1'>
-                    Khách hàng Doanh nghiệp Tier-1
-                  </option>
-                  <option value='Cổng VietQR NAPAS247 & Thẻ nội địa'>
-                    Cổng VietQR NAPAS247 &amp; Thẻ nội địa
-                  </option>
-                  <option value='Ngoài giờ & Hội trường sự kiện'>
-                    Ngoài giờ &amp; Hội trường sự kiện
-                  </option>
-                  <option value='Hủy chỗ trong vòng 24 giờ'>
-                    Hủy chỗ trong vòng 24 giờ
-                  </option>
+                  <option value='Toàn bộ sàn (Tất cả không gian)'><UiText value={"Toàn bộ sàn (Tất cả không gian)"} /></option>
+                  <option value='Khách hàng Doanh nghiệp Tier-1'><UiText value={"Khách hàng Doanh nghiệp Tier-1"} /></option>
+                  <option value='Cổng VietQR NAPAS247 & Thẻ nội địa'><UiText value={"Cổng VietQR NAPAS247 & Thẻ nội địa"} /></option>
+                  <option value='Ngoài giờ & Hội trường sự kiện'><UiText value={"Ngoài giờ & Hội trường sự kiện"} /></option>
+                  <option value='Hủy chỗ trong vòng 24 giờ'><UiText value={"Hủy chỗ trong vòng 24 giờ"} /></option>
                 </>
               ) : (
                 <>
-                  <option value='Global Marketplace (All Spaces)'>
-                    Global Marketplace (All Spaces)
-                  </option>
-                  <option value='Tier-1 Enterprise Accounts'>
-                    Tier-1 Enterprise Accounts
-                  </option>
-                  <option value='All VietQR & Domestic Rails'>
-                    All VietQR &amp; Domestic Rails
-                  </option>
-                  <option value='After-hours & Auditorium'>
-                    After-hours &amp; Auditorium
-                  </option>
-                  <option value='Short-notice Cancellations'>
-                    Short-notice Cancellations
-                  </option>
+                  <option value='Global Marketplace (All Spaces)'><UiText value={"Global Marketplace (All Spaces)"} /></option>
+                  <option value='Tier-1 Enterprise Accounts'><UiText value={"Tier-1 Enterprise Accounts"} /></option>
+                  <option value='All VietQR & Domestic Rails'><UiText value={"All VietQR & Domestic Rails"} /></option>
+                  <option value='After-hours & Auditorium'><UiText value={"After-hours & Auditorium"} /></option>
+                  <option value='Short-notice Cancellations'><UiText value={"Short-notice Cancellations"} /></option>
                 </>
               )}
             </select>
@@ -258,7 +241,7 @@ function CommissionRuleForm({
                 <span className='text-xs'>
                   {language === 'vi' ? 'Cố định + Biến đổi' : 'Flat + Variable'}
                 </span>
-                <span className='text-[10px] text-muted-foreground mt-0.5'>+ VNĐ</span>
+                <span className='text-[10px] text-muted-foreground mt-0.5'><UiText value={"+ VNĐ"} /></span>
               </button>
               <button
                 type='button'
@@ -272,7 +255,7 @@ function CommissionRuleForm({
                 <span className='text-xs'>
                   {language === 'vi' ? 'Theo bậc thang' : 'Tiered Volume'}
                 </span>
-                <span className='text-[10px] text-muted-foreground mt-0.5'>Bậc số lượng</span>
+                <span className='text-[10px] text-muted-foreground mt-0.5'><UiText value={"Bậc số lượng"} /></span>
               </button>
             </div>
           </div>
@@ -310,22 +293,16 @@ function CommissionRuleForm({
                 {language === 'vi' ? 'Mô phỏng tức thì: ' : 'Real-Time Simulation: '}
               </span>
               {language === 'vi' ? (
-                <>
-                  Với một đơn đặt chỗ tiêu chuẩn{' '}
-                  <span className='font-mono font-semibold text-foreground'>250.000 ₫</span>, sàn NexSpace sẽ giữ lại{' '}
+                <><UiText value={"Với một đơn đặt chỗ tiêu chuẩn"} />{' '}
+                  <span className='font-mono font-semibold text-foreground'>250.000 ₫</span><UiText value={", sàn NexSpace sẽ giữ lại"} />{' '}
                   <strong className='text-emerald-600 dark:text-emerald-400 font-mono font-bold'>
                     {retainedVnd.toLocaleString('vi-VN')} ₫
-                  </strong>{' '}
-                  doanh thu phí hoa hồng.
-                </>
+                  </strong>{' '}<UiText value={"doanh thu phí hoa hồng."} /></>
               ) : (
-                <>
-                  On a standard <span className='font-mono font-semibold text-foreground'>250,000 VND</span> booking, NexSpace retains{' '}
+                <><UiText value={"On a standard "} /><span className='font-mono font-semibold text-foreground'><UiText value={"250,000 VND"} /></span><UiText value={" booking, NexSpace retains"} />{' '}
                   <strong className='text-emerald-600 dark:text-emerald-400 font-mono font-bold'>
                     {retainedVnd.toLocaleString('vi-VN')} VND
-                  </strong>{' '}
-                  net platform commission.
-                </>
+                  </strong>{' '}<UiText value={"net platform commission."} /></>
               )}
             </div>
           </div>
@@ -394,7 +371,7 @@ function CommissionRuleForm({
                 type='checkbox'
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                aria-label='Toggle rule production state'
+                aria-label={uiCopy("Toggle rule production state")}
                 className='sr-only peer'
               />
               <div className='w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[""] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500' />
@@ -410,15 +387,11 @@ function CommissionRuleForm({
           </div>
           <p className='text-amber-900/90 dark:text-amber-300/90 leading-relaxed text-[11px]'>
             {language === 'vi' ? (
-              <>
-                Việc lưu thay đổi sẽ tự động tăng phiên bản chính sách lên{' '}
-                <strong className='font-mono text-primary'>v2.4.2</strong>. Các giao dịch đang diễn ra và các khoản chờ giải ngân vẫn sẽ giữ nguyên mức phí tại thời điểm checkout ban đầu.
-              </>
+              <><UiText value={"Việc lưu thay đổi sẽ tự động tăng phiên bản chính sách lên"} />{' '}
+                <strong className='font-mono text-primary'>v2.4.2</strong><UiText value={". Các giao dịch đang diễn ra và các khoản chờ giải ngân vẫn sẽ giữ nguyên mức phí tại thời điểm checkout ban đầu."} /></>
             ) : (
-              <>
-                Saving changes will increment the policy version to{' '}
-                <strong className='font-mono text-primary'>v2.4.2</strong>. In-flight bookings and pending disbursements will preserve their checkout-time rate.
-              </>
+              <><UiText value={"Saving changes will increment the policy version to"} />{' '}
+                <strong className='font-mono text-primary'>v2.4.2</strong><UiText value={". In-flight bookings and pending disbursements will preserve their checkout-time rate."} /></>
             )}
           </p>
         </div>
@@ -464,6 +437,7 @@ export function CommissionRuleDrawer({
   onClose,
   onRuleUpdated
 }: CommissionRuleDrawerProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   if (!open || !rule) return null;
 
@@ -478,7 +452,7 @@ export function CommissionRuleDrawer({
 
       {/* Slide-over Panel (560px desktop) */}
       <aside
-        aria-label='Commission Rule Configuration Panel'
+        aria-label={uiCopy("Commission Rule Configuration Panel")}
         className='ns-modal-shine fixed top-0 right-0 h-screen w-full sm:w-[560px] z-50 bg-card text-card-foreground border-l border-border/80 shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300'
       >
         {/* Drawer Header */}
@@ -516,7 +490,7 @@ export function CommissionRuleDrawer({
                     : 'Expanded Fullscreen View (Simulated)'
                 )
               }
-              aria-label='Expand View'
+              aria-label={uiCopy("Expand View")}
               className='p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer'
             >
               <Maximize2 className='size-4' />
@@ -524,7 +498,7 @@ export function CommissionRuleDrawer({
             <button
               type='button'
               onClick={onClose}
-              aria-label='Close Panel (Esc)'
+              aria-label={uiCopy("Close Panel (Esc)")}
               className='p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer'
             >
               <X className='size-5' />

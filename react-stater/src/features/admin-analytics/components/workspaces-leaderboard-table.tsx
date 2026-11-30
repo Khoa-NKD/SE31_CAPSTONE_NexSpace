@@ -1,3 +1,5 @@
+
+import { UiText, useUiString  } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import {
   Building2,
@@ -8,7 +10,7 @@ import {
   Store
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import type { WorkspaceLeaderboardItemDTO } from '../api/types';
 import { HubBiDrawer } from './hub-bi-drawer';
 import { useLanguage } from '@/features/landing/context/language-context';
@@ -19,6 +21,7 @@ interface WorkspacesLeaderboardTableProps {
 }
 
 export function WorkspacesLeaderboardTable({ items, isLoading }: WorkspacesLeaderboardTableProps) {
+  const uiCopy = useUiString();
   const { language } = useLanguage();
   const [selectedCity, setSelectedCity] = useState<string>('all');
   const [selectedHub, setSelectedHub] = useState<WorkspaceLeaderboardItemDTO | null>(null);
@@ -58,7 +61,7 @@ export function WorkspacesLeaderboardTable({ items, isLoading }: WorkspacesLeade
   return (
     <>
       <section
-        aria-label='Top Performing Workspaces Leaderboard'
+        aria-label={uiCopy("Top Performing Workspaces Leaderboard")}
         className='bg-card text-card-foreground rounded-xl border border-border shadow-2xs overflow-hidden'
       >
         {/* Table Card Header & Regional Filters */}
@@ -97,7 +100,7 @@ export function WorkspacesLeaderboardTable({ items, isLoading }: WorkspacesLeade
                     : 'bg-muted/60 text-muted-foreground hover:text-foreground border border-border/60'
                 }`}
               >
-                {city.label}
+                <UiText value={city.label} />
               </button>
             ))}
           </div>
@@ -247,7 +250,7 @@ export function WorkspacesLeaderboardTable({ items, isLoading }: WorkspacesLeade
                       </td>
 
                       {/* Average Occupancy % */}
-                      <td className='py-3 px-4' aria-label={`Average Occupancy ${hub.averageOccupancyPercent}%`}>
+                      <td className='py-3 px-4' aria-label={`${uiCopy("Average Occupancy")} ${hub.averageOccupancyPercent}%`}>
                         <div className='space-y-1'>
                           <div className='flex justify-between text-[11px] font-bold text-foreground'>
                             <span>{hub.averageOccupancyPercent}%</span>
@@ -258,7 +261,7 @@ export function WorkspacesLeaderboardTable({ items, isLoading }: WorkspacesLeade
                                   : 'text-muted-foreground font-medium'
                               }`}
                             >
-                              {hub.occupancyStatus}
+                              <UiText value={hub.occupancyStatus} />
                             </span>
                           </div>
                           <div className='w-full bg-muted rounded-full h-1.5 overflow-hidden'>

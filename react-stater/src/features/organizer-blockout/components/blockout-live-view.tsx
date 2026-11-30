@@ -1,8 +1,10 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useLocation } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarRange, Wrench, Trash2, RefreshCw } from '@/components/ui/hugeicons';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateInput } from '@/components/ui/date-input';
@@ -364,9 +366,7 @@ function MaintenanceWorkspace({
                 setWholeWorkspace(true);
                 setSelected(all.map((t) => t.key));
               }}
-            >
-              Toàn bộ không gian
-            </Button>
+            ><UiText value={"Toàn bộ không gian"} /></Button>
             <Button
               type='button'
               disabled={busy}
@@ -375,9 +375,7 @@ function MaintenanceWorkspace({
                 setWholeWorkspace(false);
                 setSelected([]);
               }}
-            >
-              Chọn đối tượng
-            </Button>
+            ><UiText value={"Chọn đối tượng"} /></Button>
           </div>
           <form
             className='mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(280px,1fr)]'
@@ -615,7 +613,7 @@ function MaintenanceWorkspace({
                   reservations.isError
                 }
               >
-                {busy ? 'Đang lưu…' : editingGroup ? 'Lưu thay đổi lịch' : 'Tạo lịch bảo trì'}
+                {busy ? (<UiText value={"Đang lưu…"} />) : (editingGroup ? (<UiText value={"Lưu thay đổi lịch"} />) : (<UiText value={"Tạo lịch bảo trì"} />))}
               </Button>
               <p className='text-xs leading-relaxed text-muted-foreground'>
                 {c(
@@ -715,9 +713,7 @@ function MaintenanceWorkspace({
                             .getElementById('maintenance-form')
                             ?.scrollIntoView({ behavior: 'smooth' });
                         }}
-                      >
-                        Sửa lịch
-                      </Button>
+                      ><UiText value={"Sửa lịch"} /></Button>
                     )}
                     <Button
                       size='icon'

@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from '@tanstack/react-router';
 import {
@@ -43,6 +45,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
+  const uiCopy = useUiString();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
 
@@ -81,8 +84,8 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
             type='button'
             onClick={() => navigate({ to: getRoleHomeUrl(user) })}
             className='flex cursor-pointer items-center rounded-lg border-none bg-transparent p-1 transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none'
-            title='NexSpace Home'
-            aria-label='NexSpace Home'
+            title={uiCopy("NexSpace Home")}
+            aria-label={uiCopy("NexSpace Home")}
           >
             {brand ?? <NexSpaceLogo className='h-8 sm:h-9 w-auto cursor-pointer' />}
           </button>
@@ -90,7 +93,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
 
         {/* Center Primary Navigation (Single-line, strictly centered) */}
         <nav
-          aria-label='Primary Navigation'
+          aria-label={uiCopy("Primary Navigation")}
           className='hidden md:flex shrink-0 items-center justify-center gap-5 lg:gap-7 whitespace-nowrap'
         >
           <Link
@@ -137,7 +140,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
               <DropdownMenuTrigger asChild>
                 <button
                   type='button'
-                  aria-label='Chuyển đổi ngôn ngữ / Switch Language'
+                  aria-label={uiCopy("Chuyển đổi ngôn ngữ / Switch Language")}
                   className='flex h-7 cursor-pointer items-center gap-1 rounded-full px-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                 >
                   <span className='text-[11px] font-bold uppercase tracking-wider'>{language}</span>
@@ -232,7 +235,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
               <SheetTrigger asChild>
                 <button
                   type='button'
-                  aria-label='Open Navigation Menu'
+                  aria-label={uiCopy("Open Navigation Menu")}
                   className='flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
                 >
                   {mobileMenuOpen ? <X className='h-4 w-4' /> : <Menu className='h-4 w-4' />}
@@ -250,7 +253,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
                   </SheetHeader>
 
                   {/* Mobile Nav Links */}
-                  <nav aria-label='Mobile Navigation' className='mt-5 flex flex-col gap-1.5'>
+                  <nav aria-label={uiCopy("Mobile Navigation")} className='mt-5 flex flex-col gap-1.5'>
                     <button
                       type='button'
                       onClick={() => handleMobileNavigate('/workspaces')}
@@ -323,9 +326,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
                               ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
                               : 'border-slate-200 text-slate-600 dark:border-slate-800 dark:text-slate-300'
                           }`}
-                        >
-                          🇻🇳 Tiếng Việt
-                        </button>
+                        ><UiText value={"🇻🇳 Tiếng Việt"} /></button>
                         <button
                           type='button'
                           onClick={() => setLanguage('en')}
@@ -334,9 +335,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
                               ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
                               : 'border-slate-200 text-slate-600 dark:border-slate-800 dark:text-slate-300'
                           }`}
-                        >
-                          🇺🇸 English
-                        </button>
+                        ><UiText value={"🇺🇸 English"} /></button>
                       </div>
                     </div>
                   </div>

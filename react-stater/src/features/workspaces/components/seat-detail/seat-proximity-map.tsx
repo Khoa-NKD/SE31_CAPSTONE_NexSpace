@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useMemo } from 'react';
 import { Coffee, PhoneCall, Lock, DoorClosed } from '@/components/ui/hugeicons';
 import type { CustomerFloor } from '../detail/public-floor-map';
@@ -80,13 +82,9 @@ export function SeatProximityMap({ resource, floor }: SeatProximityMapProps) {
     <div className='bg-card border-border shadow-xs space-y-5 rounded-xl border p-6'>
       {/* Header */}
       <div>
-        <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'>
-          Vị trí &amp; Khoảng cách tiện ích xung quanh
-        </h2>
+        <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'><UiText value={"Vị trí & Khoảng cách tiện ích xung quanh"} /></h2>
         <p className='text-muted-foreground mt-0.5 text-xs'>
-          {floor?.name
-            ? `Bố trí thực tế tại ${floor.name} — Tính toán tự động theo toạ độ sơ đồ mặt bằng.`
-            : 'Vị trí được tính toán tự động dựa trên bản đồ kiến trúc thực tế.'}
+          {floor?.name ? (<><UiText value={"Bố trí thực tế tại "} />{floor.name}<UiText value={" — Tính toán tự động theo toạ độ sơ đồ mặt bằng."} /></>) : (<UiText value={"Vị trí được tính toán tự động dựa trên bản đồ kiến trúc thực tế."} />)}
         </p>
       </div>
 
@@ -111,9 +109,7 @@ export function SeatProximityMap({ resource, floor }: SeatProximityMapProps) {
         </div>
       ) : (
         <div className='rounded-lg border border-dashed border-border/70 p-4 text-center text-xs text-muted-foreground'>
-          {floor?.name
-            ? `Sơ đồ ${floor.name} chưa đánh dấu điểm tiện ích phụ trợ (pantry, tủ đồ, phone pod).`
-            : 'Không có thông tin tiện ích phụ trợ trên sơ đồ.'}
+          {floor?.name ? (<><UiText value={"Sơ đồ "} />{floor.name}<UiText value={" chưa đánh dấu điểm tiện ích phụ trợ (pantry, tủ đồ, phone pod)."} /></>) : (<UiText value={"Không có thông tin tiện ích phụ trợ trên sơ đồ."} />)}
         </div>
       )}
 
@@ -122,10 +118,10 @@ export function SeatProximityMap({ resource, floor }: SeatProximityMapProps) {
         <div className='mb-4 flex flex-wrap items-center justify-between gap-2 text-xs'>
           <span className='text-foreground flex items-center gap-2 font-bold tracking-wider'>
             <span className='h-2 w-2 rounded-full bg-primary' />
-            {floor?.name ? floor.name.toUpperCase() : 'SƠ ĐỒ TẦNG THỰC TẾ'}
+            {floor?.name ? (floor.name.toUpperCase()) : (<UiText value={"SƠ ĐỒ TẦNG THỰC TẾ"} />)}
           </span>
           <span className='text-muted-foreground font-medium'>
-            {resource?.zoneName || 'Khu vực làm việc'}
+            {resource?.zoneName || (<UiText value={"Khu vực làm việc"} />)}
           </span>
         </div>
 
@@ -149,7 +145,7 @@ export function SeatProximityMap({ resource, floor }: SeatProximityMapProps) {
                       {d.code}
                     </span>
                     <span className='text-[10px] text-muted-foreground mt-0.5 truncate max-w-full'>
-                      {isSelected ? 'Đang chọn' : (d.name || 'Chỗ ngồi')}
+                      {isSelected ? (<UiText value={"Đang chọn"} />) : ((d.name || 'Chỗ ngồi'))}
                     </span>
                   </div>
                 );
@@ -157,7 +153,7 @@ export function SeatProximityMap({ resource, floor }: SeatProximityMapProps) {
             </div>
           ) : (
             <p className='text-xs text-muted-foreground'>
-              {resource?.code ? `Vị trí: ${resource.code}` : 'Chưa có dữ liệu vị trí trên bản đồ'}
+              {resource?.code ? (<><UiText value={"Vị trí: "} />{resource.code}</>) : (<UiText value={"Chưa có dữ liệu vị trí trên bản đồ"} />)}
             </p>
           )}
         </div>

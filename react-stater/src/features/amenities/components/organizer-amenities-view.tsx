@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { getAmenityIcon } from './amenity-icons';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import { useOrganizerCopy, type OrganizerCopy } from '@/hooks/use-organizer-copy';
@@ -198,9 +200,9 @@ export function OrganizerAmenitiesView() {
             className='gap-1.5'
           >
             {isFetchingCustom ? (
-              <Spinner className={`size-3.5 `} />
+              <Spinner className={"size-3.5 "} />
             ) : (
-              <RefreshCw className={`size-3.5 `} />
+              <RefreshCw className={"size-3.5 "} />
             )}
 
             {c('Refresh', 'Làm mới')}
@@ -486,7 +488,7 @@ export function OrganizerAmenitiesView() {
             {totalCustomPages > 1 && (
               <div className='flex items-center justify-between p-3 border-t bg-muted/20 text-xs'>
                 <span className='text-muted-foreground'>
-                  {c('Page', 'Trang')} {page} / {totalCustomPages} (Tổng {totalCustomElements}{' '}
+                  {c('Page', 'Trang')} {page} / {totalCustomPages}<UiText value={" (Tổng "} />{totalCustomElements}{' '}
                   {c('amenities)', 'tiện ích)')}
                 </span>
                 <div className='flex items-center gap-1.5'>

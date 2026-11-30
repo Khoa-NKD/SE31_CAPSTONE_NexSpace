@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { useState, useMemo } from 'react';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
@@ -159,7 +161,7 @@ export default function NotificationsPage() {
       return (
         <div className='flex flex-col items-center justify-center py-16 gap-3'>
           <Icons.spinner className='h-8 w-8 text-primary' />
-          <p className='text-muted-foreground text-sm'>Đang tải thông báo...</p>
+          <p className='text-muted-foreground text-sm'><UiText value={"Đang tải thông báo..."} /></p>
         </div>
       );
     }
@@ -168,7 +170,7 @@ export default function NotificationsPage() {
       return (
         <div className='flex flex-col items-center justify-center py-16'>
           <Icons.notification className='text-muted-foreground/40 mb-3 h-10 w-10' />
-          <p className='text-muted-foreground text-sm'>Không có thông báo nào</p>
+          <p className='text-muted-foreground text-sm'><UiText value={"Không có thông báo nào"} /></p>
         </div>
       );
     }
@@ -227,8 +229,7 @@ export default function NotificationsPage() {
               onClick={handleBatchMarkAsRead}
               className='gap-1.5'
             >
-              <CheckCheck className='h-3.5 w-3.5' />
-              Đánh dấu đã đọc ({selectedIds.length})
+              <CheckCheck className='h-3.5 w-3.5' /><UiText value={"Đánh dấu đã đọc ("} />{selectedIds.length})
             </Button>
           )}
 
@@ -240,9 +241,7 @@ export default function NotificationsPage() {
               onClick={() => markAllReadMutation.mutate()}
               className='gap-1.5'
             >
-              <CheckSquare className='h-3.5 w-3.5' />
-              Đánh dấu tất cả đã đọc
-            </Button>
+              <CheckSquare className='h-3.5 w-3.5' /><UiText value={"Đánh dấu tất cả đã đọc"} /></Button>
           )}
         </div>
       }
@@ -261,18 +260,14 @@ export default function NotificationsPage() {
               size='sm'
               className='h-6 px-2 text-xs font-medium'
               onClick={handleSelectAllUnread}
-            >
-              Chọn các mục chưa đọc
-            </Button>
+            ><UiText value={"Chọn các mục chưa đọc"} /></Button>
             {selectedIds.length > 0 && (
               <Button
                 variant='ghost'
                 size='sm'
                 className='h-6 px-2 text-xs font-medium text-rose-500 hover:text-rose-600'
                 onClick={handleClearSelection}
-              >
-                Bỏ chọn
-              </Button>
+              ><UiText value={"Bỏ chọn"} /></Button>
             )}
           </div>
         </div>
@@ -283,9 +278,9 @@ export default function NotificationsPage() {
         setSelectedIds([]);
       }}>
         <TabsList>
-          <TabsTrigger value='all'>Tất cả ({allItems.length})</TabsTrigger>
-          <TabsTrigger value='unread'>Chưa đọc ({unreadCount})</TabsTrigger>
-          <TabsTrigger value='read'>Đã đọc ({allItems.filter((n) => n.read).length})</TabsTrigger>
+          <TabsTrigger value='all'><UiText value={"Tất cả ("} />{allItems.length})</TabsTrigger>
+          <TabsTrigger value='unread'><UiText value={"Chưa đọc ("} />{unreadCount})</TabsTrigger>
+          <TabsTrigger value='read'><UiText value={"Đã đọc ("} />{allItems.filter((n) => n.read).length})</TabsTrigger>
         </TabsList>
         <TabsContent value='all' className='mt-4'>
           {renderList(displayItems)}

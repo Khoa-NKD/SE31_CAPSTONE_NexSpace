@@ -1,3 +1,5 @@
+
+import { UiText } from '@/components/ui/ui-text';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { z } from 'zod';
 import { zodValidator } from '@tanstack/zod-adapter';
@@ -34,8 +36,7 @@ function ProductPage() {
           params={{ productId: 'new' }}
           className={cn(buttonVariants(), 'text-xs md:text-sm')}
         >
-          <Icons.add className='mr-2 h-4 w-4' /> Add New
-        </Link>
+          <Icons.add className='mr-2 h-4 w-4' /><UiText value={" Add New"} /></Link>
       }
     >
       <ProductListingPage />

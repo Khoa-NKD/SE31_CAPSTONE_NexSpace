@@ -1,10 +1,12 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDate as formatDisplayDate } from '@/lib/format';
 import React, { useState, useEffect, useTransition } from 'react';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { authService } from '@/features/auth/api/auth-service';
 import { ApiError } from '@/lib/api-client';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -37,6 +39,7 @@ function getPasswordStrength(password: string) {
 }
 
 export function ProfileSettingsView() {
+  const uiCopy = useUiString();
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
@@ -183,17 +186,16 @@ export function ProfileSettingsView() {
                 </Badge>
                 {user?.status === 'ACTIVE' ? (
                   <Badge className='bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20'>
-                    <CheckCircle2 className='w-3 h-3 mr-1' /> Hoạt động (ACTIVE)
-                  </Badge>
+                    <CheckCircle2 className='w-3 h-3 mr-1' /><UiText value={" Hoạt động (ACTIVE)"} /></Badge>
                 ) : (
-                  <Badge variant='destructive'>{user?.status || 'PENDING'}</Badge>
+                  <Badge variant='destructive'>{user?.status || (<UiText value={"PENDING"} />)}</Badge>
                 )}
               </div>
 
               <p className='text-sm text-muted-foreground font-mono'>{user?.email}</p>
               <p className='text-xs text-muted-foreground/80 flex items-center justify-center sm:justify-start gap-1.5 pt-0.5'>
                 <Clock className='w-3.5 h-3.5' />
-                <span>Tài khoản khởi tạo: {user?.createdAt ? formatDisplayDate(new Date(user.createdAt)) : 'Mới cập nhật'}</span>
+                <span><UiText value={"Tài khoản khởi tạo: "} />{user?.createdAt ? (formatDisplayDate(new Date(user.createdAt))) : (<UiText value={"Mới cập nhật"} />)}</span>
               </p>
             </div>
           </div>
@@ -205,7 +207,7 @@ export function ProfileSettingsView() {
               className='px-3.5 py-2 rounded-lg text-xs font-medium border border-red-200 dark:border-red-900/50 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center gap-1.5 transition-colors cursor-pointer'
             >
               <LogOut className='w-3.5 h-3.5' />
-              <span>Đăng xuất phiên</span>
+              <span><UiText value={"Đăng xuất phiên"} /></span>
             </button>
           </div>
         </CardContent>
@@ -220,11 +222,11 @@ export function ProfileSettingsView() {
           </TabsTrigger>
           <TabsTrigger value='security' className='flex items-center gap-2 cursor-pointer'>
             <KeyRound className='w-4 h-4' />
-            <span>Đổi mật khẩu</span>
+            <span><UiText value={"Đổi mật khẩu"} /></span>
           </TabsTrigger>
           <TabsTrigger value='audit' className='flex items-center gap-2 cursor-pointer'>
             <ShieldCheck className='w-4 h-4' />
-            <span>An toàn & BR-03</span>
+            <span><UiText value={"An toàn & BR-03"} /></span>
           </TabsTrigger>
         </TabsList>
 
@@ -232,32 +234,26 @@ export function ProfileSettingsView() {
         <TabsContent value='profile'>
           <Card className='border border-border/80'>
             <CardHeader>
-              <CardTitle className='text-lg font-bold'>Thông tin hồ sơ người dùng</CardTitle>
-              <CardDescription>
-                Cập nhật thông tin hiển thị của bạn trong hệ sinh thái quản lý không gian NexSpace.
-              </CardDescription>
+              <CardTitle className='text-lg font-bold'><UiText value={"Thông tin hồ sơ người dùng"} /></CardTitle>
+              <CardDescription><UiText value={"Cập nhật thông tin hiển thị của bạn trong hệ sinh thái quản lý không gian NexSpace."} /></CardDescription>
             </CardHeader>
             <form onSubmit={handleUpdateProfile}>
               <CardContent className='space-y-5'>
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                   <div>
-                    <label htmlFor='profile-first-name' className='block text-xs font-medium text-foreground mb-1.5'>
-                      Họ đệm (First Name):
-                    </label>
+                    <label htmlFor='profile-first-name' className='block text-xs font-medium text-foreground mb-1.5'><UiText value={"Họ đệm (First Name):"} /></label>
                     <input
                       id='profile-first-name'
                       type='text'
                       value={firstName}
                       onChange={(e) => setDraftFirstName(e.target.value)}
-                      placeholder='Nguyễn Văn'
+                      placeholder={uiCopy("Nguyễn Văn")}
                       className='w-full h-10 px-3 text-sm bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 transition-all'
                     />
                   </div>
 
                   <div>
-                    <label htmlFor='profile-last-name' className='block text-xs font-medium text-foreground mb-1.5'>
-                      Tên (Last Name):
-                    </label>
+                    <label htmlFor='profile-last-name' className='block text-xs font-medium text-foreground mb-1.5'><UiText value={"Tên (Last Name):"} /></label>
                     <input
                       id='profile-last-name'
                       type='text'
@@ -271,9 +267,7 @@ export function ProfileSettingsView() {
 
                 <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
                   <div>
-                    <label htmlFor='profile-phone' className='block text-xs font-medium text-foreground mb-1.5'>
-                      Số điện thoại liên hệ:
-                    </label>
+                    <label htmlFor='profile-phone' className='block text-xs font-medium text-foreground mb-1.5'><UiText value={"Số điện thoại liên hệ:"} /></label>
                     <input
                       id='profile-phone'
                       type='tel'
@@ -285,9 +279,7 @@ export function ProfileSettingsView() {
                   </div>
 
                   <div>
-                    <label htmlFor='profile-avatar-url' className='block text-xs font-medium text-foreground mb-1.5'>
-                      Đường dẫn ảnh đại diện (Avatar URL):
-                    </label>
+                    <label htmlFor='profile-avatar-url' className='block text-xs font-medium text-foreground mb-1.5'><UiText value={"Đường dẫn ảnh đại diện (Avatar URL):"} /></label>
                     <input
                       id='profile-avatar-url'
                       type='url'
@@ -301,9 +293,7 @@ export function ProfileSettingsView() {
 
                 <div className='pt-2 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-4'>
                   <div>
-                    <label htmlFor='profile-username' className='block text-xs font-medium text-muted-foreground mb-1.5'>
-                      Tên đăng nhập (Username - Khóa bảo mật):
-                    </label>
+                    <label htmlFor='profile-username' className='block text-xs font-medium text-muted-foreground mb-1.5'><UiText value={"Tên đăng nhập (Username - Khóa bảo mật):"} /></label>
                     <input
                       id='profile-username'
                       type='text'
@@ -314,9 +304,7 @@ export function ProfileSettingsView() {
                   </div>
 
                   <div>
-                    <label htmlFor='profile-email' className='block text-xs font-medium text-muted-foreground mb-1.5'>
-                      Email định danh (Primary Email):
-                    </label>
+                    <label htmlFor='profile-email' className='block text-xs font-medium text-muted-foreground mb-1.5'><UiText value={"Email định danh (Primary Email):"} /></label>
                     <input
                       id='profile-email'
                       type='email'
@@ -339,7 +327,7 @@ export function ProfileSettingsView() {
                   ) : (
                     <>
                       <Save className='w-4 h-4' />
-                      <span>Lưu thông tin</span>
+                      <span><UiText value={"Lưu thông tin"} /></span>
                     </>
                   )}
                 </button>
@@ -352,17 +340,13 @@ export function ProfileSettingsView() {
         <TabsContent value='security'>
           <Card className='border border-border/80'>
             <CardHeader>
-              <CardTitle className='text-lg font-bold'>Đổi mật khẩu tài khoản</CardTitle>
-              <CardDescription>
-                Thay đổi mật khẩu đăng nhập định kỳ để đảm bảo an toàn cho dữ liệu không gian và quyền truy cập.
-              </CardDescription>
+              <CardTitle className='text-lg font-bold'><UiText value={"Đổi mật khẩu tài khoản"} /></CardTitle>
+              <CardDescription><UiText value={"Thay đổi mật khẩu đăng nhập định kỳ để đảm bảo an toàn cho dữ liệu không gian và quyền truy cập."} /></CardDescription>
             </CardHeader>
             <form onSubmit={handleChangePassword}>
               <CardContent className='space-y-4 max-w-lg'>
                 <div>
-                  <label htmlFor='profile-old-password' className='block text-xs font-medium text-foreground mb-1.5'>
-                    Mật khẩu hiện tại:
-                  </label>
+                  <label htmlFor='profile-old-password' className='block text-xs font-medium text-foreground mb-1.5'><UiText value={"Mật khẩu hiện tại:"} /></label>
                   <div className='relative'>
                     <input
                       id='profile-old-password'
@@ -384,9 +368,7 @@ export function ProfileSettingsView() {
                 </div>
 
                 <div>
-                  <label htmlFor='profile-new-password' className='block text-xs font-medium text-foreground mb-1.5'>
-                    Mật khẩu mới (Tối thiểu 8 ký tự):
-                  </label>
+                  <label htmlFor='profile-new-password' className='block text-xs font-medium text-foreground mb-1.5'><UiText value={"Mật khẩu mới (Tối thiểu 8 ký tự):"} /></label>
                   <div className='relative'>
                     <input
                       id='profile-new-password'
@@ -425,16 +407,14 @@ export function ProfileSettingsView() {
                         ))}
                       </div>
                       <p className='text-[11px] text-muted-foreground text-right'>
-                        {passwordStrength >= 3 ? 'Mật khẩu mạnh' : passwordStrength === 2 ? 'Mật khẩu trung bình' : 'Mật khẩu yếu'}
+                        {passwordStrength >= 3 ? (<UiText value={"Mật khẩu mạnh"} />) : (passwordStrength === 2 ? (<UiText value={"Mật khẩu trung bình"} />) : (<UiText value={"Mật khẩu yếu"} />))}
                       </p>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor='profile-confirm-password' className='block text-xs font-medium text-foreground mb-1.5'>
-                    Xác nhận mật khẩu mới:
-                  </label>
+                  <label htmlFor='profile-confirm-password' className='block text-xs font-medium text-foreground mb-1.5'><UiText value={"Xác nhận mật khẩu mới:"} /></label>
                   <div className='relative'>
                     <input
                       id='profile-confirm-password'
@@ -467,7 +447,7 @@ export function ProfileSettingsView() {
                   ) : (
                     <>
                       <KeyRound className='w-4 h-4' />
-                      <span>Cập nhật mật khẩu</span>
+                      <span><UiText value={"Cập nhật mật khẩu"} /></span>
                     </>
                   )}
                 </button>
@@ -483,30 +463,23 @@ export function ProfileSettingsView() {
               <CardHeader>
                 <div className='flex items-center gap-2 text-indigo-600 dark:text-indigo-400'>
                   <Shield className='w-5 h-5' />
-                  <CardTitle className='text-base font-bold'>Cơ chế chống Brute-Force (BR-03)</CardTitle>
+                  <CardTitle className='text-base font-bold'><UiText value={"Cơ chế chống Brute-Force (BR-03)"} /></CardTitle>
                 </div>
-                <CardDescription>
-                  Bảo vệ tài khoản tự động chống tấn công dò quét mật khẩu độc hại.
-                </CardDescription>
+                <CardDescription><UiText value={"Bảo vệ tài khoản tự động chống tấn công dò quét mật khẩu độc hại."} /></CardDescription>
               </CardHeader>
               <CardContent className='space-y-3 text-xs text-muted-foreground leading-relaxed'>
                 <div className='p-3 rounded-lg bg-muted/40 border border-border flex items-start gap-2.5'>
                   <CheckCircle2 className='w-4 h-4 text-emerald-500 shrink-0 mt-0.5' />
-                  <span>
-                    Hệ thống giới hạn tối đa <strong>5 lần</strong> đăng nhập sai liên tiếp.
-                  </span>
+                  <span><UiText value={"Hệ thống giới hạn tối đa "} /><strong><UiText value={"5 lần"} /></strong><UiText value={" đăng nhập sai liên tiếp."} /></span>
                 </div>
                 <div className='p-3 rounded-lg bg-muted/40 border border-border flex items-start gap-2.5'>
                   <Clock className='w-4 h-4 text-indigo-500 shrink-0 mt-0.5' />
-                  <span>
-                    Nếu vượt quá 5 lần, tài khoản tự động bị khóa tạm thời trong <strong>15 phút</strong>.
+                  <span><UiText value={"Nếu vượt quá 5 lần, tài khoản tự động bị khóa tạm thời trong "} /><strong><UiText value={"15 phút"} /></strong>.
                   </span>
                 </div>
                 <div className='p-3 rounded-lg bg-muted/40 border border-border flex items-start gap-2.5'>
                   <ShieldCheck className='w-4 h-4 text-blue-500 shrink-0 mt-0.5' />
-                  <span>
-                    Trạng thái khóa tự động giải phóng khi người dùng đặt lại mật khẩu thành công qua email.
-                  </span>
+                  <span><UiText value={"Trạng thái khóa tự động giải phóng khi người dùng đặt lại mật khẩu thành công qua email."} /></span>
                 </div>
               </CardContent>
             </Card>
@@ -515,20 +488,18 @@ export function ProfileSettingsView() {
               <CardHeader>
                 <div className='flex items-center gap-2 text-indigo-600 dark:text-indigo-400'>
                   <Building2 className='w-5 h-5' />
-                  <CardTitle className='text-base font-bold'>Nhật ký kiểm toán Quản trị (BR-31)</CardTitle>
+                  <CardTitle className='text-base font-bold'><UiText value={"Nhật ký kiểm toán Quản trị (BR-31)"} /></CardTitle>
                 </div>
-                <CardDescription>
-                  Mọi thao tác thay đổi trạng thái tài khoản bởi Quản trị viên đều ghi vết bắt buộc.
-                </CardDescription>
+                <CardDescription><UiText value={"Mọi thao tác thay đổi trạng thái tài khoản bởi Quản trị viên đều ghi vết bắt buộc."} /></CardDescription>
               </CardHeader>
               <CardContent className='space-y-3 text-xs text-muted-foreground leading-relaxed'>
                 <div className='p-3 rounded-lg bg-muted/40 border border-border'>
-                  <p className='font-semibold text-foreground mb-1'>Lý do khóa / mở khóa:</p>
-                  <p>Bắt buộc ghi rõ lý do khi Admin thực hiện đổi trạng thái tài khoản.</p>
+                  <p className='font-semibold text-foreground mb-1'><UiText value={"Lý do khóa / mở khóa:"} /></p>
+                  <p><UiText value={"Bắt buộc ghi rõ lý do khi Admin thực hiện đổi trạng thái tài khoản."} /></p>
                 </div>
                 <div className='p-3 rounded-lg bg-muted/40 border border-border'>
-                  <p className='font-semibold text-foreground mb-1'>Tiêu chuẩn mã hóa Token:</p>
-                  <p>Stateless JWT Token sử dụng thuật toán HMAC-SHA256, thời hạn 24 giờ kèm cơ chế Revocation Blacklist khi đăng xuất.</p>
+                  <p className='font-semibold text-foreground mb-1'><UiText value={"Tiêu chuẩn mã hóa Token:"} /></p>
+                  <p><UiText value={"Stateless JWT Token sử dụng thuật toán HMAC-SHA256, thời hạn 24 giờ kèm cơ chế Revocation Blacklist khi đăng xuất."} /></p>
                 </div>
               </CardContent>
             </Card>

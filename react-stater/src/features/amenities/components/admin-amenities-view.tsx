@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { getAmenityIcon } from './amenity-icons';
 import { Spinner, Spinner as Loader2 } from '@/components/ui/spinner';
 import React, { useState, useMemo } from 'react';
@@ -54,9 +56,7 @@ function getCategoryBadge(category: AmenityCategory) {
           variant='secondary'
           className='bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border-blue-200 dark:border-blue-800 text-[11px] font-medium gap-1'
         >
-          <Cpu className='size-3' />
-          Technology (TECH)
-        </Badge>
+          <Cpu className='size-3' /><UiText value={"Technology (TECH)"} /></Badge>
       );
     case 'SPACE':
       return (
@@ -64,9 +64,7 @@ function getCategoryBadge(category: AmenityCategory) {
           variant='secondary'
           className='bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800 text-[11px] font-medium gap-1'
         >
-          <Building2 className='size-3' />
-          Space & Facility (SPACE)
-        </Badge>
+          <Building2 className='size-3' /><UiText value={"Space & Facility (SPACE)"} /></Badge>
       );
     case 'COMFORT':
       return (
@@ -74,9 +72,7 @@ function getCategoryBadge(category: AmenityCategory) {
           variant='secondary'
           className='bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 text-[11px] font-medium gap-1'
         >
-          <CoffeeIcon className='size-3' />
-          Hospitality (COMFORT)
-        </Badge>
+          <CoffeeIcon className='size-3' /><UiText value={"Hospitality (COMFORT)"} /></Badge>
       );
     default:
       return <Badge variant='outline'>{category}</Badge>;
@@ -84,6 +80,7 @@ function getCategoryBadge(category: AmenityCategory) {
 }
 
 export function AdminAmenitiesView() {
+  const uiCopy = useUiString();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
@@ -160,17 +157,10 @@ export function AdminAmenitiesView() {
             <Badge
               variant='outline'
               className='text-[10px] uppercase font-mono tracking-wider text-muted-foreground'
-            >
-              A19 — System Catalog
-            </Badge>
+            ><UiText value={"A19 — System Catalog"} /></Badge>
           </div>
-          <h1 className='text-2xl font-bold tracking-tight text-foreground font-heading'>
-            Amenities Catalog Management
-          </h1>
-          <p className='text-xs sm:text-sm text-muted-foreground mt-0.5'>
-            Manage platform-wide workspace equipment, hospitality amenities, and toggle visibility
-            for organizers and customers.
-          </p>
+          <h1 className='text-2xl font-bold tracking-tight text-foreground font-heading'><UiText value={"Amenities Catalog Management"} /></h1>
+          <p className='text-xs sm:text-sm text-muted-foreground mt-0.5'><UiText value={"Manage platform-wide workspace equipment, hospitality amenities, and toggle visibility for organizers and customers."} /></p>
         </div>
 
         <div className='flex items-center gap-2'>
@@ -182,11 +172,11 @@ export function AdminAmenitiesView() {
             className='gap-1.5 text-xs'
           >
             {isFetching ? (
-              <Spinner className={`size-3.5 `} />
+              <Spinner className={"size-3.5 "} />
             ) : (
-              <RefreshCw className={`size-3.5 `} />
+              <RefreshCw className={"size-3.5 "} />
             )}
-            <span>Refresh</span>
+            <span><UiText value={"Refresh"} /></span>
           </Button>
 
           <Button
@@ -195,7 +185,7 @@ export function AdminAmenitiesView() {
             className='gap-1.5 text-xs bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs'
           >
             <Plus className='size-4' />
-            <span>Add Amenity</span>
+            <span><UiText value={"Add Amenity"} /></span>
           </Button>
         </div>
       </div>
@@ -204,15 +194,13 @@ export function AdminAmenitiesView() {
       <div className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3'>
         <div className='p-3.5 rounded-xl border bg-card/60 backdrop-blur'>
           <span className='text-[11px] font-medium text-muted-foreground flex items-center gap-1.5'>
-            <Layers className='size-3.5' /> Total Amenities
-          </span>
+            <Layers className='size-3.5' /><UiText value={" Total Amenities"} /></span>
           <p className='text-xl font-bold mt-1 text-foreground'>{stats.total}</p>
         </div>
 
         <div className='p-3.5 rounded-xl border bg-card/60 backdrop-blur'>
           <span className='text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5'>
-            <CheckCircle2 className='size-3.5' /> Active
-          </span>
+            <CheckCircle2 className='size-3.5' /><UiText value={"Active"} /></span>
           <p className='text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400'>
             {stats.active}
           </p>
@@ -220,29 +208,25 @@ export function AdminAmenitiesView() {
 
         <div className='p-3.5 rounded-xl border bg-card/60 backdrop-blur'>
           <span className='text-[11px] font-medium text-muted-foreground flex items-center gap-1.5'>
-            <XCircle className='size-3.5' /> Deactivated
-          </span>
+            <XCircle className='size-3.5' /><UiText value={" Deactivated"} /></span>
           <p className='text-xl font-bold mt-1 text-muted-foreground'>{stats.inactive}</p>
         </div>
 
         <div className='p-3.5 rounded-xl border bg-card/60 backdrop-blur'>
           <span className='text-[11px] font-medium text-blue-600 dark:text-blue-400 flex items-center gap-1.5'>
-            <Cpu className='size-3.5' /> Technology
-          </span>
+            <Cpu className='size-3.5' /><UiText value={" Technology"} /></span>
           <p className='text-xl font-bold mt-1 text-foreground'>{stats.tech}</p>
         </div>
 
         <div className='p-3.5 rounded-xl border bg-card/60 backdrop-blur'>
           <span className='text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1.5'>
-            <Building2 className='size-3.5' /> Facility
-          </span>
+            <Building2 className='size-3.5' /><UiText value={" Facility"} /></span>
           <p className='text-xl font-bold mt-1 text-foreground'>{stats.space}</p>
         </div>
 
         <div className='p-3.5 rounded-xl border bg-card/60 backdrop-blur'>
           <span className='text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5'>
-            <CoffeeIcon className='size-3.5' /> Hospitality
-          </span>
+            <CoffeeIcon className='size-3.5' /><UiText value={" Hospitality"} /></span>
           <p className='text-xl font-bold mt-1 text-foreground'>{stats.comfort}</p>
         </div>
       </div>
@@ -252,7 +236,7 @@ export function AdminAmenitiesView() {
         <div className='relative flex-1 max-w-sm'>
           <Search className='absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground' />
           <Input
-            placeholder='Search amenities by name, description...'
+            placeholder={uiCopy("Search amenities by name, description...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className='pl-9 text-xs h-9'
@@ -262,30 +246,30 @@ export function AdminAmenitiesView() {
         <div className='flex items-center gap-2 flex-wrap'>
           <div className='flex items-center gap-1.5'>
             <Filter className='size-3.5 text-muted-foreground' />
-            <span className='text-xs text-muted-foreground'>Category:</span>
+            <span className='text-xs text-muted-foreground'><UiText value={"Category:"} /></span>
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger className='w-[150px] text-xs h-9'>
-                <SelectValue placeholder='All' />
+                <SelectValue placeholder={uiCopy("All")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value='ALL'>All Categories</SelectItem>
-                <SelectItem value='TECH'>Technology (TECH)</SelectItem>
-                <SelectItem value='SPACE'>Space & Facility (SPACE)</SelectItem>
-                <SelectItem value='COMFORT'>Hospitality (COMFORT)</SelectItem>
+                <SelectItem value='ALL'><UiText value={"All Categories"} /></SelectItem>
+                <SelectItem value='TECH'><UiText value={"Technology (TECH)"} /></SelectItem>
+                <SelectItem value='SPACE'><UiText value={"Space & Facility (SPACE)"} /></SelectItem>
+                <SelectItem value='COMFORT'><UiText value={"Hospitality (COMFORT)"} /></SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className='flex items-center gap-1.5'>
-            <span className='text-xs text-muted-foreground'>Status:</span>
+            <span className='text-xs text-muted-foreground'><UiText value={"Status:"} /></span>
             <Select value={selectedStatus} onValueChange={setSelectedStatus}>
               <SelectTrigger className='w-[130px] text-xs h-9'>
-                <SelectValue placeholder='All' />
+                <SelectValue placeholder={uiCopy("All")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value='ALL'>All Statuses</SelectItem>
-                <SelectItem value='ACTIVE'>Active</SelectItem>
-                <SelectItem value='INACTIVE'>Inactive</SelectItem>
+                <SelectItem value='ALL'><UiText value={"All Statuses"} /></SelectItem>
+                <SelectItem value='ACTIVE'><UiText value={"Active"} /></SelectItem>
+                <SelectItem value='INACTIVE'><UiText value={"Inactive"} /></SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -297,12 +281,12 @@ export function AdminAmenitiesView() {
         <Table>
           <TableHeader>
             <TableRow className='bg-muted/30 hover:bg-muted/30'>
-              <TableHead className='w-[60px] text-center'>Icon</TableHead>
-              <TableHead className='w-[240px]'>Amenity Name</TableHead>
-              <TableHead className='w-[200px]'>Category</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead className='w-[150px] text-center'>Status</TableHead>
-              <TableHead className='w-[110px] text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>Actions</TableHead>
+              <TableHead className='w-[60px] text-center'><UiText value={"Icon"} /></TableHead>
+              <TableHead className='w-[240px]'><UiText value={"Amenity Name"} /></TableHead>
+              <TableHead className='w-[200px]'><UiText value={"Category"} /></TableHead>
+              <TableHead><UiText value={"Description"} /></TableHead>
+              <TableHead className='w-[150px] text-center'><UiText value={"Status"} /></TableHead>
+              <TableHead className='w-[110px] text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'><UiText value={"Actions"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -311,14 +295,14 @@ export function AdminAmenitiesView() {
                 <TableCell colSpan={6} className='h-32 text-center text-muted-foreground'>
                   <div className='flex items-center justify-center gap-2'>
                     <Loader2 className='size-4' />
-                    <span className='text-xs'>Loading amenities catalog...</span>
+                    <span className='text-xs'><UiText value={"Loading amenities catalog..."} /></span>
                   </div>
                 </TableCell>
               </TableRow>
             ) : amenities.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className='h-32 text-center text-muted-foreground'>
-                  <p className='text-sm font-medium'>No amenities found</p>
+                  <p className='text-sm font-medium'><UiText value={"No amenities found"} /></p>
                   <p className='text-xs mt-1 text-muted-foreground'>
                     {searchQuery
                       ? 'Try searching with a different keyword'
@@ -381,7 +365,7 @@ export function AdminAmenitiesView() {
                         variant='ghost'
                         size='icon'
                         onClick={() => handleOpenEdit(item)}
-                        title='Edit Amenity'
+                        title={uiCopy("Edit Amenity")}
                         className='size-8 text-muted-foreground hover:text-foreground'
                       >
                         <Pencil className='size-3.5' />
@@ -391,7 +375,7 @@ export function AdminAmenitiesView() {
                         variant='ghost'
                         size='icon'
                         onClick={() => handleOpenDelete(item)}
-                        title='Delete Amenity'
+                        title={uiCopy("Delete Amenity")}
                         className='size-8 text-destructive/80 hover:text-destructive hover:bg-destructive/10'
                       >
                         <Trash2 className='size-3.5' />

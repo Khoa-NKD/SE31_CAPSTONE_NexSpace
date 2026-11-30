@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
@@ -14,7 +16,7 @@ import {
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Link } from '@tanstack/react-router';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { TransactionRecord } from '../data/mock-transactions';
 
 interface TransactionDetailsDrawerProps {
@@ -41,6 +43,7 @@ export function TransactionDetailsDrawer({
   onReconcile,
   language = 'vi'
 }: TransactionDetailsDrawerProps) {
+  const uiCopy = useUiString();
   const isVi = language === 'vi';
   const [showRawJson, setShowRawJson] = useState(false);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -104,7 +107,7 @@ export function TransactionDetailsDrawer({
                   onClick={() => handleCopy(transaction.id, 'Mã GD', isVi)}
                   className='text-muted-foreground hover:text-foreground'
                   title={isVi ? 'Sao chép ID' : 'Copy ID'}
-                  aria-label='Copy Transaction ID'
+                  aria-label={uiCopy("Copy Transaction ID")}
                 >
                   <Copy className='size-3' aria-hidden='true' />
                 </button>
@@ -112,7 +115,7 @@ export function TransactionDetailsDrawer({
 
               <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'>
                 <span className='w-1.5 h-1.5 rounded-full bg-emerald-500' aria-hidden='true'></span>
-                {transaction.statusBadge}
+                <UiText value={transaction.statusBadge} />
               </span>
             </div>
 
@@ -121,7 +124,7 @@ export function TransactionDetailsDrawer({
                 variant='ghost'
                 size='icon'
                 className='size-8 text-muted-foreground hover:text-foreground'
-                aria-label='Expand'
+                aria-label={uiCopy("Expand")}
               >
                 <Maximize2 className='size-4' aria-hidden='true' />
               </Button>
@@ -142,7 +145,7 @@ export function TransactionDetailsDrawer({
               {isVi ? 'Chi tiết giao dịch & Bằng chứng đối soát' : 'Financial Reconciliation & Settlement Proof'}
             </h2>
             <p className='text-xs text-muted-foreground mt-0.5'>
-              {transaction.checkoutMethod}
+              <UiText value={transaction.checkoutMethod} />
             </p>
           </div>
         </div>
@@ -150,7 +153,7 @@ export function TransactionDetailsDrawer({
         {/* Scrollable Content */}
         <div className='flex-1 overflow-y-auto p-5 sm:p-6 space-y-5'>
           {/* SECTION 1: FINANCIAL & SETTLEMENT LEDGER */}
-          <section aria-label='Financial Settlement Ledger' className='space-y-3'>
+          <section aria-label={uiCopy("Financial Settlement Ledger")} className='space-y-3'>
             <div className='flex items-center justify-between'>
               <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
                 <Receipt className='size-3.5 text-primary' aria-hidden='true' />
@@ -206,7 +209,7 @@ export function TransactionDetailsDrawer({
           </section>
 
           {/* SECTION 2: GATEWAY & BANKING SETTLEMENT PROOF */}
-          <section aria-label='Gateway Settlement Proof' className='space-y-3'>
+          <section aria-label={uiCopy("Gateway Settlement Proof")} className='space-y-3'>
             <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
               <ShieldCheck className='size-3.5 text-primary' aria-hidden='true' />
               {isVi ? 'Minh chứng đối soát cổng & Ngân hàng' : 'Gateway & Banking Settlement Proof'}
@@ -215,21 +218,21 @@ export function TransactionDetailsDrawer({
             <div className='p-4 rounded-xl border border-border bg-muted/40 space-y-3 text-xs'>
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                 <div>
-                  <span className='text-[11px] text-muted-foreground'>PayOS Order Code</span>
+                  <span className='text-[11px] text-muted-foreground'><UiText value={"PayOS Order Code"} /></span>
                   <div className='font-mono font-semibold text-foreground flex items-center gap-1.5 mt-0.5'>
                     <span>{transaction.payOsOrderCode}</span>
                     <button
                       type='button'
                       onClick={() => handleCopy(transaction.payOsOrderCode, 'Order Code', isVi)}
                       className='text-muted-foreground hover:text-foreground'
-                      aria-label='Copy Order Code'
+                      aria-label={uiCopy("Copy Order Code")}
                     >
                       <Copy className='size-3' aria-hidden='true' />
                     </button>
                   </div>
                 </div>
                 <div>
-                  <span className='text-[11px] text-muted-foreground'>Napas247 Trace No</span>
+                  <span className='text-[11px] text-muted-foreground'><UiText value={"Napas247 Trace No"} /></span>
                   <div className='font-mono font-semibold text-foreground mt-0.5'>{transaction.napasTraceNo}</div>
                 </div>
               </div>
@@ -241,14 +244,14 @@ export function TransactionDetailsDrawer({
 
               <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60'>
                 <div>
-                  <span className='text-[11px] text-muted-foreground'>Webhook Ingress</span>
+                  <span className='text-[11px] text-muted-foreground'><UiText value={"Webhook Ingress"} /></span>
                   <div className='font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 flex items-center gap-1'>
                     <span className='size-1.5 rounded-full bg-emerald-500' aria-hidden='true'></span>
                     {transaction.webhookLatency}
                   </div>
                 </div>
                 <div>
-                  <span className='text-[11px] text-muted-foreground'>Chữ ký HMAC SHA-256</span>
+                  <span className='text-[11px] text-muted-foreground'><UiText value={"Chữ ký HMAC SHA-256"} /></span>
                   <div className='font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5 flex items-center gap-1'>
                     <CheckCircle2 className='size-3.5' aria-hidden='true' />
                     {transaction.sha256Checksum}
@@ -259,7 +262,7 @@ export function TransactionDetailsDrawer({
           </section>
 
           {/* SECTION 3: LINKED BOOKING CONTEXT */}
-          <section aria-label='Linked Booking Context' className='space-y-3'>
+          <section aria-label={uiCopy("Linked Booking Context")} className='space-y-3'>
             <div className='flex items-center justify-between'>
               <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
                 <FileText className='size-3.5 text-primary' aria-hidden='true' />
@@ -296,7 +299,7 @@ export function TransactionDetailsDrawer({
           </section>
 
           {/* SECTION 4: RAW GATEWAY PAYLOAD */}
-          <section aria-label='Raw Payload' className='space-y-2'>
+          <section aria-label={uiCopy("Raw Payload")} className='space-y-2'>
             <button
               type='button'
               onClick={() => setShowRawJson((prev) => !prev)}

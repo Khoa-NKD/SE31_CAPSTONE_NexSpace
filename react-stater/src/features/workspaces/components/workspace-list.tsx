@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { LoadingPlaceholder } from '@/components/ui/loading-placeholder';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
 import React from 'react';
@@ -61,6 +63,7 @@ export function WorkspaceList({
   onHoverWorkspace,
   hoveredWorkspaceId
 }: WorkspaceListProps) {
+  const uiCopy = useUiString();
   const [internalSortBy, setInternalSortBy] = React.useState<string>(PUBLIC_SEARCH_SORT_BY);
   const [internalSortOrder, setInternalSortOrder] = React.useState<'asc' | 'desc'>(PUBLIC_SEARCH_SORT_ORDER);
   const [page, setPage] = React.useState(1);
@@ -216,9 +219,7 @@ export function WorkspaceList({
           <h1 className="text-sm sm:text-base font-bold text-foreground truncate">
             {isLoading ? (
               <span className="inline-flex items-center gap-1.5">
-                <Loader2 className="h-3.5 w-3.5 text-primary" />
-                Đang tìm không gian...
-              </span>
+                <Loader2 className="h-3.5 w-3.5 text-primary" /><UiText value={"Đang tìm không gian..."} /></span>
             ) : isNearbyEnabled ? (
               `${totalElements} không gian gần bạn (${radiusKm}km)`
             ) : (
@@ -226,32 +227,28 @@ export function WorkspaceList({
             )}
           </h1>
           <p className="text-[11px] text-muted-foreground">
-            {isNearbyEnabled
-              ? 'Tự động tính cự ly địa lý theo GPS'
-              : 'Đặt bàn làm việc, phòng họp linh hoạt theo giờ'}
+            {isNearbyEnabled ? (<UiText value={"Tự động tính cự ly địa lý theo GPS"} />) : (<UiText value={"Đặt bàn làm việc, phòng họp linh hoạt theo giờ"} />)}
           </p>
         </div>
 
         {/* Sort selector */}
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="hidden sm:inline text-xs text-muted-foreground whitespace-nowrap">
-            Sắp xếp:
-          </span>
+          <span className="hidden sm:inline text-xs text-muted-foreground whitespace-nowrap"><UiText value={"Sắp xếp:"} /></span>
           <div className="relative">
             <select
-              aria-label="Sắp xếp kết quả"
+              aria-label={uiCopy("Sắp xếp kết quả")}
               onChange={handleSortChange}
               defaultValue="recommended"
               className="appearance-none rounded-xl border border-border bg-card py-1.5 pl-2.5 pr-7 text-xs font-semibold text-foreground shadow-2xs transition-all cursor-pointer hover:border-primary/50 focus:border-primary focus:ring-1 focus:ring-primary"
             >
               <option value="recommended">
-                {isNearbyEnabled ? 'Gần nhất (Khoảng cách)' : 'Mới nhất / Đề xuất'}
+                {isNearbyEnabled ? (<UiText value={"Gần nhất (Khoảng cách)"} />) : (<UiText value={"Mới nhất / Đề xuất"} />)}
               </option>
-              <option value="lowest">Giá: Thấp đến cao</option>
-              <option value="highest_price">Giá: Cao đến thấp</option>
-              <option value="highest">Đánh giá cao nhất</option>
-              <option value="popular">Phổ biến nhất</option>
-              <option value="name">Tên: A → Z</option>
+              <option value="lowest"><UiText value={"Giá: Thấp đến cao"} /></option>
+              <option value="highest_price"><UiText value={"Giá: Cao đến thấp"} /></option>
+              <option value="highest"><UiText value={"Đánh giá cao nhất"} /></option>
+              <option value="popular"><UiText value={"Phổ biến nhất"} /></option>
+              <option value="name"><UiText value={"Tên: A → Z"} /></option>
             </select>
             <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/70" />
           </div>
@@ -263,8 +260,7 @@ export function WorkspaceList({
         <div className="mb-3 flex items-center justify-between rounded-xl bg-primary/10 border border-primary/20 px-3 py-2 text-xs shrink-0">
           <div className="flex items-center gap-2">
             <Navigation className="h-3.5 w-3.5 text-primary shrink-0 animate-pulse" />
-            <span className="font-semibold text-foreground text-[11px] sm:text-xs">
-              Vị trí GPS ({nearMeCoords.lat.toFixed(4)}, {nearMeCoords.lng.toFixed(4)}) • Bán kính {radiusKm}km
+            <span className="font-semibold text-foreground text-[11px] sm:text-xs"><UiText value={"Vị trí GPS ("} />{nearMeCoords.lat.toFixed(4)}, {nearMeCoords.lng.toFixed(4)}<UiText value={") • Bán kính "} />{radiusKm}km
             </span>
           </div>
           <Button
@@ -272,9 +268,7 @@ export function WorkspaceList({
             variant="ghost"
             onClick={onClearNearMe}
             className="h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
-          >
-            Tắt
-          </Button>
+          ><UiText value={"Tắt"} /></Button>
         </div>
       )}
 
@@ -302,13 +296,11 @@ export function WorkspaceList({
       {isError && (
         <div className="p-8 my-auto rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive text-center">
           <AlertTriangle className="h-8 w-8 mx-auto text-destructive mb-2" />
-          <p className="font-semibold text-sm mb-1">Không thể tải danh sách không gian</p>
+          <p className="font-semibold text-sm mb-1"><UiText value={"Không thể tải danh sách không gian"} /></p>
           <p className="text-xs text-muted-foreground mb-4">
-            {error instanceof Error ? error.message : 'Vui lòng kiểm tra kết nối mạng và thử lại.'}
+            {error instanceof Error ? (error.message) : (<UiText value={"Vui lòng kiểm tra kết nối mạng và thử lại."} />)}
           </p>
-          <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            Thử lại
-          </Button>
+          <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><UiText value={"Thử lại"} /></Button>
         </div>
       )}
 
@@ -316,12 +308,8 @@ export function WorkspaceList({
       {!isLoading && !isError && workspaces.length === 0 && (
         <div className="p-10 my-auto text-center rounded-2xl border border-dashed border-border bg-card/40">
           <Building2 className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
-          <h3 className="font-bold text-sm sm:text-base text-foreground mb-1">
-            Không tìm thấy không gian phù hợp
-          </h3>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            Không có không gian làm việc nào khớp với tiêu chí tìm kiếm của bạn. Hãy thử thay đổi bộ lọc, xóa từ khóa hoặc chọn khu vực khác.
-          </p>
+          <h3 className="font-bold text-sm sm:text-base text-foreground mb-1"><UiText value={"Không tìm thấy không gian phù hợp"} /></h3>
+          <p className="text-xs text-muted-foreground max-w-sm mx-auto"><UiText value={"Không có không gian làm việc nào khớp với tiêu chí tìm kiếm của bạn. Hãy thử thay đổi bộ lọc, xóa từ khóa hoặc chọn khu vực khác."} /></p>
         </div>
       )}
 
@@ -348,8 +336,7 @@ export function WorkspaceList({
       {!isLoading && !isError && workspaces.length > 0 && (
         <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground shrink-0">
           <span className="text-[11px]">
-            {(page - 1) * limit + 1}–{Math.min(page * limit, totalElements)} trên {totalElements} kết quả
-          </span>
+            {(page - 1) * limit + 1}–{Math.min(page * limit, totalElements)}<UiText value={" trên "} />{totalElements}<UiText value={" kết quả"} /></span>
           <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
@@ -357,10 +344,10 @@ export function WorkspaceList({
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || isFetching}
               className="h-7.5 px-2.5 text-xs shadow-2xs cursor-pointer disabled:cursor-not-allowed"
-              aria-label="Trang trước"
+              aria-label={uiCopy("Trang trước")}
             >
               <ChevronLeft className="h-3.5 w-3.5 mr-0.5" />
-              <span>Trước</span>
+              <span><UiText value={"Trước"} /></span>
             </Button>
             <span className="font-mono px-2 py-0.5 rounded-md bg-muted text-foreground text-[11px] font-semibold">
               {page} / {totalPages}
@@ -371,9 +358,9 @@ export function WorkspaceList({
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || isFetching}
               className="h-7.5 px-2.5 text-xs shadow-2xs cursor-pointer disabled:cursor-not-allowed"
-              aria-label="Trang sau"
+              aria-label={uiCopy("Trang sau")}
             >
-              <span>Sau</span>
+              <span><UiText value={"Sau"} /></span>
               <ChevronRight className="h-3.5 w-3.5 ml-0.5" />
             </Button>
           </div>

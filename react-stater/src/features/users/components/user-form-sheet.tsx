@@ -1,3 +1,5 @@
+
+import { UiText, useUiString } from '@/components/ui/ui-text';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
@@ -15,7 +17,7 @@ import { Icons } from '@/components/icons';
 import { useMutation } from '@tanstack/react-query';
 import { createUserMutation, updateUserMutation } from '../api/mutations';
 import type { User } from '../api/types';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { userSchema, type UserFormValues } from '../schemas/user';
 import { ROLE_OPTIONS } from './users-table/options';
 
@@ -32,6 +34,7 @@ interface UserFormSheetProps {
 }
 
 export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) {
+  const uiCopy = useUiString();
   const isEdit = !!user;
 
   const createMutation = useMutation({
@@ -102,13 +105,13 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                 <form.AppField
                   name='first_name'
                   children={(field) => (
-                    <field.TextField label='First Name' required placeholder='John' />
+                    <field.TextField label='First Name' required placeholder={uiCopy("John")} />
                   )}
                 />
                 <form.AppField
                   name='last_name'
                   children={(field) => (
-                    <field.TextField label='Last Name' required placeholder='Doe' />
+                    <field.TextField label='Last Name' required placeholder={uiCopy("Doe")} />
                   )}
                 />
               </div>
@@ -139,7 +142,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                     label='Role'
                     required
                     options={ROLE_OPTIONS}
-                    placeholder='Select role'
+                    placeholder={uiCopy("Select role")}
                   />
                 )}
               />
@@ -151,7 +154,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                     label='Status'
                     required
                     options={STATUS_OPTIONS}
-                    placeholder='Select status'
+                    placeholder={uiCopy("Select status")}
                   />
                 )}
               />
@@ -160,9 +163,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
         </div>
 
         <SheetFooter>
-          <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+          <Button type='button' variant='outline' onClick={() => onOpenChange(false)}><UiText value={"Cancel"} /></Button>
           <Button type='submit' form='user-form-sheet' disabled={isPending}>
             {isPending ? (
               <Spinner data-icon='inline-start' />
@@ -183,8 +184,7 @@ export function UserFormSheetTrigger() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <Icons.add className='mr-2 h-4 w-4' /> Add User
-      </Button>
+        <Icons.add className='mr-2 h-4 w-4' /><UiText value={" Add User"} /></Button>
       <UserFormSheet open={open} onOpenChange={setOpen} />
     </>
   );
