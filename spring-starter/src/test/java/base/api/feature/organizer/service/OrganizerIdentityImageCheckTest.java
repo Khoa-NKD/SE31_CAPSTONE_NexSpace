@@ -89,6 +89,29 @@ class OrganizerIdentityImageCheckTest {
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("Could not compare");
     }
 
+    @Test void standalonePhotosMustHaveAReadableNumberEvenBeforeTheOtherSideIsSelected() {
+        assertThatCode(() -> OrganizerIdentityImageCheck.requireReadableNumber("012345678901"))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> OrganizerIdentityImageCheck.requireReadableNumber(null))
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("Could not compare");
+    }
+
+    @Test void aStandaloneBackReadsItsOwnFullNameAndDoesNotGuessOcrDigits() {
+        String mrz = "IDVNM3456789013012345678901<<0\n9001011M3001019VNM<<<<<<<<<<<8\nMAI<<DANG<HUY<<<<<<<<<<<<<<<";
+        assertThat(OrganizerIdentityImageCheck.mrzName(mrz)).isEqualTo("MAI DANG HUY");
+        assertThat(OrganizerIdentityImageCheck.mrzName(mrz.replace("MAI", "_ MAI"))).isEqualTo("MAI DANG HUY");
+        assertThat(OrganizerIdentityImageCheck.mrzName(mrz.replace("MAI", "1MAI"))).isNull();
+        assertThat(OrganizerIdentityImageCheck.mrzName(mrz.replace("MAI", "MA1"))).isNull();
+        assertThat(OrganizerIdentityImageCheck.mrzName("MAI<<DANG<HUY<<<<<<<<<<<<<<<")).isNull();
+        assertThat(OrganizerIdentityImageCheck.mrzName(mrz + "\nTRAN<<VAN<AN<<<<<<<<<<<<<<<")).isNull();
+        assertThatCode(() -> OrganizerIdentityName.requireMrzMatch("Mai Đăng Huy", "MAI DANG HUY"))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> OrganizerIdentityName.requireMrzMatch("Phan Trần Anh Thư", "MAI DANG HUY"))
+                .isInstanceOf(OrganizerApplicationValidationException.class);
+        assertThatThrownBy(() -> OrganizerIdentityName.requireMrzMatch("Mai Đăng Huy", null))
+                .isInstanceOf(OrganizerApplicationValidationException.class);
+    }
+
     @Test void readsFullNidFromOptionalMrzFieldInsteadOfDocumentNumberAndChecksum() {
         String front = "012345678901";
         String back = OrganizerIdentityImageCheck.identityNumber("IDVNM3456789013012345678901<<0", 2);

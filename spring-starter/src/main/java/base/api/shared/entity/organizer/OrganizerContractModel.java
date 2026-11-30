@@ -28,6 +28,9 @@ public class OrganizerContractModel extends BaseModel {
     @Column(nullable = false) private String signingEmail;
     private LocalDateTime signedAt;
     private Long signedBy;
+    private Long readConfirmedBy;
+    private LocalDateTime readConfirmedAt;
+    @Column(length = 64) private String readConfirmedHash;
     @Column(length = 100) private String otpHash;
     private LocalDateTime otpExpiresAt;
     private LocalDateTime otpSentAt;

@@ -42,11 +42,24 @@ class OrganizerLifecycleDatabaseTest {
     static EntityManager em;
     static OrganizerApplicationLifecycleService service;
     static volatile boolean failAudit;
+    static volatile boolean failSigningSession;
     static Long adminId, ownerId, profileId, documentId;
     static final LocalDateTime TIME = LocalDateTime.of(2026, 11, 5, 0, 0);
 
     @Configuration @EnableTransactionManagement @EnableMethodSecurity
     static class DatabaseConfiguration {
+        @Bean base.api.shared.config.JwtUtil signingJwt() {
+            return new base.api.shared.config.JwtUtil("isolated-signing-session-test-key-at-least-32-bytes", 3600000) {
+                @Override public String generateToken(UserModel user) {
+                    if (failSigningSession) throw new IllegalStateException("isolated session issuance failure");
+                    return super.generateToken(user);
+                }
+            };
+        }
+        @Bean OrganizerContractSigningService signingService(OrganizerContractService contracts,
+                IUserRepository users, base.api.shared.config.JwtUtil jwt) {
+            return new OrganizerContractSigningService(contracts, users, jwt);
+        }
         @Bean base.api.shared.config.EmailService emailService() {
             return org.mockito.Mockito.mock(base.api.shared.config.EmailService.class);
         }
@@ -139,6 +152,7 @@ class OrganizerLifecycleDatabaseTest {
     }
     @AfterEach void clearAuthentication() { SecurityContextHolder.clearContext(); }
     @BeforeEach void seedIsolatedDatabase() {
+        failSigningSession = false;
         org.mockito.Mockito.reset(context.getBean(base.api.shared.config.EmailService.class));
         failAudit = false; authentication("ADMIN");
         tx.executeWithoutResult(status -> {
@@ -355,9 +369,9 @@ class OrganizerLifecycleDatabaseTest {
 
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.EnumSource(value = OrganizerProfileStatus.class, names = {"DRAFT", "REVISION_REQUESTED"})
-    void singlePhotoPreflightRejectsMismatchAgainstStoredOppositeSide(OrganizerProfileStatus profileStatus) {
+    void singlePhotoPreflightIsIndependentButSavingStillChecksTheStoredOppositeSide(OrganizerProfileStatus profileStatus) {
         authentication("USER");
-        tx.executeWithoutResult(status -> {
+        Long previousBackId = tx.execute(status -> {
             var profile = em.find(OrganizerProfileModel.class, profileId);
             profile.setStatus(profileStatus);
             var existing = em.find(OrganizerDocumentModel.class, documentId);
@@ -370,17 +384,43 @@ class OrganizerLifecycleDatabaseTest {
             previousBack.setFileUrl("22222222-2222-2222-2222-222222222222.png");
             previousBack.setStatus(OrganizerDocumentStatus.REJECTED);
             em.persist(previousBack);
+            em.flush();
+            return previousBack.getId();
         });
         var storage = org.mockito.Mockito.mock(PrivateOrganizerDocumentStorage.class);
         var back = new MockMultipartFile("file", "back.png", "image/png", new byte[] {2});
         org.mockito.Mockito.doThrow(new BadRequestException("The identity photos belong to different people"))
-                .when(storage).checkIdentityPhoto(back, OrganizerDocumentType.ID_CARD_BACK,
+                .when(storage).inspectIdentityPhoto(back, OrganizerDocumentType.ID_CARD_BACK,
                         "11111111-1111-1111-1111-111111111111.png");
         var checked = withIdentityStorage(storage);
-        assertThatThrownBy(() -> tx.executeWithoutResult(status ->
+        assertThatCode(() -> tx.executeWithoutResult(status ->
                 checked.checkIdentityPhoto(ownerId, profileId, OrganizerDocumentType.ID_CARD_BACK, back)))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> tx.executeWithoutResult(status ->
+                checked.correctDocument(ownerId, 0L, OrganizerDocumentType.ID_CARD_BACK, previousBackId, back)))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("different people");
+        org.mockito.Mockito.verify(storage, org.mockito.Mockito.never()).storeVerifiedIdentity(
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
         assertThat(events()).isZero();
+    }
+
+    @Test void mismatchingRepresentativeRejectsTheWholeIdentityPairBeforeUploading() {
+        authentication("USER");
+        tx.executeWithoutResult(status -> em.find(OrganizerProfileModel.class, profileId).setStatus(OrganizerProfileStatus.DRAFT));
+        var storage = org.mockito.Mockito.mock(PrivateOrganizerDocumentStorage.class);
+        var front = new MockMultipartFile("first", "front.png", "image/png", new byte[] {1});
+        var back = new MockMultipartFile("second", "back.png", "image/png", new byte[] {2});
+        org.mockito.Mockito.when(storage.inspectIdentityPair(front, back))
+                .thenReturn(new PrivateOrganizerDocumentStorage.IdentityPairInspection(true, "Another Representative"));
+        assertThatThrownBy(() -> tx.execute(status -> withIdentityStorage(storage)
+                .saveIdentityPair(ownerId, profileId, 0L, front, back)))
+                .isInstanceOf(OrganizerApplicationValidationException.class);
+        org.mockito.Mockito.verify(storage, org.mockito.Mockito.never()).storeVerifiedIdentity(
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+        assertThat(events()).isZero();
+        int remaining = tx.execute(status -> context.getBean(IOrganizerDocumentRepository.class)
+                .findByOrganizerProfileIdAndCurrentTrueOrderByIdDesc(profileId).size());
+        assertThat(remaining).isEqualTo(1);
     }
 
     @Test void identityPairIsAtomicAndAcceptsReverseFileOrder() {
@@ -389,7 +429,8 @@ class OrganizerLifecycleDatabaseTest {
         var storage = org.mockito.Mockito.mock(PrivateOrganizerDocumentStorage.class);
         var front = new MockMultipartFile("first", "front.png", "image/png", new byte[] {1});
         var back = new MockMultipartFile("second", "back.png", "image/png", new byte[] {2});
-        org.mockito.Mockito.when(storage.checkIdentityPair(back, front)).thenReturn(false);
+        org.mockito.Mockito.when(storage.inspectIdentityPair(back, front))
+                .thenReturn(new PrivateOrganizerDocumentStorage.IdentityPairInspection(false, "Test Representative"));
         var frontStored = new PrivateOrganizerDocumentStorage.StoredDocument("11111111-1111-1111-1111-111111111111.png", "front.png");
         var backStored = new PrivateOrganizerDocumentStorage.StoredDocument("22222222-2222-2222-2222-222222222222.png", "back.png");
         org.mockito.Mockito.when(storage.storeVerifiedIdentity(front, profileId, OrganizerDocumentType.ID_CARD_FRONT)).thenReturn(frontStored);
@@ -404,7 +445,7 @@ class OrganizerLifecycleDatabaseTest {
                     .singleElement().satisfies(document -> assertThat(document.getFileUrl()).isEqualTo(frontStored.key()));
         });
         org.mockito.Mockito.verify(storage, org.mockito.Mockito.never()).delete(org.mockito.ArgumentMatchers.any());
-        org.mockito.Mockito.verify(storage).checkIdentityPair(back, front);
+        org.mockito.Mockito.verify(storage).inspectIdentityPair(back, front);
         org.mockito.Mockito.verify(storage, org.mockito.Mockito.never()).store(front, profileId, OrganizerDocumentType.ID_CARD_FRONT);
         org.mockito.Mockito.verify(storage, org.mockito.Mockito.never()).store(back, profileId, OrganizerDocumentType.ID_CARD_BACK);
     }
@@ -415,7 +456,8 @@ class OrganizerLifecycleDatabaseTest {
         var storage = org.mockito.Mockito.mock(PrivateOrganizerDocumentStorage.class);
         var front = new MockMultipartFile("first", "front.png", "image/png", new byte[] {1});
         var back = new MockMultipartFile("second", "back.png", "image/png", new byte[] {2});
-        org.mockito.Mockito.when(storage.checkIdentityPair(front, back)).thenReturn(true);
+        org.mockito.Mockito.when(storage.inspectIdentityPair(front, back))
+                .thenReturn(new PrivateOrganizerDocumentStorage.IdentityPairInspection(true, "Test Representative"));
         var stored = new PrivateOrganizerDocumentStorage.StoredDocument("11111111-1111-1111-1111-111111111111.png", "front.png");
         org.mockito.Mockito.when(storage.storeVerifiedIdentity(front, profileId, OrganizerDocumentType.ID_CARD_FRONT)).thenReturn(stored);
         org.mockito.Mockito.when(storage.storeVerifiedIdentity(back, profileId, OrganizerDocumentType.ID_CARD_BACK))
@@ -463,6 +505,7 @@ class OrganizerLifecycleDatabaseTest {
         return agreements().current(ownerId);
     }
     String sendCode(base.api.feature.organizer.dto.response.OrganizerContractResponse contract) {
+        agreements().confirmRead(ownerId, contract.id(), contract.contentHash());
         agreements().requestOtp(ownerId, contract.id(), contract.contentHash());
         var body = org.mockito.ArgumentCaptor.forClass(String.class);
         org.mockito.Mockito.verify(context.getBean(base.api.shared.config.EmailService.class))
@@ -470,6 +513,27 @@ class OrganizerLifecycleDatabaseTest {
         var matcher = java.util.regex.Pattern.compile(">(\\d{6})</p>").matcher(body.getValue());
         if (!matcher.find()) throw new AssertionError("Verification email must contain a six-digit code");
         return matcher.group(1);
+    }
+
+    @Test void readingReceiptIsRequiredAndBoundToTheCurrentOwnerAndPdfVersion() {
+        var contract = issueAgreement();
+        assertThatThrownBy(() -> agreements().requestOtp(ownerId, contract.id(), contract.contentHash()))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("Read the entire agreement");
+        assertThatThrownBy(() -> agreements().sign(ownerId, contract.id(), contract.contentHash(), "123456", true))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("Read the entire agreement");
+        assertThatThrownBy(() -> agreements().confirmRead(ownerId, contract.id(), "0".repeat(64)))
+                .isInstanceOf(ConflictException.class);
+        agreements().confirmRead(ownerId, contract.id(), contract.contentHash());
+        agreements().confirmRead(ownerId, contract.id(), contract.contentHash());
+        tx.executeWithoutResult(status -> {
+            var receipt = em.find(OrganizerContractModel.class, contract.id());
+            assertThat(receipt.getReadConfirmedBy()).isEqualTo(ownerId);
+            assertThat(receipt.getReadConfirmedHash()).isEqualTo(contract.contentHash());
+            assertThat(receipt.getReadConfirmedAt()).isEqualTo(TIME);
+            receipt.setReadConfirmedHash("0".repeat(64));
+        });
+        assertThatThrownBy(() -> agreements().requestOtp(ownerId, contract.id(), contract.contentHash()))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("Read the entire agreement");
     }
 
     @Test void signedAgreementActivatesOwnerAtomicallyAndRetriesAreIdempotent() throws Exception {
@@ -505,6 +569,45 @@ class OrganizerLifecycleDatabaseTest {
         assertThat(events()).isEqualTo(1);
     }
 
+    @Test void signingSessionReturnsTheUpgradedRoleWithoutAnotherLogin() {
+        var contract = issueAgreement(); String code = sendCode(contract);
+        var signing = context.getBean(OrganizerContractSigningService.class);
+        var result = signing.sign(ownerId, contract.id(), contract.contentHash(), code, true, true);
+        var jwt = context.getBean(base.api.shared.config.JwtUtil.class);
+        assertThat(result.contract().status()).isEqualTo("SIGNED");
+        assertThat(jwt.extractUserId(result.session().getAccessToken())).isEqualTo(ownerId);
+        assertThat(jwt.parseClaims(result.session().getAccessToken()).get("role", String.class)).isEqualTo("ORGANIZER");
+        authentication("ORGANIZER");
+        assertThat(signing.sign(ownerId, contract.id(), contract.contentHash(), "000000", true, false).session()).isNull();
+    }
+
+    @Test void signingSessionPreservesFailedOtpAttempts() {
+        var contract = issueAgreement(); String code = sendCode(contract);
+        String incorrect = code.equals("000000") ? "111111" : "000000";
+        assertThatThrownBy(() -> context.getBean(OrganizerContractSigningService.class)
+                .sign(ownerId, contract.id(), contract.contentHash(), incorrect, true, true))
+                .isInstanceOf(OrganizerContractService.InvalidContractOtpException.class);
+        tx.executeWithoutResult(status -> {
+            assertThat(em.find(OrganizerContractModel.class, contract.id()).getOtpAttempts()).isEqualTo(1);
+            assertThat(em.find(UserModel.class, ownerId).getRole()).isEqualTo(UserRole.USER);
+        });
+    }
+
+    @Test void signingSessionFailureRollsBackTheSignatureRoleAndNewPdf() throws Exception {
+        var contract = issueAgreement(); String code = sendCode(contract);
+        long before; try (var paths = Files.list(files.resolve("contracts"))) { before = paths.count(); }
+        failSigningSession = true;
+        assertThatThrownBy(() -> context.getBean(OrganizerContractSigningService.class)
+                .sign(ownerId, contract.id(), contract.contentHash(), code, true, true))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("session issuance failure");
+        tx.executeWithoutResult(status -> {
+            assertThat(em.find(OrganizerContractModel.class, contract.id()).getStatus()).isEqualTo("PENDING_SIGNATURE");
+            assertThat(em.find(OrganizerContractModel.class, contract.id()).getOtpHash()).isNotNull();
+            assertThat(em.find(UserModel.class, ownerId).getRole()).isEqualTo(UserRole.USER);
+        });
+        try (var paths = Files.list(files.resolve("contracts"))) { assertThat(paths.count()).isEqualTo(before); }
+    }
+
     @Test void consentVersionExpiryAndOtherOwnersCannotSign() {
         var contract = issueAgreement(); String code = sendCode(contract);
         assertThatThrownBy(() -> agreements().sign(ownerId, contract.id(), contract.contentHash(), code, false)).isInstanceOf(BadRequestException.class);
@@ -527,6 +630,7 @@ class OrganizerLifecycleDatabaseTest {
 
     @Test void smtpFailureDoesNotPersistAnUndeliverableOtp() {
         var contract = issueAgreement();
+        agreements().confirmRead(ownerId, contract.id(), contract.contentHash());
         org.mockito.Mockito.doThrow(new IllegalStateException("Email could not be delivered"))
                 .when(context.getBean(base.api.shared.config.EmailService.class)).sendRequiredHtmlEmail(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
         assertThatThrownBy(() -> agreements().requestOtp(ownerId, contract.id(), contract.contentHash())).isInstanceOf(ConflictException.class);
@@ -556,9 +660,11 @@ class OrganizerLifecycleDatabaseTest {
     @Test void documentApprovalIssuesAgreementWithoutGrantingOrganizerAccess() {
         var result = service.approve(adminId, profileId, approval(0));
         org.mockito.Mockito.verify(context.getBean(base.api.shared.config.EmailService.class))
-                .sendHtmlEmail(org.mockito.ArgumentMatchers.eq("owner@example.test"),
+                .sendHtmlEmailWithAttachment(org.mockito.ArgumentMatchers.eq("owner@example.test"),
                         org.mockito.ArgumentMatchers.contains("mời xác nhận"),
-                        org.mockito.ArgumentMatchers.contains("%2Forganizer%2Fapply"));
+                        org.mockito.ArgumentMatchers.contains("%2Forganizer%2Fapply"),
+                        org.mockito.ArgumentMatchers.endsWith(".pdf"), org.mockito.ArgumentMatchers.any(byte[].class),
+                        org.mockito.ArgumentMatchers.eq("application/pdf"));
         assertThat(result.status()).isEqualTo(OrganizerProfileStatus.CONTRACT_PENDING); assertThat(result.canSuspend()).isFalse();
         tx.executeWithoutResult(status -> {
             var p = em.find(OrganizerProfileModel.class, profileId);
@@ -843,7 +949,8 @@ class OrganizerLifecycleDatabaseTest {
     @Test void onlyRequestedDocumentsCanBeReplaced() {
         Long other = tx.execute(status -> {
             var document = new OrganizerDocumentModel(); document.setOrganizerProfile(em.find(OrganizerProfileModel.class, profileId));
-            document.setDocumentType(OrganizerDocumentType.ID_CARD_FRONT); document.setFileName("identity.pdf");
+            document.setDocumentType(OrganizerDocumentType.ID_CARD_FRONT); document.setFileName("identity.png");
+            document.setIdentityHolderName("Test Representative");
             document.setFileUrl("identity-key"); em.persist(document); em.flush(); return document.getId();
         });
         var requested = requestDocumentChanges("Replace the license only");

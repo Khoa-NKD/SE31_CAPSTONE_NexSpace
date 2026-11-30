@@ -74,6 +74,7 @@ public class OrganizerApplicationLifecycleService {
         revision(profile, request.revision());
         var current = currentDocuments(profile);
         validateBusiness(profile); validateDocuments(current);
+        OrganizerRepresentativeIdentity.validate(profile.getRepresentativeName(), current, storage);
         var expected = new HashSet<>(request.documentIds());
         var actual = new HashSet<>(current.stream().map(OrganizerDocumentModel::getId).toList());
         if (!request.documentsConfirmed() || expected.size() != request.documentIds().size() || !expected.equals(actual)) {
@@ -83,14 +84,14 @@ public class OrganizerApplicationLifecycleService {
         var before = snapshot(profile, current);
         // Capture the authenticated administrator before rendering the immutable approval evidence.
         profile.setReviewedBy(actor); profile.setReviewedAt(now());
-        contracts.issue(profile);
+        var agreement = contracts.issue(profile);
         current.forEach(document -> document.setStatus(OrganizerDocumentStatus.VERIFIED));
         documents.saveAll(current);
         profile.setStatus(OrganizerProfileStatus.CONTRACT_PENDING);
         profile.setReviewFeedback(request.note());
         profiles.save(profile);
         audit.write(actor, profile.getId(), "Organizer.Approve", before, snapshot(profile, current), request.note());
-        notifyReview(profile, List.of());
+        notifyReview(profile, List.of(), agreement);
         return context(profile, actorId, true);
     }
 
@@ -166,11 +167,11 @@ public class OrganizerApplicationLifecycleService {
 
     private OrganizerLifecycleContext changeDocuments(Long actorId, Long applicationId, Long expectedRevision, OrganizerDocumentType type,
             Long expectedCurrentDocumentId, List<MultipartFile> files, boolean append) {
-        return changeDocuments(actorId, applicationId, expectedRevision, type, expectedCurrentDocumentId, files, append, false);
+        return changeDocuments(actorId, applicationId, expectedRevision, type, expectedCurrentDocumentId, files, append, null);
     }
 
     private OrganizerLifecycleContext changeDocuments(Long actorId, Long applicationId, Long expectedRevision, OrganizerDocumentType type,
-            Long expectedCurrentDocumentId, List<MultipartFile> files, boolean append, boolean pairVerified) {
+            Long expectedCurrentDocumentId, List<MultipartFile> files, boolean append, String verifiedHolderName) {
         var profile = lockOwnerDocumentEditing(actorId);
         if (append && !profile.getId().equals(applicationId))
             throw new ConflictException("The current application changed. Reload before adding files");
@@ -200,21 +201,26 @@ public class OrganizerApplicationLifecycleService {
             throw new ConflictException("Only documents explicitly requested for replacement can be changed");
         var before = snapshot(profile, current);
         if (old != null) { old.setCurrent(false); old.setStatus(OrganizerDocumentStatus.REPLACED); documents.save(old); }
-        for (var file : files) storePage(profile, type, file, old, pairVerified);
+        for (var file : files) storePage(profile, type, file, old, verifiedHolderName);
         audit.write(profile.getOrganizer(), profile.getId(), "Organizer.CorrectDocument", before,
                 snapshot(profile, currentDocuments(profile)), old == null ? "Added document files" : "Replaced a current file");
         return context(profile, actorId, false);
     }
 
-    private void storePage(OrganizerProfileModel profile, OrganizerDocumentType type, MultipartFile file, OrganizerDocumentModel old, boolean pairVerified) {
+    private void storePage(OrganizerProfileModel profile, OrganizerDocumentType type, MultipartFile file, OrganizerDocumentModel old, String verifiedHolderName) {
         PrivateOrganizerDocumentStorage.requireSupportedFormat(type, file);
         boolean identity = type == OrganizerDocumentType.ID_CARD_FRONT || type == OrganizerDocumentType.ID_CARD_BACK;
-        String oppositeKey = identity && !pairVerified ? currentDocuments(profile).stream()
+        String oppositeKey = identity && verifiedHolderName == null ? currentDocuments(profile).stream()
                 .filter(document -> document.getDocumentType() == (type == OrganizerDocumentType.ID_CARD_FRONT ? OrganizerDocumentType.ID_CARD_BACK : OrganizerDocumentType.ID_CARD_FRONT))
                 .map(OrganizerDocumentModel::getFileUrl).findFirst().orElse(null) : null;
-        var stored = identity && pairVerified ? storage.storeVerifiedIdentity(file, profile.getId(), type)
-                : identity ? (oppositeKey == null ? storage.store(file, profile.getId(), type)
-                : storage.store(file, profile.getId(), type, oppositeKey)) : storage.store(file, profile.getId());
+        String holderName = !identity ? null : verifiedHolderName != null ? verifiedHolderName
+                : storage.inspectIdentityPhoto(file, type, oppositeKey);
+        if (identity && holderName != null) {
+            if (type == OrganizerDocumentType.ID_CARD_BACK && oppositeKey == null && verifiedHolderName == null)
+                OrganizerIdentityName.requireMrzMatch(profile.getRepresentativeName(), holderName);
+            else OrganizerIdentityName.requireMatch(profile.getRepresentativeName(), holderName);
+        }
+        var stored = identity ? storage.storeVerifiedIdentity(file, profile.getId(), type) : storage.store(file, profile.getId());
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override public void afterCommit() {
                 if (old != null) {
@@ -230,6 +236,7 @@ public class OrganizerApplicationLifecycleService {
         });
         var replacement = new OrganizerDocumentModel(); replacement.setOrganizerProfile(profile);
         replacement.setDocumentType(type); replacement.setFileUrl(stored.key()); replacement.setFileName(stored.originalName());
+        if (identity) replacement.setIdentityHolderName(holderName);
         documents.saveAndFlush(replacement);
     }
 
@@ -262,6 +269,7 @@ public class OrganizerApplicationLifecycleService {
         validate(request);
         var profile = lockOwnerCorrection(actorId); revision(profile, request.revision());
         validateBusiness(profile, Default.class, SubmitOrganizerApplicationRequest.Submission.class);
+        OrganizerRepresentativeIdentity.validate(profile.getRepresentativeName(), currentDocuments(profile), storage);
         var current = currentDocuments(profile); validateDocuments(current);
         var documentErrors = OrganizerDocumentRequirements.errors(profile.getBusinessType(), current, false);
         if (!documentErrors.isEmpty()) throw new OrganizerApplicationValidationException(documentErrors);
@@ -275,11 +283,16 @@ public class OrganizerApplicationLifecycleService {
     }
 
     private void notifyReview(OrganizerProfileModel profile, List<OrganizerReviewNotification.DocumentChange> changes) {
+        notifyReview(profile, changes, null);
+    }
+
+    private void notifyReview(OrganizerProfileModel profile, List<OrganizerReviewNotification.DocumentChange> changes,
+            OrganizerContractAttachment agreement) {
         var owner = profile.getOrganizer();
         String name = owner.getFullName();
         events.publishEvent(new OrganizerReviewNotification(profile.getId(), owner.getEmail(),
                 name == null || name.isBlank() ? owner.getUserName() : name, profile.getLegalName(),
-                profile.getStatus(), profile.getReviewFeedback(), changes));
+                profile.getStatus(), profile.getReviewFeedback(), changes, agreement));
     }
 
     private OrganizerProfileModel lockAdminTarget(Long actorId, Long id) {
@@ -295,6 +308,11 @@ public class OrganizerApplicationLifecycleService {
 
     @PreAuthorize("hasAnyRole('USER','ORGANIZER')")
     public void checkIdentityPhoto(Long actorId, Long applicationId, OrganizerDocumentType type, MultipartFile file) {
+        inspectIdentityPhoto(actorId, applicationId, type, file);
+    }
+
+    @PreAuthorize("hasAnyRole('USER','ORGANIZER')")
+    public String inspectIdentityPhoto(Long actorId, Long applicationId, OrganizerDocumentType type, MultipartFile file) {
         var user = users.findById(actorId).orElseThrow(() -> new UnauthorizedException("Account not found"));
         requireApplicant(user);
         var profile = profiles.findByOrganizerId(actorId).orElseThrow(() -> new NotFoundException("Organizer profile not found"));
@@ -305,16 +323,13 @@ public class OrganizerApplicationLifecycleService {
                 !(correctable(profile) && currentDocuments(profile).stream().anyMatch(document ->
                         document.getDocumentType() == type && document.getStatus() == OrganizerDocumentStatus.REJECTED)))
             throw new ConflictException("This application does not allow the requested edit");
-        var oppositeType = type == OrganizerDocumentType.ID_CARD_FRONT
-                ? OrganizerDocumentType.ID_CARD_BACK : OrganizerDocumentType.ID_CARD_FRONT;
-        var oppositeKey = currentDocuments(profile).stream()
-                .filter(document -> document.getDocumentType() == oppositeType)
-                .map(OrganizerDocumentModel::getFileUrl).findFirst().orElse(null);
-        if (oppositeKey == null) storage.checkIdentityPhoto(file, type);
-        else storage.checkIdentityPhoto(file, type, oppositeKey);
+        // Preflight checks the selected photo independently. Saving still checks it against the other current side.
+        return storage.inspectIdentityPhoto(file, type, null);
     }
 
-    public record IdentityPairCheck(boolean firstIsFront) {}
+    public record IdentityPairCheck(boolean firstIsFront, String holderName) {
+        public IdentityPairCheck(boolean firstIsFront) { this(firstIsFront, null); }
+    }
 
     @PreAuthorize("hasAnyRole('USER','ORGANIZER')")
     @Transactional(readOnly = true)
@@ -326,7 +341,8 @@ public class OrganizerApplicationLifecycleService {
         if (!profile.getId().equals(applicationId)) throw new ConflictException("The current application changed. Reload before adding files");
         if (profile.getStatus() != OrganizerProfileStatus.DRAFT && !correctable(profile))
             throw new ConflictException("This application does not allow the requested edit");
-        return new IdentityPairCheck(storage.checkIdentityPair(first, second));
+        var checked = storage.inspectIdentityPair(first, second);
+        return new IdentityPairCheck(checked.firstIsFront(), checked.holderName());
     }
 
     /** One profile lock and one DB transaction prevent half-saved replacements or mixed-person pairs. */
@@ -338,7 +354,9 @@ public class OrganizerApplicationLifecycleService {
         if (!profile.getId().equals(applicationId)) throw new ConflictException("The current application changed. Reload before adding files");
         revision(profile, expectedRevision);
         long checkStarted = System.nanoTime();
-        boolean firstIsFront = storage.checkIdentityPair(first, second);
+        var checked = storage.inspectIdentityPair(first, second);
+        boolean firstIsFront = checked.firstIsFront();
+        OrganizerIdentityName.requireMatch(profile.getRepresentativeName(), checked.holderName());
         long checkMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - checkStarted);
         long saveStarted = System.nanoTime();
         var before = currentDocuments(profile);
@@ -347,7 +365,7 @@ public class OrganizerApplicationLifecycleService {
             var old = before.stream().filter(document -> document.getDocumentType() == type).findFirst().orElse(null);
             MultipartFile file = (type == OrganizerDocumentType.ID_CARD_FRONT) == firstIsFront ? first : second;
             context = changeDocuments(actorId, applicationId, context.revision(), type,
-                    old == null ? null : old.getId(), List.of(file), false, true);
+                    old == null ? null : old.getId(), List.of(file), false, checked.holderName());
         }
         log.info("Identity pair saved: checkMs={}, uploadAndSaveMs={}", checkMs,
                 java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - saveStarted));

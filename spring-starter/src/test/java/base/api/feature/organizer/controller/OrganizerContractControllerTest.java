@@ -3,6 +3,7 @@ package base.api.feature.organizer.controller;
 import base.api.feature.auth.service.ITokenRevocationService;
 import base.api.feature.auth.service.impl.CustomUserDetailsService;
 import base.api.feature.organizer.service.OrganizerContractService;
+import base.api.feature.organizer.service.OrganizerContractSigningService;
 import base.api.shared.config.*;
 import base.api.shared.entity.*;
 import base.api.shared.security.*;
@@ -22,9 +23,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class OrganizerContractControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean OrganizerContractService service;
+    @MockitoBean OrganizerContractSigningService signing;
     @MockitoBean JwtUtil jwtUtil;
     @MockitoBean CustomUserDetailsService userDetails;
     @MockitoBean ITokenRevocationService revocations;
+    @Test void readConfirmationRequiresBothAcknowledgementsAndUsesTheAuthenticatedOwner() throws Exception {
+        String endpoint = "/api/organizer/contract/read-confirmation";
+        String prefix = "{\"contractId\":1,\"contentHash\":\"" + "a".repeat(64) + "\",";
+        mvc.perform(post(endpoint).contentType("application/json").content(prefix + "\"readToEnd\":true,\"consent\":true}"))
+                .andExpect(status().isUnauthorized());
+        for (String flags : java.util.List.of("\"readToEnd\":false,\"consent\":true", "\"readToEnd\":true,\"consent\":false")) {
+            mvc.perform(post(endpoint).with(user(actor("USER"))).contentType("application/json").content(prefix + flags + "}"))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(service);
+        mvc.perform(post(endpoint).with(user(actor("USER"))).contentType("application/json")
+                .content(prefix + "\"readToEnd\":true,\"consent\":true}"))
+                .andExpect(status().isOk());
+        verify(service).confirmRead(7L, 1L, "a".repeat(64));
+    }
     AuthUser actor(String role) {
         var user = new UserModel(); user.setId(7L); user.setUserName("owner"); user.setEmail("owner@example.test");
         user.setRoleEntity(new RoleModel(role, null));
@@ -50,6 +67,18 @@ class OrganizerContractControllerTest {
         mvc.perform(post("/api/organizer/contract/sign").with(user(actor("USER"))).contentType("application/json")
                 .content("{\"contractId\":1,\"contentHash\":\"invalid\",\"otp\":\"123456\",\"consent\":false}"))
                 .andExpect(status().isBadRequest());
-        verifyNoInteractions(service);
+        verifyNoInteractions(service, signing);
+    }
+
+    @Test void signingUsesTheAuthenticatedOwnerAndNeverCachesTheReplacementSession() throws Exception {
+        String body = "{\"contractId\":1,\"contentHash\":\"" + "a".repeat(64) + "\",\"otp\":\"123456\",\"consent\":true,\"userId\":999}";
+        var session = new base.api.feature.auth.dto.response.AuthResponse("test-organizer-token", "Bearer", java.time.Instant.now().plusSeconds(60), null);
+        when(signing.sign(7L, 1L, "a".repeat(64), "123456", true, true))
+                .thenReturn(new base.api.feature.organizer.dto.response.OrganizerContractSignResponse(null, session));
+        mvc.perform(post("/api/organizer/contract/sign").with(user(actor("USER")))
+                .contentType("application/json").content(body))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.data.session.accessToken").value("test-organizer-token"));
+        verify(signing).sign(7L, 1L, "a".repeat(64), "123456", true, true);
     }
 }

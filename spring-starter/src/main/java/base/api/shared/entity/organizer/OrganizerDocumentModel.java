@@ -49,6 +49,10 @@ public class OrganizerDocumentModel extends BaseModel {
     @Column(name = "file_name", nullable = false)
     private String fileName;
 
+    /** Server-extracted front-card name, bound to this immutable document version; never a client assertion. */
+    @Column(name = "identity_holder_name", length = 100)
+    private String identityHolderName;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)

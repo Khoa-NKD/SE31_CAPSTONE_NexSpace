@@ -19,42 +19,119 @@ import java.util.concurrent.TimeUnit;
 final class OrganizerIdentityImageCheck {
     private static final Semaphore RUNS = new Semaphore(2);
     private static final int MAX_PIXELS = 12_000_000;
+    // Preflight, side detection and saving often read identical bytes. Cache only successful metadata, never photos.
+    private static final java.util.Map<PhotoKey, Reading> VERIFIED_PHOTOS = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(64, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(java.util.Map.Entry<PhotoKey, Reading> eldest) {
+                    return size() > 64;
+                }
+            });
 
     private OrganizerIdentityImageCheck() {}
 
-    static void verify(OrganizerDocumentType type, byte[] bytes, String executable, String dataDirectory) {
+    static String verify(OrganizerDocumentType type, byte[] bytes, String executable, String dataDirectory) {
         var reading = inspect(bytes, executable, dataDirectory);
         int expected = type == OrganizerDocumentType.ID_CARD_FRONT ? 1 : 2;
         if (reading.side() != expected) throw new BadRequestException("The photo shows the other side of the identity card");
+        return requireName(reading);
     }
 
-    private record Reading(int side, String number) {}
+    private record Reading(int side, String number, String holderName) {}
+    private record PhotoKey(String digest, String executable, String dataDirectory) {}
+    record PairReading(boolean firstIsFront, String holderName) {}
 
     private static Reading inspect(byte[] bytes, String executable, String dataDirectory) {
+        PhotoKey key = photoKey(bytes, executable, dataDirectory);
+        Reading cached = VERIFIED_PHOTOS.get(key);
+        if (cached != null) return cached;
         if (!RUNS.tryAcquire()) throw new OrganizerIdentityCheckUnavailableException("Identity photo checking is busy. Wait a moment and retry.");
         try {
             var image = cleanImage(bytes);
             String text = readText(image, executable, dataDirectory, "11");
             int side = classify(text);
-            if (side == 0 || identityNumber(text, side) == null) {
+            boolean secondPass = side == 0 || identityNumber(text, side) == null;
+            if (secondPass) {
                 String second = readText(image, executable, dataDirectory, "6");
                 if (side == 0) side = classify(second);
                 text += "\n" + second;
             }
             if (side == 0) throw unreadable(text);
-            return new Reading(side, identityNumber(text, side));
+            String number = identityNumber(text, side);
+            requireReadableNumber(number);
+            String holderName = null;
+            if (side == 1) {
+                var qr = OrganizerIdentityQr.read(image);
+                holderName = OrganizerIdentityNameOcr.read(image, executable, OrganizerIdentityName.extract(text), qr, number);
+                if (holderName == null && !secondPass) {
+                    // Keep the fallback for difficult layouts, rather than running it for every photo.
+                    String alternateName = OrganizerIdentityName.extract(readText(image, executable, dataDirectory, "6"));
+                    if (alternateName != null)
+                        holderName = OrganizerIdentityNameOcr.read(image, executable, alternateName, qr, number);
+                }
+            } else {
+                holderName = mrzName(text);
+                for (String pageMode : new String[] {"3", "6"}) {
+                    if (holderName != null) break;
+                    // Automatic layout separates MRZ from fingerprints/signatures; keep the block fallback.
+                    var english = command(executable, dataDirectory, pageMode);
+                    english.set(english.indexOf("-l") + 1, "eng");
+                    holderName = mrzName(text + "\n" + readOcr(image, english));
+                }
+            }
+            Reading reading = new Reading(side, number, holderName);
+            if (holderName != null) VERIFIED_PHOTOS.put(key, reading);
+            return reading;
         } finally {
             RUNS.release();
         }
     }
 
+    private static PhotoKey photoKey(byte[] bytes, String executable, String dataDirectory) {
+        try {
+            String digest = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+            return new PhotoKey(digest, executable, dataDirectory);
+        } catch (java.security.NoSuchAlgorithmException unavailable) {
+            throw new IllegalStateException("SHA-256 is required for identity photo checking");
+        }
+    }
+
     static boolean verifyPair(byte[] first, byte[] second, String executable, String dataDirectory) {
+        return inspectPair(first, second, executable, dataDirectory).firstIsFront();
+    }
+
+    static PairReading inspectPair(byte[] first, byte[] second, String executable, String dataDirectory) {
         var a = inspect(first, executable, dataDirectory);
         var b = inspect(second, executable, dataDirectory);
         if (a.side() == b.side())
             throw new BadRequestException("Both identity photos show the same side. Keep one photo and choose the other side.");
         requireSameNumber(a.number(), b.number());
-        return a.side() == 1;
+        String frontName = requireName(a.side() == 1 ? a : b);
+        String backName = requireName(a.side() == 2 ? a : b);
+        if (!OrganizerIdentityName.mrzForm(frontName).equals(OrganizerIdentityName.mrzForm(backName)))
+            throw new BadRequestException("The full names on the two identity photos do not match. Upload matching sides of the same card.");
+        return new PairReading(a.side() == 1, frontName);
+    }
+
+    private static String requireName(Reading reading) {
+        if (reading.holderName() == null) throw new BadRequestException(reading.side() == 1
+                ? OrganizerIdentityName.UNREADABLE : OrganizerIdentityName.BACK_UNREADABLE);
+        return reading.holderName();
+    }
+
+    /** MRZ names contain Latin letters and fillers; never guess digits as letters or borrow the entered name. */
+    static String mrzName(String text) {
+        if (identityNumber(text, 2) == null) return null;
+        var candidates = new java.util.LinkedHashSet<String>();
+        var pattern = java.util.regex.Pattern.compile("^[^A-Z0-9<]*([A-Z]+(?:<[A-Z]+)*)<<([A-Z]+(?:<[A-Z]+)*)<{3,}.*$");
+        for (String line : text.lines().toList()) {
+            String compact = line.toUpperCase(Locale.ROOT).replaceAll("[\\s\\p{Z}]", "");
+            var match = pattern.matcher(compact);
+            if (match.matches()) {
+                String name = (match.group(1) + " " + match.group(2)).replace('<', ' ').trim();
+                if (name.length() <= 100) candidates.add(name);
+            }
+        }
+        return candidates.size() == 1 ? candidates.iterator().next() : null;
     }
 
     static void requireSameNumber(String first, String second) {
@@ -62,6 +139,11 @@ final class OrganizerIdentityImageCheck {
             throw new BadRequestException("Could not compare the identity numbers. Retake the front number and the back machine-readable lines clearly.");
         if (!first.equals(second))
             throw new BadRequestException("These identity photos have different identity numbers. Keep one photo and upload the matching side of the same person's card.");
+    }
+
+    static void requireReadableNumber(String number) {
+        if (number == null)
+            throw new BadRequestException("Could not compare the identity numbers. Retake the front number and the back machine-readable lines clearly.");
     }
 
     /** Compare only a unique, readable 12-digit number, never names or an OCR guess. Numbers never leave the server. */
@@ -161,11 +243,28 @@ final class OrganizerIdentityImageCheck {
     }
 
     private static String readText(java.awt.image.BufferedImage image, String executable, String dataDirectory, String pageMode) {
+        if (!dataDirectory.isBlank() && !hasLanguagePacks(Path.of(dataDirectory)))
+            throw processFailure("Failed loading language");
+        return readOcr(image, command(executable, dataDirectory, pageMode));
+    }
+
+    static String readVietnamese(java.awt.image.BufferedImage image, String executable, String pageMode, boolean tsv) {
+        var args = command(executable, "", pageMode);
+        args.set(args.indexOf("-l")+1, "vie");
+        int directoryIndex = args.indexOf("--tessdata-dir");
+        String directory = OrganizerIdentityNameOcr.modelDirectory().toString();
+        if (directoryIndex >= 0) args.set(directoryIndex+1, directory);
+        else { args.add("--tessdata-dir"); args.add(directory); }
+        args.add("--oem"); args.add("1");
+        // Bundled language data does not include distribution-specific configs/tsv files.
+        if (tsv) { args.add("-c"); args.add("tessedit_create_tsv=1"); }
+        return readOcr(image, args);
+    }
+
+    private static String readOcr(java.awt.image.BufferedImage image, List<String> arguments) {
         Process process = null;
         try {
-            if (!dataDirectory.isBlank() && !hasLanguagePacks(Path.of(dataDirectory)))
-                throw processFailure("Failed loading language");
-            process = new ProcessBuilder(command(executable, dataDirectory, pageMode))
+            process = new ProcessBuilder(arguments)
                     .start();
             Process running = process;
             var output = new java.util.concurrent.FutureTask<>(() -> {

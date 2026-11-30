@@ -65,13 +65,13 @@ public class OrganizerContractService {
 
     /** Called only from the administrator's locked review transaction; commercial terms are snapshotted on issue. */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void issue(OrganizerProfileModel profile) {
+    public OrganizerContractAttachment issue(OrganizerProfileModel profile) {
         if (managedEnabled()) OrganizerContractTemplate.requireConfiguration(environment);
         else requireDemoEnabled();
         if (contracts.findByProfileId(profile.getId()).isPresent()) throw new ConflictException("An agreement already exists for this application");
         var contract = new OrganizerContractModel();
         contract.setProfile(profile); contract.setDemo(!managedEnabled());
-        contract.setTemplateVersion(contract.isDemo() ? "LOCAL-DEMO-2" : "NEXSPACE-OTP-1");
+        contract.setTemplateVersion(contract.isDemo() ? "LOCAL-DEMO-2" : "NEXSPACE-OTP-2");
         contract.setContractNumber((contract.isDemo() ? "NX-DEMO-" : "NX-ORG-") + profile.getId() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT));
         contract.setSigningEmail(profile.getOrganizer().getEmail());
         contract.setIssuedAt(now());
@@ -81,6 +81,7 @@ public class OrganizerContractService {
         contract.setContentHash(OrganizerContractFiles.digest(artifact));
         contract.setOriginalPdfKey(files.store(artifact));
         contracts.saveAndFlush(contract);
+        return new OrganizerContractAttachment(contract.getContractNumber() + ".pdf", artifact);
     }
 
     @PreAuthorize("hasAnyRole('USER','ORGANIZER')")
@@ -121,6 +122,7 @@ public class OrganizerContractService {
         var profile = lockProfile(actorId);
         var contract = find(profile);
         identity(contract, contractId, contentHash); requirePending(actor, profile, contract);
+        requireReadConfirmation(contract, actorId);
         var now = now();
         if (contract.getOtpSentAt() != null && now.isBefore(contract.getOtpSentAt().plusSeconds(60)))
             throw new ConflictException("Wait 60 seconds before requesting another code");
@@ -160,6 +162,7 @@ public class OrganizerContractService {
         if ("SIGNED".equals(contract.getStatus()) && profile.getStatus() == OrganizerProfileStatus.APPROVED
                 && actor.getRole() == UserRole.ORGANIZER) return response(contract, actor, profile);
         requirePending(actor, profile, contract);
+        requireReadConfirmation(contract, actorId);
         if (contract.getOtpHash() == null || contract.getOtpExpiresAt() == null || !now().isBefore(contract.getOtpExpiresAt()))
             throw new BadRequestException("The email code has expired. Request a new code.");
         if (contract.getOtpAttempts() >= 5) throw new BadRequestException("This code is locked after five incorrect attempts. Request a new code.");
@@ -189,9 +192,11 @@ public class OrganizerContractService {
         users.save(actor); profiles.save(profile); contracts.saveAndFlush(contract);
         audit.write(actor, profile.getId(), "Organizer.ContractSigned", Map.of("status", "CONTRACT_PENDING"),
                 Map.of("status", "APPROVED", "contractId", contract.getId(), "contentHash", contract.getContentHash(),
-                        "method", "EMAIL_OTP", "consent", true, "authorityConfirmed", true, "signedAt", signedAt.toString()), null);
+                    "method", "EMAIL_OTP", "consent", true, "authorityConfirmed", true, "signedAt", signedAt.toString(),
+                    "readConfirmedAt", contract.getReadConfirmedAt().toString(), "readConfirmedHash", contract.getReadConfirmedHash()), null);
         events.publishEvent(new OrganizerReviewNotification(profile.getId(), actor.getEmail(), actor.getUserName(),
-                profile.getLegalName(), OrganizerProfileStatus.APPROVED, null, List.of()));
+                profile.getLegalName(), OrganizerProfileStatus.APPROVED, null, List.of(),
+                new OrganizerContractAttachment(contract.getContractNumber() + "-signed.pdf", signedPdf)));
         return response(contract, actor, profile);
     }
 
@@ -220,6 +225,31 @@ public class OrganizerContractService {
         if (profile.getStatus() != OrganizerProfileStatus.CONTRACT_PENDING || !"PENDING_SIGNATURE".equals(c.getStatus())
                 || actor.getRole() != UserRole.USER || !Objects.equals(c.getSigningEmail(), actor.getEmail()))
             throw new ConflictException("This agreement is not available for signing");
+    }
+
+    /** Record explicit owner consent for this PDF version; this is an acknowledgement, not proof of human reading. */
+    @PreAuthorize("hasRole('USER')")
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public OrganizerContractResponse confirmRead(Long actorId, Long contractId, String contentHash) {
+        var actor = lockActor(actorId);
+        var profile = lockProfile(actorId);
+        var contract = find(profile);
+        identity(contract, contractId, contentHash);
+        requirePending(actor, profile, contract);
+        if (contract.getReadConfirmedAt() == null || !Objects.equals(contract.getReadConfirmedBy(), actorId)
+                || !Objects.equals(contract.getReadConfirmedHash(), contentHash)) {
+            contract.setReadConfirmedBy(actorId);
+            contract.setReadConfirmedHash(contentHash);
+            contract.setReadConfirmedAt(now());
+            contracts.saveAndFlush(contract);
+        }
+        return response(contract, actor, profile);
+    }
+
+    private void requireReadConfirmation(OrganizerContractModel contract, Long actorId) {
+        if (!Objects.equals(contract.getReadConfirmedBy(), actorId) || contract.getReadConfirmedAt() == null
+                || !Objects.equals(contract.getReadConfirmedHash(), contract.getContentHash()))
+            throw new ConflictException("Read the entire agreement and confirm consent before requesting or entering a signing code.");
     }
     private void requireDemoEnabled() {
         if (!demoEnabled || !environment.acceptsProfiles(Profiles.of("local")) || environment.acceptsProfiles(Profiles.of("prod", "production")))

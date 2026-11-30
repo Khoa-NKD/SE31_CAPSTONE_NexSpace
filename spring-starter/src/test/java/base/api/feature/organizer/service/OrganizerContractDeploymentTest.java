@@ -65,11 +65,14 @@ class OrganizerContractDeploymentTest {
         service.issue(profile);
         var contract = holder.get();
         assertThat(contract.isDemo()).isFalse();
-        assertThat(contract.getTemplateVersion()).isEqualTo("NEXSPACE-OTP-1");
+        assertThat(contract.getTemplateVersion()).isEqualTo("NEXSPACE-OTP-2");
         assertThat(contract.getContentSnapshot())
-                .contains("10% tổng giá trị hóa đơn đã bao gồm VAT", "NexSpace nhận 11.000 đồng", "Organizer nhận 99.000 đồng")
+                .contains("10% tổng giá trị hóa đơn đã bao gồm VAT", "NexSpace nhận 10.800 đồng", "Organizer nhận 97.200 đồng", "VAT 8%")
                 .doesNotContain("10% tiền thuê cơ bản chưa VAT");
         assertThat(service.current(12L).canSign()).isTrue();
+        assertThatThrownBy(() -> service.requestOtp(12L, contract.getId(), contract.getContentHash()))
+                .isInstanceOf(base.api.shared.exception.ConflictException.class).hasMessageContaining("Read the entire agreement");
+        service.confirmRead(12L, contract.getId(), contract.getContentHash());
         service.requestOtp(12L, contract.getId(), contract.getContentHash());
         var html = ArgumentCaptor.forClass(String.class);
         verify(email).sendRequiredHtmlEmail(eq(owner.getEmail()), anyString(), html.capture());

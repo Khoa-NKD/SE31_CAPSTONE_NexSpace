@@ -29,6 +29,16 @@ import org.springframework.web.multipart.MultipartFile;
 public class OrganizerApplicationController extends BaseAPIController {
     private final OrganizerApplicationService service;
 
+    public record RepresentativeNameRequest(@jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Positive Long applicationId,
+            @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Size(max = 100) String representativeName) {}
+
+    @PreAuthorize("hasAnyRole('USER', 'ORGANIZER')")
+    @PostMapping("/current/representative-name-check")
+    public ResponseEntity<ApiResponse<OrganizerApplicationService.RepresentativeNameCheck>> checkRepresentativeName(
+            @Valid @RequestBody RepresentativeNameRequest request) {
+        return success(service.checkRepresentativeName(getCurrentUserId(), request.applicationId(), request.representativeName()));
+    }
+
     @PreAuthorize("hasAnyRole('USER', 'ORGANIZER')")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<OrganizerApplicationResponse>> submit(

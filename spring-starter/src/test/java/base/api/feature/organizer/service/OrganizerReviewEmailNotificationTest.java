@@ -9,6 +9,19 @@ import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 
 class OrganizerReviewEmailNotificationTest {
+    @Test void agreementPdfSnapshotIsAttachedOnlyAfterTheReviewCommits() {
+        var email = mock(EmailService.class);
+        var original = new byte[] {37, 80, 68, 70};
+        var attachment = new OrganizerContractAttachment("NX-ORG-42.pdf", original);
+        original[0] = 0;
+        var message = new OrganizerReviewNotification(42L, "owner@example.test", "Applicant", "Business",
+                OrganizerProfileStatus.CONTRACT_PENDING, null, java.util.List.of(), attachment);
+        new OrganizerReviewEmailNotification(email, "https://example.test").onReview(message);
+        verify(email).sendHtmlEmailWithAttachment(eq("owner@example.test"), anyString(), contains("đính kèm"),
+                eq("NX-ORG-42.pdf"), org.mockito.AdditionalMatchers.aryEq(new byte[] {37, 80, 68, 70}), eq("application/pdf"));
+        verify(email, never()).sendHtmlEmail(anyString(), anyString(), anyString());
+        assertThat(message.toString()).doesNotContain("owner@example.test");
+    }
     private OrganizerReviewNotification notice(OrganizerProfileStatus status) {
         return new OrganizerReviewNotification(42L, "owner@example.test", "<Applicant>", "Company & Co", status,
                 "Reason <script>alert(1)</script>", List.of(new OrganizerReviewNotification.DocumentChange(OrganizerDocumentType.BUSINESS_LICENSE, "Upload a clearer copy")));

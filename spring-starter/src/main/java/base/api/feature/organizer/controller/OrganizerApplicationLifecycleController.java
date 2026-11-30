@@ -36,13 +36,15 @@ public class OrganizerApplicationLifecycleController extends BaseAPIController {
         return success(service.saveIdentityPair(getCurrentUserId(), applicationId, revision, first, second), "Identity photo pair saved atomically");
     }
 
+    public record IdentityPhotoCheck(boolean valid, String holderName) {}
+
     @PostMapping(value = "/api/organizer/applications/current/identity-photo-check", consumes = "multipart/form-data")
     @PreAuthorize("hasAnyRole('USER','ORGANIZER')")
-    public ResponseEntity<ApiResponse<java.util.Map<String, Boolean>>> checkIdentityPhoto(
+    public ResponseEntity<ApiResponse<IdentityPhotoCheck>> checkIdentityPhoto(
             @RequestParam Long applicationId, @RequestParam OrganizerDocumentType documentType,
             @RequestPart MultipartFile file) {
-        service.checkIdentityPhoto(getCurrentUserId(), applicationId, documentType, file);
-        return success(java.util.Map.of("valid", true));
+        return success(new IdentityPhotoCheck(true,
+                service.inspectIdentityPhoto(getCurrentUserId(), applicationId, documentType, file)));
     }
     @GetMapping("/api/admin/organizer-applications/{id}/lifecycle") @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<OrganizerLifecycleContext>> adminContext(@PathVariable Long id) { return success(service.adminContext(getCurrentUserId(), id)); }

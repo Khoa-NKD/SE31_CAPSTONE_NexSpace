@@ -41,6 +41,24 @@ class OrganizerApplicationControllerTest {
     @MockitoBean JwtUtil jwtUtil;
     @MockitoBean CustomUserDetailsService userDetails;
     @MockitoBean ITokenRevocationService revocations;
+
+    @Test void representativeNameCheckIsAuthenticatedValidatedAndBoundToTheCurrentActor() throws Exception {
+        String endpoint = "/api/organizer/applications/current/representative-name-check";
+        String request = "{\"applicationId\":42,\"representativeName\":\"Nguyễn Văn An\"}";
+        mvc.perform(post(endpoint).contentType("application/json").content(request)).andExpect(status().isUnauthorized());
+        mvc.perform(post(endpoint).with(user(principal("ADMIN"))).contentType("application/json").content(request))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(endpoint).with(user(principal("USER"))).contentType("application/json")
+                        .content("{\"applicationId\":0,\"representativeName\":\"Test\"}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(service);
+        when(service.checkRepresentativeName(7L, 42L, "Nguyễn Văn An"))
+                .thenReturn(new OrganizerApplicationService.RepresentativeNameCheck(false, "Name mismatch"));
+        mvc.perform(post(endpoint).with(user(principal("USER"))).contentType("application/json").content(request))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.valid").value(false))
+                .andExpect(jsonPath("$.data.holderName").doesNotExist());
+        verify(service).checkRepresentativeName(7L, 42L, "Nguyễn Văn An");
+    }
     static final String DETAILS = """
             {"legalName":"Company","businessType":"LIMITED_LIABILITY","taxId":"TAX-123",
              "representativeName":"Representative","address":"Business address",

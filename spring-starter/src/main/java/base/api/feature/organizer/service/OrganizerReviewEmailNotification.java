@@ -49,7 +49,12 @@ public class OrganizerReviewEmailNotification {
     public void onReview(OrganizerReviewNotification notification) {
         try {
             var content = compose(notification, clientUrl);
-            email.sendHtmlEmail(notification.recipient(), content.subject(), content.html());
+            if (notification.agreement() == null) {
+                email.sendHtmlEmail(notification.recipient(), content.subject(), content.html());
+            } else {
+                email.sendHtmlEmailWithAttachment(notification.recipient(), content.subject(), content.html(),
+                        notification.agreement().filename(), notification.agreement().pdf(), "application/pdf");
+            }
         } catch (RuntimeException ex) {
             // A queue/configuration failure must not turn an already-committed decision into a failed API call.
             log.error("Organizer review email could not be queued for application {} ({})",
@@ -126,12 +131,16 @@ public class OrganizerReviewEmailNotification {
         String target;
         if (n.status() == OrganizerProfileStatus.APPROVED) {
             title = "Hồ sơ Organizer đã được phê duyệt";
-            explanation = "Chúc mừng! Hồ sơ doanh nghiệp của bạn đã được NexSpace phê duyệt. Tài khoản của bạn đã được cấp quyền Organizer. Bạn có thể đăng nhập để truy cập dashboard và bắt đầu quản lý không gian làm việc.";
+            explanation = "Chúc mừng! Hồ sơ doanh nghiệp của bạn đã được NexSpace phê duyệt. Tài khoản của bạn đã được cấp quyền Organizer. "
+                    + (n.agreement() == null ? "" : "Bản hợp đồng đã ký được đính kèm email này để bạn lưu giữ. ")
+                    + "Bạn có thể đăng nhập để truy cập dashboard và bắt đầu quản lý không gian làm việc.";
             button = "Đăng nhập và mở Organizer Dashboard";
             target = "/dashboard/organizer/workspaces";
         } else if (n.status() == OrganizerProfileStatus.CONTRACT_PENDING) {
             title = "Hồ sơ đã đạt yêu cầu — mời xác nhận hợp đồng";
-            explanation = "Giấy tờ của bạn đã được kiểm tra và chấp thuận. Vui lòng đăng nhập, đọc hợp đồng và hoàn tất bước xác nhận bằng OTP email. Tài khoản chỉ được cấp quyền Organizer sau khi hoàn thành bước này. Hợp đồng Local có nhãn thử nghiệm và không dùng cho giao dịch thực tế.";
+            explanation = "Giấy tờ của bạn đã được kiểm tra và chấp thuận. "
+                    + (n.agreement() == null ? "" : "Bản hợp đồng PDF được đính kèm email này. ")
+                    + "Vui lòng đăng nhập, đọc hết hợp đồng, xác nhận đồng ý và yêu cầu OTP email để ký. Tài khoản chỉ được cấp quyền Organizer sau khi hoàn thành bước này.";
             button = "Xem và xác nhận hợp đồng";
             target = "/organizer/apply";
         } else if (n.status() == OrganizerProfileStatus.REVISION_REQUESTED) {
