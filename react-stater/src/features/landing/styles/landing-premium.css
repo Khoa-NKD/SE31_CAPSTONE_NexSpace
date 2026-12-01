@@ -101,6 +101,26 @@
   color: var(--ns-muted);
   text-wrap: pretty;
 }
+.ns-hero .ns-eyebrow,
+.ns-hero .ns-hero-description {
+  color: #263341;
+  text-shadow:
+    0 1px 2px #ffffffd9,
+    0 0 10px #ffffff80;
+}
+.ns-hero .ns-eyebrow {
+  font-weight: 700;
+}
+.ns-hero .ns-hero-description {
+  font-weight: 500;
+}
+.dark .ns-hero .ns-eyebrow,
+.dark .ns-hero .ns-hero-description {
+  color: #edf3ff;
+  text-shadow:
+    0 1px 3px #030712,
+    0 0 12px #030712cc;
+}
 .ns-hero-links {
   display: flex;
   align-items: center;
@@ -1005,6 +1025,41 @@
 .landing-premium #landing-search-card form input,
 .landing-premium #landing-search-card form select {
   background: color-mix(in srgb, var(--ns-bg) 36%, transparent);
+}
+/* Stable light surfaces keep text readable while the room and scan change behind them. */
+html:not(.dark) .landing-premium .ns-hero-title {
+  color: #101b2b;
+  text-shadow: 0 1px 1px #ffffff50;
+}
+html:not(.dark) .landing-premium .ns-hero .ns-eyebrow,
+html:not(.dark) .landing-premium .ns-hero .ns-hero-description {
+  color: #1e293b;
+  text-shadow: 0 1px 2px #ffffffb3;
+}
+html:not(.dark) .landing-premium .ns-hero .ns-hero-description {
+  font-weight: 600;
+}
+html:not(.dark) .landing-premium #landing-search-card {
+  background: #fffffff2;
+  border-color: #a7b2c5;
+}
+html:not(.dark) .landing-premium #landing-search-card form input,
+html:not(.dark) .landing-premium #landing-search-card form select,
+html:not(.dark) .landing-premium #landing-search-card #search-datetime {
+  background: #f8fafc;
+  border-color: #b6c1d1;
+  color: #13223b;
+}
+html:not(.dark) .landing-premium #landing-search-card form input::placeholder {
+  color: #526173;
+  opacity: 1;
+}
+html:not(.dark) .landing-premium #landing-search-card #search-datetime span {
+  color: inherit;
+  font-weight: 600;
+}
+html:not(.dark) .landing-premium #landing-search-card form > div svg {
+  color: #526173;
 }
 .landing-premium .ns-search-orbit {
   position: absolute;

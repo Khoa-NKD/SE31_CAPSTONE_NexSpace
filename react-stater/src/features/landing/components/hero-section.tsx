@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { useTheme } from '@/components/themes/theme-provider';
 import { ArrowDown, Search } from '@/components/ui/hugeicons';
 import { SearchCard, type SearchCriteria } from './search-card';
 import { useLanguage } from '../context/language-context';
@@ -8,7 +9,16 @@ import { DeferredEffect } from '@/components/react-bits/effect-boundary';
 import { LandingReveal } from './landing-effects';
 import { highlightSearchCard } from './search-card-highlight';
 import { scrollLandingTo } from './landing-smooth-scroll';
-const GridScan = lazy(() => import('@/components/react-bits/GridScan'));
+import { WORKSPACE_ASSETS } from '@/components/react-bits/grid-scan-workspace-layouts';
+const loadGridScan = () => import('@/components/react-bits/GridScan');
+// Start fetching the visible hero renderer alongside the page, before effect/observer callbacks.
+const gridScanPreload = typeof window !== 'undefined' ? loadGridScan() : null;
+void gridScanPreload?.catch(() => {});
+const GridScan = lazy(() => gridScanPreload ?? loadGridScan());
+const HERO_AURORA_COLORS = {
+  light: ['#312e81', '#3730a3', '#075985', '#5b21b6'],
+  dark: ['#c4b5fd', '#9fa9ff', '#4acbff', '#bfa2ff']
+};
 interface HeroSectionProps {
   criteria?: SearchCriteria;
   onChangeCriteria?: (criteria: SearchCriteria) => void;
@@ -16,6 +26,8 @@ interface HeroSectionProps {
   onFilterChange?: (criteria: SearchCriteria) => void;
 }
 export function HeroSection(props: HeroSectionProps) {
+  const { resolvedTheme } = useTheme();
+  const lightMode = resolvedTheme === 'light';
   const { language, t } = useLanguage();
   const vi = language === 'vi';
   const title = t('hero.title');
@@ -24,7 +36,17 @@ export function HeroSection(props: HeroSectionProps) {
     titleBreak > 0 ? [title.slice(0, titleBreak), title.slice(titleBreak + 1)] : [title];
   return (
     <section className='ns-hero' aria-labelledby='landing-title'>
-      <DeferredEffect className='ns-hero-background'>
+      {Object.values(WORKSPACE_ASSETS).map((asset) => (
+        <link
+          key={asset.id}
+          rel='preload'
+          as='fetch'
+          href={`${import.meta.env.BASE_URL}models/workspace/${asset.id}/${asset.file}`}
+          crossOrigin='anonymous'
+          fetchPriority='low'
+        />
+      ))}
+      <DeferredEffect className='ns-hero-background' eager>
         <GridScan
           enableWebcam={false}
           enableGyro={false}
@@ -33,14 +55,16 @@ export function HeroSection(props: HeroSectionProps) {
           parallax={1}
           clickEffect='ping'
           dpr={2}
-          linesColor='#495379'
-          scanColor='#aa97ff'
+          lightMode={lightMode}
+          linesColor={lightMode ? '#9ba6bd' : '#495379'}
+          scanColor={lightMode ? '#6354df' : '#aa97ff'}
           points
           autoScan
+          workspaceObjects
           reflection={0.35}
           glow={0.6}
-          scanDuration={2.4}
-          scanDelay={1.6}
+          scanDuration={4.2}
+          scanDelay={4.5}
           intro
         />
       </DeferredEffect>
@@ -56,7 +80,12 @@ export function HeroSection(props: HeroSectionProps) {
             <h1 id='landing-title' className='ns-hero-title'>
               {titleLines.map((line, index) =>
                 index === 1 ? (
-                  <AuroraText key={`${language}-${index}`} className='ns-hero-aurora' speed={0.8}>
+                  <AuroraText
+                    key={`${language}-${index}`}
+                    className='ns-hero-aurora'
+                    colors={HERO_AURORA_COLORS[lightMode ? 'light' : 'dark']}
+                    speed={0.8}
+                  >
                     {line}
                   </AuroraText>
                 ) : (
