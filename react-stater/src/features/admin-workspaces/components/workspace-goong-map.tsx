@@ -140,12 +140,15 @@ export function WorkspaceGoongMap({
       if (mapInstanceRef.current) return;
 
       try {
-        const maplibregl = await import(/* @vite-ignore */ 'maplibre-gl');
-        await import(/* @vite-ignore */ 'maplibre-gl/dist/maplibre-gl.css');
+        const [maplibregl, workerModule] = await Promise.all([
+          import('maplibre-gl'),
+          import('maplibre-gl/dist/maplibre-gl-worker.mjs?url')
+        ]);
+        await import('maplibre-gl/dist/maplibre-gl.css');
         mapLibreModuleRef.current = maplibregl;
 
         if (typeof maplibregl.setWorkerUrl === 'function') {
-          maplibregl.setWorkerUrl('/maplibre-gl-worker.mjs');
+          maplibregl.setWorkerUrl(workerModule.default || '/maplibre-gl-worker.mjs');
         }
 
         if (!isMounted.current || !mapContainerRef.current) return;

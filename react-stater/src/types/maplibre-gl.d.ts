@@ -62,3 +62,8 @@ declare module 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url' {
   const content: string;
   export default content;
 }
+
+declare module 'maplibre-gl/dist/maplibre-gl-worker.mjs?url' {
+  const content: string;
+  export default content;
+}
