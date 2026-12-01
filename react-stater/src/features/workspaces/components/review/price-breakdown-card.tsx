@@ -1,7 +1,10 @@
 
 import { UiText } from '@/components/ui/ui-text';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/security/turnstile-widget';
+import { TURNSTILE_ACTIONS } from '@/lib/turnstile';
 import { BookingAddonSelector } from './booking-addon-selector';
 import { Spinner as Loader2 } from '@/components/ui/spinner';
+import { useLanguage } from '@/features/landing/context/language-context';
 import { useState, useEffect, useRef } from 'react';
 import {
   Wallet,
@@ -50,6 +53,7 @@ interface PriceBreakdownCardProps {
   endTime?: string;
   date?: string;
   priceType?: 'HOURLY' | 'DAILY' | 'MONTHLY';
+  partySize?: number;
   customerNotes?: string;
   seatCode?: string;
   workspaceName?: string;
@@ -60,12 +64,16 @@ interface PriceBreakdownCardProps {
   onExpired?: () => void;
 }
 
+const formatQuantity = (value: number) =>
+  value.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+
 export function PriceBreakdownCard({
   workspaceId,
   resourceId,
   startTime,
   endTime,
   priceType = 'HOURLY',
+  partySize,
   customerNotes,
   seatCode = 'Desk A-01',
   activeBooking,
@@ -74,6 +82,7 @@ export function PriceBreakdownCard({
   secondsRemaining,
   onExpired
 }: PriceBreakdownCardProps) {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const { data: holdData } = useCurrentPendingBooking();
   const navigate = useNavigate();
@@ -86,6 +95,15 @@ export function PriceBreakdownCard({
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [checkoutData, setCheckoutData] = useState<PaymentCheckoutResponse | null>(null);
   const autoOpenedRef = useRef(false);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const turnstileTokenRef = useRef<string | null>(null);
+  const submittingBookingRef = useRef(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
+  const handleTurnstileTokenChange = (token: string | null) => {
+    turnstileTokenRef.current = token;
+    setTurnstileToken(token);
+  };
 
   const remainingAttempts = holdData?.remainingHoldAttempts ?? 3;
   const maxAttempts = holdData?.maxHoldAttempts ?? 3;
@@ -159,8 +177,6 @@ export function PriceBreakdownCard({
       /* Historical snapshots still display the authoritative aggregate amounts. */
     }
   }
-  const formatQuantity = (value: number) =>
-    value.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
   const totalAmount = priceSource?.finalPrice ?? 0;
   const totalAmountVnd =
     sourceCurrency === 'VND'
@@ -201,6 +217,15 @@ export function PriceBreakdownCard({
       return;
     }
 
+    const captchaToken = turnstileTokenRef.current;
+    if (!captchaToken) {
+      setBookingError(t('turnstile.requiredHint'));
+      return;
+    }
+
+    if (submittingBookingRef.current) return;
+    submittingBookingRef.current = true;
+
     try {
       queryClient.invalidateQueries({ queryKey: paymentKeys.all });
 
@@ -210,7 +235,9 @@ export function PriceBreakdownCard({
         startTime,
         endTime,
         priceType,
-        notes: customerNotes
+        partySize,
+        notes: customerNotes,
+        turnstileToken: captchaToken
       });
 
       setCreatedBooking(booking);
@@ -233,6 +260,11 @@ export function PriceBreakdownCard({
         'Vị trí này hiện đang được giữ chỗ hoặc đã có người đặt trong khung giờ này. Vui lòng chọn vị trí khác.';
       setBookingError(msg);
       toast.error('Không thể đặt chỗ', { description: msg });
+    } finally {
+      submittingBookingRef.current = false;
+      turnstileTokenRef.current = null;
+      setTurnstileToken(null);
+      turnstileRef.current?.reset();
     }
   };
 
@@ -474,18 +506,27 @@ export function PriceBreakdownCard({
           }
 
           return (
-            <div className='space-y-2'>
+            <div className='space-y-3'>
+              {!effectiveBooking && isAuthenticated && (
+                <TurnstileWidget
+                  ref={turnstileRef}
+                  action={TURNSTILE_ACTIONS.CREATE_BOOKING}
+                  onTokenChange={handleTurnstileTokenChange}
+                  disabled={createBookingMutation.isPending || createPaymentMutation.isPending}
+                  showHint
+                />
+              )}
               <Button
                 onClick={handleConfirmBooking}
                 disabled={
                   addonBusy ||
                   createBookingMutation.isPending ||
                   createPaymentMutation.isPending ||
-                  (!effectiveBooking && isCalculating) ||
+                  (!effectiveBooking && (isCalculating || !turnstileToken)) ||
                   !priceSource ||
                   !sourceCurrency
                 }
-                className='h-12 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-md bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2'
+                className='h-12 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-md bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed'
               >
                 {createBookingMutation.isPending || createPaymentMutation.isPending ? (
                   <>

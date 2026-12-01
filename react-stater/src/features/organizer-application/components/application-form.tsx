@@ -1,6 +1,8 @@
 
-import { UiText, useUiString } from '@/components/ui/ui-text';
+import { useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/security/turnstile-widget';
+import { TURNSTILE_ACTIONS, extractTurnstileErrorCode } from '@/lib/turnstile';
 import { DOCUMENT_LABELS } from '@/features/organizer-verification-documents/api/documents';
 import { ContractPanel } from '@/features/organizer-contract/components/contract-panel';
 import { DocumentRequirementsChecklist } from './document-requirements-checklist';
@@ -122,6 +124,13 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
   const [lifecycle, setLifecycle] = useState<LifecycleContext | null>(null);
   const [confirmResubmit, setConfirmResubmit] = useState(false);
   const operation = useRef(false);
+  const submitTurnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const submitTurnstileTokenRef = useRef<string | null>(null);
+  const [submitTurnstileToken, setSubmitTurnstileToken] = useState<string | null>(null);
+  const handleSubmitTokenChange = (token: string | null) => {
+    submitTurnstileTokenRef.current = token;
+    setSubmitTurnstileToken(token);
+  };
   const queryClient = useQueryClient();
   const history = useQuery({
     queryKey: ['organizer-application-history', user?.id],
@@ -209,11 +218,14 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
 
   const run = async (action: 'start' | 'save' | 'submit') => {
     if (operation.current) return;
+    const isInitialSubmit = action === 'submit' && details?.status !== 'REVISION_REQUESTED';
+    const submitCaptchaToken = isInitialSubmit ? submitTurnstileTokenRef.current : null;
     operation.current = true;
     setBusy(true);
     setError('');
     setFeedback('');
     form.clearErrors();
+    let submittedToBackend = false;
     try {
       let successMessage: string;
       if (action === 'start') {
@@ -286,13 +298,17 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
                   .join(', ')
             );
           }
+          if (!submitCaptchaToken) {
+            throw new Error(tr('Complete the security verification before submitting.'));
+          }
         }
         const saved = await saveApplicationDraft(parsed.data);
         if (!saved) throw new Error('Application no longer exists. Reload this page.');
         setDetails(saved);
         form.reset(formValues(saved));
         if (action === 'submit') {
-          const receipt = await submitApplicationDraft();
+          submittedToBackend = true;
+          const receipt = await submitApplicationDraft(submitCaptchaToken ?? undefined);
           setDetails({ ...saved, ...receipt });
           setConfirmResubmit(false);
           successMessage =
@@ -320,7 +336,9 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
           )
             form.setError(field as keyof ApplicationInput, { type: field === 'representativeName' ? 'identityMatch' : 'server', message });
         }
-        if ([401, 403].includes(failure.status)) setAccessError(failure.message);
+        if ([401, 403].includes(failure.status) && !extractTurnstileErrorCode(failure)) {
+          setAccessError(failure.message);
+        }
         if (failure.status === 409) {
           // Refresh status without replacing unsaved text; another tab may have submitted.
           try {
@@ -332,7 +350,11 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
         }
       }
       const fieldErrors =
-        failure instanceof ApiError ? Object.values(failure.validationErrors ?? {}) : [];
+        failure instanceof ApiError
+          ? Object.entries(failure.validationErrors ?? {})
+              .filter(([key]) => key !== 'captcha')
+              .map(([, message]) => message)
+          : [];
       setError(
         [
           failure instanceof Error ? failure.message : 'Request failed. Please try again.',
@@ -342,6 +364,11 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
     } finally {
       operation.current = false;
       setBusy(false);
+      if (submittedToBackend) {
+        submitTurnstileTokenRef.current = null;
+        setSubmitTurnstileToken(null);
+        submitTurnstileRef.current?.reset();
+      }
     }
   };
 
@@ -850,32 +877,43 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
         </section>
       )}
       {editable && (
-        <div className='flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5'>
-          <p className='max-w-md text-sm text-muted-foreground'>
-            {tr(
-              'Save your progress at any time. Submit only when your details and documents are ready.'
-            )}{' '}
-          </p>
-          <div className='flex flex-wrap gap-3'>
-            {!correcting && (
+        <div className='space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5'>
+          {!correcting && (
+            <TurnstileWidget
+              ref={submitTurnstileRef}
+              action={TURNSTILE_ACTIONS.ORGANIZER_REGISTRATION}
+              onTokenChange={handleSubmitTokenChange}
+              disabled={busy}
+              showHint
+            />
+          )}
+          <div className='flex flex-wrap items-center justify-between gap-4'>
+            <p className='max-w-md text-sm text-muted-foreground'>
+              {tr(
+                'Save your progress at any time. Submit only when your details and documents are ready.'
+              )}{' '}
+            </p>
+            <div className='flex flex-wrap gap-3'>
+              {!correcting && (
+                <Button
+                  type='submit'
+                  form='organizer-application-form'
+                  variant='outline'
+                  className='rounded-md'
+                  disabled={busy || !availableBusinessTypes.length}
+                >
+                  {busy ? tr('Saving…') : tr('Save draft')}
+                </Button>
+              )}
               <Button
-                type='submit'
-                form='organizer-application-form'
-                variant='outline'
-                className='rounded-md'
-                disabled={busy || !availableBusinessTypes.length}
+                type='button'
+                className='rounded-md bg-primary text-primary-foreground hover:bg-primary/90'
+                disabled={busy || !availableBusinessTypes.length || (!correcting && !submitTurnstileToken)}
+                onClick={() => (correcting ? setConfirmResubmit(true) : void run('submit'))}
               >
-                {busy ? tr('Saving…') : tr('Save draft')}
+                {correcting ? tr('Resubmit for review') : tr('Submit for review')}
               </Button>
-            )}
-            <Button
-              type='button'
-              className='rounded-md bg-primary text-primary-foreground hover:bg-primary/90'
-              disabled={busy || !availableBusinessTypes.length}
-              onClick={() => (correcting ? setConfirmResubmit(true) : void run('submit'))}
-            >
-              {correcting ? tr('Resubmit for review') : tr('Submit for review')}
-            </Button>
+            </div>
           </div>
         </div>
       )}

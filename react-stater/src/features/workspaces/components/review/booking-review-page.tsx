@@ -32,6 +32,7 @@ export interface BookingReviewPageProps {
   endTime?: string;
   date?: string;
   priceType?: 'HOURLY' | 'DAILY' | 'MONTHLY';
+  partySize?: number;
   autoOpen?: boolean;
 }
 
@@ -56,6 +57,7 @@ export function BookingReviewPage({
   endTime: propEndTime,
   date: propDate,
   priceType = 'HOURLY',
+  partySize,
   autoOpen
 }: BookingReviewPageProps) {
   const [customerNotes, setCustomerNotes] = useState('');
@@ -256,38 +258,40 @@ export function BookingReviewPage({
           resourceCode={selectedResource?.code}
         />
 
-        {/* Hold Urgency Top Banner */}
-        <HoldUrgencyBanner
-          bookingId={effectiveBooking?.id ? Number(effectiveBooking.id) : undefined}
-          seatCode={seatCode || 'Desk A-12'}
-          holdExpiresAt={effectiveExpiresAt}
-          initialSeconds={effectiveInitialSeconds}
-          serverTime={effectiveBooking?.serverTime || effectiveHoldData?.serverTime}
-          holdDurationMinutes={
-            effectiveBooking?.holdDurationMinutes ?? effectiveHoldData?.holdDurationMinutes ?? 15
-          }
-          remainingHoldAttempts={
-            effectiveBooking?.remainingHoldAttempts ?? effectiveHoldData?.remainingHoldAttempts ?? 3
-          }
-          maxHoldAttempts={
-            effectiveBooking?.maxHoldAttempts ?? effectiveHoldData?.maxHoldAttempts ?? 3
-          }
-          penaltyBlockMinutes={
-            effectiveBooking?.penaltyBlockMinutes ?? effectiveHoldData?.penaltyBlockMinutes ?? 20
-          }
-          secondsRemaining={secondsRemaining}
-          onExpired={handleHoldExpired}
-          onReleaseSuccess={() => {
-            if (workspaceId) {
-              navigate({
-                to: '/workspaces/$workspaceId',
-                params: { workspaceId: String(workspaceId) }
-              });
-            } else {
-              navigate({ to: '/workspaces' });
+        {/* Hold Urgency Top Banner (hiển thị khi đơn đặt chỗ/giữ chỗ đã được tạo) */}
+        {effectiveBooking && (
+          <HoldUrgencyBanner
+            bookingId={Number(effectiveBooking.id)}
+            seatCode={seatCode || 'Desk A-12'}
+            holdExpiresAt={effectiveExpiresAt}
+            initialSeconds={effectiveInitialSeconds}
+            serverTime={effectiveBooking?.serverTime || effectiveHoldData?.serverTime}
+            holdDurationMinutes={
+              effectiveBooking?.holdDurationMinutes ?? effectiveHoldData?.holdDurationMinutes ?? 15
             }
-          }}
-        />
+            remainingHoldAttempts={
+              effectiveBooking?.remainingHoldAttempts ?? effectiveHoldData?.remainingHoldAttempts ?? 3
+            }
+            maxHoldAttempts={
+              effectiveBooking?.maxHoldAttempts ?? effectiveHoldData?.maxHoldAttempts ?? 3
+            }
+            penaltyBlockMinutes={
+              effectiveBooking?.penaltyBlockMinutes ?? effectiveHoldData?.penaltyBlockMinutes ?? 20
+            }
+            secondsRemaining={secondsRemaining}
+            onExpired={handleHoldExpired}
+            onReleaseSuccess={() => {
+              if (workspaceId) {
+                navigate({
+                  to: '/workspaces/$workspaceId',
+                  params: { workspaceId: String(workspaceId) }
+                });
+              } else {
+                navigate({ to: '/workspaces' });
+              }
+            }}
+          />
+        )}
 
         {/* 2-Column Checkout Layout (60% Left Review details / 40% Right Sticky Price Card) */}
         <div className='grid grid-cols-1 items-start gap-8 lg:grid-cols-12'>
@@ -318,6 +322,7 @@ export function BookingReviewPage({
               endTime={endTime}
               date={date}
               priceType={priceType}
+              partySize={partySize ?? selectedResource?.capacity}
               customerNotes={customerNotes}
               seatCode={seatCode}
               workspaceName={workspace?.name}

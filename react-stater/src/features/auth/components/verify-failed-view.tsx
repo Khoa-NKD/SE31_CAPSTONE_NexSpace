@@ -1,9 +1,12 @@
 
 import { UiText, useUiString } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
-import React, { useState, useEffect, useTransition } from 'react';
+import React, { useState, useEffect, useTransition, useRef } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { NexSpaceLogo } from '@/components/brand/logo';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/security/turnstile-widget';
+import { TURNSTILE_ACTIONS } from '@/lib/turnstile';
+import { ApiError } from '@/lib/api-client';
 import {
   ChevronDown,
   Check,
@@ -11,7 +14,6 @@ import {
   XCircle,
   ShieldAlert,
   ArrowRight,
-  RotateCw,
   Mail
 } from '@/components/ui/hugeicons';
 import {
@@ -30,11 +32,19 @@ import { subscribeAuthSync } from '../utils/auth-sync';
 
 export default function VerifyFailedViewPage() {
   const uiCopy = useUiString();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const navigate = useNavigate();
   const [emailInput, setEmailInput] = useState('');
   const [isResending, startResend] = useTransition();
   const [resendCooldown, setResendCooldown] = useState(0);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const turnstileTokenRef = useRef<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
+  const handleTurnstileTokenChange = (token: string | null) => {
+    turnstileTokenRef.current = token;
+    setTurnstileToken(token);
+  };
 
   useEffect(() => {
     const unsubscribe = subscribeAuthSync((event) => {
@@ -63,14 +73,28 @@ export default function VerifyFailedViewPage() {
       toast.error('Vui lòng nhập email');
       return;
     }
+    const token = turnstileTokenRef.current;
+    if (!token) {
+      toast.error(t('turnstile.requiredHint'));
+      return;
+    }
 
     startResend(async () => {
       try {
-        await authService.resendVerification(email);
+        await authService.resendVerification(email, token);
         toast.success(`Đã gửi lại link xác thực mới đến ${email}. Hãy kiểm tra hộp thư!`);
         setResendCooldown(60);
-      } catch {
-        toast.error('Không thể gửi lại email xác thực. Vui lòng thử lại sau.');
+      } catch (err: unknown) {
+        if (err instanceof ApiError) {
+          const payload = err.data as { message?: string } | null;
+          toast.error(payload?.message || err.message || 'Không thể gửi lại email xác thực. Vui lòng thử lại sau.');
+        } else {
+          toast.error('Không thể gửi lại email xác thực. Vui lòng thử lại sau.');
+        }
+      } finally {
+        turnstileTokenRef.current = null;
+        setTurnstileToken(null);
+        turnstileRef.current?.reset();
       }
     });
   };
@@ -251,9 +275,19 @@ export default function VerifyFailedViewPage() {
                 </div>
               </div>
 
+              {resendCooldown === 0 && (
+                <TurnstileWidget
+                  ref={turnstileRef}
+                  action={TURNSTILE_ACTIONS.RESEND_OTP}
+                  onTokenChange={handleTurnstileTokenChange}
+                  disabled={isResending}
+                  showHint
+                />
+              )}
+
               <button
                 type='submit'
-                disabled={resendCooldown > 0 || isResending}
+                disabled={resendCooldown > 0 || isResending || !turnstileToken}
                 className={cn(
                   'w-full h-11 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold rounded-lg flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.98] transition-all outline-none focus:ring-4 focus:ring-indigo-600/25 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed',
                   isResending && 'cursor-wait'

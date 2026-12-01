@@ -2,8 +2,10 @@
 import { useUiString } from '@/components/ui/ui-text';
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/security/turnstile-widget';
+import { TURNSTILE_ACTIONS, extractTurnstileErrorCode } from '@/lib/turnstile';
 import { useAppForm } from '@/lib/form';
-import { useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { toast } from '@/lib/toast';
 import * as z from 'zod';
 import GoogleSignInButton from './google-auth-button';
@@ -102,6 +104,15 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: (email: string) 
   const uiCopy = useUiString();
   const [loading, startTransition] = useTransition();
   const { t, language } = useLanguage();
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const turnstileTokenRef = useRef<string | null>(null);
+  const submittingRef = useRef(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
+  const handleTurnstileTokenChange = (token: string | null) => {
+    turnstileTokenRef.current = token;
+    setTurnstileToken(token);
+  };
 
   const form = useAppForm({
     defaultValues: {
@@ -118,6 +129,13 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: (email: string) 
       onSubmit: signUpSchema
     },
     onSubmit: ({ value }) => {
+      const currentToken = turnstileTokenRef.current;
+      if (!currentToken) {
+        toast.error(t('turnstile.requiredHint'));
+        return;
+      }
+      if (submittingRef.current) return;
+      submittingRef.current = true;
       startTransition(async () => {
         try {
           await authService.register({
@@ -125,17 +143,28 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: (email: string) 
             firstName: value.firstName.trim(),
             lastName: value.lastName.trim(),
             email: value.email.trim(),
-            password: value.password
+            password: value.password,
+            turnstileToken: currentToken
           });
           toast.success('Đăng ký tài khoản thành công! Vui lòng kiểm tra email để kích hoạt.');
           onSuccess?.(value.email.trim());
         } catch (err: unknown) {
           if (err instanceof ApiError) {
             const payload = err.data as { message?: string } | null;
-            toast.error(payload?.message || err.message || 'Đăng ký thất bại. Vui lòng thử lại.');
+            const captchaCode = extractTurnstileErrorCode(err);
+            toast.error(
+              payload?.message ||
+                err.message ||
+                (captchaCode ? t('turnstile.error') : 'Đăng ký thất bại. Vui lòng thử lại.')
+            );
           } else {
             toast.error('Không thể kết nối đến máy chủ.');
           }
+        } finally {
+          submittingRef.current = false;
+          turnstileTokenRef.current = null;
+          setTurnstileToken(null);
+          turnstileRef.current?.reset();
         }
       });
     }
@@ -298,9 +327,17 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: (email: string) 
           </div>
         </FieldGroup>
 
-        <Button
+        <TurnstileWidget
+          ref={turnstileRef}
+          action={TURNSTILE_ACTIONS.REGISTER}
+          onTokenChange={handleTurnstileTokenChange}
           disabled={loading}
-          className='cursor-pointer mt-2 w-full bg-gradient-to-r from-indigo-600 via-indigo-600 to-[#4338CA] text-white shadow-md shadow-indigo-500/20 transition-all duration-150 hover:from-indigo-500 hover:to-[#3730A3] hover:shadow-lg hover:shadow-indigo-500/30 active:scale-[0.98]'
+          showHint
+        />
+
+        <Button
+          disabled={loading || !turnstileToken}
+          className='cursor-pointer mt-2 w-full bg-gradient-to-r from-indigo-600 via-indigo-600 to-[#4338CA] text-white shadow-md shadow-indigo-500/20 transition-all duration-150 hover:from-indigo-500 hover:to-[#3730A3] hover:shadow-lg hover:shadow-indigo-500/30 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed'
           type='submit'
         >
           {t('auth.signUp.btn')}

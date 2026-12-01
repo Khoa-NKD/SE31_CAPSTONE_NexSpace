@@ -7,6 +7,7 @@ export interface CreateBookingPayload {
   priceType?: 'HOURLY' | 'DAILY' | 'MONTHLY';
   amenityIds?: number[];
   notes?: string;
+  turnstileToken?: string;
 }
 
 export interface CalculatePricePayload {

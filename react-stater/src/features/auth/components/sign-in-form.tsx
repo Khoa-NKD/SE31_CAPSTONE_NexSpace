@@ -9,6 +9,8 @@ import { ArrowRight, Eye, EyeOff, AlertCircle, X, MailCheck } from '@/components
 import { useLanguage } from '../../landing/context/language-context';
 import GoogleSignInButton from './google-auth-button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/security/turnstile-widget';
+import { TURNSTILE_ACTIONS } from '@/lib/turnstile';
 import { cn } from '@/lib/utils';
 import { Link, useRouter } from '@tanstack/react-router';
 import { authService } from '../api/auth-service';
@@ -49,6 +51,24 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
     return null;
   });
   const [resendingVerification, setResendingVerification] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const loginTurnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const loginTurnstileTokenRef = useRef<string | null>(null);
+  const [loginTurnstileToken, setLoginTurnstileToken] = useState<string | null>(null);
+  const resendTurnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const resendTurnstileTokenRef = useRef<string | null>(null);
+  const [resendTurnstileToken, setResendTurnstileToken] = useState<string | null>(null);
+
+  const handleLoginTokenChange = (token: string | null) => {
+    loginTurnstileTokenRef.current = token;
+    setLoginTurnstileToken(token);
+  };
+
+  const handleResendTokenChange = (token: string | null) => {
+    resendTurnstileTokenRef.current = token;
+    setResendTurnstileToken(token);
+  };
+
   const [successMessage, setSuccessMessage] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -59,6 +79,14 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
     return null;
   });
 
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
   const needsEmailVerification = Boolean(
     globalError &&
       (globalError.toLowerCase().includes('xác thực email') ||
@@ -67,17 +95,31 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
 
   const handleResendVerification = async () => {
     const contactInfo = form.getValues('email')?.trim();
-    if (!contactInfo || resendingVerification) return;
+    const captchaToken = resendTurnstileTokenRef.current;
+    if (!contactInfo || resendingVerification || resendCooldown > 0) return;
+    if (!captchaToken) {
+      toast.error(t('turnstile.requiredHint'));
+      return;
+    }
     setResendingVerification(true);
     try {
-      await authService.resendVerification(contactInfo);
+      await authService.resendVerification(contactInfo, captchaToken);
+      setResendCooldown(60);
       toast.success('Đã gửi lại email xác thực', {
         description: 'Nếu tài khoản hợp lệ, liên kết xác thực đã được gửi tới email của bạn. Vui lòng kiểm tra hộp thư.'
       });
-    } catch {
-      toast.error('Không thể gửi lại email xác thực. Vui lòng thử lại sau.');
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        const payload = err.data as { message?: string } | null;
+        toast.error(payload?.message || err.message || 'Không thể gửi lại email xác thực. Vui lòng thử lại sau.');
+      } else {
+        toast.error('Không thể gửi lại email xác thực. Vui lòng thử lại sau.');
+      }
     } finally {
       setResendingVerification(false);
+      resendTurnstileTokenRef.current = null;
+      setResendTurnstileToken(null);
+      resendTurnstileRef.current?.reset();
     }
   };
 
@@ -135,6 +177,11 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
   }, [form]);
 
   const onSubmit = async (values: SignInValues) => {
+    const captchaToken = loginTurnstileTokenRef.current;
+    if (!captchaToken) {
+      setGlobalError(t('turnstile.requiredHint'));
+      return;
+    }
     if (submitting.current) return;
     submitting.current = true;
     setIsPending(true);
@@ -142,7 +189,8 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
     try {
       const response = await authService.login({
         username: values.email.trim(),
-        password: values.password
+        password: values.password,
+        turnstileToken: captchaToken
       });
 
       // Save session in auth store
@@ -183,6 +231,9 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
     } finally {
       submitting.current = false;
       setIsPending(false);
+      loginTurnstileTokenRef.current = null;
+      setLoginTurnstileToken(null);
+      loginTurnstileRef.current?.reset();
     }
   };
 
@@ -229,17 +280,34 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
               {globalError || t('auth.signIn.errorDesc')}
             </p>
             {needsEmailVerification && (
-              <button
-                type='button'
-                disabled={resendingVerification}
-                onClick={() => void handleResendVerification()}
-                className='mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-60'
-              >
-                <MailCheck className='w-3.5 h-3.5' />
-                <span>
-                  {resendingVerification ? (<UiText value={"Đang gửi email xác thực..."} />) : (<UiText value={"Gửi lại email xác thực"} />)}
-                </span>
-              </button>
+              <div className='mt-3 space-y-2'>
+                {resendCooldown === 0 && (
+                  <TurnstileWidget
+                    ref={resendTurnstileRef}
+                    action={TURNSTILE_ACTIONS.RESEND_OTP}
+                    onTokenChange={handleResendTokenChange}
+                    disabled={resendingVerification}
+                    size='compact'
+                  />
+                )}
+                <button
+                  type='button'
+                  disabled={resendingVerification || resendCooldown > 0 || !resendTurnstileToken}
+                  onClick={() => void handleResendVerification()}
+                  className='inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed'
+                >
+                  <MailCheck className='w-3.5 h-3.5' />
+                  <span>
+                    {resendingVerification ? (
+                      <UiText value={"Đang gửi email xác thực..."} />
+                    ) : resendCooldown > 0 ? (
+                      <><UiText value={"Gửi lại sau ("} />{resendCooldown}{"s)"}</>
+                    ) : (
+                      <UiText value={"Gửi lại email xác thực"} />
+                    )}
+                  </span>
+                </button>
+              </div>
             )}
           </div>
           <button
@@ -361,13 +429,22 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
           </label>
         </div>
 
+        {/* Turnstile Security Verification */}
+        <TurnstileWidget
+          ref={loginTurnstileRef}
+          action={TURNSTILE_ACTIONS.LOGIN}
+          onTokenChange={handleLoginTokenChange}
+          disabled={isPending}
+          showHint
+        />
+
         {/* Submit Button */}
         <button
           type='submit'
-          disabled={isPending}
+          disabled={isPending || !loginTurnstileToken}
           className={cn(
             'w-full h-11 mt-2 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-label-base text-label-base font-semibold rounded-lg flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.98] transition-all focus:outline-none focus:ring-4 focus:ring-indigo-600/25 cursor-pointer',
-            isPending && 'opacity-70 cursor-not-allowed active:scale-100'
+            (isPending || !loginTurnstileToken) && 'opacity-70 cursor-not-allowed active:scale-100'
           )}
         >
           {isPending ? (

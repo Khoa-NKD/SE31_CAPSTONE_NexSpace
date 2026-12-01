@@ -67,8 +67,11 @@ export const authService = {
   /**
    * Resend account verification email.
    */
-  resendVerification: async (contactInfo: string): Promise<void> => {
-    return authApiClient.post<void>('/auth/resend-verification', { contactInfo });
+  resendVerification: async (contactInfo: string, turnstileToken?: string): Promise<void> => {
+    return authApiClient.post<void>('/auth/resend-verification', {
+      contactInfo,
+      ...(turnstileToken ? { turnstileToken } : {})
+    });
   },
 
   /**
@@ -81,8 +84,11 @@ export const authService = {
   /**
    * Initiate forgot password flow by sending reset token to email.
    */
-  initiateForgotPassword: async (contactInfo: string): Promise<void> => {
-    return authApiClient.post<void>('/auth/forgot-password/initiate', { contactInfo });
+  initiateForgotPassword: async (contactInfo: string, turnstileToken?: string): Promise<void> => {
+    return authApiClient.post<void>('/auth/forgot-password/initiate', {
+      contactInfo,
+      ...(turnstileToken ? { turnstileToken } : {})
+    });
   },
 
   /**

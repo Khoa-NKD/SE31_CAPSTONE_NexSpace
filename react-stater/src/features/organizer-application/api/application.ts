@@ -113,24 +113,37 @@ export function checkRepresentativeName(applicationId: number, representativeNam
   );
 }
 
-export function submitApplicationDraft(): Promise<ApplicationReceipt> {
-  return backendRequest<ApplicationReceipt>('/organizer/applications/submit', 'POST');
+export function submitApplicationDraft(turnstileToken?: string): Promise<ApplicationReceipt> {
+  return backendRequest<ApplicationReceipt>(
+    '/organizer/applications/submit',
+    'POST',
+    turnstileToken ? { turnstileToken } : undefined
+  );
 }
 
-export function applicationPayload(input: ApplicationInput, license: File): FormData {
+export function applicationPayload(
+  input: ApplicationInput,
+  license: File,
+  turnstileToken?: string
+): FormData {
   const data = new FormData();
-  data.append('application', new Blob([JSON.stringify(input)], { type: 'application/json' }));
+  const applicationData = turnstileToken ? { ...input, turnstileToken } : input;
+  data.append('application', new Blob([JSON.stringify(applicationData)], { type: 'application/json' }));
   data.append('businessLicense', license);
+  if (turnstileToken) {
+    data.append('turnstileToken', turnstileToken);
+  }
   return data;
 }
 
 export function submitApplication(
   input: ApplicationInput,
-  license: File
+  license: File,
+  turnstileToken?: string
 ): Promise<ApplicationReceipt> {
   return backendRequest<ApplicationReceipt>(
     '/organizer/applications',
     'POST',
-    applicationPayload(input, license)
+    applicationPayload(input, license, turnstileToken)
   );
 }
