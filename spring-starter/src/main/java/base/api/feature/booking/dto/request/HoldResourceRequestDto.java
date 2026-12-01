@@ -49,4 +49,7 @@ public class HoldResourceRequestDto {
     @Size(max = 500, message = "Ghi chú không được vượt quá 500 ký tự")
     @Schema(description = "Ghi chú hoặc mục đích sử dụng", example = "Làm việc cá nhân")
     private String notes;
+
+    @Schema(description = "Cloudflare Turnstile verification token", hidden = true)
+    private String turnstileToken;
 }

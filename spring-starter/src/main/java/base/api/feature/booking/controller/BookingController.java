@@ -11,8 +11,11 @@ import base.api.shared.dto.ApiResponse;
 import base.api.shared.dto.PageRequestDTO;
 import base.api.shared.dto.PageResponseDTO;
 import base.api.shared.enums.BookingStatus;
+import base.api.shared.security.turnstile.ITurnstileVerificationService;
+import base.api.shared.security.turnstile.TurnstileAction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -31,12 +34,15 @@ public class BookingController extends BaseAPIController {
 
     private final IBookingService bookingService;
     private final base.api.feature.payment.service.IRefundService refundService;
+    private final ITurnstileVerificationService turnstileVerificationService;
 
     @Operation(summary = "Tạo đơn đặt chỗ mới và giữ chỗ tạm thời (mặc định 10 phút)")
     @PostMapping
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<BookingResponseDto>> createBooking(
-            @Valid @RequestBody CreateBookingRequestDto dto) {
+            @Valid @RequestBody CreateBookingRequestDto dto,
+            HttpServletRequest request) {
+        turnstileVerificationService.verify(dto.getTurnstileToken(), TurnstileAction.CREATE_BOOKING, request);
         BookingResponseDto response = bookingService.createBooking(getCurrentUserId(), dto);
         return created(response, "Tạo đơn đặt chỗ thành công. Vui lòng hoàn tất thanh toán trong vòng 15 phút.");
     }

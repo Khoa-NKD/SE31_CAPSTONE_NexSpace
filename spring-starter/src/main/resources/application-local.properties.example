@@ -97,5 +97,13 @@ PAYOS_PAYOUT_CHECKSUM_KEY=your-payos-payout-checksum-key
 nexspace.chat-ai.gemini-api-key=${CHATBOT_GEMINI_API_KEY:}
 nexspace.chat-ai.model=gemini-3.5-flash-lite
 
+# ── Cloudflare Turnstile CAPTCHA Configuration (Local / Dev Template) ────────
+# Sử dụng Cloudflare official test secret key cho local/automated testing (always pass).
+# KHÔNG commit secret key thật vào file template hoặc Git!
+app.turnstile.enabled=${TURNSTILE_ENABLED:true}
+app.turnstile.secret-key=${TURNSTILE_SECRET_KEY:1x0000000000000000000000000000000AA}
+app.turnstile.allowed-hostnames=${TURNSTILE_ALLOWED_HOSTNAMES:localhost,127.0.0.1,se31capstonenexspace.vercel.app}
+
+
 
 

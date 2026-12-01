@@ -28,4 +28,6 @@ public class RegisterDto {
 
     @Pattern(regexp = "^(0|\\+84)[0-9]{9,10}$", message = "Số điện thoại không hợp lệ (VD: 0912345678 hoặc +84912345678)")
     private String phone;
+
+    private String turnstileToken;
 }

@@ -8,4 +8,6 @@ import lombok.Data;
 public class InitiateForgotPasswordDto {
     @NotBlank(message = "Vui lòng nhập email hoặc tên đăng nhập")
     private String contactInfo;
+
+    private String turnstileToken;
 }

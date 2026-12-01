@@ -26,6 +26,20 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(base.api.shared.security.turnstile.TurnstileVerificationException.class)
+    public ResponseEntity<ApiResponse<Void>> handleTurnstileVerification(
+            base.api.shared.security.turnstile.TurnstileVerificationException ex, WebRequest req) {
+        HttpStatus status = ex.getHttpStatus();
+        log.warn("[{}] Turnstile verification failed: code={}", req.getDescription(false), ex.getErrorCode().name());
+        ApiResponse<Void> body = ApiResponse.<Void>builder()
+                .success(false)
+                .statusCode(status.value())
+                .message(ex.getMessage())
+                .errors(Map.of("captcha", ex.getErrorCode().name()))
+                .build();
+        return ResponseEntity.status(status).body(body);
+    }
+
     @ExceptionHandler(base.api.feature.organizer.service.BankCatalogUnavailableException.class)
     public ResponseEntity<ApiResponse<Void>> handleBankCatalogUnavailable(
             base.api.feature.organizer.service.BankCatalogUnavailableException ex, WebRequest req) {

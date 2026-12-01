@@ -5,8 +5,11 @@ import base.api.feature.booking.dto.response.HoldResourceResponseDto;
 import base.api.feature.booking.service.IResourceHoldService;
 import base.api.shared.base.BaseAPIController;
 import base.api.shared.dto.ApiResponse;
+import base.api.shared.security.turnstile.ITurnstileVerificationService;
+import base.api.shared.security.turnstile.TurnstileAction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,12 +22,15 @@ import org.springframework.web.bind.annotation.*;
 public class BookingHoldController extends BaseAPIController {
 
     private final IResourceHoldService resourceHoldService;
+    private final ITurnstileVerificationService turnstileVerificationService;
 
     @Operation(summary = "Giữ chỗ tạm thời (mặc định 10 phút) có cơ chế Idempotent Reuse và giới hạn tối đa 3 hold")
     @PostMapping({"/api/v1/bookings/hold", "/api/bookings/hold"})
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<HoldResourceResponseDto>> holdResource(
-            @Valid @RequestBody HoldResourceRequestDto dto) {
+            @Valid @RequestBody HoldResourceRequestDto dto,
+            HttpServletRequest request) {
+        turnstileVerificationService.verify(dto.getTurnstileToken(), TurnstileAction.CREATE_BOOKING, request);
         HoldResourceResponseDto response = resourceHoldService.holdResource(getCurrentUserId(), dto);
         String message = response.isReused()
                 ? "Tái sử dụng phiên giữ chỗ hiện tại thành công"

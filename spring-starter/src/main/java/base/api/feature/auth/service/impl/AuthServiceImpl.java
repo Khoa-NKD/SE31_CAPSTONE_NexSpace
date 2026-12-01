@@ -423,19 +423,18 @@ public class AuthServiceImpl implements IAuthService {
         if (contactInfo == null || contactInfo.isBlank()) {
             throw new BadRequestException("Vui lòng cung cấp email hoặc tên đăng nhập");
         }
-        UserModel user = userRepository.findByLogin(contactInfo.trim())
-                .orElseThrow(() -> new BadRequestException("Tài khoản không tồn tại"));
-        if (user.getStatus() == UserStatus.DELETED) {
-            throw new BadRequestException("Tài khoản đã bị xóa");
+        Optional<UserModel> userOpt = userRepository.findByLogin(contactInfo.trim());
+        if (userOpt.isEmpty()) {
+            log.debug("[AUTH] Forgot password requested for non-existent account");
+            return;
         }
-        if (user.getStatus() == UserStatus.LOCKED) {
-            throw new BadRequestException("Tài khoản đã bị khóa bởi Quản trị viên");
-        }
-        if (user.getStatus() == UserStatus.INACTIVE) {
-            throw new BadRequestException("Tài khoản đang bị tạm vô hiệu hóa bởi Quản trị viên");
-        }
-        if (!user.isVerified()) {
-            throw new BadRequestException("Tài khoản chưa được xác thực email. Vui lòng xác thực trước khi đặt lại mật khẩu.");
+        UserModel user = userOpt.get();
+        if (user.getStatus() == UserStatus.DELETED
+                || user.getStatus() == UserStatus.LOCKED
+                || user.getStatus() == UserStatus.INACTIVE
+                || !user.isVerified()) {
+            log.debug("[AUTH] Forgot password ignored due to ineligible account state for userId={}", user.getId());
+            return;
         }
 
         passwordResetTokenRepository.deleteByUserId(user.getId());

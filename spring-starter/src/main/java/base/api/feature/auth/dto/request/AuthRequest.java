@@ -11,4 +11,6 @@ public class AuthRequest {
 
     @NotBlank(message = "Mật khẩu không được để trống")
     private String password;
+
+    private String turnstileToken;
 }
