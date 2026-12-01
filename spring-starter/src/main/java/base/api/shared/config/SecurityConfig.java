@@ -49,12 +49,14 @@ public class SecurityConfig {
             "/uploads/**",
             "/ws/**",
             "/ws-chat/**",
+            "/api/health",
             "/api/webhooks/**",
             "/api/v1/webhooks/**"
     };
 
     /** Endpoint không cần JWT. Thêm endpoint public mới vào đây. */
     public static final String[] PUBLIC_ENDPOINTS = {
+            "/api/health",
             "/api/auth/login",
             "/api/auth/google",
             "/api/auth/register",
