@@ -10,6 +10,7 @@ export interface BookingReviewSearch {
   endTime?: string;
   date?: string;
   priceType?: 'HOURLY' | 'DAILY' | 'MONTHLY';
+  partySize?: number;
   autoOpen?: boolean;
 }
 
@@ -32,6 +33,10 @@ export const Route = createFileRoute('/workspaces/review')({
     endTime: typeof search.endTime === 'string' ? search.endTime : undefined,
     date: typeof search.date === 'string' ? search.date : undefined,
     autoOpen: search.autoOpen === true || search.autoOpen === 'true' ? true : undefined,
+    partySize:
+      Number.isSafeInteger(Number(search.partySize)) && Number(search.partySize) > 0
+        ? Number(search.partySize)
+        : undefined,
     priceType:
       search.priceType === 'DAILY' || search.priceType === 'MONTHLY'
         ? search.priceType

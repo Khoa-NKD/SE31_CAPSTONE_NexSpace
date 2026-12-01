@@ -85,6 +85,7 @@ export interface HoldResourceRequestDto {
   priceType?: 'HOURLY' | 'DAILY' | 'MONTHLY';
   amenityIds?: number[];
   notes?: string;
+  turnstileToken?: string;
 }
 
 /**

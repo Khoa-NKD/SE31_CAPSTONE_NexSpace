@@ -1,7 +1,9 @@
 
 import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
-import React, { useState, useEffect, useTransition } from 'react';
+import React, { useState, useEffect, useTransition, useRef } from 'react';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/security/turnstile-widget';
+import { TURNSTILE_ACTIONS } from '@/lib/turnstile';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -110,6 +112,23 @@ export function ResetPasswordForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [successCountdown, setSuccessCountdown] = useState(3);
+  const requestTurnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const requestTurnstileTokenRef = useRef<string | null>(null);
+  const [requestTurnstileToken, setRequestTurnstileToken] = useState<string | null>(null);
+  const resendTurnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const resendTurnstileTokenRef = useRef<string | null>(null);
+  const [resendTurnstileToken, setResendTurnstileToken] = useState<string | null>(null);
+  const submittingRef = useRef(false);
+
+  const handleRequestTokenChange = (token: string | null) => {
+    requestTurnstileTokenRef.current = token;
+    setRequestTurnstileToken(token);
+  };
+
+  const handleResendTokenChange = (token: string | null) => {
+    resendTurnstileTokenRef.current = token;
+    setResendTurnstileToken(token);
+  };
 
   // State to hold email and token across steps
   const [email, setEmail] = useState('');
@@ -230,12 +249,20 @@ export function ResetPasswordForm() {
   }, [step]);
 
   // Handlers
-  const onRequestSubmit = (values: z.infer<typeof requestSchema>) => {
+  const submitForgotRequest = (targetEmail: string, source: 'request' | 'resend') => {
+    const token =
+      source === 'request' ? requestTurnstileTokenRef.current : resendTurnstileTokenRef.current;
+    if (!token) {
+      setErrorMessage(t('turnstile.requiredHint'));
+      return;
+    }
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setErrorMessage(null);
     startTransition(async () => {
       try {
-        await authService.initiateForgotPassword(values.email.trim());
-        setEmail(values.email.trim());
+        await authService.initiateForgotPassword(targetEmail, token);
+        setEmail(targetEmail);
         setResendCooldown(60);
         setStep('verify');
         toast.success('Đã gửi email hướng dẫn đặt lại mật khẩu!');
@@ -250,8 +277,23 @@ export function ResetPasswordForm() {
           setErrorMessage(msg);
           toast.error(msg);
         }
+      } finally {
+        submittingRef.current = false;
+        if (source === 'request') {
+          requestTurnstileTokenRef.current = null;
+          setRequestTurnstileToken(null);
+          requestTurnstileRef.current?.reset();
+        } else {
+          resendTurnstileTokenRef.current = null;
+          setResendTurnstileToken(null);
+          resendTurnstileRef.current?.reset();
+        }
       }
     });
+  };
+
+  const onRequestSubmit = (values: z.infer<typeof requestSchema>) => {
+    submitForgotRequest(values.email.trim(), 'request');
   };
 
   const onResetSubmit = (values: z.infer<typeof resetSchema>) => {
@@ -288,7 +330,7 @@ export function ResetPasswordForm() {
     defaultValue: ''
   });
 
-  const renderRequestStep = () => (
+  const requestStepContent = (
     <motion.div
       key='request'
       initial={{ opacity: 0, y: 10 }}
@@ -316,7 +358,12 @@ export function ResetPasswordForm() {
         </div>
       )}
 
-      <form onSubmit={requestForm.handleSubmit(onRequestSubmit)} className='space-y-4'>
+      <form
+        onSubmit={(event) => {
+          void requestForm.handleSubmit(onRequestSubmit)(event);
+        }}
+        className='space-y-4'
+      >
         <div className='space-y-1.5'>
           <label className='block text-xs font-medium text-slate-700 dark:text-slate-300'>
             {t('auth.resetPassword.emailLabel')}
@@ -342,12 +389,20 @@ export function ResetPasswordForm() {
           )}
         </div>
 
+        <TurnstileWidget
+          ref={requestTurnstileRef}
+          action={TURNSTILE_ACTIONS.FORGOT_PASSWORD}
+          onTokenChange={handleRequestTokenChange}
+          disabled={isPending}
+          showHint
+        />
+
         <button
           type='submit'
-          disabled={isPending}
+          disabled={isPending || !requestTurnstileToken}
           className={cn(
             'w-full h-11 mt-2 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-label-base text-label-base font-semibold rounded-lg flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.98] transition-all focus:outline-none focus:ring-4 focus:ring-indigo-600/25 cursor-pointer',
-            isPending && 'opacity-70 cursor-not-allowed active:scale-100'
+            (isPending || !requestTurnstileToken) && 'opacity-70 cursor-not-allowed active:scale-100'
           )}
         >
           {isPending ? (
@@ -363,7 +418,7 @@ export function ResetPasswordForm() {
     </motion.div>
   );
 
-  const renderVerifyStep = () => (
+  const verifyStepContent = (
     <motion.div
       key='verify'
       initial={{ opacity: 0, y: 10 }}
@@ -402,13 +457,24 @@ export function ResetPasswordForm() {
       )}
 
       <div className='flex flex-col items-center gap-3 pt-2 text-center text-sm text-slate-600 dark:text-slate-400'>
+        {resendCooldown === 0 && (
+          <div className='w-full'>
+            <TurnstileWidget
+              ref={resendTurnstileRef}
+              action={TURNSTILE_ACTIONS.FORGOT_PASSWORD}
+              onTokenChange={handleResendTokenChange}
+              disabled={isPending}
+              showHint
+            />
+          </div>
+        )}
         <button
           type='button'
           onClick={() => {
             if (resendCooldown > 0) return;
-            onRequestSubmit({ email });
+            submitForgotRequest(email, 'resend');
           }}
-          disabled={resendCooldown > 0 || isPending}
+          disabled={resendCooldown > 0 || isPending || !resendTurnstileToken}
           className='text-indigo-600 dark:text-indigo-400 font-semibold hover:underline disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer'
         >
           {resendCooldown > 0 ? (<><UiText value={"Gửi lại email sau ("} />{resendCooldown}{"s)"}</>) : (<UiText value={"Chưa nhận được email? Gửi lại liên kết"} />)}
@@ -574,8 +640,8 @@ export function ResetPasswordForm() {
   return (
     <div className='w-full'>
       <AnimatePresence mode='wait'>
-        {step === 'request' && renderRequestStep()}
-        {step === 'verify' && renderVerifyStep()}
+        {step === 'request' && requestStepContent}
+        {step === 'verify' && verifyStepContent}
         {step === 'reset' && renderResetStep()}
         {step === 'success' && renderSuccessStep()}
       </AnimatePresence>

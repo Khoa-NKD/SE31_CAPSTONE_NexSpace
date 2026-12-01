@@ -281,7 +281,18 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'admin.payouts': 'Payouts & Ledger',
     'admin.commissions': 'Commission & Fees',
     'admin.disputes': 'Disputes & Incidents',
-    'admin.systemReports': 'System Reports'
+    'admin.systemReports': 'System Reports',
+
+    // Cloudflare Turnstile CAPTCHA
+    'turnstile.regionLabel': 'Cloudflare security verification',
+    'turnstile.loading': 'Loading security verification...',
+    'turnstile.verified': 'Security check completed',
+    'turnstile.expired': 'Verification expired. Please verify again.',
+    'turnstile.error': 'Security verification failed. Please retry.',
+    'turnstile.timeout': 'Security verification timed out. Please retry.',
+    'turnstile.missingSiteKey': 'Security verification is not configured (VITE_TURNSTILE_SITE_KEY).',
+    'turnstile.retry': 'Retry verification',
+    'turnstile.requiredHint': 'Complete the security verification above to continue.'
   },
   vi: {
     // Navbar
@@ -557,7 +568,18 @@ const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'admin.payouts': 'Quản lý chi trả & Sổ quỹ',
     'admin.commissions': 'Hoa hồng & Biểu phí',
     'admin.disputes': 'Tranh chấp & Sự cố',
-    'admin.systemReports': 'Báo cáo hệ thống'
+    'admin.systemReports': 'Báo cáo hệ thống',
+
+    // Cloudflare Turnstile CAPTCHA
+    'turnstile.regionLabel': 'Xác minh bảo mật Cloudflare',
+    'turnstile.loading': 'Đang tải xác minh bảo mật...',
+    'turnstile.verified': 'Đã xác minh bảo mật',
+    'turnstile.expired': 'Phiên xác minh đã hết hạn. Vui lòng xác minh lại.',
+    'turnstile.error': 'Xác minh bảo mật thất bại. Vui lòng thử lại.',
+    'turnstile.timeout': 'Xác minh bảo mật quá thời gian chờ. Vui lòng thử lại.',
+    'turnstile.missingSiteKey': 'Chưa cấu hình khóa xác minh bảo mật (VITE_TURNSTILE_SITE_KEY).',
+    'turnstile.retry': 'Thử lại xác minh',
+    'turnstile.requiredHint': 'Vui lòng hoàn tất xác minh bảo mật ở trên để tiếp tục.'
   }
 };
 

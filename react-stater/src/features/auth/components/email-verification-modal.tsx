@@ -1,9 +1,11 @@
 
 import { UiText } from '@/components/ui/ui-text';
 import { Spinner } from '@/components/ui/spinner';
-import React, { useState, useEffect, useCallback, useTransition } from 'react';
+import React, { useState, useEffect, useCallback, useTransition, useRef } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Mail, ArrowRight, CheckCircle2, RotateCw } from '@/components/ui/hugeicons';
+import { Mail, ArrowRight, CheckCircle2 } from '@/components/ui/hugeicons';
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/security/turnstile-widget';
+import { TURNSTILE_ACTIONS } from '@/lib/turnstile';
 import { useLanguage } from '../../landing/context/language-context';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { authService } from '../api/auth-service';
@@ -30,6 +32,14 @@ export function EmailVerificationModal({
   const [resendCooldown, setResendCooldown] = useState(60);
   const [isVerified, setIsVerified] = useState(initialVerified);
   const [countdown, setCountdown] = useState(3);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const turnstileTokenRef = useRef<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
+  const handleTurnstileTokenChange = (token: string | null) => {
+    turnstileTokenRef.current = token;
+    setTurnstileToken(token);
+  };
 
   const effectiveVerified = isVerified || initialVerified;
 
@@ -130,10 +140,15 @@ export function EmailVerificationModal({
 
   const handleResend = () => {
     if (resendCooldown > 0 || isResending) return;
+    const token = turnstileTokenRef.current;
+    if (!token) {
+      toast.error(t('turnstile.requiredHint'));
+      return;
+    }
 
     startResend(async () => {
       try {
-        await authService.resendVerification(email);
+        await authService.resendVerification(email, token);
         toast.success(`Đã gửi lại email xác thực tới ${email}`);
         setResendCooldown(60);
       } catch (err: unknown) {
@@ -143,6 +158,10 @@ export function EmailVerificationModal({
         } else {
           toast.error('Gửi lại email thất bại. Vui lòng thử lại sau.');
         }
+      } finally {
+        turnstileTokenRef.current = null;
+        setTurnstileToken(null);
+        turnstileRef.current?.reset();
       }
     });
   };
@@ -205,11 +224,20 @@ export function EmailVerificationModal({
             </div>
 
             {/* Secondary Resend Trigger */}
-            <div className='mt-6 text-center w-full'>
+            <div className='mt-6 text-center w-full space-y-3'>
+              {resendCooldown === 0 && (
+                <TurnstileWidget
+                  ref={turnstileRef}
+                  action={TURNSTILE_ACTIONS.RESEND_OTP}
+                  onTokenChange={handleTurnstileTokenChange}
+                  disabled={isResending}
+                  showHint
+                />
+              )}
               <p className='text-body-sm font-body-sm text-slate-600 dark:text-slate-400'><UiText value={"Chưa nhận được email?"} /><button
                   type='button'
                   onClick={handleResend}
-                  disabled={resendCooldown > 0 || isResending}
+                  disabled={resendCooldown > 0 || isResending || !turnstileToken}
                   className='text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold disabled:cursor-not-allowed disabled:opacity-60 ml-2 inline-flex items-center gap-1 transition-colors cursor-pointer'
                 >
                   {isResending && <Spinner className='w-3 h-3' />}

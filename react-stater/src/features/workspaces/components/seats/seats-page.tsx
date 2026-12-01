@@ -1,6 +1,5 @@
 
 import { UiText } from '@/components/ui/ui-text';
-import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDateLabel } from '@/lib/format';
 import { customerResourceStatus } from '../../utils/customer-resource-status';
 import {
@@ -14,7 +13,7 @@ import {
 import { formatDate } from '@/lib/format';
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { backendRequest } from '@/features/auth/api/session';
 import {
   Building2,
@@ -54,7 +53,7 @@ import {
   type ScheduleSelection
 } from '../detail/date-time-picker-modal';
 import { usePublicWorkspaceDetailQuery } from '../../api/queries';
-import { useWorkspaceAvailabilityQuery, useCreateBookingMutation } from '../../api/booking-queries';
+import { useWorkspaceAvailabilityQuery } from '../../api/booking-queries';
 import { useCurrentPendingBooking } from '@/features/payments/api';
 import { useRealtimeResourceStatus } from '@/features/resource-availability';
 import type { ResourceAvailabilityItem } from '../../api/booking-types';
@@ -132,7 +131,6 @@ export function SeatsPage({
   const { language } = useLanguage();
   const { formatPrice } = useCurrency();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const c = useCallback((en: string, vi: string) => (language === 'vi' ? vi : en), [language]);
 
   const { data: holdData } = useCurrentPendingBooking();
@@ -306,7 +304,6 @@ export function SeatsPage({
     };
   }, [currentFloor, availabilityMap]);
 
-  const createBookingMutation = useCreateBookingMutation();
   const currentPendingBooking = holdData;
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const currentUserId = useAuthStore((s) => s.user?.id);
@@ -570,56 +567,19 @@ export function SeatsPage({
       return;
     }
 
-    try {
-      // Hold seat/room right here with a 10-minute hold window
-      const booking = await createBookingMutation.mutateAsync({
+    // Chuyển sang bước xác nhận cuối cùng (/workspaces/review); CAPTCHA và tạo giữ chỗ thực hiện tại đây
+    navigate({
+      to: '/workspaces/review',
+      search: {
         workspaceId,
         resourceId: res.id,
         startTime: currentStartTime,
         endTime: currentEndTime,
+        date: currentDateLabel,
         priceType,
         partySize: currentAvail?.capacity ?? res.capacity ?? 1
-      });
-
-      toast.success(
-        c(
-          `Held ${res.name || res.code}! Please complete payment before hold expires.`,
-          `Đã giữ chỗ ${res.name || res.code}! Vui lòng hoàn tất thanh toán trước khi hết hạn giữ chỗ.`
-        )
-      );
-
-      navigate({
-        to: '/workspaces/review',
-        search: {
-          workspaceId,
-          resourceId: res.id,
-          bookingId: booking.id,
-          bookingCode: booking.bookingCode,
-          startTime: currentStartTime,
-          endTime: currentEndTime,
-          date: currentDateLabel,
-          priceType
-        }
-      });
-    } catch (err: unknown) {
-      const errorObj = err as {
-        message?: string;
-        response?: { data?: { message?: string } };
-      };
-      const msg =
-        errorObj?.response?.data?.message ||
-        errorObj?.message ||
-        c(
-          'This seat is currently held or booked by someone else. Please select another seat.',
-          'Vị trí này hiện đang được giữ chỗ hoặc đã có người đặt trong khung giờ này. Vui lòng chọn vị trí khác.'
-        );
-      toast.error(c('Cannot hold seat', 'Không thể giữ chỗ'), {
-        description: msg
-      });
-      setSelectedResource(null);
-      queryClient.invalidateQueries({ queryKey: ['public-floor-maps'] });
-      queryClient.invalidateQueries({ queryKey: ['availability'] });
-    }
+      }
+    });
   };
 
   // Specific unit rate of selected resource (with fallback to workspace base rate)
@@ -884,7 +844,7 @@ export function SeatsPage({
                 onSelectResource={handleSelectResource}
                 onViewDetail={handleViewDetail}
                 onHoldAndReview={(res) => handleProceedToReview(res)}
-                isHolding={createBookingMutation.isPending}
+                isHolding={false}
               />
             )}
 
@@ -975,19 +935,14 @@ export function SeatsPage({
 
                       <Button
                         onClick={() => handleProceedToReview()}
-                        disabled={createBookingMutation.isPending || isHoldBlocked}
+                        disabled={isHoldBlocked}
                         className={`h-11 px-5 rounded-xl font-semibold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center gap-2 cursor-pointer ${
                           isHoldBlocked
                             ? 'opacity-60 bg-muted-foreground/30 cursor-not-allowed'
                             : ''
                         }`}
                       >
-                        {createBookingMutation.isPending ? (
-                          <>
-                            <Loader2 className='size-4' />
-                            <span>{c('Holding Seat...', 'Đang giữ chỗ...')}</span>
-                          </>
-                        ) : isHoldBlocked ? (
+                        {isHoldBlocked ? (
                           <>
                             <ShieldAlert className='size-4 text-destructive' />
                             <span>

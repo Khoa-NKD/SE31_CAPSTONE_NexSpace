@@ -1,6 +1,5 @@
 
 import { UiText } from '@/components/ui/ui-text';
-import { Spinner as Loader2 } from '@/components/ui/spinner';
 import { formatDateLabel } from '@/lib/format';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -15,7 +14,7 @@ import {
   ShieldAlert
 } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { useCalculatePriceQuery, useCreateBookingMutation } from '../../api/booking-queries';
+import { useCalculatePriceQuery } from '../../api/booking-queries';
 import { formatBookingMoney } from '../../utils/booking-money';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { useAuthStore } from '@/features/auth/store/auth-store';
@@ -98,7 +97,6 @@ export function SeatReservationWidget({
   const { language } = useLanguage();
   const isVi = language === 'vi';
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const createBookingMutation = useCreateBookingMutation();
   const { data: currentPendingBooking } = useCurrentPendingBooking();
   const maxHoldAttempts = currentPendingBooking?.maxHoldAttempts ?? 3;
   const penaltyBlockMinutes = currentPendingBooking?.penaltyBlockMinutes ?? 20;
@@ -106,7 +104,6 @@ export function SeatReservationWidget({
     currentPendingBooking?.isBookingSuspended ||
       (currentPendingBooking?.remainingHoldAttempts !== undefined && currentPendingBooking.remainingHoldAttempts <= 0)
   );
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const effectiveWorkspaceId = workspaceId ?? (workspace?.id ? Number(workspace.id) : 1);
   const effectiveFloorId = floorId ?? floor?.id ?? 1;
@@ -215,52 +212,19 @@ export function SeatReservationWidget({
       return;
     }
 
-    // 3. Otherwise hold seat via API (creating a 10-minute hold in DB)
-    try {
-      setIsSubmitting(true);
-      const targetStartTime = startTime;
-      const targetEndTime = endTime;
-
-      const booking = await createBookingMutation.mutateAsync({
+    // 3. Navigate to final review & confirmation step where Turnstile CAPTCHA protects booking creation
+    navigate({
+      to: '/workspaces/review',
+      search: {
         workspaceId: effectiveWorkspaceId,
         resourceId: resource.id,
-        startTime: targetStartTime,
-        endTime: targetEndTime,
+        startTime,
+        endTime,
+        date: displayDate,
         priceType: 'HOURLY',
         partySize: resource.capacity || 1
-      });
-
-      toast.success(
-        isVi
-          ? `Đã giữ chỗ ${resource.name || resource.code} trong 10 phút!`
-          : `Held ${resource.name || resource.code} for 10 minutes!`
-      );
-
-      navigate({
-        to: '/workspaces/review',
-        search: {
-          workspaceId: effectiveWorkspaceId,
-          resourceId: resource.id,
-          bookingId: booking.id,
-          bookingCode: booking.bookingCode,
-          startTime: targetStartTime,
-          endTime: targetEndTime,
-          date: displayDate,
-          priceType: 'HOURLY'
-        }
-      });
-    } catch (err: unknown) {
-      const errorObj = err as { message?: string; response?: { data?: { message?: string } } };
-      const msg =
-        errorObj?.response?.data?.message ||
-        errorObj?.message ||
-        (isVi
-          ? 'Vị trí này hiện đang được giữ chỗ hoặc đã có người đặt trong khung giờ này. Vui lòng chọn vị trí khác.'
-          : 'This seat is currently held or booked by someone else. Please select another seat.');
-      toast.error(isVi ? 'Không thể giữ chỗ' : 'Cannot hold seat', { description: msg });
-    } finally {
-      setIsSubmitting(false);
-    }
+      }
+    });
   };
 
   return (
@@ -382,13 +346,11 @@ export function SeatReservationWidget({
           </div>
         )}
 
-        {/* Primary Booking Action (holds seat and navigates to /workspaces/review) */}
+        {/* Primary Booking Action (links to /workspaces/review) */}
         <Button
           type='button'
           onClick={handleConfirmAndProceed}
           disabled={
-            isSubmitting ||
-            createBookingMutation.isPending ||
             isHoldBlocked ||
             (!existingHold && (!quote || quoteError || !startTime || !endTime))
           }
@@ -396,12 +358,7 @@ export function SeatReservationWidget({
             isHoldBlocked ? 'opacity-60 bg-muted-foreground/30 cursor-not-allowed' : ''
           }`}
         >
-          {isSubmitting || createBookingMutation.isPending ? (
-            <>
-              <Loader2 className='h-4 w-4' />
-              <span>{isVi ? 'Đang giữ chỗ...' : 'Holding Seat...'}</span>
-            </>
-          ) : isHoldBlocked ? (
+          {isHoldBlocked ? (
             <>
               <ShieldAlert className='h-4 w-4 text-destructive' />
               <span>

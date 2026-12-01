@@ -39,13 +39,14 @@ export async function backendRequest<T>(
 export async function signIn(
   username: string,
   password: string,
-  _rememberForTab: boolean
+  _rememberForTab: boolean,
+  turnstileToken?: string
 ): Promise<SessionUser> {
   if (typeof window === 'undefined') throw new Error('Sign in requires a browser session.');
   const result = await backendRequest<AuthResponse>(
     '/auth/login',
     'POST',
-    { username, password },
+    { username, password, ...(turnstileToken ? { turnstileToken } : {}) },
     false
   );
   useAuthStore.getState().setAuth({ user: result.user, accessToken: result.accessToken });

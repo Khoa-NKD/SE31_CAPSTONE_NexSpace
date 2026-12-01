@@ -39,6 +39,7 @@ export interface AuthResponse {
 export interface LoginRequest {
   username: string;
   password: string;
+  turnstileToken?: string;
 }
 
 export interface RegisterRequest {
@@ -48,10 +49,12 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
   phone?: string;
+  turnstileToken?: string;
 }
 
 export interface InitiateForgotPasswordRequest {
   contactInfo: string;
+  turnstileToken?: string;
 }
 
 export interface TokenValidationResponse {
