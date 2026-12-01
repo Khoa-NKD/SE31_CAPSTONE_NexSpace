@@ -12,5 +12,6 @@ NexSpace adaptations:
 - CodeSlots and SwipeToast use the application's shared Hugeicons adapters.
 - CardSwap has no default demonstration items or remote sample-document images.
 - Decorative wrappers defer rendering until visible, disable effects for reduced motion and preserve static content without WebGL.
+- GridScan has an optional NexSpace PBR room and furniture pass using Three.js and locally bundled Poly Haven/tevy CC0 glTF models. It shares the original WebGL context, off-axis camera and scan position; three balanced desk, chair, cabinet, plant and lamp layouts rotate after scan sweeps around a clear central aisle. Room materials and fixture lighting follow the active light/dark theme. The hero starts eagerly while other decorative effects remain deferred. Sources, decoder licenses and file hashes are recorded in public/models/workspace/.
 - Document CardSwap is manual, not autoplay; local object URLs are released on change/unmount.
 - Sonner remains the application's notification engine. SwipeToast's visual/gesture pattern is adapted in ui/sonner.tsx and toast-motion.css to preserve existing promise, queue, callback and timer behavior. Its standalone reference is not used to replace Sonner's lifecycle.

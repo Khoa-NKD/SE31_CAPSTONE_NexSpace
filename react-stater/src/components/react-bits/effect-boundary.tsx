@@ -28,15 +28,18 @@ function supportsWebGl() {
 export function DeferredEffect({
   children,
   className,
+  eager = false,
   renderer = 'webgl'
 }: {
   children: ReactNode;
   className?: string;
+  /** Above-the-fold effects mount without waiting for an intersection observer round trip. */
+  eager?: boolean;
   renderer?: 'webgl' | 'dom';
 }) {
   const root = useRef<HTMLDivElement>(null);
   const inView = useInView(root, { margin: '60px' });
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(eager);
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () =>
@@ -51,7 +54,7 @@ export function DeferredEffect({
   }, [renderer]);
   return (
     <div ref={root} className={className} aria-hidden='true'>
-      {active && inView && (
+      {active && (eager || inView) && (
         <AnimationBoundary>
           <Suspense fallback={null}>{children}</Suspense>
         </AnimationBoundary>

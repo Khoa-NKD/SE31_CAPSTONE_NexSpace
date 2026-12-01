@@ -1,0 +1,138 @@
+[
+  {
+    "id": "potted_plant_02",
+    "entryPoint": "potted_plant_02_1k.gltf",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/potted_plant_02",
+    "files": [
+      {
+        "path": "potted_plant_02_1k.gltf",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf",
+        "bytes": 6653,
+        "sha256": "c533dcce0d1aa4379eb7db04601a04983f8df2422b28578de922655a416e64a9"
+      },
+      {
+        "path": "textures/potted_plant_02_leaves_diff_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_diff_1k.jpg",
+        "bytes": 167700,
+        "sha256": "3643dce6e6c0a9f40129bd837ec1a11802e8f43ea43cb29e58219d82e0ac632b"
+      },
+      {
+        "path": "potted_plant_02.bin",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin",
+        "bytes": 1852244,
+        "sha256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97"
+      },
+      {
+        "path": "textures/potted_plant_02_pot_rough_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_rough_1k.jpg",
+        "bytes": 114886,
+        "sha256": "4e92ad8ee0f098050785d9a025e2c5a7d55bc7a7f7e1916cc7627fc7824a938f"
+      },
+      {
+        "path": "textures/potted_plant_02_leaves_rough_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_rough_1k.jpg",
+        "bytes": 102396,
+        "sha256": "ac8959f70c0e91e77f3cd6fd3f73578b8aed64ac6c33fc34ac027a4e88276960"
+      },
+      {
+        "path": "textures/potted_plant_02_pot_diff_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_diff_1k.jpg",
+        "bytes": 155244,
+        "sha256": "684949bf24821d7e951d46915366b5a388d2e4ccaaa9d5284e718c83604705e9"
+      },
+      {
+        "path": "textures/potted_plant_02_leaves_nor_gl_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_nor_gl_1k.jpg",
+        "bytes": 127232,
+        "sha256": "e0fe090ff7a511729c9bbe59df7288b400430fdab178529443dec75e0f06007d"
+      },
+      {
+        "path": "textures/potted_plant_02_pot_nor_gl_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_nor_gl_1k.jpg",
+        "bytes": 108343,
+        "sha256": "981a68721c8b7b9ac26b96d0210334599d5e8f529362f505082c071a0a58e86c"
+      }
+    ]
+  },
+  {
+    "id": "modern_ceiling_lamp_01",
+    "entryPoint": "modern_ceiling_lamp_01_1k.gltf",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+    "files": [
+      {
+        "path": "modern_ceiling_lamp_01_1k.gltf",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_1k.gltf",
+        "bytes": 6177,
+        "sha256": "f88b5d0a81fa813457a77474e7e4e812f97ad5fac2109ba03ddb183274be3f8c"
+      },
+      {
+        "path": "textures/modern_ceiling_lamp_01_arm_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_arm_1k.jpg",
+        "bytes": 124022,
+        "sha256": "f4c6a8e7c86b1deaaf0f74099539ff635063b63f594b0fadfc3ec8fac805df4e"
+      },
+      {
+        "path": "textures/modern_ceiling_lamp_01_diff_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_diff_1k.jpg",
+        "bytes": 79705,
+        "sha256": "c08bfbf7576a86a4a09d386ae9f0a92965fc652bf82f3a8dba1c796b1aa9e535"
+      },
+      {
+        "path": "modern_ceiling_lamp_01.bin",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_ceiling_lamp_01/modern_ceiling_lamp_01.bin",
+        "bytes": 146828,
+        "sha256": "ae5140a64e12e639554158901a5e92340bb37c706096ff255804e3220fb96367"
+      },
+      {
+        "path": "textures/modern_ceiling_lamp_01_nor_gl_1k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_ceiling_lamp_01/modern_ceiling_lamp_01_nor_gl_1k.jpg",
+        "bytes": 79333,
+        "sha256": "dd75bd21a901581325f5c363bd89b45430b8531cb27dead314cd087196a33c27"
+      }
+    ]
+  },
+  {
+    "id": "office-desk",
+    "entryPoint": "model.glb",
+    "license": "CC0-1.0",
+    "source": "https://tevy.dev/models/office-desk",
+    "files": [
+      {
+        "path": "model.glb",
+        "source": "https://tevy.dev/models/office-desk/v2/lod0.glb",
+        "bytes": 404904,
+        "sha256": "38f07e25dd2203823b25746d7761b0155c87a0049637beda513d11e023fda1ef"
+      }
+    ]
+  },
+  {
+    "id": "office-chair",
+    "entryPoint": "model.glb",
+    "license": "CC0-1.0",
+    "source": "https://tevy.dev/models/office-chair",
+    "files": [
+      {
+        "path": "model.glb",
+        "source": "https://tevy.dev/models/office-chair/v1/lod0.glb",
+        "bytes": 436548,
+        "sha256": "afb893f580fc71bcec661f0da12e5899c04c40786ee5c877bc7ef7c8d4de4087"
+      }
+    ]
+  },
+  {
+    "id": "white-kitchen-wall-cabinet",
+    "entryPoint": "model.glb",
+    "license": "CC0-1.0",
+    "source": "https://tevy.dev/models/white-kitchen-wall-cabinet",
+    "files": [
+      {
+        "path": "model.glb",
+        "source": "https://tevy.dev/models/white-kitchen-wall-cabinet/v1/lod0.glb",
+        "bytes": 62332,
+        "sha256": "fb59bee501c1a68ea1280733ad8dff01392d66247eb38d189d809d2ba1828bf5"
+      }
+    ]
+  }
+]

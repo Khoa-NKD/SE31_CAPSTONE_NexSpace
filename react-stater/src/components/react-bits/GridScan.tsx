@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react';
 import './GridScan.css';
+import { getWorkspaceScanState } from './grid-scan-workspace-model';
+import { createWorkspaceRenderer } from './grid-scan-workspace-renderer';
+import { observeContentMask } from './grid-scan-content-mask';
 
 export type GridScanLineStyle = 'solid' | 'dashed' | 'dotted';
 
@@ -37,6 +40,10 @@ export interface GridScanProps extends Omit<HTMLAttributes<HTMLDivElement>, 'sty
   intro?: boolean;
   lightMode?: boolean;
   dpr?: number;
+  /** Reveal lightweight workspace meshes using the room's existing scan and camera. */
+  workspaceObjects?: boolean;
+  /** Content in the same section that should softly fade the furniture behind it. */
+  contentMaskSelector?: string;
   style?: CSSProperties;
 }
 
@@ -65,6 +72,7 @@ type Settings = {
   intro: boolean;
   lightMode: boolean;
   dpr?: number;
+  workspaceObjects: boolean;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };
@@ -537,6 +545,8 @@ export const GridScan = ({
   intro = true,
   lightMode = false,
   dpr,
+  workspaceObjects = false,
+  contentMaskSelector,
   className = '',
   style,
   ...rest
@@ -571,7 +581,8 @@ export const GridScan = ({
     enableGyro,
     intro,
     lightMode,
-    dpr
+    dpr,
+    workspaceObjects
   };
   const settingsRef = useRef(settings);
   useEffect(() => {
@@ -585,7 +596,7 @@ export const GridScan = ({
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
-      depth: false,
+      depth: true,
       stencil: false
     });
     if (!container || !canvas || !gl) return undefined;
@@ -640,6 +651,9 @@ export const GridScan = ({
     let last = 0;
     let visible = true;
     let leaveTimer = 0;
+    let workspaceRenderer: ReturnType<typeof createWorkspaceRenderer> = null;
+    let workspaceAttempted = false;
+    let contentMask: ReturnType<typeof observeContentMask> | null = null;
 
     const roomSize = () => {
       const s = settingsRef.current;
@@ -737,6 +751,7 @@ export const GridScan = ({
       view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+      workspaceRenderer?.resize(canvas.width, canvas.height);
       sizeTarget(gl, scene, canvas.width, canvas.height);
       sizeTarget(gl, light, canvas.width, canvas.height);
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
@@ -758,12 +773,19 @@ export const GridScan = ({
     const draw = () => {
       const s = settingsRef.current;
       const { aspect, cx, cy, roomDepth } = roomSize();
+      if (s.workspaceObjects && !workspaceAttempted) {
+        workspaceAttempted = true;
+        workspaceRenderer = createWorkspaceRenderer(canvas, gl, wake);
+      }
       const lineRgb = parse(s.linesColor);
       const scanRgb = parse(s.scanColor);
       const coreRgb = s.lightMode ? scanRgb : scanRgb.map(c => c + (1 - c) * 0.65);
       const ru = room.uniforms;
       gl.bindVertexArray(vao);
       gl.disable(gl.BLEND);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.SCISSOR_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -832,6 +854,33 @@ export const GridScan = ({
       gl.uniform1f(composite.uniforms.uGlow, glowing ? s.glow * (s.lightMode ? 0.8 : 1.6) : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.activeTexture(gl.TEXTURE0);
+      if (s.workspaceObjects) {
+        workspaceRenderer?.draw({
+          width: canvas.width,
+          height: canvas.height,
+          aspect,
+          depth: roomDepth,
+          gridCell: [cx, cy, cy],
+          eye: [eye.x, eye.y, -eye.f],
+          scanColor: scanRgb,
+          scanPosition: scan.z,
+          scanAlpha: scan.alpha,
+          lightMode: s.lightMode,
+          contentMask: contentMask?.read(),
+          ...getWorkspaceScanState({
+            intro: s.intro,
+            introProgress: introClock,
+            sweep: scan.sweeps,
+            waiting: scan.waiting,
+            scanPosition: scan.z,
+            direction: scan.dir,
+            elapsed: time - scan.start,
+            delay: s.delay,
+            depth: roomDepth
+          })
+        });
+      }
+
     };
 
     const frame = (now: number) => {
@@ -998,6 +1047,7 @@ export const GridScan = ({
         wake();
       }
     };
+    if (contentMaskSelector) contentMask = observeContentMask(container, contentMaskSelector, wake);
     resize();
     wakeRef.current = wake;
 
@@ -1014,13 +1064,15 @@ export const GridScan = ({
       window.removeEventListener('click', onClick);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
+      workspaceRenderer?.dispose();
+      contentMask?.dispose();
       [scene, light, bloomA, bloomB].forEach(target => gl.deleteTexture(target.texture));
       [sceneBuffer, bloomBufferA, bloomBufferB].forEach(buffer => gl.deleteFramebuffer(buffer));
       gl.deleteVertexArray(vao);
       [room, down, blur, composite].forEach(item => gl.deleteProgram(item.program));
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [contentMaskSelector]);
 
   useEffect(() => {
     wakeRef.current?.();
@@ -1110,7 +1162,7 @@ export const GridScan = ({
 
   return (
     <div ref={containerRef} className={`grid-scan${className ? ` ${className}` : ''}`} style={style} {...rest}>
-      <canvas ref={canvasRef} className="grid-scan-canvas" aria-hidden="true" />
+      <canvas key="grid-workspace-pbr" ref={canvasRef} className="grid-scan-canvas" aria-hidden="true" />
       {enableWebcam && (
         <div className={showPreview ? 'grid-scan-preview' : 'grid-scan-hidden'}>
           <video ref={videoRef} className="grid-scan-video" muted playsInline />
