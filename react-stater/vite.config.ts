@@ -112,11 +112,6 @@ export default defineConfig(({ mode }) => {
       tanstackStart(),
       nitro({ preset: process.env.SERVER_PRESET }),
       viteReact()
-    ],
-    build: {
-      rollupOptions: {
-        external: [/^maplibre-gl/]
-      }
-    }
+    ]
   };
 });
