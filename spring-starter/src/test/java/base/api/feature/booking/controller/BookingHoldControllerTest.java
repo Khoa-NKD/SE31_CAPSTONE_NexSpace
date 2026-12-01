@@ -5,6 +5,7 @@ import base.api.feature.booking.dto.response.HoldResourceResponseDto;
 import base.api.feature.booking.service.IResourceHoldService;
 import base.api.shared.exception.GlobalExceptionHandler;
 import base.api.shared.security.CurrentUserProvider;
+import base.api.shared.security.turnstile.ITurnstileVerificationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,6 +41,9 @@ class BookingHoldControllerTest {
 
     @Mock
     private CurrentUserProvider currentUserProvider;
+
+    @Mock
+    private ITurnstileVerificationService turnstileVerificationService;
 
     @InjectMocks
     private BookingHoldController controller;

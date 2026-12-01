@@ -5,6 +5,7 @@ import base.api.feature.booking.dto.response.BookingResponseDto;
 import base.api.feature.booking.service.IBookingService;
 import base.api.feature.payment.service.IRefundService;
 import base.api.shared.security.CurrentUserProvider;
+import base.api.shared.security.turnstile.ITurnstileVerificationService;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +47,7 @@ class BookingAddonAuthorizationTest {
         @Bean IBookingService bookingService() { return mock(IBookingService.class); }
         @Bean IRefundService refundService() { return mock(IRefundService.class); }
         @Bean CurrentUserProvider currentUserProvider() { return mock(CurrentUserProvider.class); }
-        @Bean BookingController controller(IBookingService booking, IRefundService refund) { return new BookingController(booking,refund); }
+        @Bean ITurnstileVerificationService turnstileVerificationService() { return mock(ITurnstileVerificationService.class); }
+        @Bean BookingController controller(IBookingService booking, IRefundService refund, ITurnstileVerificationService turnstile) { return new BookingController(booking,refund,turnstile); }
     }
 }

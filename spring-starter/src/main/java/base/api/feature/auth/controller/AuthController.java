@@ -19,6 +19,8 @@ import base.api.shared.base.BaseAPIController;
 import base.api.shared.config.TrustedClockService;
 import base.api.shared.dto.ApiResponse;
 import base.api.shared.exception.UnauthorizedException;
+import base.api.shared.security.turnstile.ITurnstileVerificationService;
+import base.api.shared.security.turnstile.TurnstileAction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -51,6 +53,7 @@ public class AuthController extends BaseAPIController {
     private final IUserService userService;
     private final TrustedClockService trustedClockService;
     private final ObjectMapper objectMapper;
+    private final ITurnstileVerificationService turnstileVerificationService;
 
     @Value("${app.client-url}")
     private String clientUrl;
@@ -58,7 +61,10 @@ public class AuthController extends BaseAPIController {
     @Operation(summary = "Đăng nhập", description = "**Public.** Đăng nhập bằng username hoặc email, trả về JWT. Tự động bảo vệ brute-force (BR-03).")
     @SecurityRequirements
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody AuthRequest dto) {
+    public ResponseEntity<ApiResponse<AuthResponse>> login(
+            @Valid @RequestBody AuthRequest dto,
+            HttpServletRequest request) {
+        turnstileVerificationService.verify(dto.getTurnstileToken(), TurnstileAction.LOGIN, request);
         return success(authService.login(dto), "Đăng nhập thành công");
     }
 
@@ -88,7 +94,10 @@ public class AuthController extends BaseAPIController {
             + "Nếu bật app.auth.email-verification-enabled thì cần xác thực email trước khi đăng nhập.")
     @SecurityRequirements
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<UserDto>> register(@Valid @RequestBody RegisterDto dto) {
+    public ResponseEntity<ApiResponse<UserDto>> register(
+            @Valid @RequestBody RegisterDto dto,
+            HttpServletRequest request) {
+        turnstileVerificationService.verify(dto.getTurnstileToken(), TurnstileAction.REGISTER, request);
         return created(authService.register(dto), "Đăng ký thành công");
     }
 
@@ -178,7 +187,10 @@ public class AuthController extends BaseAPIController {
     @Operation(summary = "Gửi lại email xác thực", description = "**Public.** Nhận email hoặc username.")
     @SecurityRequirements
     @PostMapping("/resend-verification")
-    public ResponseEntity<ApiResponse<Void>> resendVerification(@Valid @RequestBody InitiateForgotPasswordDto dto) {
+    public ResponseEntity<ApiResponse<Void>> resendVerification(
+            @Valid @RequestBody InitiateForgotPasswordDto dto,
+            HttpServletRequest request) {
+        turnstileVerificationService.verify(dto.getTurnstileToken(), TurnstileAction.RESEND_OTP, request);
         authService.resendVerificationEmail(dto.getContactInfo());
         return success(null, "Đã gửi lại email xác thực. Vui lòng kiểm tra hộp thư.");
     }
@@ -187,9 +199,12 @@ public class AuthController extends BaseAPIController {
             + "({client-url}/reset-password?token=...) tới email của tài khoản.")
     @SecurityRequirements
     @PostMapping("/forgot-password/initiate")
-    public ResponseEntity<ApiResponse<Void>> initiateForgotPassword(@Valid @RequestBody InitiateForgotPasswordDto dto) {
+    public ResponseEntity<ApiResponse<Void>> initiateForgotPassword(
+            @Valid @RequestBody InitiateForgotPasswordDto dto,
+            HttpServletRequest request) {
+        turnstileVerificationService.verify(dto.getTurnstileToken(), TurnstileAction.FORGOT_PASSWORD, request);
         authService.initiateForgotPassword(dto.getContactInfo());
-        return success(null, "Đã gửi email hướng dẫn đặt lại mật khẩu. Vui lòng kiểm tra hộp thư.");
+        return success(null, GENERIC_EMAIL_MESSAGE);
     }
 
     @Operation(summary = "Kiểm tra token đặt lại mật khẩu", description = "**Public.** Kiểm tra tính hợp lệ của token trước khi hiển thị form nhập mật khẩu mới trên Frontend.")

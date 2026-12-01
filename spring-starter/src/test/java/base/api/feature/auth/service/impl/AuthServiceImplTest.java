@@ -394,20 +394,19 @@ class AuthServiceImplTest {
 
     @Test
     @DisplayName("Quên mật khẩu với tài khoản không tồn tại: hoàn thành trong im lặng (chống user enumeration)")
-    void initiateForgotPassword_NonExistingUser_ThrowsBadRequest() {
+    void initiateForgotPassword_NonExistingUser_CompletesSilently() {
         when(userRepository.findByLogin("unknown@nexspace.vn")).thenReturn(Optional.empty());
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> authService.initiateForgotPassword("unknown@nexspace.vn"))
-                .isInstanceOf(base.api.shared.exception.BadRequestException.class)
-                .hasMessageContaining("Tài khoản không tồn tại");
+        authService.initiateForgotPassword("unknown@nexspace.vn");
 
         verify(passwordResetTokenRepository, never()).deleteByUserId(any());
+        verify(passwordResetTokenRepository, never()).save(any());
         verify(emailService, never()).sendHtmlEmail(anyString(), anyString(), anyString());
     }
 
     @Test
-    @DisplayName("Quên mật khẩu với tài khoản chưa xác thực email: ném BadRequestException")
-    void initiateForgotPassword_UnverifiedUser_ThrowsBadRequest() {
+    @DisplayName("Quên mật khẩu với tài khoản chưa xác thực email: hoàn thành trong im lặng (chống user enumeration)")
+    void initiateForgotPassword_UnverifiedUser_CompletesSilently() {
         UserModel unverifiedUser = new UserModel();
         unverifiedUser.setId(20L);
         unverifiedUser.setEmail("unverified@nexspace.vn");
@@ -415,11 +414,10 @@ class AuthServiceImplTest {
 
         when(userRepository.findByLogin("unverified@nexspace.vn")).thenReturn(Optional.of(unverifiedUser));
 
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> authService.initiateForgotPassword("unverified@nexspace.vn"))
-                .isInstanceOf(base.api.shared.exception.BadRequestException.class)
-                .hasMessageContaining("chưa được xác thực email");
+        authService.initiateForgotPassword("unverified@nexspace.vn");
 
         verify(passwordResetTokenRepository, never()).deleteByUserId(any());
+        verify(passwordResetTokenRepository, never()).save(any());
         verify(emailService, never()).sendHtmlEmail(anyString(), anyString(), anyString());
     }
 

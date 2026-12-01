@@ -18,7 +18,10 @@ import base.api.shared.enums.UserRole;
 import base.api.shared.enums.UserStatus;
 import base.api.shared.exception.GlobalExceptionHandler;
 import base.api.shared.security.AuthUser;
+import base.api.shared.security.turnstile.ITurnstileVerificationService;
+import base.api.shared.security.turnstile.TurnstileAction;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -57,6 +60,7 @@ class AuthControllerTest {
     private IAuthService authService;
     private IUserService userService;
     private TrustedClockService trustedClockService;
+    private ITurnstileVerificationService turnstileVerificationService;
     private ObjectMapper objectMapper;
 
     @BeforeEach
@@ -64,11 +68,13 @@ class AuthControllerTest {
         authService = mock(IAuthService.class);
         userService = mock(IUserService.class);
         trustedClockService = mock(TrustedClockService.class);
+        turnstileVerificationService = mock(ITurnstileVerificationService.class);
         when(trustedClockService.nowInVietnam()).thenReturn(java.time.LocalDateTime.now());
         when(trustedClockService.nowInstant()).thenReturn(java.time.Instant.now());
         objectMapper = new ObjectMapper();
 
-        AuthController controller = new AuthController(authService, userService, trustedClockService, objectMapper);
+        AuthController controller = new AuthController(
+                authService, userService, trustedClockService, objectMapper, turnstileVerificationService);
         ReflectionTestUtils.setField(controller, "clientUrl", "http://localhost:5173");
         ReflectionTestUtils.setField(controller, "currentUserProvider", new base.api.shared.security.CurrentUserProvider());
 
@@ -94,6 +100,7 @@ class AuthControllerTest {
         AuthRequest req = new AuthRequest();
         req.setUsername("tester");
         req.setPassword("Password@123");
+        req.setTurnstileToken("valid-login-token");
 
         UserDto userDto = UserDto.builder()
                 .id(10L)
@@ -114,6 +121,8 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.data.accessToken").value("mock.jwt.token"))
                 .andExpect(jsonPath("$.data.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.data.user.userName").value("tester"));
+
+        verify(turnstileVerificationService).verify(eq("valid-login-token"), eq(TurnstileAction.LOGIN), any(HttpServletRequest.class));
     }
 
     @Test
@@ -141,6 +150,7 @@ class AuthControllerTest {
         dto.setFirstName("Khoa");
         dto.setLastName("Dang");
         dto.setPhone("0912345678");
+        dto.setTurnstileToken("valid-register-token");
 
         UserDto userDto = UserDto.builder()
                 .id(11L)
@@ -160,6 +170,8 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.statusCode").value(201))
                 .andExpect(jsonPath("$.data.userName").value("newuser"));
+
+        verify(turnstileVerificationService).verify(eq("valid-register-token"), eq(TurnstileAction.REGISTER), any(HttpServletRequest.class));
     }
 
     @Test
@@ -222,6 +234,7 @@ class AuthControllerTest {
     void initiateForgotPassword_Success() throws Exception {
         InitiateForgotPasswordDto dto = new InitiateForgotPasswordDto();
         dto.setContactInfo("tester@nexspace.vn");
+        dto.setTurnstileToken("valid-forgot-token");
         doNothing().when(authService).initiateForgotPassword("tester@nexspace.vn");
 
         mockMvc.perform(post("/api/auth/forgot-password/initiate")
@@ -229,6 +242,46 @@ class AuthControllerTest {
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+
+        verify(turnstileVerificationService).verify(eq("valid-forgot-token"), eq(TurnstileAction.FORGOT_PASSWORD), any(HttpServletRequest.class));
+    }
+
+    @Test
+    @DisplayName("POST /api/auth/resend-verification - Gửi lại email xác thực gọi Turnstile RESEND_OTP")
+    void resendVerification_Success() throws Exception {
+        InitiateForgotPasswordDto dto = new InitiateForgotPasswordDto();
+        dto.setContactInfo("tester@nexspace.vn");
+        dto.setTurnstileToken("valid-resend-token");
+        doNothing().when(authService).resendVerificationEmail("tester@nexspace.vn");
+
+        mockMvc.perform(post("/api/auth/resend-verification")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        verify(turnstileVerificationService).verify(eq("valid-resend-token"), eq(TurnstileAction.RESEND_OTP), any(HttpServletRequest.class));
+    }
+
+    @Test
+    @DisplayName("POST /api/auth/google - Google OAuth không yêu cầu Turnstile")
+    void googleLogin_DoesNotInvokeTurnstile() throws Exception {
+        base.api.feature.auth.dto.request.GoogleAuthRequestDto dto = new base.api.feature.auth.dto.request.GoogleAuthRequestDto();
+        dto.setIdToken("mock-google-token:tester@nexspace.vn");
+        var resp = base.api.feature.auth.dto.response.GoogleAuthResponseDto.builder()
+                .requiresVerification(false)
+                .email("tester@nexspace.vn")
+                .accessToken("google.jwt.token")
+                .build();
+        when(authService.loginWithGoogle(any())).thenReturn(resp);
+
+        mockMvc.perform(post("/api/auth/google")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        org.mockito.Mockito.verifyNoInteractions(turnstileVerificationService);
     }
 
     @Test

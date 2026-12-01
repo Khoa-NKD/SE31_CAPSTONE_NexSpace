@@ -12,6 +12,7 @@ import base.api.shared.enums.PriceType;
 import base.api.shared.enums.ResourceCategory;
 import base.api.shared.exception.GlobalExceptionHandler;
 import base.api.shared.security.CurrentUserProvider;
+import base.api.shared.security.turnstile.ITurnstileVerificationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,6 +53,9 @@ class BookingControllerTest {
 
     @Mock
     private CurrentUserProvider currentUserProvider;
+
+    @Mock
+    private ITurnstileVerificationService turnstileVerificationService;
 
     @InjectMocks
     private BookingController controller;

@@ -14,6 +14,7 @@ import base.api.shared.enums.OrganizerProfileStatus;
 import base.api.shared.exception.ConflictException;
 import base.api.shared.security.AuthUser;
 import base.api.shared.security.CurrentUserProvider;
+import base.api.shared.security.turnstile.ITurnstileVerificationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -41,6 +42,7 @@ class OrganizerApplicationControllerTest {
     @MockitoBean JwtUtil jwtUtil;
     @MockitoBean CustomUserDetailsService userDetails;
     @MockitoBean ITokenRevocationService revocations;
+    @MockitoBean ITurnstileVerificationService turnstileVerificationService;
 
     @Test void representativeNameCheckIsAuthenticatedValidatedAndBoundToTheCurrentActor() throws Exception {
         String endpoint = "/api/organizer/applications/current/representative-name-check";
