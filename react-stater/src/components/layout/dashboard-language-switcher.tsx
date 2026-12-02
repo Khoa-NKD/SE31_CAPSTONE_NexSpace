@@ -17,7 +17,7 @@ export function DashboardLanguageSwitcher() {
         <Button
           variant='outline'
           size='sm'
-          className='gap-2 border-border bg-background text-foreground'
+          className='h-8 gap-1 sm:gap-1.5 px-2 sm:px-2.5 border-border bg-background text-foreground'
           aria-label={language === 'vi' ? 'Chọn ngôn ngữ' : 'Choose language'}
         >
           <Languages className='size-4' />

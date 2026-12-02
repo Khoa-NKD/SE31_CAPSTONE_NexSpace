@@ -74,8 +74,8 @@ export function DigitalPassCard({
   return (
     <div className='bg-card border-border shadow-xl relative w-full max-w-[540px] overflow-hidden rounded-2xl border transition-all'>
       {/* 1. Ticket Header */}
-      <div className='bg-card border-border/70 border-b p-6 pb-5'>
-        <div className='mb-3 flex items-center justify-between gap-4'>
+      <div className='bg-card border-border/70 border-b p-4 sm:p-6 pb-4 sm:pb-5'>
+        <div className='mb-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4'>
           <div className='flex items-center gap-2'>
             <span className='bg-secondary h-2 w-2 rounded-full animate-pulse' />
             <span className='font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground'><UiText value={"DIGITAL ACCESS PASS"} /></span>
@@ -110,11 +110,11 @@ export function DigitalPassCard({
       </div>
 
       {/* 2. Ticket Body Details (2-Column Grid) */}
-      <div className='bg-card grid grid-cols-2 gap-x-6 gap-y-4 p-6'>
+      <div className='bg-card grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 p-4 sm:p-6'>
         {/* Col 1: Resource */}
         <div>
           <div className='text-muted-foreground mb-1 text-xs'><UiText value={"Assigned Resource"} /></div>
-          <div className='flex items-center gap-2'>
+          <div className='flex flex-wrap items-center gap-2'>
             <span className='text-foreground font-sans text-base font-bold font-mono'>
               {seatCode}
             </span>
@@ -153,7 +153,7 @@ export function DigitalPassCard({
         {/* Col 5: WiFi Credentials */}
         <div className='border-border/60 col-span-full border-t pt-3'>
           <div className='text-muted-foreground mb-1.5 text-xs'><UiText value={"High-Speed WiFi"} /></div>
-          <div className='bg-muted/60 border-border/80 flex items-center justify-between rounded-lg border px-3 py-1.5 text-xs text-foreground'>
+          <div className='bg-muted/60 border-border/80 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs text-foreground'>
             <div className='flex items-center gap-1.5 text-[11px]'>
               <span className='text-muted-foreground flex items-center gap-1'>
                 <Wifi className='h-3.5 w-3.5 text-primary' /><UiText value={"SSID:"} /></span>

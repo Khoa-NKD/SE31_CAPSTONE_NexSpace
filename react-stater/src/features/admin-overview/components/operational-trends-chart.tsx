@@ -209,11 +209,11 @@ export function OperationalTrendsChart({
         {/* View Switcher & Legend Bar */}
         <div className='flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 my-3.5'>
           {/* View Switcher Pills */}
-          <div className='inline-flex items-center p-0.5 bg-muted/60 rounded-lg border border-border/50 text-xs'>
+          <div className='inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center p-0.5 bg-muted/60 rounded-lg border border-border/50 text-xs'>
             <button
               type='button'
               onClick={() => setActiveTab('both')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                 activeTab === 'both'
                   ? 'bg-card text-foreground shadow-2xs font-semibold'
                   : 'text-muted-foreground hover:text-foreground'
@@ -224,7 +224,7 @@ export function OperationalTrendsChart({
             <button
               type='button'
               onClick={() => setActiveTab('revenue')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 ${
+              className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 ${
                 activeTab === 'revenue'
                   ? 'bg-card text-foreground shadow-2xs font-semibold text-emerald-600 dark:text-emerald-400'
                   : 'text-muted-foreground hover:text-foreground'
@@ -236,7 +236,7 @@ export function OperationalTrendsChart({
             <button
               type='button'
               onClick={() => setActiveTab('bookings')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 ${
+              className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors flex items-center gap-1 ${
                 activeTab === 'bookings'
                   ? 'bg-card text-foreground shadow-2xs font-semibold text-indigo-600 dark:text-indigo-400'
                   : 'text-muted-foreground hover:text-foreground'
@@ -274,7 +274,7 @@ export function OperationalTrendsChart({
               <div className='grid grid-cols-1 lg:grid-cols-12 gap-5'>
                 {/* FINANCIAL CHART: 7 Columns (Largest) */}
                 <div className='lg:col-span-7 bg-muted/20 rounded-xl p-3.5 border border-border/50'>
-                  <div className='flex items-center justify-between mb-2'>
+                  <div className='flex flex-wrap items-center justify-between gap-2 mb-2'>
                     <div className='flex items-center gap-1.5'>
                       <span className='size-2.5 rounded-full bg-emerald-500'></span>
                       <span className='text-xs font-semibold text-foreground'>
@@ -332,7 +332,7 @@ export function OperationalTrendsChart({
 
                 {/* BOOKINGS CHART: 5 Columns */}
                 <div className='lg:col-span-5 bg-muted/20 rounded-xl p-3.5 border border-border/50'>
-                  <div className='flex items-center justify-between mb-2'>
+                  <div className='flex flex-wrap items-center justify-between gap-2 mb-2'>
                     <div className='flex items-center gap-1.5'>
                       <span className='size-2.5 rounded-full bg-indigo-600'></span>
                       <span className='text-xs font-semibold text-foreground'>

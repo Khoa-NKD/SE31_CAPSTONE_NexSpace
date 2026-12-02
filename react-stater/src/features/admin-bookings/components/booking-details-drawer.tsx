@@ -92,12 +92,12 @@ export function BookingDetailsDrawer({
         role='dialog'
         aria-label={`Booking Details for #${booking.id}`}
         aria-modal='true'
-        className='fixed top-0 right-0 w-full max-w-[640px] h-screen bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
+        className='fixed top-0 right-0 w-full max-w-[640px] h-dvh bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
       >
         {/* Top Header */}
-        <div className='border-b border-border bg-card p-6 select-none shrink-0'>
-          <div className='flex items-center justify-between mb-3'>
-            <div className='flex items-center gap-2.5'>
+        <div className='border-b border-border bg-card p-4 sm:p-6 select-none shrink-0'>
+          <div className='flex items-start justify-between gap-2 mb-3'>
+            <div className='flex flex-wrap items-center gap-2 min-w-0'>
               <span className='font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted border border-border text-foreground'>
                 #{booking.id}
               </span>
@@ -153,23 +153,23 @@ export function BookingDetailsDrawer({
             </div>
           </div>
 
-          <div className='flex items-center justify-between'>
-            <div>
-              <h2 className='text-lg font-bold font-heading text-foreground'>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <div className='min-w-0'>
+              <h2 className='text-base sm:text-lg font-bold font-heading text-foreground break-words'>
                 {booking.customer.name}
               </h2>
-              <p className='text-xs text-muted-foreground mt-0.5'>
+              <p className='text-xs text-muted-foreground mt-0.5 break-all'>
                 {booking.customer.email} • {booking.customer.phone}
               </p>
             </div>
-            <span className='text-xs px-2.5 py-1 rounded-md font-semibold bg-primary/10 text-primary border border-primary/20'>
+            <span className='text-xs px-2.5 py-1 rounded-md font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0'>
               {booking.customer.membershipTier}
             </span>
           </div>
         </div>
 
         {/* Scrollable Content */}
-        <div className='flex-1 overflow-y-auto p-6 space-y-6'>
+        <div className='flex-1 overflow-y-auto p-4 sm:p-6 space-y-6'>
           {/* SECTION 1: WORKSPACE & HARDWARE ALLOCATION */}
           <section aria-label={uiCopy("Workspace Allocation")} className='space-y-3'>
             <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
@@ -224,10 +224,10 @@ export function BookingDetailsDrawer({
 
           {/* SECTION 2: PayOS Escrow Ledger Breakdown */}
           <section aria-label={uiCopy("Escrow Ledger")} className='space-y-3'>
-            <div className='flex items-center justify-between'>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
               <h3 className='text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
                 <ShieldCheck className='size-3.5 text-primary' aria-hidden='true' /><UiText value={"PayOS Escrow Ledger"} /></h3>
-              <div className='flex items-center gap-2'>
+              <div className='flex flex-wrap items-center gap-2'>
                 <span className='text-[11px] font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-300 dark:border-emerald-800 font-semibold'>
                   <UiText value={booking.escrow.status} />
                 </span>
@@ -331,12 +331,12 @@ export function BookingDetailsDrawer({
             </Button>
           )}
 
-          <div className='flex items-center gap-2 w-full sm:w-auto sm:ml-auto'>
+          <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto sm:ml-auto'>
             <Button
               type='button'
               variant='outline'
               onClick={handleResendNfc}
-              className='flex-1 sm:flex-none h-9 text-xs'
+              className='w-full sm:w-auto h-9 text-xs'
             >
               <RotateCcw className='size-3.5 mr-1.5' aria-hidden='true' />
               <span><UiText value={"Re-send NFC"} /></span>
@@ -344,7 +344,7 @@ export function BookingDetailsDrawer({
             <Button
               type='button'
               onClick={handleModify}
-              className='flex-1 sm:flex-none h-9 text-xs bg-primary hover:bg-primary/90 text-white'
+              className='w-full sm:w-auto h-9 text-xs bg-primary hover:bg-primary/90 text-white'
             >
               <span><UiText value={"Modify Reservation"} /></span>
             </Button>

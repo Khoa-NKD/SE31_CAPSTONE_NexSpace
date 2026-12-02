@@ -694,20 +694,20 @@ export function WorkspaceMap({
       {/* MapLibre Map Container */}
       <div ref={mapContainerRef} className="absolute inset-0 h-full w-full" />
 
-      {/* Floating Fit All Pill at top center */}
-      <div className="absolute left-1/2 top-4 z-20 -translate-x-1/2">
+      {/* Floating Fit All Pill */}
+      <div className="absolute left-3 top-3 sm:left-1/2 sm:top-4 z-20 sm:-translate-x-1/2">
         <button
           type="button"
           onClick={handleFitBounds}
-          className="flex items-center gap-1.5 rounded-full border border-border/80 bg-card/95 px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm backdrop-blur-md transition-all hover:border-primary hover:bg-card cursor-pointer"
+          className="flex items-center gap-1.5 rounded-full border border-border/80 bg-card/95 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm backdrop-blur-md transition-all hover:border-primary hover:bg-card cursor-pointer"
         >
-          <RefreshCw className="h-3 w-3 text-primary" />
-          <span><UiText value={"Bao quát ("} />{workspaces.length})</span>
+          <RefreshCw className="h-3 w-3 text-primary shrink-0" />
+          <span className="whitespace-nowrap"><UiText value={"Bao quát ("} />{workspaces.length})</span>
         </button>
       </div>
 
       {/* Top Right: Layer Switcher */}
-      <div className="absolute right-4 top-4 z-20 flex overflow-hidden rounded-lg border border-border bg-card p-0.5 shadow-sm">
+      <div className="absolute right-3 top-3 sm:right-4 sm:top-4 z-20 flex overflow-hidden rounded-lg border border-border bg-card p-0.5 shadow-sm">
         <button
           type="button"
           onClick={() => handleLayerSwitch('streets')}

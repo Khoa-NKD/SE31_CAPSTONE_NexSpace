@@ -27,7 +27,7 @@ export function SeatTourModal({ open, onOpenChange, photos = [], title }: SeatTo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='bg-card border-border sm:max-w-[750px] gap-0 overflow-hidden rounded-2xl p-0 shadow-2xl [&>button]:hidden'>
+      <DialogContent className='bg-card border-border w-[calc(100vw-1.5rem)] sm:max-w-[750px] max-h-[90dvh] overflow-y-auto gap-0 rounded-2xl p-0 shadow-2xl [&>button]:hidden'>
         <div className='border-border/60 flex items-center justify-between border-b p-4'>
           <DialogHeader className='p-0 text-left'>
             <DialogTitle className='text-foreground flex items-center gap-2 text-base font-bold'>
@@ -48,7 +48,7 @@ export function SeatTourModal({ open, onOpenChange, photos = [], title }: SeatTo
 
         <div className='p-4 space-y-4'>
           {/* Main Visualizer Canvas */}
-          <div className='relative h-[380px] w-full overflow-hidden rounded-xl border border-border bg-black/90 flex items-center justify-center'>
+          <div className='relative h-[45dvh] sm:h-[380px] w-full overflow-hidden rounded-xl border border-border bg-black/90 flex items-center justify-center'>
             <img
               src={activePhoto}
               alt={title || 'Hình ảnh vị trí'}

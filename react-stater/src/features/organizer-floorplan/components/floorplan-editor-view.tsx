@@ -1,5 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { toast } from '@/lib/toast';
+import { Layers, SlidersHorizontal } from '@/components/ui/hugeicons';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import {
   FloorplanNode,
   FloorplanTool,
@@ -32,6 +35,8 @@ export function FloorplanEditorView() {
   const [isGridVisible, setIsGridVisible] = useState(true);
   const [isMinimapVisible, setIsMinimapVisible] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>('edit');
+  const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
 
   // Undo / Redo History
   const [history, setHistory] = useState<FloorplanNode[][]>([INITIAL_NODES]);
@@ -217,7 +222,7 @@ export function FloorplanEditorView() {
   const selectedNode = nodes.find((n) => n.id === selectedNodeId) || null;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-theme(spacing.16))] w-full bg-background overflow-hidden select-none border border-border rounded-xl shadow-xs">
+    <div className="flex flex-col h-[calc(100dvh-theme(spacing.16))] min-h-[540px] w-full bg-background overflow-hidden select-none border border-border rounded-xl shadow-xs">
       {/* Top CAD Command Bar */}
       <FloorplanCommandBar
         currentFloor={currentFloor}
@@ -238,18 +243,48 @@ export function FloorplanEditorView() {
         onSavePublish={handleSavePublish}
       />
 
+      {/* Mobile/Tablet Panel Toggles (<xl) */}
+      {viewMode === 'edit' && (
+        <div className="flex xl:hidden items-center justify-between gap-2 px-3 py-1.5 border-b border-border bg-muted/30 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 px-2.5 text-xs gap-1.5"
+            onClick={() => setMobilePaletteOpen(true)}
+          >
+            <Layers className="w-3.5 h-3.5 text-primary" />
+            <span>Assets</span>
+          </Button>
+          <span className="text-[11px] font-mono text-muted-foreground truncate">
+            {selectedNode ? selectedNode.code : `${nodes.length} nodes`}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-7 px-2.5 text-xs gap-1.5"
+            onClick={() => setMobileInspectorOpen(true)}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
+            <span>Inspector</span>
+          </Button>
+        </div>
+      )}
+
       {/* Main 3-Column Studio Workspace */}
-      <div className="flex-1 flex overflow-hidden relative">
-        {/* Left: Asset Palette */}
+      <div className="flex-1 flex min-w-0 overflow-hidden relative">
+        {/* Left: Asset Palette (Desktop >=xl) */}
         {viewMode === 'edit' && (
           <FloorplanAssetPalette
             onAddAsset={handleAddAsset}
             onDragStart={handleDragStart}
+            className="hidden xl:flex w-[230px] shrink-0 border-r border-border"
           />
         )}
 
         {/* Center: CAD Blueprint Canvas with Toolbelt & Radar Minimap */}
-        <div className="flex-1 flex flex-col relative overflow-hidden">
+        <div className="flex-1 min-w-0 flex flex-col relative overflow-hidden">
           <FloorplanCanvas
             nodes={nodes}
             zones={zones}
@@ -278,17 +313,19 @@ export function FloorplanEditorView() {
 
           {/* Floating Radar Minimap */}
           {isMinimapVisible && (
-            <FloorplanMinimap
-              nodes={nodes}
-              zones={zones}
-              selectedNodeId={selectedNodeId}
-              zoom={zoom}
-              onClose={() => setIsMinimapVisible(false)}
-            />
+            <div className="hidden sm:block">
+              <FloorplanMinimap
+                nodes={nodes}
+                zones={zones}
+                selectedNodeId={selectedNodeId}
+                zoom={zoom}
+                onClose={() => setIsMinimapVisible(false)}
+              />
+            </div>
           )}
         </div>
 
-        {/* Right: Properties Inspector */}
+        {/* Right: Properties Inspector (Desktop >=xl) */}
         {viewMode === 'edit' && (
           <FloorplanInspector
             selectedNode={selectedNode}
@@ -296,9 +333,46 @@ export function FloorplanEditorView() {
             onDeselect={() => setSelectedNodeId(null)}
             onDuplicate={handleDuplicateNode}
             onDelete={handleDeleteNode}
+            className="hidden xl:flex w-[350px] shrink-0 border-l border-border"
           />
         )}
       </div>
+
+      {/* Mobile/Tablet Asset Palette Drawer */}
+      <Sheet open={mobilePaletteOpen} onOpenChange={setMobilePaletteOpen}>
+        <SheetContent side="left" className="p-0 w-[280px] max-w-[85vw]">
+          <SheetTitle className="sr-only">Asset Library</SheetTitle>
+          <FloorplanAssetPalette
+            onAddAsset={(template) => {
+              handleAddAsset(template);
+              setMobilePaletteOpen(false);
+            }}
+            onDragStart={handleDragStart}
+            className="w-full"
+          />
+        </SheetContent>
+      </Sheet>
+
+      {/* Mobile/Tablet Inspector Drawer */}
+      <Sheet open={mobileInspectorOpen} onOpenChange={setMobileInspectorOpen}>
+        <SheetContent side="right" className="p-0 w-[340px] max-w-[90vw]">
+          <SheetTitle className="sr-only">Element Inspector</SheetTitle>
+          <FloorplanInspector
+            selectedNode={selectedNode}
+            onUpdateNode={handleUpdateNode}
+            onDeselect={() => {
+              setSelectedNodeId(null);
+              setMobileInspectorOpen(false);
+            }}
+            onDuplicate={handleDuplicateNode}
+            onDelete={(id) => {
+              handleDeleteNode(id);
+              setMobileInspectorOpen(false);
+            }}
+            className="w-full"
+          />
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

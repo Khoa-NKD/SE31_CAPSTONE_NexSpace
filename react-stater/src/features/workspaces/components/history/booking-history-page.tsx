@@ -280,7 +280,7 @@ export function BookingHistoryPage() {
 
               {/* Pagination Controls */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-border/80 pt-4 text-xs text-muted-foreground">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-border/80 pt-4 text-xs text-muted-foreground">
                   <div><UiText value={"Hiển thị trang "} /><span className="font-bold text-foreground">{page}</span> /{' '}
                     <span className="font-bold text-foreground">{totalPages}</span> ({totalElements}<UiText value={" đơn đặt chỗ)"} /></div>
 
@@ -316,8 +316,8 @@ export function BookingHistoryPage() {
 
       {/* Cancel Confirmation Dialog Modal */}
       {bookingToCancel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="ns-modal-shine w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="ns-modal-shine w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-500/10 text-red-600">
                 <AlertTriangle className="size-5" />
@@ -393,7 +393,7 @@ export function BookingHistoryPage() {
                           ))}
                         </select>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
                           <label htmlFor="refund-bank-account-number" className="text-[11px] text-muted-foreground block mb-0.5"><UiText value={"Số tài khoản (*):"} /></label>
                           <input

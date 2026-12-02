@@ -323,9 +323,9 @@ export function ContractPanel({
               <p className='text-xs text-muted-foreground'>
                 {t('Email xác nhận', 'Confirmation email')}
               </p>
-              <p className='mt-2 flex items-center gap-2 text-sm font-medium'>
-                <Mail className='size-4 text-primary' />
-                {contract.maskedEmail}
+              <p className='mt-2 flex items-center gap-2 text-sm font-medium min-w-0'>
+                <Mail className='size-4 shrink-0 text-primary' />
+                <span className='min-w-0 break-all'>{contract.maskedEmail}</span>
               </p>
             </div>
           </div>
@@ -402,12 +402,12 @@ export function ContractPanel({
     );
   return (
     <section className='overflow-hidden rounded-2xl border bg-card shadow-sm lg:col-span-2'>
-      <div className='flex flex-wrap items-start justify-between gap-4 border-b bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 sm:p-7'>
-        <div className='flex gap-3.5'>
+      <div className='flex flex-wrap items-start justify-between gap-4 border-b bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 sm:p-7'>
+        <div className='flex gap-3.5 min-w-0'>
           <span className='flex size-12 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-background text-primary'>
             <FileSignature className='size-6' />
           </span>
-          <div>
+          <div className='min-w-0'>
             <p className='mb-1 text-[10px] font-semibold uppercase tracking-[.2em] text-primary'><UiText value={"NexSpace Partners"} /></p>
             <h2 className='text-xl font-semibold tracking-tight'>
               {t('Hợp đồng hợp tác', 'Cooperation agreement')}
@@ -425,7 +425,7 @@ export function ContractPanel({
           {signed ? t('Đã xác nhận', 'Signed') : t('Chờ xác nhận', 'Awaiting signature')}
         </Badge>
       </div>
-      <div className='grid gap-6 p-5 sm:p-7 xl:grid-cols-[minmax(0,1fr)_340px]'>
+      <div className='grid gap-6 p-3.5 sm:p-7 xl:grid-cols-[minmax(0,1fr)_340px]'>
         <div className='min-w-0 space-y-5'>
           <div className='flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground'>
             {[
@@ -514,7 +514,7 @@ export function ContractPanel({
             </p>
           </details>
         </div>
-        <aside className='h-fit space-y-5 rounded-xl border bg-muted/20 p-5'>
+        <aside className='h-fit min-w-0 space-y-5 rounded-xl border bg-muted/20 p-3.5 sm:p-5'>
           <div className='flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary'>
             <ShieldCheck className='size-5' />
           </div>
@@ -542,9 +542,9 @@ export function ContractPanel({
             <p className='text-xs text-muted-foreground'>
               {t('Email xác nhận', 'Confirmation email')}
             </p>
-            <p className='flex items-center gap-2 font-medium'>
-              <Mail className='size-4 text-muted-foreground' />
-              {contract.maskedEmail}
+            <p className='flex items-center gap-2 font-medium min-w-0'>
+              <Mail className='size-4 shrink-0 text-muted-foreground' />
+              <span className='min-w-0 break-all'>{contract.maskedEmail}</span>
             </p>
             {signed && (
               <p className='pt-2 text-xs text-muted-foreground'>

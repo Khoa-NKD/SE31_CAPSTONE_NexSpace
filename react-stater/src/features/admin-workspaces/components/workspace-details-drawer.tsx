@@ -285,12 +285,12 @@ export function WorkspaceDetailsDrawer({
         role='dialog'
         aria-label={`Workspace Details for ${name}`}
         aria-modal='true'
-        className='fixed top-0 right-0 w-full max-w-[680px] h-screen bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
+        className='fixed top-0 right-0 w-full max-w-[680px] h-dvh bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
       >
         {/* Top Sticky Header */}
         <div className='border-b border-border bg-card select-none shrink-0'>
-          <div className='px-6 py-4 flex items-center justify-between'>
-            <div className='flex items-center gap-2.5'>
+          <div className='px-4 sm:px-6 py-3.5 sm:py-4 flex items-start sm:items-center justify-between gap-2'>
+            <div className='flex flex-wrap items-center gap-2 min-w-0'>
               <span className='font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted border border-border text-foreground'><UiText value={"HUB #"} />{targetId}
               </span>
 
@@ -878,15 +878,15 @@ export function WorkspaceDetailsDrawer({
         {/* Sticky Action Footer */}
         {activeWorkspace && (
           <div className='border-t border-border bg-card p-4 space-y-3 shrink-0'>
-            <div className='flex items-center gap-1.5 text-[11px] text-muted-foreground justify-between'>
+            <div className='flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground justify-between'>
               <span><UiText value={"Canonical Hub: "} /><strong className='font-mono text-foreground'>#{targetId}</strong><UiText value={" • Version: "} /><strong className='font-mono text-foreground'>v{activeWorkspace.version}</strong>
               </span>
               <span className='text-[10px] text-muted-foreground'><UiText value={"Status: "} /><UiText value={activeWorkspace.status} /><UiText value={" • Auto-Approval Enabled"} /></span>
             </div>
 
-            <div className='flex items-center gap-3'>
+            <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3'>
               {activeWorkspace.status === 'active' && (
-                <div className='flex items-center gap-2 w-full'>
+                <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full'>
                   <Button
                     type='button'
                     variant={activeWorkspace.featuredOrder ? 'default' : 'outline'}

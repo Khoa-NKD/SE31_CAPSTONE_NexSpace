@@ -75,6 +75,7 @@
 
 [data-organizer-theme] .organizer-page-header {
   position: relative;
+  overflow: hidden;
   isolation: isolate;
   box-shadow: var(--organizer-shadow);
   background: linear-gradient(

@@ -89,10 +89,10 @@ function SignUpContent() {
         initial={{ opacity: 0, x: -20, filter: 'blur(4px)' }}
         animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
         transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-        className='flex h-full w-full flex-col p-6 lg:p-10 relative z-10'
+        className='flex h-full w-full flex-col p-4 sm:p-6 lg:p-10 relative z-10'
       >
         {/* Static Header Navigation */}
-        <header className='flex items-center justify-between w-full'>
+        <header className='flex flex-wrap items-center justify-between gap-2 w-full'>
           <Link
             to='/'
             className='inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground outline-none cursor-pointer'
@@ -180,7 +180,7 @@ function SignUpContent() {
         </div>
 
         {/* Footer info: NexSpace Minimal */}
-        <footer className='text-xs text-muted-foreground flex justify-between items-center w-full'>
+        <footer className='text-xs text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-1.5 text-center sm:text-left w-full'>
           <span>{t('auth.copyright')}</span>
           <span className='font-mono text-[11px] text-muted-foreground/60'>
             {t('auth.enterpriseAuth')}

@@ -356,9 +356,9 @@ export function WorkspaceDetailPage({
           className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 space-y-6'
         >
           <div className='space-y-3'>
-            <div className='h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded' />
-            <div className='h-8 w-80 bg-slate-200 dark:bg-slate-800 rounded-lg' />
-            <div className='h-4 w-64 bg-slate-200 dark:bg-slate-800 rounded' />
+            <div className='h-4 w-48 max-w-full bg-slate-200 dark:bg-slate-800 rounded' />
+            <div className='h-8 w-full max-w-80 bg-slate-200 dark:bg-slate-800 rounded-lg' />
+            <div className='h-4 w-64 max-w-full bg-slate-200 dark:bg-slate-800 rounded' />
           </div>
           <div className='h-[300px] sm:h-[340px] w-full bg-slate-200 dark:bg-slate-800 rounded-2xl' />
           <div className='grid grid-cols-1 lg:grid-cols-12 gap-8'>
@@ -405,7 +405,7 @@ export function WorkspaceDetailPage({
           </div>
 
           {/* Sticky Section Navigation Bar - Contained within layout (not full-bleed) */}
-          <div className='sticky top-[72px] z-30 py-2 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md transition-all'>
+          <div className='sticky top-16 sm:top-[68px] z-30 py-2 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-md transition-all'>
             <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
               <nav
                 aria-label={

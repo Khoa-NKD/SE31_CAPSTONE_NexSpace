@@ -909,8 +909,8 @@ export function SeatsPage({
                     </div>
                   </div>
 
-                  <div className='flex items-center justify-between sm:justify-end gap-5 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0'>
-                    <div className='text-left sm:text-right'>
+                  <div className='flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 sm:gap-5 w-full sm:w-auto border-t sm:border-t-0 pt-3 sm:pt-0'>
+                    <div className='flex items-baseline justify-between sm:block sm:text-right'>
                       <div className='text-[11px] text-muted-foreground'>
                         {c('Rate:', 'Đơn giá:')}{' '}
                         <span className='font-semibold text-foreground'>
@@ -922,21 +922,21 @@ export function SeatsPage({
                       </div>
                     </div>
 
-                    <div className='flex items-center gap-2'>
+                    <div className='grid grid-cols-1 min-[360px]:grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto'>
                       <Button
                         type='button'
                         variant='outline'
                         onClick={() => handleViewDetail(selectedResource)}
-                        className='h-11 px-4 rounded-xl font-semibold text-xs sm:text-sm border-primary/40 text-primary hover:bg-primary/10 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs'
+                        className='min-h-11 h-auto py-2 px-3 sm:px-4 rounded-xl font-semibold text-xs sm:text-sm border-primary/40 text-primary hover:bg-primary/10 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs'
                       >
-                        <Eye className='size-4' />
-                        <span>{c('View Details', 'Xem chi tiết vị trí')}</span>
+                        <Eye className='size-4 shrink-0' />
+                        <span className='truncate'>{c('View Details', 'Xem chi tiết')}</span>
                       </Button>
 
                       <Button
                         onClick={() => handleProceedToReview()}
                         disabled={isHoldBlocked}
-                        className={`h-11 px-5 rounded-xl font-semibold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center gap-2 cursor-pointer ${
+                        className={`min-h-11 h-auto py-2 px-3 sm:px-5 rounded-xl font-semibold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${
                           isHoldBlocked
                             ? 'opacity-60 bg-muted-foreground/30 cursor-not-allowed'
                             : ''
@@ -944,8 +944,8 @@ export function SeatsPage({
                       >
                         {isHoldBlocked ? (
                           <>
-                            <ShieldAlert className='size-4 text-destructive' />
-                            <span>
+                            <ShieldAlert className='size-4 shrink-0 text-destructive' />
+                            <span className='truncate'>
                               {holdData?.isBookingSuspended
                                 ? c('Privileges Suspended (20m)', 'Đang bị khóa đặt chỗ (20p)')
                                 : c('Hold Limit Exceeded (0 left)', 'Hết lượt giữ chỗ (0 lượt)')}
@@ -953,8 +953,8 @@ export function SeatsPage({
                           </>
                         ) : (
                           <>
-                            <span>{c('Review & Hold Seat', 'Xem lại & Giữ chỗ')}</span>
-                            <ArrowRight className='size-4' />
+                            <span className='truncate'>{c('Review & Hold Seat', 'Xem lại & Giữ chỗ')}</span>
+                            <ArrowRight className='size-4 shrink-0' />
                           </>
                         )}
                       </Button>

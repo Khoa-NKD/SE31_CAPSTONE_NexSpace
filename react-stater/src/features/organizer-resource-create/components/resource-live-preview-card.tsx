@@ -123,7 +123,7 @@ export function ResourceLivePreviewCard({
           </div>
 
           {/* Selected Amenity Icons Grid */}
-          <div className='grid grid-cols-4 gap-2 pt-1 pb-2'>
+          <div className='grid grid-cols-2 min-[380px]:grid-cols-4 gap-2 pt-1 pb-2'>
             <div
               className={cn(
                 'flex flex-col items-center gap-1 text-center transition-opacity',

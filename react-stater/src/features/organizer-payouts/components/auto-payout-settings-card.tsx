@@ -69,7 +69,7 @@ export const AutoPayoutSettingsCard: React.FC<AutoPayoutSettingsCardProps> = ({ 
             </div>
 
             {/* Approval Badges */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {isPendingEnable && (
                 <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 gap-1 text-xs py-1 px-2.5 font-medium animate-pulse">
                   <Clock className="h-3.5 w-3.5" />
@@ -187,7 +187,7 @@ export const AutoPayoutSettingsCard: React.FC<AutoPayoutSettingsCardProps> = ({ 
                 : 'Auto Payout changes require Admin review for security assurance.'}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {!isAutoDaily ? (
                 <Button
                   size="sm"

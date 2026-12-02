@@ -65,7 +65,7 @@ function renderInlineFormatting(text: string, onNavigate: (url: string) => void,
         parts.push(
           <code
             key={`code-${sIdx}-${tpIdx}`}
-            className={`rounded px-1 py-0.2 font-mono text-[11px] font-medium ${
+            className={`rounded px-1 py-0.2 font-mono text-[11px] font-medium break-all ${
               isBot ? 'bg-background/80 text-foreground border border-border/50' : 'bg-primary-foreground/15 text-primary-foreground'
             }`}
           >
@@ -181,7 +181,7 @@ export function ChatMessageItem({
         </div>
       )}
 
-      <div className={`flex flex-col max-w-[85%] ${isBot ? 'items-start' : 'items-end'}`}>
+      <div className={`flex min-w-0 flex-col max-w-[85%] ${isBot ? 'items-start' : 'items-end'}`}>
         <div
           className={`rounded-2xl px-3.5 py-2.5 text-xs shadow-xs break-words ${
             isBot

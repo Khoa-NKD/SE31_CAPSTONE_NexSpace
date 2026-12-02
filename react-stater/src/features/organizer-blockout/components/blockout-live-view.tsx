@@ -432,7 +432,7 @@ function MaintenanceWorkspace({
                   {c('Specific hours', 'Theo giờ')}
                 </Button>
               </div>
-              <div className='grid grid-cols-2 gap-3'>
+              <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
                 <div className='min-w-0 space-y-1.5 text-sm'>
                   <span>{c('From date', 'Từ ngày')} *</span>
                   <DateInput

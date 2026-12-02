@@ -12,7 +12,7 @@ export function CommissionKpiCards() {
   return (
     <section
       aria-label={uiCopy("Active Platform Fee Structure Tiles")}
-      className='grid grid-cols-1 md:grid-cols-3 gap-5'
+      className='grid grid-cols-1 lg:grid-cols-3 gap-5'
     >
       {MOCK_ACTIVE_FEE_TILES.map((tile) => {
         const isEmerald = tile.statusColor === 'emerald';

@@ -116,10 +116,10 @@ function DisputeInvestigationDrawerContent({
         role='dialog'
         aria-label={`Investigation Panel for ${disputeCase.caseNumber}`}
         aria-modal='true'
-        className='fixed top-0 right-0 w-full max-w-[640px] h-screen bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
+        className='fixed top-0 right-0 w-full max-w-[640px] h-dvh bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
       >
         {/* Drawer Header */}
-        <div className='p-6 border-b border-border bg-card shrink-0 select-none'>
+        <div className='p-4 sm:p-6 border-b border-border bg-card shrink-0 select-none'>
           {/* Badges row */}
           <div className='flex items-center justify-between mb-2'>
             <div className='flex flex-wrap items-center gap-2'>
@@ -352,9 +352,9 @@ function DisputeInvestigationDrawerContent({
           </div>
         </div>
 
-        {/* Final Adjudication Resolution Panel (Sticky Footer) */}
-        <div className='bg-card border-t border-border p-5 space-y-3.5 shadow-lg select-none shrink-0'>
-          <div className='flex items-center justify-between text-xs'>
+        {/* Final Adjudication Resolution Panel */}
+        <div className='bg-card border-t border-border p-4 sm:p-5 space-y-3.5 shadow-lg select-none max-h-[52dvh] overflow-y-auto md:max-h-none md:overflow-visible shrink-0'>
+          <div className='flex flex-wrap items-center justify-between gap-2 text-xs'>
             <span className='font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5'>
               <Gavel className='size-4 text-primary' /><UiText value={"ADMINISTRATIVE ADJUDICATION (SOC-2 COMPLIANT)"} /></span>
             <span className='text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 px-1.5 py-0.5 rounded border border-emerald-500/30 font-semibold'><UiText value={"Tamper-Proof Ledger"} /></span>
@@ -453,7 +453,7 @@ function DisputeInvestigationDrawerContent({
           </div>
 
           {/* Action Buttons Row */}
-          <div className='flex items-center justify-between pt-1 gap-2'>
+          <div className='flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between pt-1 gap-2'>
             <Button
               type='button'
               variant='outline'

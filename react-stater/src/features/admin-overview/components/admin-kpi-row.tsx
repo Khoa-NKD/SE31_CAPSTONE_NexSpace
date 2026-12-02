@@ -33,11 +33,11 @@ export function AdminKpiRow({ kpis }: AdminKpiRowProps) {
   if (!kpis || kpis.length === 0) return null;
 
   return (
-    <section className='grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5' aria-label={uiCopy("Core KPI Overview")}>
+    <section className='grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5' aria-label={uiCopy("Core KPI Overview")}>
       {kpis.map((kpi) => (
         <Card
           key={kpi.id}
-          className='bg-card rounded-xl border border-border/70 p-3 sm:p-3.5 shadow-2xs flex flex-col justify-between hover:border-border transition-all duration-150'
+          className='min-w-0 bg-card rounded-xl border border-border/70 p-3 sm:p-3.5 shadow-2xs flex flex-col justify-between hover:border-border transition-all duration-150'
         >
           <div>
             <div className='flex items-center justify-between text-muted-foreground mb-1.5'>

@@ -212,9 +212,9 @@ export function WorkspaceList({
   };
 
   return (
-    <section className="flex h-full w-full flex-col overflow-y-auto bg-background px-4 sm:px-6 py-4 [&::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5">
+    <section className="flex h-full w-full flex-col overflow-y-auto bg-background px-3.5 sm:px-6 pt-4 pb-20 lg:pb-4 [&::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5">
       {/* Results Header: Count & Sorting */}
-      <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3 mb-3 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-border/60 pb-3 mb-3 shrink-0">
         <div className="min-w-0">
           <h1 className="text-sm sm:text-base font-bold text-foreground truncate">
             {isLoading ? (
@@ -334,7 +334,7 @@ export function WorkspaceList({
 
       {/* Pagination Controls */}
       {!isLoading && !isError && workspaces.length > 0 && (
-        <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground shrink-0">
+        <div className="mt-4 pt-3 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground shrink-0">
           <span className="text-[11px]">
             {(page - 1) * limit + 1}–{Math.min(page * limit, totalElements)}<UiText value={" trên "} />{totalElements}<UiText value={" kết quả"} /></span>
           <div className="flex items-center gap-1.5">

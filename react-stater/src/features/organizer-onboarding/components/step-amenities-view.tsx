@@ -453,7 +453,7 @@ export function StepAmenitiesView() {
               return (
                 <section key={catKey} className='space-y-3.5'>
                   {/* Category Header */}
-                  <div className='flex items-center justify-between border-b border-border pb-2.5'>
+                  <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5'>
                     <div className='flex items-center gap-2.5'>
                       <h2 className='text-sm sm:text-base font-bold text-foreground'>
                         {<UiText value={meta.label} />}
@@ -638,7 +638,7 @@ export function StepAmenitiesView() {
         </Button>
 
         {/* Right: Save Draft & Continue */}
-        <div className='flex items-center gap-3'>
+        <div className='flex flex-wrap items-center gap-2.5 sm:gap-3'>
           <Button
             type='button'
             variant={editing ? 'default' : 'outline'}

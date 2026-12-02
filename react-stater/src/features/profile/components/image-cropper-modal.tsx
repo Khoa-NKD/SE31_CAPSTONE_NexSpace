@@ -1,6 +1,6 @@
 
 import { UiText, useUiString } from '@/components/ui/ui-text';
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -32,10 +32,9 @@ interface ImageCropperModalProps {
   onCropComplete: (croppedFile: File, previewUrl: string, autoSave?: boolean) => void;
 }
 
-const VIEWPORT_SIZE = 340; // Kích thước viewport hiển thị (px)
+const MAX_VIEWPORT_SIZE = 340; // Kích thước viewport tối đa hiển thị (px)
 const EXPORT_SIZE = 320; // Kích thước xuất chuẩn tối ưu cho avatar sắc nét (Retina) và siêu nhẹ (~15-25KB)
 const CROP_RATIO = 0.84; // Vùng cắt tròn chiếm 84% viewport (bán kính = 42%)
-const CROP_DIAMETER = VIEWPORT_SIZE * CROP_RATIO; // ~285.6px
 
 export function ImageCropperModal({
   open,
@@ -45,6 +44,7 @@ export function ImageCropperModal({
   onCropComplete
 }: ImageCropperModalProps) {
   const uiCopy = useUiString();
+  const [viewportSize, setViewportSize] = useState<number>(MAX_VIEWPORT_SIZE);
   const [zoom, setZoom] = useState<number>(1);
   const [rotation, setRotation] = useState<number>(0);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -56,28 +56,41 @@ export function ImageCropperModal({
   const imgRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const updateSize = () => {
+      const next = Math.max(220, Math.min(MAX_VIEWPORT_SIZE, window.innerWidth - 72));
+      setViewportSize(next);
+    };
+    updateSize();
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
+
+  const cropDiameter = viewportSize * CROP_RATIO;
+
   // Tính kích thước cơ sở để ảnh luôn luôn bao phủ (COVER) kín toàn bộ vòng tròn cắt
   const aspect = naturalSize.width > 0 && naturalSize.height > 0
     ? naturalSize.width / naturalSize.height
     : 1;
 
-  let baseWidth = CROP_DIAMETER;
-  let baseHeight = CROP_DIAMETER;
+  let baseWidth = cropDiameter;
+  let baseHeight = cropDiameter;
   if (aspect >= 1) {
     // Ảnh ngang hoặc vuông: chiều cao bằng đường kính, chiều rộng mở rộng theo tỉ lệ
-    baseHeight = CROP_DIAMETER;
-    baseWidth = CROP_DIAMETER * aspect;
+    baseHeight = cropDiameter;
+    baseWidth = cropDiameter * aspect;
   } else {
     // Ảnh dọc (như ảnh thẻ, chân dung): chiều rộng bằng đường kính, chiều cao mở rộng theo tỉ lệ
-    baseWidth = CROP_DIAMETER;
-    baseHeight = CROP_DIAMETER / aspect;
+    baseWidth = cropDiameter;
+    baseHeight = cropDiameter / aspect;
   }
 
   // Giới hạn kéo thả (Pan Clamping) để ảnh không bao giờ bị kéo hở khoảng trắng ngoài hình tròn
   const currentW = baseWidth * zoom;
   const currentH = baseHeight * zoom;
-  const maxPanX = Math.max(0, (currentW - CROP_DIAMETER) / 2);
-  const maxPanY = Math.max(0, (currentH - CROP_DIAMETER) / 2);
+  const maxPanX = Math.max(0, (currentW - cropDiameter) / 2);
+  const maxPanY = Math.max(0, (currentH - cropDiameter) / 2);
 
   const handleDialogChange = (isOpen: boolean) => {
     if (!isOpen) {
@@ -116,8 +129,8 @@ export function ImageCropperModal({
     setZoom(clampedZoom);
     const nextW = baseWidth * clampedZoom;
     const nextH = baseHeight * clampedZoom;
-    const nextMaxX = Math.max(0, (nextW - CROP_DIAMETER) / 2);
-    const nextMaxY = Math.max(0, (nextH - CROP_DIAMETER) / 2);
+    const nextMaxX = Math.max(0, (nextW - cropDiameter) / 2);
+    const nextMaxY = Math.max(0, (nextH - cropDiameter) / 2);
     setPan((prev) => ({
       x: Math.min(Math.max(prev.x, -nextMaxX), nextMaxX),
       y: Math.min(Math.max(prev.y, -nextMaxY), nextMaxY)
@@ -188,7 +201,7 @@ export function ImageCropperModal({
         ctx.clip();
 
         // 2. Tỉ lệ scale giữa vùng cắt viewport và canvas xuất ra
-        const scaleToCanvas = EXPORT_SIZE / CROP_DIAMETER;
+        const scaleToCanvas = EXPORT_SIZE / cropDiameter;
 
         ctx.save();
         ctx.translate(cx, cy);
@@ -241,15 +254,17 @@ export function ImageCropperModal({
         toast.error('Lỗi khi xuất ảnh: Canvas bị hạn chế bảo mật bởi liên kết ngoài. Vui lòng tải ảnh về máy hoặc dùng chức năng proxy.');
       }
     },
-    [zoom, rotation, pan, baseWidth, baseHeight, fileName, onCropComplete, onOpenChange]
+    [zoom, rotation, pan, baseWidth, baseHeight, cropDiameter, fileName, onCropComplete, onOpenChange]
   );
+
+  const gridOffset = cropDiameter / 6;
 
   return (
     <Dialog open={open} onOpenChange={handleDialogChange}>
-      <DialogContent className='sm:max-w-[440px] p-5 gap-4 overflow-hidden'>
+      <DialogContent className='w-[calc(100vw-1.5rem)] sm:max-w-[440px] max-h-[90dvh] overflow-y-auto p-4 sm:p-5 gap-4'>
         <DialogHeader className='text-left pb-1'>
           <DialogTitle className='flex items-center gap-2 text-base font-semibold text-foreground'>
-            <Crop className='w-4 h-4 text-indigo-600 dark:text-indigo-400' />
+            <Crop className='w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0' />
             <span><UiText value={"Cắt & Căn chỉnh ảnh đại diện"} /></span>
           </DialogTitle>
           <DialogDescription className='text-xs text-muted-foreground'><UiText value={"Kéo thả và phóng to để căn giữa khuôn mặt trong khung tròn chuẩn avatar."} /></DialogDescription>
@@ -263,10 +278,10 @@ export function ImageCropperModal({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onWheel={handleWheel}
-          className={`relative mx-auto w-[340px] h-[340px] rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner select-none touch-none ${
+          className={`relative mx-auto max-w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner select-none touch-none ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
-          style={{ width: `${VIEWPORT_SIZE}px`, height: `${VIEWPORT_SIZE}px` }}
+          style={{ width: `${viewportSize}px`, height: `${viewportSize}px` }}
         >
           {/* Lớp hiển thị ảnh được biến đổi COVER */}
           {imageSrc && (
@@ -297,18 +312,18 @@ export function ImageCropperModal({
           {/* Lớp phủ SVG: Mặt nạ làm tối vùng ngoài hình tròn + Lưới 3x3 trong khung cắt */}
           <svg
             className='absolute inset-0 pointer-events-none w-full h-full'
-            viewBox={`0 0 ${VIEWPORT_SIZE} ${VIEWPORT_SIZE}`}
+            viewBox={`0 0 ${viewportSize} ${viewportSize}`}
           >
             <defs>
               {/* Mask cho Hình tròn */}
               <mask id='mask-circle'>
                 <rect width='100%' height='100%' fill='white' />
-                <circle cx={VIEWPORT_SIZE / 2} cy={VIEWPORT_SIZE / 2} r={CROP_DIAMETER / 2} fill='black' />
+                <circle cx={viewportSize / 2} cy={viewportSize / 2} r={cropDiameter / 2} fill='black' />
               </mask>
 
               {/* Clip path để chỉ hiển thị lưới 3x3 bên trong khung tròn */}
               <clipPath id='clip-circle'>
-                <circle cx={VIEWPORT_SIZE / 2} cy={VIEWPORT_SIZE / 2} r={CROP_DIAMETER / 2} />
+                <circle cx={viewportSize / 2} cy={viewportSize / 2} r={cropDiameter / 2} />
               </clipPath>
             </defs>
 
@@ -325,34 +340,34 @@ export function ImageCropperModal({
               {/* 2 đường kẻ ngang */}
               <line
                 x1='0'
-                y1={VIEWPORT_SIZE / 2 - 45}
-                x2={VIEWPORT_SIZE}
-                y2={VIEWPORT_SIZE / 2 - 45}
+                y1={viewportSize / 2 - gridOffset}
+                x2={viewportSize}
+                y2={viewportSize / 2 - gridOffset}
                 stroke='rgba(255, 255, 255, 0.6)'
                 strokeWidth='1'
               />
               <line
                 x1='0'
-                y1={VIEWPORT_SIZE / 2 + 45}
-                x2={VIEWPORT_SIZE}
-                y2={VIEWPORT_SIZE / 2 + 45}
+                y1={viewportSize / 2 + gridOffset}
+                x2={viewportSize}
+                y2={viewportSize / 2 + gridOffset}
                 stroke='rgba(255, 255, 255, 0.6)'
                 strokeWidth='1'
               />
               {/* 2 đường kẻ dọc */}
               <line
-                x1={VIEWPORT_SIZE / 2 - 45}
+                x1={viewportSize / 2 - gridOffset}
                 y1='0'
-                x2={VIEWPORT_SIZE / 2 - 45}
-                y2={VIEWPORT_SIZE}
+                x2={viewportSize / 2 - gridOffset}
+                y2={viewportSize}
                 stroke='rgba(255, 255, 255, 0.6)'
                 strokeWidth='1'
               />
               <line
-                x1={VIEWPORT_SIZE / 2 + 45}
+                x1={viewportSize / 2 + gridOffset}
                 y1='0'
-                x2={VIEWPORT_SIZE / 2 + 45}
-                y2={VIEWPORT_SIZE}
+                x2={viewportSize / 2 + gridOffset}
+                y2={viewportSize}
                 stroke='rgba(255, 255, 255, 0.6)'
                 strokeWidth='1'
               />
@@ -360,9 +375,9 @@ export function ImageCropperModal({
 
             {/* Đường viền khung tròn cắt ảnh */}
             <circle
-              cx={VIEWPORT_SIZE / 2}
-              cy={VIEWPORT_SIZE / 2}
-              r={CROP_DIAMETER / 2}
+              cx={viewportSize / 2}
+              cy={viewportSize / 2}
+              r={cropDiameter / 2}
               fill='none'
               stroke='rgba(255, 255, 255, 0.9)'
               strokeWidth='1.5'
@@ -407,16 +422,16 @@ export function ImageCropperModal({
         </div>
 
         {/* Action Buttons */}
-        <DialogFooter className='flex items-center justify-between sm:justify-between pt-2 border-t border-border mt-1 gap-2'>
+        <DialogFooter className='flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between pt-2 border-t border-border mt-1 gap-2'>
           <Button
             type='button'
             variant='outline'
             size='sm'
             onClick={() => onOpenChange(false)}
-            className='text-xs'
+            className='text-xs w-full sm:w-auto'
           ><UiText value={"Hủy"} /></Button>
 
-          <div className='flex items-center gap-2'>
+          <div className='flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto'>
             <Button
               type='button'
               variant='outline'

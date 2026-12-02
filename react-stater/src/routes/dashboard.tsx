@@ -90,9 +90,9 @@ function DashboardLayout() {
   const role = getUserRole(user);
   if (role === 'USER') {
     return (
-      <div className='min-h-screen flex flex-col bg-background'>
+      <div className='min-h-dvh flex flex-col bg-background'>
         <WorkspaceHeader />
-        <main id='main-content' className='flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 lg:p-8'>
+        <main id='main-content' className='flex-1 min-w-0 max-w-7xl w-full mx-auto px-0 sm:px-2 lg:px-4'>
           <Outlet />
         </main>
       </div>
@@ -107,7 +107,7 @@ function DashboardLayout() {
           className='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring'
         ><UiText value={"Skip to content"} /></a>
         <AppSidebar />
-        <SidebarInset id='main-content' tabIndex={-1}>
+        <SidebarInset id='main-content' tabIndex={-1} className='min-w-0'>
           <Header />
           {mounted && user && getUserRole(user) === 'ORGANIZER' && pathname.startsWith('/dashboard/organizer') && (
             <OrganizerOperationalNotice userId={user.id} />

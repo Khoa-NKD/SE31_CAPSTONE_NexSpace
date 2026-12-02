@@ -114,7 +114,7 @@ export function PricingLiveView() {
               )}
             </p>
             <div className='mt-4 overflow-x-auto rounded-xl border'>
-              <table className='w-full text-sm'>
+              <table className='w-full min-w-[600px] text-sm'>
                 <thead className='text-left text-xs text-muted-foreground'>
                   <tr>
                     <th className='p-3'>{c('Type', 'Loại chỗ')}</th>
@@ -127,7 +127,7 @@ export function PricingLiveView() {
                         {t}
                       </th>
                     ))}
-                    <th className='p-3 text-right sticky right-0 z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
+                    <th className='p-3 text-right sm:sticky sm:right-0 sm:z-20 bg-muted/95 backdrop-blur-xs border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border sm:shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] sm:dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
                       <span className='sr-only'>{c('Actions', 'Thao tác')}</span>
                     </th>
                   </tr>
@@ -148,7 +148,7 @@ export function PricingLiveView() {
                           {operationMoney(p, t.currency)}
                         </td>
                       ))}
-                      <td className='p-3 text-right sticky right-0 z-10 bg-card group-hover:bg-muted/50 transition-colors border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
+                      <td className='p-3 text-right sm:sticky sm:right-0 sm:z-10 bg-card group-hover:bg-muted/50 transition-colors border-l border-border after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-px after:bg-border sm:shadow-[-6px_0_12px_-2px_rgba(0,0,0,0.08)] sm:dark:shadow-[-8px_0_16px_-2px_rgba(0,0,0,0.45)]'>
                         <Button
                           variant='outline'
                           size='sm'
@@ -183,14 +183,16 @@ export function PricingLiveView() {
                   {c('Base rates before taxes.', 'Giá cơ bản chưa bao gồm thuế.')}
                 </p>
               </div>
-              <div className='flex gap-2'>
+              <div className='flex w-full sm:w-auto gap-2'>
                 <Input
+                  className='min-w-0 flex-1 sm:w-56'
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={c('Search name or code…', 'Tìm mã hoặc tên…')}
                 />
                 <Button
                   variant='outline'
+                  className='shrink-0'
                   onClick={() =>
                     exportRows('bang-gia.csv', [
                       ['Code', 'Name', 'Floor', 'Currency', 'Hourly', 'Daily'],
@@ -211,7 +213,7 @@ export function PricingLiveView() {
               </div>
             </div>
             <div className='max-h-[480px] overflow-auto'>
-              <table className='w-full text-sm'>
+              <table className='w-full min-w-[600px] text-sm'>
                 <thead className='bg-muted text-left text-xs'>
                   <tr>
                     {[

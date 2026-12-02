@@ -33,6 +33,7 @@ interface FloorplanInspectorProps {
   onDeselect: () => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
+  className?: string;
 }
 
 export function FloorplanInspector({
@@ -40,14 +41,15 @@ export function FloorplanInspector({
   onUpdateNode,
   onDeselect,
   onDuplicate,
-  onDelete
+  onDelete,
+  className = 'w-[350px] shrink-0 border-l border-border'
 }: FloorplanInspectorProps) {
   const uiCopy = useUiString();
   const [newAmenityText, setNewAmenityText] = useState('');
 
   if (!selectedNode) {
     return (
-      <aside className="w-[350px] shrink-0 border-l border-border bg-card/50 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center select-none">
+      <aside className={`${className} bg-card/50 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center select-none`}>
         <div className="w-12 h-12 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground mb-3">
           <SlidersHorizontal className="w-5 h-5" />
         </div>
@@ -80,7 +82,7 @@ export function FloorplanInspector({
   };
 
   return (
-    <aside className="w-[350px] shrink-0 border-l border-border bg-card/60 backdrop-blur-xs flex flex-col h-full select-none">
+    <aside className={`${className} bg-card/60 backdrop-blur-xs flex flex-col h-full select-none`}>
       {/* Header */}
       <div className="h-14 px-4 border-b border-border/80 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">

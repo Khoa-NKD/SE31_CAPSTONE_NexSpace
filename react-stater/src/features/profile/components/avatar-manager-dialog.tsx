@@ -452,7 +452,7 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
             <TabsContent value='url' className='space-y-3 pt-3'>
               <div className='space-y-1.5'>
                 <Label htmlFor='avatar-url-input' className='text-xs font-medium'><UiText value={"Đường dẫn ảnh trực tuyến (URL)"} /></Label>
-                <div className='flex items-center gap-2'>
+                <div className='flex flex-col sm:flex-row sm:items-center gap-2'>
                   <Input
                     id='avatar-url-input'
                     type='url'
@@ -493,7 +493,7 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
           </Tabs>
 
           {/* Action Buttons */}
-          <div className='flex items-center justify-between pt-4 border-t border-border mt-3'>
+          <div className='flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border mt-3'>
             {currentAvatarUrl ? (
               <Button
                 type='button'

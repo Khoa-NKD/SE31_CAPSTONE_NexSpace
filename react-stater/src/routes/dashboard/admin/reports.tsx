@@ -46,7 +46,7 @@ function ReportsComplaintsOverviewPage() {
       pageDescription='Customer complaints, property damage reports, and organizer conduct monitoring across Southeast Asia nodes.'
     >
       {/* Page Header Actions */}
-      <div className='flex items-center justify-end gap-3 mb-6 -mt-12 sm:mt-0'>
+      <div className='flex flex-wrap items-center justify-start sm:justify-end gap-2 sm:gap-3 mb-6'>
         <Button
           type='button'
           variant='outline'

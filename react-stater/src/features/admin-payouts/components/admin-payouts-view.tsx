@@ -180,7 +180,7 @@ export const AdminPayoutsView: React.FC = () => {
       {/* Tabs Container */}
       <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as 'requests' | 'ledger')}>
         <div className='flex items-center justify-between gap-3'>
-          <TabsList className='grid w-full sm:w-auto grid-cols-2 bg-muted/60 p-1 rounded-xl border border-border/80'>
+          <TabsList className='grid w-full sm:w-auto grid-cols-1 sm:grid-cols-2 h-auto bg-muted/60 p-1 rounded-xl border border-border/80'>
             <TabsTrigger value='ledger' className='text-xs font-semibold gap-1.5 rounded-lg px-3.5 py-1.5 transition-all'>
               <FileText className='size-3.5' />
               <span>{isVi ? 'Sổ cái Chi tiền Toàn sàn' : 'Disbursement Ledger'}</span>

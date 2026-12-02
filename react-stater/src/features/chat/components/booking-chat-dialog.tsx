@@ -39,7 +39,7 @@ export function BookingChatDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className='max-w-2xl w-full h-[88vh] sm:h-[82vh] p-0 gap-0 overflow-hidden rounded-2xl flex flex-col bg-background'
+        className='w-[calc(100vw-1rem)] max-w-2xl h-[88dvh] sm:h-[82dvh] p-0 gap-0 overflow-hidden rounded-2xl flex flex-col bg-background'
       >
         <DialogHeader className='sr-only'>
           <DialogTitle><UiText value={"Tin nhắn hỗ trợ đơn đặt chỗ"} /></DialogTitle>

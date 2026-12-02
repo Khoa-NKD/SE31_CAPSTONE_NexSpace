@@ -94,12 +94,12 @@ export function TransactionDetailsDrawer({
         role='dialog'
         aria-label={`Transaction Details for #${transaction.id}`}
         aria-modal='true'
-        className='fixed top-0 right-0 w-full max-w-[640px] h-screen bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
+        className='fixed top-0 right-0 w-full max-w-[640px] h-dvh bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
       >
         {/* Top Header */}
-        <div className='border-b border-border bg-card p-5 sm:p-6 select-none shrink-0'>
-          <div className='flex items-center justify-between mb-3'>
-            <div className='flex items-center gap-2.5'>
+        <div className='border-b border-border bg-card p-4 sm:p-6 select-none shrink-0'>
+          <div className='flex items-start justify-between gap-2 mb-3'>
+            <div className='flex flex-wrap items-center gap-2 min-w-0'>
               <span className='font-mono text-xs font-bold px-2 py-0.5 rounded bg-muted border border-border text-foreground flex items-center gap-1.5'>
                 #{transaction.id}
                 <button
@@ -279,21 +279,21 @@ export function TransactionDetailsDrawer({
             </div>
 
             <div className='p-4 rounded-xl border border-border bg-card shadow-2xs space-y-2 text-xs'>
-              <div className='flex justify-between py-1 border-b border-border/60'>
+              <div className='flex flex-wrap justify-between gap-2 py-1 border-b border-border/60'>
                 <span className='text-muted-foreground'>{isVi ? 'Mã đặt chỗ:' : 'Booking Ref:'}</span>
                 <span className='font-mono font-bold text-foreground'>#{transaction.bookingRef}</span>
               </div>
-              <div className='flex justify-between py-1 border-b border-border/60'>
+              <div className='flex flex-wrap justify-between gap-2 py-1 border-b border-border/60'>
                 <span className='text-muted-foreground'>{isVi ? 'Không gian / Bàn:' : 'Resource:'}</span>
-                <span className='font-semibold text-foreground'>{transaction.bookingSummary}</span>
+                <span className='font-semibold text-foreground text-right'>{transaction.bookingSummary}</span>
               </div>
-              <div className='flex justify-between py-1 border-b border-border/60'>
+              <div className='flex flex-wrap justify-between gap-2 py-1 border-b border-border/60'>
                 <span className='text-muted-foreground'>{isVi ? 'Khách hàng:' : 'Customer:'}</span>
-                <span className='text-foreground'>{transaction.customerName} ({transaction.customerEmail})</span>
+                <span className='text-foreground break-all text-right'>{transaction.customerName} ({transaction.customerEmail})</span>
               </div>
-              <div className='flex justify-between py-1'>
+              <div className='flex flex-wrap justify-between gap-2 py-1'>
                 <span className='text-muted-foreground'>{isVi ? 'Pháp nhân đối tác:' : 'Partner Entity:'}</span>
-                <span className='font-medium text-foreground'>{transaction.organizerLegalName}</span>
+                <span className='font-medium text-foreground text-right'>{transaction.organizerLegalName}</span>
               </div>
             </div>
           </section>
@@ -323,27 +323,27 @@ export function TransactionDetailsDrawer({
 
         {/* Footer Actions */}
         <div className='border-t border-border bg-card p-4 space-y-3 shrink-0'>
-          <div className='flex items-center gap-1.5 text-[11px] text-muted-foreground justify-between'>
+          <div className='flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground justify-between'>
             <span className='flex items-center gap-1'>
               <Lock className='size-3 text-muted-foreground' aria-hidden='true' />
               {isVi ? 'Sổ cái bất biến SOC-2' : 'SOC-2 Type II Immutable'}
             </span>
-            <span className='font-mono'>{transaction.secOpsLedgerHash}</span>
+            <span className='font-mono truncate max-w-full'>{transaction.secOpsLedgerHash}</span>
           </div>
 
-          <div className='flex items-center gap-3'>
+          <div className='flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3'>
             <Button
               type='button'
               variant='outline'
               onClick={handleDownloadReceipt}
-              className='flex-1 h-9 text-xs'
+              className='w-full sm:flex-1 h-9 text-xs'
             >
               <span>{isVi ? 'Tải ủy nhiệm chi (PDF)' : 'Download Bank Receipt'}</span>
             </Button>
             <Button
               type='button'
               onClick={() => onReconcile(transaction)}
-              className='flex-1 h-9 bg-primary hover:bg-primary/90 text-white text-xs font-semibold shadow-xs'
+              className='w-full sm:flex-1 h-9 bg-primary hover:bg-primary/90 text-white text-xs font-semibold shadow-xs'
             >
               <span>{isVi ? 'Đối soát bản ghi' : 'Reconcile Record'}</span>
             </Button>

@@ -251,7 +251,7 @@ export function AnalyticsMacroCharts({
               </p>
             </div>
             {/* Legends */}
-            <div className='flex items-center gap-2.5 text-xs font-semibold shrink-0'>
+            <div className='flex flex-wrap items-center gap-2.5 text-xs font-semibold shrink-0'>
               <div className='flex items-center gap-1'>
                 <span className='size-2.5 rounded-xs bg-indigo-600' />
                 <span className='text-foreground text-[11px]'><UiText value={"Hot Desks"} /></span>
@@ -303,13 +303,13 @@ export function AnalyticsMacroCharts({
         </div>
 
         {/* Footnote Proportional Breakdown */}
-        <div className='mt-3.5 pt-2.5 border-t border-border/50 grid grid-cols-3 gap-2 text-center bg-muted/30 p-2 rounded-lg text-xs'>
-          <div className='border-r border-border/60 pr-1'>
+        <div className='mt-3.5 pt-2.5 border-t border-border/50 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center bg-muted/30 p-2 rounded-lg text-xs'>
+          <div className='border-b sm:border-b-0 sm:border-r border-border/60 pb-1.5 sm:pb-0 sm:pr-1'>
             <span className='text-muted-foreground block text-[10px] uppercase font-bold'><UiText value={"Hot Desks"} /></span>
             <strong className='text-foreground font-bold'>{hotDesksPct}%</strong>{' '}
             <span className='text-muted-foreground text-[10px]'>({language === 'vi' ? 'Linh hoạt' : 'Flex'})</span>
           </div>
-          <div className='border-r border-border/60 pr-1'>
+          <div className='border-b sm:border-b-0 sm:border-r border-border/60 pb-1.5 sm:pb-0 sm:pr-1'>
             <span className='text-muted-foreground block text-[10px] uppercase font-bold'><UiText value={"Meeting Suites"} /></span>
             <strong className='text-foreground font-bold'>{suitesPct}%</strong>{' '}
             <span className='text-muted-foreground text-[10px]'>({language === 'vi' ? 'Phòng họp' : 'Meeting'})</span>

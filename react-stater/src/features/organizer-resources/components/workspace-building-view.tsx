@@ -251,7 +251,7 @@ export function WorkspaceBuildingView({
             }}
             onPointerLeave={() => setHovered(null)}
           >
-            <div className='pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full border border-border/70 bg-background/90 px-3 py-1.5 text-[10px] text-muted-foreground backdrop-blur'>
+            <div className='pointer-events-none absolute left-4 top-4 z-10 hidden sm:flex items-center gap-2 rounded-full border border-border/70 bg-background/90 px-3 py-1.5 text-[10px] text-muted-foreground backdrop-blur'>
               <MousePointer2 className='size-3' />
               {selected
                 ? c('Floor extracted · Esc to return', 'Đã rút tầng · Esc để đưa về')
@@ -261,17 +261,17 @@ export function WorkspaceBuildingView({
               className={
                 selected
                   ? 'hidden'
-                  : 'pointer-events-none absolute right-5 top-5 z-10 w-48 rounded-2xl border border-primary/20 bg-card/95 p-4 shadow-lg backdrop-blur-md'
+                  : 'pointer-events-none absolute right-3 top-3 sm:right-5 sm:top-5 z-10 w-36 sm:w-48 rounded-2xl border border-primary/20 bg-card/95 p-3 sm:p-4 shadow-lg backdrop-blur-md'
               }
             >
-              <div className='flex items-center gap-2 text-xs font-medium text-muted-foreground'>
-                <span className='flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary'>
-                  <Layers3 className='size-4' />
+              <div className='flex items-center gap-2 text-[11px] sm:text-xs font-medium text-muted-foreground'>
+                <span className='flex size-6 sm:size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
+                  <Layers3 className='size-3.5 sm:size-4' />
                 </span>
-                {c('Workspace uses', 'Workspace sử dụng')}
+                <span className='truncate'>{c('Workspace uses', 'Workspace sử dụng')}</span>
               </div>
-              <p className='mt-3 flex items-baseline gap-2'>
-                <span className='text-4xl font-semibold tabular-nums tracking-tight text-primary'>
+              <p className='mt-2 sm:mt-3 flex items-baseline gap-2'>
+                <span className='text-2xl sm:text-4xl font-semibold tabular-nums tracking-tight text-primary'>
                   {linkedFloorCount}
                 </span>
                 <span className='text-sm font-medium text-foreground'>

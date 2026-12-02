@@ -47,7 +47,7 @@ export function OrganizerChatPage() {
   }, [conversations, selectedConversationId]);
 
   return (
-    <div className='flex flex-col h-[calc(100vh-5.5rem)] md:h-[calc(100vh-6rem)] max-w-7xl mx-auto w-full min-h-0'>
+    <div className='flex flex-col h-[calc(100dvh-5.5rem)] md:h-[calc(100dvh-6rem)] max-w-7xl mx-auto w-full min-h-0'>
       {/* Top Header */}
       <div className='flex items-center justify-between pb-3 border-b border-border/60 shrink-0'>
         <div>

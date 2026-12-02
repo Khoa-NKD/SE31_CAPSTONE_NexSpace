@@ -315,13 +315,13 @@ export function PayOSCheckoutDialog({
                 </DialogHeader>
               </div>
 
-              <div className='flex items-center gap-2 pt-2'>
+              <div className='flex flex-col sm:flex-row items-center gap-2 pt-2'>
                 <Button
                   type='button'
                   variant='outline'
                   disabled={isDownloadingInvoice}
                   onClick={handleDownloadInvoice}
-                  className='w-1/2 cursor-pointer h-10 text-xs font-medium border-border'
+                  className='w-full sm:w-1/2 cursor-pointer h-10 text-xs font-medium border-border'
                 >
                   {isDownloadingInvoice ? (
                     <Loader2 className='mr-1.5 h-3.5 w-3.5 text-primary' />
@@ -339,7 +339,7 @@ export function PayOSCheckoutDialog({
                       search: bId ? { bookingId: bId } : undefined
                     });
                   }}
-                  className='w-1/2 cursor-pointer h-10 text-xs font-semibold shadow-md'
+                  className='w-full sm:w-1/2 cursor-pointer h-10 text-xs font-semibold shadow-md'
                 ><UiText value={"Xem Chi Tiết Đặt Chỗ"} /></Button>
               </div>
             </div>
@@ -347,7 +347,7 @@ export function PayOSCheckoutDialog({
             /* --- ACTIVE IN-APP VIETQR VIEW --- */
             <>
               {/* 1. Co-Branding Header */}
-              <div className='flex items-center justify-between gap-2 pt-0.5'>
+              <div className='flex flex-wrap items-center justify-between gap-2 pt-0.5'>
                 <div className='flex items-center gap-2'>
                   <NexSpaceLogo variant='horizontal' className='h-6 w-auto' />
                   <ArrowRight className='h-3.5 w-3.5 text-muted-foreground/60' />
@@ -496,24 +496,24 @@ export function PayOSCheckoutDialog({
                   isExpired ? 'opacity-40 grayscale select-none pointer-events-none' : ''
                 }`}
               >
-                <div className='text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center justify-between'>
+                <div className='text-[10px] font-semibold text-muted-foreground uppercase tracking-wider flex flex-wrap items-center justify-between gap-1'>
                   <span><UiText value={"Thông tin chuyển khoản thủ công"} /></span>
                   <span className='text-[10px] text-emerald-600 font-normal lowercase'>
                     {isExpired ? (<UiText value={"Đã vô hiệu hóa"} />) : (<UiText value={"Tự động đối soát 24/7"} />)}
                   </span>
                 </div>
 
-                <div className='grid grid-cols-2 gap-2 pt-1'>
-                  <div>
+                <div className='grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1'>
+                  <div className='min-w-0'>
                     <span className='text-[10px] text-muted-foreground block'><UiText value={"Ngân hàng"} /></span>
-                    <span className='font-semibold text-foreground text-xs'>
+                    <span className='font-semibold text-foreground text-xs break-words'>
                       {checkoutData?.bankName || 'MBBank'}
                     </span>
                   </div>
-                  <div>
+                  <div className='min-w-0'>
                     <span className='text-[10px] text-muted-foreground block'><UiText value={"Số tài khoản"} /></span>
-                    <div className='flex items-center gap-1'>
-                      <span className='font-mono font-bold text-foreground text-xs'>
+                    <div className='flex items-center gap-1 min-w-0'>
+                      <span className='font-mono font-bold text-foreground text-xs break-all'>
                         {checkoutData?.accountNumber || '0987654321'}
                       </span>
                       <button
@@ -521,7 +521,7 @@ export function PayOSCheckoutDialog({
                         onClick={() =>
                           handleCopy(checkoutData?.accountNumber || '0987654321', 'accountNumber')
                         }
-                        className='text-muted-foreground hover:text-foreground cursor-pointer'
+                        className='text-muted-foreground hover:text-foreground cursor-pointer shrink-0'
                         title={uiCopy("Sao chép số tài khoản")}
                       >
                         {copiedField === 'accountNumber' ? (
@@ -534,14 +534,14 @@ export function PayOSCheckoutDialog({
                   </div>
                 </div>
 
-                <div className='grid grid-cols-2 gap-2 pt-1.5 border-t border-border/40'>
-                  <div>
+                <div className='grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-border/40'>
+                  <div className='min-w-0'>
                     <span className='text-[10px] text-muted-foreground block'><UiText value={"Chủ tài khoản"} /></span>
-                    <span className='font-semibold text-foreground text-xs uppercase'>
+                    <span className='font-semibold text-foreground text-xs uppercase break-words'>
                       {checkoutData?.accountName || 'NEXSPACE TECHNOLOGIES'}
                     </span>
                   </div>
-                  <div>
+                  <div className='min-w-0'>
                     <span className='text-[10px] text-muted-foreground block'><UiText value={"Số tiền"} /></span>
                     <div className='flex items-center gap-1'>
                       <span className='font-mono font-bold text-primary text-xs'>

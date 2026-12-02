@@ -330,9 +330,9 @@ export function PriceBreakdownCard({
 
   return (
     <>
-      <div className='bg-card border-border shadow-md sticky top-24 space-y-5 rounded-2xl border p-6'>
+      <div className='bg-card border-border shadow-md sticky top-24 space-y-5 rounded-2xl border p-4 sm:p-6'>
         {/* Header */}
-        <div className='border-border/60 flex items-center justify-between border-b pb-4'>
+        <div className='border-border/60 flex flex-wrap items-center justify-between gap-2 border-b pb-4'>
           <h2 className='text-foreground font-sans text-base font-bold tracking-tight sm:text-lg'><UiText value={"Chi tiết thanh toán"} /></h2>
           <div className='text-muted-foreground flex items-center gap-1.5 text-xs font-medium'>
             <span className='h-2 w-2 rounded-full bg-emerald-500' />

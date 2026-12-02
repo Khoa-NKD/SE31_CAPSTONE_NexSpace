@@ -72,7 +72,7 @@ export function InfoSidebar({ ...props }: React.ComponentProps<typeof Infobar>) 
                                 rel='noopener noreferrer'
                               >
                                 <span>{link.title}</span>
-                                <Icons.chevronRight className='h-3 w-3' />
+                                <Icons.chevronRight className='h-3 w-3 shrink-0' />
                               </Link>
                             </li>
                           ))}

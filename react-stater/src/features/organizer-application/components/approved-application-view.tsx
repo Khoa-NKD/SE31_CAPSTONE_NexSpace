@@ -177,7 +177,7 @@ export function ApprovedApplicationView() {
         id='application-business'
         className='scroll-mt-24 overflow-hidden rounded-2xl border bg-card shadow-sm'
       >
-        <div className='flex items-center justify-between gap-3 border-b bg-muted/15 px-5 py-4 sm:px-6'>
+        <div className='flex flex-wrap items-center justify-between gap-3 border-b bg-muted/15 px-4 py-4 sm:px-6'>
           <h2 className='flex items-center gap-3 text-base font-semibold'>
             <span className='flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary'>
               <Building2 className='size-4' />

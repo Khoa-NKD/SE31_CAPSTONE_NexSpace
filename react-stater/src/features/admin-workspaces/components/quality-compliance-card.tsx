@@ -14,7 +14,7 @@ export function QualityComplianceCard({ metrics }: QualityComplianceCardProps) {
     <div className='bg-card p-6 rounded-xl border border-border shadow-2xs flex flex-col justify-between'>
       <div>
         {/* Header */}
-        <div className='flex items-center justify-between mb-4'>
+        <div className='flex flex-wrap items-center justify-between gap-2 mb-4'>
           <div className='flex items-center gap-2'>
             <div className='p-2 rounded-lg bg-primary/10 text-primary'>
               <Shield className='size-5' aria-hidden='true' />
@@ -29,7 +29,7 @@ export function QualityComplianceCard({ metrics }: QualityComplianceCardProps) {
         <p className='text-xs text-muted-foreground mb-5'><UiText value={"Platform quality and operational health telemetry indicators. Live metrics activate upon guest review and field audit telemetry integration."} /></p>
 
         {/* Metrics Triple Tiles */}
-        <div className='grid grid-cols-3 gap-3 mb-5'>
+        <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5'>
           {/* Score 1 */}
           <div className='p-3.5 rounded-lg bg-muted/50 border border-border'>
             <span className='text-xs text-muted-foreground block mb-1'><UiText value={"Nomad Rating"} /></span>
@@ -74,7 +74,7 @@ export function QualityComplianceCard({ metrics }: QualityComplianceCardProps) {
       </div>
 
       {/* Footer Telemetry Link */}
-      <div className='pt-4 border-t border-border flex items-center justify-between'>
+      <div className='pt-4 border-t border-border flex flex-wrap items-center justify-between gap-2'>
         <span className='font-mono text-xs text-muted-foreground'><UiText value={"Standards Engine: "} /><strong className='text-foreground font-semibold'><UiText value={metrics.standardsEngineNote} /></strong>
         </span>
         <button

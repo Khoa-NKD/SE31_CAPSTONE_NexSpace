@@ -126,17 +126,17 @@ function CommissionRulesConfigurationPage() {
         <CommissionImmutabilityBanner />
 
         {/* 2. Summary KPI Counter Tiles (Bento Row) */}
-        <div className='grid grid-cols-2 md:grid-cols-4 gap-4'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4'>
           <div className='bg-card text-card-foreground border border-border/70 p-4 rounded-xl shadow-2xs flex flex-col justify-between hover:border-primary/40 transition-colors'>
-            <div className='flex items-center justify-between'>
+            <div className='flex items-center justify-between gap-2'>
               <span className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider font-mono'>
                 {language === 'vi' ? 'Quy tắc hiệu lực' : 'Active Rules'}
               </span>
-              <div className='size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center'>
+              <div className='size-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0'>
                 <Percent className='size-3.5' />
               </div>
             </div>
-            <div className='flex items-baseline justify-between mt-3'>
+            <div className='flex flex-wrap items-baseline justify-between gap-1 mt-3'>
               <span className='text-2xl font-extrabold text-foreground font-heading'>
                 {rules.length}
               </span>
@@ -148,15 +148,15 @@ function CommissionRulesConfigurationPage() {
           </div>
 
           <div className='bg-card text-card-foreground border border-border/70 p-4 rounded-xl shadow-2xs flex flex-col justify-between hover:border-primary/40 transition-colors'>
-            <div className='flex items-center justify-between'>
+            <div className='flex items-center justify-between gap-2'>
               <span className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider font-mono'>
                 {language === 'vi' ? 'Tỷ lệ sàn trung bình' : 'Avg Marketplace Rate'}
               </span>
-              <div className='size-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center'>
+              <div className='size-7 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0'>
                 <Percent className='size-3.5' />
               </div>
             </div>
-            <div className='flex items-baseline justify-between mt-3'>
+            <div className='flex flex-wrap items-baseline justify-between gap-1 mt-3'>
               <span className='text-2xl font-extrabold text-foreground font-heading'>
                 10.0%
               </span>
@@ -167,15 +167,15 @@ function CommissionRulesConfigurationPage() {
           </div>
 
           <div className='bg-card text-card-foreground border border-border/70 p-4 rounded-xl shadow-2xs flex flex-col justify-between hover:border-primary/40 transition-colors'>
-            <div className='flex items-center justify-between'>
+            <div className='flex items-center justify-between gap-2'>
               <span className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider font-mono'>
                 {language === 'vi' ? 'Điều chỉnh chờ xử lý' : 'Scheduled Adjustments'}
               </span>
-              <div className='size-7 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center'>
+              <div className='size-7 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0'>
                 <CalendarCheck className='size-3.5' />
               </div>
             </div>
-            <div className='flex items-baseline justify-between mt-3'>
+            <div className='flex flex-wrap items-baseline justify-between gap-1 mt-3'>
               <span className='text-2xl font-extrabold text-foreground font-heading'>
                 0
               </span>
@@ -186,15 +186,15 @@ function CommissionRulesConfigurationPage() {
           </div>
 
           <div className='bg-card text-card-foreground border border-border/70 p-4 rounded-xl shadow-2xs flex flex-col justify-between hover:border-primary/40 transition-colors'>
-            <div className='flex items-center justify-between'>
+            <div className='flex items-center justify-between gap-2'>
               <span className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider font-mono'>
                 {language === 'vi' ? 'Phiên bản sổ cái' : 'Audited Ledger Version'}
               </span>
-              <div className='size-7 rounded-lg bg-muted text-muted-foreground flex items-center justify-center'>
+              <div className='size-7 rounded-lg bg-muted text-muted-foreground flex items-center justify-center shrink-0'>
                 <Terminal className='size-3.5' />
               </div>
             </div>
-            <div className='flex items-baseline justify-between mt-3'>
+            <div className='flex flex-wrap items-baseline justify-between gap-1 mt-3'>
               <span className='text-2xl font-extrabold text-foreground font-mono font-heading'>
                 v2.4.1
               </span>

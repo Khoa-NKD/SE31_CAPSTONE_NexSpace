@@ -108,7 +108,7 @@ export function WorkspacesLeaderboardTable({ items, isLoading }: WorkspacesLeade
 
         {/* High-Density Data Table */}
         <div className='overflow-x-auto'>
-          <table className='w-full text-left border-collapse text-xs'>
+          <table className='w-full min-w-[820px] text-left border-collapse text-xs'>
             <thead>
               <tr className='bg-muted/40 text-muted-foreground text-[10px] sm:text-[11px] font-bold uppercase tracking-wider border-b border-border'>
                 <th scope='col' className='py-2.5 px-4 w-14'>{language === 'vi' ? 'Hạng' : 'Rank'}</th>
@@ -307,8 +307,8 @@ export function WorkspacesLeaderboardTable({ items, isLoading }: WorkspacesLeade
         </div>
 
         {/* Footer */}
-        <div className='px-4 sm:px-5 py-2.5 bg-muted/30 border-t border-border flex flex-col sm:flex-row items-center justify-between text-[11px] text-muted-foreground gap-1.5'>
-          <div className='flex items-center gap-1.5'>
+        <div className='px-4 sm:px-5 py-2.5 bg-muted/30 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] text-muted-foreground gap-1.5'>
+          <div className='flex flex-wrap items-center gap-x-1.5 gap-y-0.5'>
             <span>
               {language === 'vi'
                 ? `Hiển thị ${filteredItems.length} không gian đã kiểm định`

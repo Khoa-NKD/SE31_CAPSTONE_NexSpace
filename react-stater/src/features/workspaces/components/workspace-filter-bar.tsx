@@ -264,12 +264,12 @@ export function WorkspaceFilterBar({
 
   return (
     <section className="relative z-40 w-full border-b border-border bg-card/95 backdrop-blur-md shadow-xs">
-      {/* Primary Unified Toolbar (56–64px height) */}
-      <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-2.5 px-4 sm:px-6 lg:px-8">
+      {/* Primary Unified Toolbar (wraps cleanly on mobile/tablet, single row on xl+) */}
+      <div className="mx-auto flex min-h-14 xl:h-16 max-w-[1440px] flex-wrap xl:flex-nowrap items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 py-2 xl:py-0">
         {/* Left: Location Search & Near Me Proximity */}
-        <div className="flex flex-1 items-center gap-2 min-w-0">
+        <div className="flex flex-1 items-center gap-2 min-w-[220px] w-full xl:w-auto">
           {/* Location Autocomplete Input */}
-          <div className="relative flex-1 max-w-sm sm:max-w-md">
+          <div className="relative flex-1 max-w-full sm:max-w-md">
             <div className="flex h-9 sm:h-10 items-center rounded-xl border border-border bg-background px-3 shadow-2xs transition-all focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 hover:border-border/80">
               <MapPin className="mr-2 h-4 w-4 text-primary shrink-0" />
               <input
@@ -394,14 +394,14 @@ export function WorkspaceFilterBar({
         </div>
 
         {/* Center / Right: Space Type, Date, Price, Filter, Saved, View */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:overflow-visible shrink-0">
           {/* Workspace Type Dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 className={cn(
-                  'hidden md:flex h-9 sm:h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold shadow-2xs transition-all cursor-pointer',
+                  'flex shrink-0 h-9 sm:h-10 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-semibold shadow-2xs transition-all cursor-pointer',
                   category
                     ? 'border-primary/60 bg-primary/10 text-primary'
                     : 'border-border bg-background text-foreground hover:bg-muted/50'
@@ -561,7 +561,7 @@ export function WorkspaceFilterBar({
             type="button"
             onClick={() => setIsFilterModalOpen(true)}
             className={cn(
-              'flex h-9 sm:h-10 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-semibold shadow-2xs transition-all cursor-pointer',
+              'flex shrink-0 h-9 sm:h-10 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-semibold shadow-2xs transition-all cursor-pointer',
               activeCount > 0
                 ? 'border-primary/60 bg-primary/10 text-primary'
                 : 'border-border bg-background text-foreground hover:bg-muted/50'

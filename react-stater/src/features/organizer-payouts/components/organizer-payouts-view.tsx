@@ -48,9 +48,9 @@ export const OrganizerPayoutsView: React.FC = () => {
   if (isBalanceLoading || isSettingsLoading) {
     return (
       <div className="space-y-4 pb-12">
-        <LoadingPlaceholder className="h-10 w-72 bg-muted rounded-xl" />
+        <LoadingPlaceholder className="h-10 w-full max-w-72 bg-muted rounded-xl" />
         <LoadingPlaceholder className="h-36 w-full bg-muted rounded-2xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <LoadingPlaceholder key={i} className="h-24 bg-muted rounded-xl" />
           ))}

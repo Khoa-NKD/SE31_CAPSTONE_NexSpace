@@ -339,7 +339,7 @@ function BookingsManagementPage() {
         {/* Page Header Row - Compact, Clean, Responsive */}
         <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5'>
           <div>
-            <div className='flex items-center gap-2.5'>
+            <div className='flex flex-wrap items-center gap-2'>
               <h1 className='text-xl sm:text-2xl font-bold tracking-tight text-foreground font-heading'>
                 {isVi ? 'Sổ cái đặt chỗ nền tảng' : 'Platform Bookings Ledger'}
               </h1>

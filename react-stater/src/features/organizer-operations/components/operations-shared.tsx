@@ -145,7 +145,7 @@ export function OperationMetrics({
   items: Array<{ label: string; value: ReactNode; icon?: AppIcon; unit?: string }>;
 }) {
   return (
-    <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
+    <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-4'>
       {items.map((item, index) => {
         const Icon = item.icon ?? Activity;
         const tone = [

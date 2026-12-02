@@ -229,8 +229,8 @@ export function SeatReviewsBento({
 
               return (
                 <article key={review.id} className='py-5'>
-                  <div className='mb-2 flex items-start justify-between gap-4'>
-                    <div className='flex items-center gap-3'>
+                  <div className='mb-2 flex flex-wrap items-start justify-between gap-2 sm:gap-4'>
+                    <div className='flex items-center gap-3 min-w-0'>
                       {review.avatarUrl ? (
                         <img
                           src={review.avatarUrl}
@@ -242,8 +242,8 @@ export function SeatReviewsBento({
                           {getInitials(review.authorName)}
                         </div>
                       )}
-                      <div>
-                        <div className='flex items-center gap-2'>
+                      <div className='min-w-0'>
+                        <div className='flex flex-wrap items-center gap-1.5 sm:gap-2'>
                           <h4 className='text-foreground text-xs font-bold sm:text-sm'>{review.authorName}</h4>
                           <span className='inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-400'>
                             <BadgeCheck className='h-3 w-3' /><UiText value={"Đã xác thực đặt chỗ"} /></span>

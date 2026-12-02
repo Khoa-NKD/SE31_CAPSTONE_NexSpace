@@ -135,9 +135,9 @@ export function OrganizerOverview() {
             )}
           </p>
         </div>
-        <div className='relative flex flex-wrap items-center gap-2 rounded-xl border bg-background/60 p-2'>
+        <div className='relative flex w-full sm:w-auto flex-wrap items-center gap-2 rounded-xl border bg-background/60 p-2'>
           <select
-            className={selectClass}
+            className={`${selectClass} w-full max-w-full min-w-0 sm:w-auto`}
             aria-label={c('Workspace', 'Không gian')}
             value={workspaceId ?? ''}
             onChange={(e) => setWorkspaceId(e.target.value ? Number(e.target.value) : undefined)}
@@ -150,7 +150,7 @@ export function OrganizerOverview() {
             ))}
           </select>
           <select
-            className={selectClass}
+            className={`${selectClass} flex-1 min-w-0 sm:flex-none sm:w-auto`}
             aria-label={c('Period', 'Khoảng thời gian')}
             value={period}
             onChange={(e) => setPeriod(Number(e.target.value))}

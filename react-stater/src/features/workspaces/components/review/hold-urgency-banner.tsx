@@ -194,7 +194,7 @@ export function HoldUrgencyBanner({
               <AlertTriangle className='h-5 w-5' />
             </div>
             <div>
-              <div className='flex items-center gap-2'>
+              <div className='flex flex-wrap items-center gap-2'>
                 <span className='font-sans text-base font-bold text-red-950 dark:text-red-200'><UiText value={"Phiên giữ chỗ đã hết hạn"} /></span>
                 <span className='inline-flex items-center rounded-full bg-red-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-900 dark:bg-red-500/30 dark:text-red-300'><UiText value={"ĐÃ GIẢI PHÓNG"} /></span>
               </div>
@@ -202,7 +202,7 @@ export function HoldUrgencyBanner({
             </div>
           </div>
 
-          <div className='z-10 flex items-center gap-2 pl-13 sm:self-center sm:pl-0'>
+          <div className='z-10 flex flex-wrap items-center gap-2 sm:self-center'>
             <Link
               to='/workspaces/my-bookings'
               className='inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-card px-3.5 py-1.5 text-xs font-semibold text-red-800 shadow-xs transition-colors hover:bg-red-50 dark:border-red-500/30 dark:bg-card/60 dark:text-red-300 dark:hover:bg-red-950/40 cursor-pointer'
@@ -235,7 +235,7 @@ export function HoldUrgencyBanner({
           </div>
 
           {/* Right Actions: Hủy giữ chỗ & Badge xác thực */}
-          <div className='z-10 flex flex-wrap items-center gap-2.5 pl-13 sm:self-center sm:pl-0'>
+          <div className='z-10 flex flex-wrap items-center gap-2.5 sm:self-center'>
             {bookingId && (
               <button
                 type='button'
@@ -308,7 +308,7 @@ export function HoldUrgencyBanner({
               <p className='font-medium text-foreground pt-1'><UiText value={"Bạn có chắc chắn muốn hủy phiên giữ chỗ này không?"} /></p>
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className='gap-2 sm:gap-0 pt-2'>
+          <AlertDialogFooter className='gap-2 pt-2'>
             <AlertDialogCancel disabled={releaseHoldMutation.isPending} className='cursor-pointer'><UiText value={"Không, tiếp tục giữ chỗ"} /></AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmRelease}

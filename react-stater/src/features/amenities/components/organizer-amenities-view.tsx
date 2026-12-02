@@ -285,7 +285,7 @@ export function OrganizerAmenitiesView() {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as 'custom' | 'standard')}>
-        <TabsList className='grid w-full max-w-md grid-cols-2'>
+        <TabsList className='grid w-full max-w-md grid-cols-1 sm:grid-cols-2 h-auto'>
           <TabsTrigger value='custom' className='gap-2'>
             <Sparkles className='size-4' />
             {c('Custom amenities (', 'Tiện ích riêng (')}
@@ -301,7 +301,7 @@ export function OrganizerAmenitiesView() {
         {/* Tab 1: Custom Amenities */}
         <TabsContent value='custom' className='space-y-4 pt-4'>
           {/* Filter Bar */}
-          <div className='flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-muted/40 rounded-xl border'>
+          <div className='flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-muted/40 rounded-xl border'>
             <div className='relative w-full sm:w-72'>
               <Search className='absolute left-2.5 top-2.5 size-4 text-muted-foreground' />
               <Input
@@ -315,9 +315,9 @@ export function OrganizerAmenitiesView() {
               />
             </div>
 
-            <div className='flex items-center gap-2 w-full sm:w-auto'>
-              <div className='flex items-center gap-1.5'>
-                <Filter className='size-3.5 text-muted-foreground hidden sm:block' />
+            <div className='flex flex-wrap items-center gap-2 w-full sm:w-auto'>
+              <div className='flex flex-1 sm:flex-none items-center gap-1.5 min-w-[130px]'>
+                <Filter className='size-3.5 text-muted-foreground hidden sm:block shrink-0' />
                 <Select
                   value={categoryFilter}
                   onValueChange={(val) => {
@@ -325,7 +325,7 @@ export function OrganizerAmenitiesView() {
                     setPage(1);
                   }}
                 >
-                  <SelectTrigger className='h-9 text-xs w-[150px] bg-background'>
+                  <SelectTrigger className='h-9 text-xs w-full sm:w-[150px] bg-background'>
                     <SelectValue placeholder={c('Amenity category', 'Nhóm tiện ích')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -350,7 +350,7 @@ export function OrganizerAmenitiesView() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className='h-9 text-xs w-[130px] bg-background'>
+                <SelectTrigger className='h-9 text-xs flex-1 sm:flex-none min-w-[120px] sm:w-[130px] bg-background'>
                   <SelectValue placeholder={c('Status', 'Trạng thái')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -584,7 +584,7 @@ export function OrganizerAmenitiesView() {
                   className='border shadow-sm hover:border-primary/40 transition-colors'
                 >
                   <CardHeader className='p-3.5 pb-2'>
-                    <div className='flex items-start justify-between gap-2'>
+                    <div className='flex flex-wrap items-start justify-between gap-2'>
                       <div className='flex items-center gap-2.5'>
                         <div className='size-9 rounded-lg bg-muted flex items-center justify-center text-primary shrink-0'>
                           {renderAmenityIcon(item.icon)}

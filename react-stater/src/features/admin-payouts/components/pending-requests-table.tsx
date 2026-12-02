@@ -50,8 +50,8 @@ export const PendingRequestsTable: React.FC<PendingRequestsTableProps> = ({
     <>
       <Card className='border-border shadow-2xs overflow-hidden bg-card rounded-xl'>
         <CardHeader className='bg-muted/30 border-b border-border/70 p-4 sm:p-5'>
-          <div className='flex items-center justify-between gap-3'>
-            <div>
+          <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2.5'>
+            <div className='min-w-0'>
               <CardTitle className='text-base font-bold text-foreground'>
                 {isVi ? 'Yêu cầu Thay đổi Chế độ Payout' : 'Payout Configuration Requests'}
               </CardTitle>
@@ -61,7 +61,7 @@ export const PendingRequestsTable: React.FC<PendingRequestsTableProps> = ({
                   : 'Requests to enable Auto Daily payout or revert to manual withdrawals awaiting Admin review.'}
               </CardDescription>
             </div>
-            <Badge className='bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800 font-semibold text-xs whitespace-nowrap'>
+            <Badge className='bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-200 dark:border-amber-800 font-semibold text-xs whitespace-nowrap self-start sm:self-auto shrink-0'>
               {requests?.totalRecords || items.length} {isVi ? 'yêu cầu chờ duyệt' : 'pending requests'}
             </Badge>
           </div>

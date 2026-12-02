@@ -126,7 +126,7 @@ export function WorkspaceDirectoryTable({
   return (
     <div className='bg-card rounded-xl border border-border shadow-2xs overflow-hidden'>
       <div className='overflow-x-auto'>
-        <table className='w-full text-left border-collapse text-xs' aria-label={uiCopy("Workspaces directory inventory table")}>
+        <table className='w-full min-w-[1020px] text-left border-collapse text-xs' aria-label={uiCopy("Workspaces directory inventory table")}>
           <thead>
             <tr className='border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>
               <th scope='col' className='px-4 py-3.5'><UiText value={"Hub ID"} /></th>
@@ -159,7 +159,7 @@ export function WorkspaceDirectoryTable({
 
                   {/* Workspace & Facility */}
                   <td className='px-4 py-4' aria-label={workspace.name}>
-                    <div className='flex items-center gap-3'>
+                    <div className='flex flex-wrap items-center justify-center sm:justify-end gap-2 sm:gap-3'>
                       <div className='w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0'>
                         <Building2 className='size-5' aria-hidden='true' />
                       </div>
@@ -248,7 +248,7 @@ export function WorkspaceDirectoryTable({
           </strong>{' '}
           of <strong className='text-foreground font-semibold'>{totalItems}</strong><UiText value={" workspaces"} /></div>
 
-        <div className='flex items-center gap-3'>
+        <div className='flex flex-wrap items-center justify-center sm:justify-end gap-2 sm:gap-3'>
           {/* Rows per page selector */}
           <div className='flex items-center gap-1.5'>
             <span className='text-[11px] text-muted-foreground whitespace-nowrap'><UiText value={"Rows per page"} /></span>

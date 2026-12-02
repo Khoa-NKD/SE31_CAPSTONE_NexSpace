@@ -133,13 +133,13 @@ export function StepOperatingHoursView() {
                           {days[index]}
                         </span>
                       </div>
-                      <div className='flex items-center gap-3'>
+                      <div className='flex flex-wrap items-center gap-2 sm:gap-3'>
                         {day.isOpen ? (
                           <>
                             <Input
                               type='time'
                               required
-                              className='w-32'
+                              className='flex-1 min-w-[104px] sm:w-32 sm:flex-none'
                               aria-label={'Giờ mở ' + days[index]}
                               value={time12To24(day.openTime)}
                               onChange={(e) => changeDay(index, { openTime: e.target.value })}
@@ -148,7 +148,7 @@ export function StepOperatingHoursView() {
                             <Input
                               type='time'
                               required
-                              className='w-32'
+                              className='flex-1 min-w-[104px] sm:w-32 sm:flex-none'
                               aria-label={'Giờ đóng ' + days[index]}
                               value={time12To24(day.closeTime)}
                               onChange={(e) => changeDay(index, { closeTime: e.target.value })}

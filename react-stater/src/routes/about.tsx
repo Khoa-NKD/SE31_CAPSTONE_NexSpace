@@ -25,17 +25,17 @@ function AboutPage() {
           <p className='text-muted-foreground mt-4 text-lg'><UiText value={"Learn more about this project"} /></p>
         </div>
         <div className='space-y-8'>
-          <section className='bg-card rounded-2xl border p-8 shadow-sm'>
+          <section className='bg-card rounded-2xl border p-5 sm:p-8 shadow-sm'>
             <h2 className='text-foreground mb-4 text-xl font-semibold'><UiText value={"Open-Source Project"} /></h2>
-            <p className='text-muted-foreground text-lg leading-relaxed'><UiText value={"This is an open-source admin dashboard starter built with modern web technologies. It provides a solid foundation for building powerful admin interfaces and dashboards. The source code is freely available for developers to use, modify, and distribute."} /></p>
+            <p className='text-muted-foreground text-base sm:text-lg leading-relaxed'><UiText value={"This is an open-source admin dashboard starter built with modern web technologies. It provides a solid foundation for building powerful admin interfaces and dashboards. The source code is freely available for developers to use, modify, and distribute."} /></p>
           </section>
-          <section className='bg-card rounded-2xl border p-8 shadow-sm'>
+          <section className='bg-card rounded-2xl border p-5 sm:p-8 shadow-sm'>
             <h2 className='text-foreground mb-4 text-xl font-semibold'><UiText value={"Demo Purpose"} /></h2>
-            <p className='text-muted-foreground text-lg leading-relaxed'><UiText value={"This application serves as a demo for demonstration purposes. It showcases the features, components, and capabilities of the admin dashboard starter. Feel free to explore the interface, test the functionality, and evaluate if it meets your project requirements."} /></p>
+            <p className='text-muted-foreground text-base sm:text-lg leading-relaxed'><UiText value={"This application serves as a demo for demonstration purposes. It showcases the features, components, and capabilities of the admin dashboard starter. Feel free to explore the interface, test the functionality, and evaluate if it meets your project requirements."} /></p>
           </section>
-          <section className='bg-card rounded-2xl border p-8 shadow-sm'>
+          <section className='bg-card rounded-2xl border p-5 sm:p-8 shadow-sm'>
             <h2 className='text-foreground mb-4 text-xl font-semibold'><UiText value={"Data Privacy"} /></h2>
-            <p className='text-muted-foreground text-lg leading-relaxed'><UiText value={"We take your privacy seriously. No personal data is misused, shared, or sold to third parties. Any information collected during your use of this demo application is used solely for the purpose of providing the demonstration experience and is handled in accordance with best practices for data protection."} /></p>
+            <p className='text-muted-foreground text-base sm:text-lg leading-relaxed'><UiText value={"We take your privacy seriously. No personal data is misused, shared, or sold to third parties. Any information collected during your use of this demo application is used solely for the purpose of providing the demonstration experience and is handled in accordance with best practices for data protection."} /></p>
           </section>
         </div>
         <div className='mt-12 text-center'>

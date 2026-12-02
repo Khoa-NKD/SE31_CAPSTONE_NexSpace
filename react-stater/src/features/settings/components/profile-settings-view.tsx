@@ -192,7 +192,7 @@ export function ProfileSettingsView() {
                 )}
               </div>
 
-              <p className='text-sm text-muted-foreground font-mono'>{user?.email}</p>
+              <p className='text-sm text-muted-foreground font-mono break-all'>{user?.email}</p>
               <p className='text-xs text-muted-foreground/80 flex items-center justify-center sm:justify-start gap-1.5 pt-0.5'>
                 <Clock className='w-3.5 h-3.5' />
                 <span><UiText value={"Tài khoản khởi tạo: "} />{user?.createdAt ? (formatDisplayDate(new Date(user.createdAt))) : (<UiText value={"Mới cập nhật"} />)}</span>
@@ -215,7 +215,7 @@ export function ProfileSettingsView() {
 
       {/* Main Settings Tabs */}
       <Tabs defaultValue='profile' className='w-full'>
-        <TabsList className='grid grid-cols-3 max-w-md mb-6'>
+        <TabsList className='flex w-full overflow-x-auto sm:grid sm:grid-cols-3 sm:max-w-md h-auto mb-6'>
           <TabsTrigger value='profile' className='flex items-center gap-2 cursor-pointer'>
             <User className='w-4 h-4' />
             <span>Hồ sơ</span>

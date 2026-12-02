@@ -23,12 +23,30 @@ export function DocumentPreviewDeck({ files }: { files: File[] }) {
   const { language } = useLanguage();
   const vi = language === 'vi';
   const deck = useRef<CardSwapHandle>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [stageWidth, setStageWidth] = useState(350);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const next = Math.floor(el.getBoundingClientRect().width);
+      if (next > 0) setStageWidth(next);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const cardWidth = Math.max(180, Math.min(350, stageWidth - 24));
+  const cardHeight = Math.round(cardWidth * 0.63);
   const current = files[Math.min(active, files.length - 1)];
   if (files.length < 2) return null;
   return (
     <section
-      className='rounded-2xl border bg-muted/20 p-4'
+      className='rounded-2xl border bg-muted/20 p-3 sm:p-4'
       aria-label={vi ? 'Xem bộ giấy tờ đã chọn' : 'Selected document previews'}
     >
       <div className='mb-3 flex items-center justify-between gap-3'>
@@ -37,11 +55,11 @@ export function DocumentPreviewDeck({ files }: { files: File[] }) {
           {active + 1} / {files.length}
         </span>
       </div>
-      <div className='h-60 overflow-hidden rounded-xl'>
+      <div ref={stageRef} className='h-56 sm:h-60 w-full overflow-hidden rounded-xl'>
         <CardSwap
           ref={deck}
-          width={350}
-          height={220}
+          width={cardWidth}
+          height={cardHeight}
           autoplay={false}
           intro={false}
           skewAmount={0}

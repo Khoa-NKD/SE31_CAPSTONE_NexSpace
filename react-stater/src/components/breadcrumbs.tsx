@@ -19,7 +19,7 @@ export function Breadcrumbs() {
 
   return (
     <Breadcrumb aria-label={uiCopy("Hierarchy Navigation")}>
-      <BreadcrumbList className='text-xs font-medium gap-1.5 sm:gap-1.5 flex-nowrap overflow-hidden'>
+      <BreadcrumbList className='text-xs font-medium gap-1.5 sm:gap-1.5 min-w-0 flex-nowrap overflow-hidden'>
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
           const hasNavigableLink = !!item.link && item.link !== '#' && item.link !== '';
@@ -27,13 +27,13 @@ export function Breadcrumbs() {
           return (
             <Fragment key={item.title}>
               {!isLast ? (
-                <BreadcrumbItem className='hidden sm:inline-flex items-center shrink-0'>
+                <BreadcrumbItem className='hidden sm:inline-flex items-center shrink-0 min-w-0'>
                   {hasNavigableLink ? (
-                    <BreadcrumbLink asChild className='text-muted-foreground hover:text-foreground transition-colors'>
+                    <BreadcrumbLink asChild className='text-muted-foreground hover:text-foreground transition-colors max-w-[140px] truncate'>
                       <Link to={item.link}>{item.title}</Link>
                     </BreadcrumbLink>
                   ) : (
-                    <span className='text-muted-foreground/80 font-normal select-none cursor-default'>
+                    <span className='text-muted-foreground/80 font-normal select-none cursor-default max-w-[140px] truncate'>
                       {item.title}
                     </span>
                   )}

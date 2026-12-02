@@ -176,14 +176,14 @@ export function DateTimePickerModal(props: DateTimePickerModalProps) {
       <DialogContent
         className={
           mode === 'HOURLY'
-            ? 'w-[95vw] max-w-[420px] max-h-[90dvh] overflow-y-auto gap-3 rounded-2xl p-4'
-            : 'max-w-lg'
+            ? 'w-[calc(100vw-1.5rem)] max-w-[420px] max-h-[90dvh] overflow-y-auto gap-3 rounded-2xl p-4'
+            : 'w-[calc(100vw-1.5rem)] max-w-lg max-h-[90dvh] overflow-y-auto'
         }
       >
         <DialogTitle><UiText value={"Chọn thời gian đặt chỗ"} /></DialogTitle>
         <DialogDescription>
           {props.workspaceName ? props.workspaceName + ' · ' : ''}<UiText value={"Chỉ chọn khoảng có chỗ phục vụ liên tục trong toàn bộ thời gian."} /></DialogDescription>
-        <div className='flex gap-2'>
+        <div className='flex flex-wrap gap-2'>
           <Button
             variant={mode === 'HOURLY' ? 'default' : 'outline'}
             onClick={() => {
@@ -212,7 +212,7 @@ export function DateTimePickerModal(props: DateTimePickerModalProps) {
           )
         ) : (
           <>
-            <div className='grid grid-cols-2 gap-3'>
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
               <label htmlFor={dayId} className='space-y-2 text-sm'><UiText value={"Ngày bắt đầu"} /><Input
                   id={dayId}
                   type='date'

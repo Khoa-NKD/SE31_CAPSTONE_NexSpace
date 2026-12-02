@@ -248,7 +248,7 @@ export function TransactionsLedgerTable({
       {/* Pagination Footer */}
       <div className='p-3 sm:p-3.5 border-t border-border bg-card/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground'>
         {/* Left summary & Page size select */}
-        <div className='flex items-center gap-3'>
+        <div className='flex flex-wrap items-center justify-center sm:justify-start gap-2.5'>
           <span>
             {isVi
               ? `Hiển thị ${startRecord} – ${endRecord} trên ${effectiveTotalElements.toLocaleString()} giao dịch`

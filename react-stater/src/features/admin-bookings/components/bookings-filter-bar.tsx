@@ -60,7 +60,7 @@ export function BookingsFilterBar({
   return (
     <div className='flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 sm:p-3.5 bg-card rounded-xl border border-border/70 shadow-2xs mb-5'>
       {/* Left: Search Input with Quick Clear Button */}
-      <div className='relative flex-1 min-w-[260px] max-w-md'>
+      <div className='relative flex-1 min-w-0 w-full sm:min-w-[260px] max-w-md'>
         <Search
           className='absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none'
           aria-hidden='true'
@@ -91,11 +91,11 @@ export function BookingsFilterBar({
       </div>
 
       {/* Right: Segmented Status Pills + Reset Button */}
-      <div className='flex flex-wrap items-center gap-2'>
+      <div className='flex max-w-full flex-wrap items-center gap-2'>
         <div
           role='tablist'
           aria-label={uiCopy("Filter bookings by status")}
-          className='inline-flex p-0.5 bg-muted/60 rounded-lg border border-border/70 text-xs'
+          className='inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-0.5 bg-muted/60 rounded-lg border border-border/70 text-xs'
         >
           {filterTabs.map((tab) => {
             const isActive = statusFilter === tab.key;
@@ -106,7 +106,7 @@ export function BookingsFilterBar({
                 role='tab'
                 aria-selected={isActive}
                 onClick={() => onStatusChange(tab.key)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-all ${
+                className={`shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-all ${
                   isActive
                     ? 'bg-card text-foreground shadow-2xs font-semibold'
                     : 'text-muted-foreground hover:text-foreground hover:bg-card/50'

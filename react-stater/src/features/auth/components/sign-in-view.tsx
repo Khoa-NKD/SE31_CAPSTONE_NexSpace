@@ -106,10 +106,10 @@ export default function SignInViewPage() {
         initial={{ opacity: 0, x: 20, filter: 'blur(4px)' }}
         animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
         transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-        className='flex h-full w-full flex-col p-6 lg:p-10 relative z-10'
+        className='flex h-full w-full flex-col p-4 sm:p-6 lg:p-10 relative z-10'
       >
         {/* Static Header Navigation */}
-        <header className='flex items-center justify-between w-full'>
+        <header className='flex flex-wrap items-center justify-between gap-2 w-full'>
           <Link
             to='/'
             className='inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors outline-none cursor-pointer'

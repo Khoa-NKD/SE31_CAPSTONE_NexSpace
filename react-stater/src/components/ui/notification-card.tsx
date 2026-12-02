@@ -93,7 +93,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
             <div className='flex items-center gap-2'>
               <h3
                 className={cn(
-                  'text-[15px] leading-tight font-semibold',
+                  'text-[15px] leading-tight font-semibold break-words',
                   isUnread ? 'text-foreground' : 'text-muted-foreground'
                 )}
               >
@@ -105,7 +105,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
             {/* Description */}
             <p
               className={cn(
-                'mb-0 text-[13px]',
+                'mb-0 text-[13px] break-words',
                 isUnread ? 'text-muted-foreground' : 'text-muted-foreground/60'
               )}
             >
@@ -119,7 +119,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
               type='button'
               onClick={() => onMarkAsRead(id)}
               className={cn(
-                'rounded-lg p-1.5 transition-colors',
+                'shrink-0 rounded-lg p-1.5 transition-colors',
                 'text-muted-foreground hover:bg-accent hover:text-foreground'
               )}
               aria-label={uiCopy("Mark as read")}
@@ -129,7 +129,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
           )}
         </div>
 
-        <div className='mt-3 flex items-end justify-between'>
+        <div className='mt-3 flex flex-wrap items-end justify-between gap-2'>
           {/* Actions */}
           {actions.length > 0 && (
             <div className={cn('flex flex-wrap items-center gap-2', !isUnread && 'opacity-60')}>

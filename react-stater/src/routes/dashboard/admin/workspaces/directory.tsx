@@ -295,7 +295,7 @@ function WorkspaceDirectoryPage() {
             <p className='text-xs sm:text-sm text-muted-foreground mt-1'><UiText value={"Review, approve, suspend, or restore platform flexible office hubs and dedicated partner clusters."} /></p>
           </div>
 
-          <div className='flex items-center gap-3'>
+          <div className='flex flex-wrap items-center gap-2 sm:gap-3'>
             <Button
               variant='outline'
               size='sm'

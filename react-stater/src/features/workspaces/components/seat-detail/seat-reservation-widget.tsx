@@ -281,14 +281,14 @@ export function SeatReservationWidget({
         </div>
 
         {/* Selected Seat Pill */}
-        <div className='border-border/70 bg-muted/40 flex items-center justify-between rounded-lg border border-dashed p-3 text-xs'>
-          <div className='flex items-center gap-2'>
+        <div className='border-border/70 bg-muted/40 flex items-center justify-between gap-2 rounded-lg border border-dashed p-3 text-xs'>
+          <div className='flex items-center gap-2 min-w-0'>
             <CheckCircle2 className='text-primary h-4 w-4 shrink-0' />
-            <span className='text-foreground font-medium truncate max-w-[200px]'>
+            <span className='text-foreground font-medium truncate'>
               {displaySeat}
             </span>
           </div>
-          <span className='text-emerald-600 dark:text-emerald-400 font-bold'><UiText value={"Đang chọn"} /></span>
+          <span className='text-emerald-600 dark:text-emerald-400 font-bold shrink-0'><UiText value={"Đang chọn"} /></span>
         </div>
 
         {/* Cost Breakdown List */}
@@ -376,8 +376,8 @@ export function SeatReservationWidget({
         </Button>
 
         {/* Secondary Actions */}
-        <div className='grid grid-cols-2 gap-2'>
-          <Button asChild variant='outline' className='cursor-pointer text-xs font-medium h-9'>
+        <div className='grid grid-cols-1 min-[380px]:grid-cols-2 gap-2'>
+          <Button asChild variant='outline' className='cursor-pointer text-xs font-medium min-h-9 h-auto py-2 whitespace-normal text-center'>
             <Link
               to='/workspaces/seats'
               search={{
@@ -390,7 +390,7 @@ export function SeatReservationWidget({
               }}
             ><UiText value={"Xem các vị trí khác"} /></Link>
           </Button>
-          <Button asChild variant='outline' className='cursor-pointer text-xs font-medium h-9'>
+          <Button asChild variant='outline' className='cursor-pointer text-xs font-medium min-h-9 h-auto py-2 whitespace-normal text-center'>
             <Link
               to='/workspaces/seats'
               search={{

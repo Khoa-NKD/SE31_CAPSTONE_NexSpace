@@ -116,7 +116,7 @@ function PlatformAnalyticsDashboardPage() {
           {/* Controls Cluster */}
           <div className='flex flex-wrap items-center gap-2.5 self-start md:self-auto'>
             {/* Segmented Time Range Selector */}
-            <div className='inline-flex p-1 bg-card rounded-lg border border-border shadow-2xs text-xs'>
+            <div className='inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 bg-card rounded-lg border border-border shadow-2xs text-xs'>
               {(['7D', '30D', '90D', 'YTD'] as const).map((range) => (
                 <button
                   key={range}

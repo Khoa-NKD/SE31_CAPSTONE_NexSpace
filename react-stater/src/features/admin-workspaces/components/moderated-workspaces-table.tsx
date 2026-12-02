@@ -50,9 +50,9 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
             <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Live workspace statuses, booking counts per workspace, and administrative logs."} /></p>
           </div>
 
-          <div className='flex flex-wrap items-center gap-3'>
+          <div className='flex max-w-full flex-wrap items-center gap-3'>
             {/* Search Input */}
-            <div className='relative w-64'>
+            <div className='relative w-full sm:w-64'>
               <Search className='absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground' aria-hidden='true' />
               <input
                 type='text'
@@ -65,7 +65,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
             </div>
 
             {/* Filter Pills */}
-            <div className='flex items-center gap-1.5 bg-muted/70 p-1 rounded-lg border border-border' role='tablist'>
+            <div className='flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1.5 bg-muted/70 p-1 rounded-lg border border-border [&>button]:shrink-0 [&>button]:whitespace-nowrap' role='tablist'>
               <button
                 type='button'
                 role='tab'
@@ -132,7 +132,7 @@ export function ModeratedWorkspacesTable({ records }: ModeratedWorkspacesTablePr
 
         {/* The Dense Data Grid */}
         <div className='overflow-x-auto'>
-          <table className='w-full text-left border-collapse'>
+          <table className='w-full min-w-[850px] text-left border-collapse'>
             <thead>
               <tr className='border-b border-border text-muted-foreground text-[11px] font-semibold tracking-wider uppercase bg-muted/40 h-9'>
                 <th scope='col' className='py-2.5 px-4'><UiText value={"Workspace Name & Unit"} /></th>

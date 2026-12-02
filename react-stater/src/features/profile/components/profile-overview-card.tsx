@@ -29,7 +29,7 @@ export function ProfileOverviewCard({ user, onOpenAvatarDialog, onSignOut }: Pro
 
   return (
     <Card className='border border-border/80 bg-gradient-to-r from-card via-card to-muted/20 shadow-sm overflow-hidden'>
-      <CardContent className='p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6'>
+      <CardContent className='p-4 sm:p-6 lg:p-8 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-5 sm:gap-6'>
         <div className='flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left'>
           {/* Avatar with Camera Trigger Overlay */}
           <div className='relative group'>
@@ -77,12 +77,12 @@ export function ProfileOverviewCard({ user, onOpenAvatarDialog, onSignOut }: Pro
             </div>
 
             <div className='flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-xs text-muted-foreground pt-0.5'>
-              <span className='flex items-center gap-1 font-mono'>
-                <Mail className='w-3.5 h-3.5 text-muted-foreground/70' />
+              <span className='flex items-center gap-1 font-mono break-all'>
+                <Mail className='w-3.5 h-3.5 shrink-0 text-muted-foreground/70' />
                 {user?.email}
               </span>
-              <span className='flex items-center gap-1 font-mono'>
-                <UserIcon className='w-3.5 h-3.5 text-muted-foreground/70' />
+              <span className='flex items-center gap-1 font-mono break-all'>
+                <UserIcon className='w-3.5 h-3.5 shrink-0 text-muted-foreground/70' />
                 @{user?.userName}
               </span>
             </div>

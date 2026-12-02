@@ -821,8 +821,8 @@ export function PublicFloorMap({
       aria-label={c('Interactive floor map', 'Sơ đồ mặt bằng tương tác')}
       className={
         embedded
-          ? 'rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs'
-          : 'my-4 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs'
+          ? 'rounded-2xl border border-border bg-card p-2.5 sm:p-5 shadow-xs'
+          : 'my-4 rounded-2xl border border-border bg-card p-3 sm:p-5 shadow-xs'
       }
     >
       {/* Header Row: Title, Instruction & Floor Selector */}
@@ -1128,7 +1128,7 @@ export function PublicFloorMap({
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerUp}
                   onPointerCancel={handlePointerUp}
-                  className={`h-[300px] sm:h-[380px] lg:h-[420px] w-full select-none ${
+                  className={`h-[300px] sm:h-[380px] lg:h-[420px] w-full select-none touch-none ${
                     isDragging ? 'cursor-grabbing' : 'cursor-grab'
                   }`}
                   aria-label={c('Published floor layout', 'Bố trí tầng đã publish')}

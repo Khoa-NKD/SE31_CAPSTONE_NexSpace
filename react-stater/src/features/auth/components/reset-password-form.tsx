@@ -433,7 +433,7 @@ export function ResetPasswordForm() {
         </div>
         <h1 className='font-display-hero text-2xl font-bold tracking-tight text-slate-900 dark:text-white'><UiText value={"Kiểm tra email của bạn"} /></h1>
         <p className='text-slate-600 dark:text-slate-300 font-body-base text-body-base mt-1.5 leading-relaxed'><UiText value={"Chúng tôi đã gửi link đặt lại mật khẩu đến"} />{' '}
-          <span className='font-semibold text-slate-900 dark:text-white'>{email}</span>.
+          <span className='font-semibold text-slate-900 dark:text-white break-all'>{email}</span>.
         </p>
       </div>
 

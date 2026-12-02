@@ -19,6 +19,7 @@ import { AssetCategory, AssetTemplate } from '../types';
 interface FloorplanAssetPaletteProps {
   onAddAsset: (template: AssetTemplate) => void;
   onDragStart?: (e: React.DragEvent, template: AssetTemplate) => void;
+  className?: string;
 }
 
 function getAssetIcon(type: string) {
@@ -40,7 +41,11 @@ function getAssetIcon(type: string) {
   }
 }
 
-export function FloorplanAssetPalette({ onAddAsset, onDragStart }: FloorplanAssetPaletteProps) {
+export function FloorplanAssetPalette({
+  onAddAsset,
+  onDragStart,
+  className = 'w-[230px] shrink-0 border-r border-border'
+}: FloorplanAssetPaletteProps) {
 
   const categories: { key: AssetCategory; label: string }[] = [
     { key: 'desks', label: 'Desks & Workstations' },
@@ -49,7 +54,7 @@ export function FloorplanAssetPalette({ onAddAsset, onDragStart }: FloorplanAsse
   ];
 
   return (
-    <aside className="w-[230px] shrink-0 border-r border-border bg-card/60 backdrop-blur-xs flex flex-col h-full select-none">
+    <aside className={`${className} bg-card/60 backdrop-blur-xs flex flex-col h-full select-none`}>
       {/* Header */}
       <div className="h-10 px-3.5 border-b border-border/80 flex items-center justify-between">
         <div className="flex items-center gap-2">

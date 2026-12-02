@@ -257,8 +257,8 @@ export function NotificationCenter() {
         sideOffset={8}
       >
         {/* Header */}
-        <div className='flex items-center justify-between px-4 py-3 bg-slate-50/70 dark:bg-slate-900/50 border-b border-slate-200/70 dark:border-slate-800/70'>
-          <div className='flex items-center gap-2'>
+        <div className='flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-3 bg-slate-50/70 dark:bg-slate-900/50 border-b border-slate-200/70 dark:border-slate-800/70'>
+          <div className='flex items-center gap-2 min-w-0'>
             <h4 className='text-sm font-bold text-slate-900 dark:text-white'>
               {isVi ? 'Thông báo' : 'Notifications'}
             </h4>
@@ -288,7 +288,7 @@ export function NotificationCenter() {
         </div>
 
         {/* Notifications Scroll Area */}
-        <ScrollArea className='max-h-[420px] overflow-y-auto'>
+        <ScrollArea className='max-h-[min(420px,60dvh)] overflow-y-auto'>
           {isLoading ? (
             <div className='flex flex-col items-center justify-center py-12 text-muted-foreground gap-2'>
               <Icons.spinner className='h-6 w-6 text-indigo-500' />

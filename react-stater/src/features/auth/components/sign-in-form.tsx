@@ -363,7 +363,7 @@ export function SignInForm({ onSuccess }: SignInFormProps) {
 
         {/* Password Input */}
         <div className='space-y-1.5'>
-          <div className='flex items-center justify-between'>
+          <div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1'>
             <label
               htmlFor='password'
               className='font-label-base text-label-base text-slate-700 dark:text-slate-300 font-medium'

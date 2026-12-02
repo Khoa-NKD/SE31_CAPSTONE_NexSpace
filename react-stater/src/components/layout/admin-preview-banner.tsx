@@ -32,9 +32,9 @@ export function AdminPreviewBanner() {
   return (
     <aside
       aria-label={uiCopy("Admin Customer Preview Mode")}
-      className='bg-slate-950/95 text-slate-100 border-b border-indigo-500/40 px-4 py-2 text-xs sticky top-0 z-[60] backdrop-blur-md shadow-md transition-all'
+      className='bg-slate-950/95 text-slate-100 border-b border-indigo-500/40 px-3 sm:px-4 py-2 text-xs sticky top-0 z-[60] backdrop-blur-md shadow-md transition-all'
     >
-      <div className='mx-auto max-w-[1440px] flex flex-wrap items-center justify-between gap-2.5'>
+      <div className='mx-auto max-w-[1440px] flex flex-wrap items-center justify-between gap-2'>
         <div className='flex items-center gap-2 min-w-0'>
           <span className='relative flex h-2 w-2 shrink-0'>
             <span className='animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75' />
@@ -47,11 +47,12 @@ export function AdminPreviewBanner() {
         <button
           type='button'
           onClick={handleReturnToAdmin}
-          className='inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-md transition-all duration-150 text-xs shadow-xs active:scale-95 cursor-pointer ml-auto shrink-0 border border-indigo-400/30'
+          className='inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-md transition-all duration-150 text-xs shadow-xs active:scale-95 cursor-pointer ml-auto shrink-0 border border-indigo-400/30'
         >
-          <ShieldCheck className='size-3.5' />
-          <span><UiText value={"Quay lại Trang Quản trị (Admin Console)"} /></span>
-          <ArrowRight className='size-3 ml-0.5' />
+          <ShieldCheck className='size-3.5 shrink-0' />
+          <span className='hidden sm:inline'><UiText value={"Quay lại Trang Quản trị (Admin Console)"} /></span>
+          <span className='sm:hidden'><UiText value={"Trang Quản trị"} /></span>
+          <ArrowRight className='size-3 ml-0.5 shrink-0' />
         </button>
       </div>
     </aside>

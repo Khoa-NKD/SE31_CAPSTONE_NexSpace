@@ -28,6 +28,7 @@ export function Messenger({ initialConversationId }: MessengerProps) {
   const [draft, setDraft] = useState('');
   const isSendingRef = useRef(false);
   const lastSentAtRef = useRef<number>(0);
+  const [showMobileList, setShowMobileList] = useState(false);
 
   // Fetch live conversations
   const { data: conversationsPage, isLoading: loadingConversations } = useConversations({
@@ -129,13 +130,20 @@ export function Messenger({ initialConversationId }: MessengerProps) {
   );
 
   return (
-    <div className='border-border/60 bg-card/40 relative grid h-[calc(100dvh-5.5rem)] w-full grid-rows-[auto,1fr] gap-3 overflow-hidden rounded-2xl border p-3 backdrop-blur-xs sm:gap-4 sm:p-4 lg:[grid-template-columns:340px_1fr] xl:[grid-template-columns:380px_1fr] lg:grid-rows-[1fr] lg:gap-4 lg:rounded-3xl lg:p-4 shadow-xs'>
+    <div
+      className={`border-border/60 bg-card/40 relative grid h-[calc(100dvh-5.25rem)] w-full ${
+        conversations.length > 0 && !showMobileList ? 'grid-rows-[auto,1fr]' : 'grid-rows-1'
+      } gap-2 sm:gap-4 overflow-hidden rounded-2xl border p-2 sm:p-4 backdrop-blur-xs lg:[grid-template-columns:280px_1fr] xl:[grid-template-columns:340px_1fr] 2xl:[grid-template-columns:380px_1fr] lg:grid-rows-[1fr] lg:gap-4 lg:rounded-3xl lg:p-4 shadow-xs`}
+    >
       {/* Mobile Selector */}
-      {conversations.length > 0 && (
+      {conversations.length > 0 && !showMobileList && (
         <ConversationSelect
           conversations={conversations}
           selectedId={activeConversationId}
-          onSelect={(id) => setSelectedConversationId(id)}
+          onSelect={(id) => {
+            setSelectedConversationId(id);
+            setShowMobileList(false);
+          }}
           isConnected={isConnected}
           isCustomer={isCustomer}
         />
@@ -145,15 +153,18 @@ export function Messenger({ initialConversationId }: MessengerProps) {
       <ConversationList
         conversations={conversations}
         selectedId={activeConversationId}
-        onSelect={(id) => setSelectedConversationId(id)}
+        onSelect={(id) => {
+          setSelectedConversationId(id);
+          setShowMobileList(false);
+        }}
         isLoading={loadingConversations}
         isConnected={isConnected}
         isCustomer={isCustomer}
-        className={activeConversation ? 'hidden lg:flex' : 'flex'}
+        className={activeConversation && !showMobileList ? 'hidden lg:flex' : 'flex'}
       />
 
       {/* Chat Area or Empty Selection */}
-      {activeConversation ? (
+      {activeConversation && !showMobileList ? (
         <ChatArea
           conversation={activeConversation}
           messages={messages}
@@ -165,7 +176,7 @@ export function Messenger({ initialConversationId }: MessengerProps) {
           isConnected={isConnected}
           isCustomer={isCustomer}
           currentUserId={currentUser?.id}
-          onBack={() => setSelectedConversationId(null)}
+          onBack={() => setShowMobileList(true)}
         />
       ) : (
         <div className='border-border/60 bg-card/90 hidden lg:flex flex-col items-center justify-center h-full rounded-2xl border p-8 text-center text-muted-foreground shadow-xs lg:col-start-2 lg:col-end-3 lg:rounded-2xl'>

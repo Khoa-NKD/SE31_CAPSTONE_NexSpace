@@ -71,7 +71,7 @@ export function PokemonInfo() {
               height={160}
               className='bg-muted/50 rounded-lg'
             />
-            <div className='flex-1 space-y-3'>
+            <div className='w-full flex-1 space-y-3'>
               {data.stats.map((s) => (
                 <div key={s.stat.name} className='space-y-1'>
                   <div className='flex justify-between text-sm'>
