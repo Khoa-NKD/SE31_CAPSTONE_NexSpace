@@ -28,7 +28,8 @@ import {
   Store,
   BarChart3,
   ShieldAlert,
-  Receipt
+  Receipt,
+  Heart
 } from '@/components/ui/hugeicons';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { getUserRole } from '@/features/auth/utils/role-guard';
@@ -321,6 +322,14 @@ export function UserNav() {
             >
               <Calendar className='w-4 h-4 text-muted-foreground' />
               <span>{isVi ? 'Đơn đặt chỗ của tôi' : 'My Bookings'}</span>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem
+              className='cursor-pointer flex items-center gap-2'
+              onClick={() => navigateTo('/workspaces/my-favorites')}
+            >
+              <Heart className='w-4 h-4 text-rose-500' />
+              <span>{isVi ? 'Workspace yêu thích' : 'Favorite Workspaces'}</span>
             </DropdownMenuItem>
 
             <DropdownMenuItem

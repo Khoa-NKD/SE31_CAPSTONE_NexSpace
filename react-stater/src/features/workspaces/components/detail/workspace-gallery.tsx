@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Grid,
-  Heart,
   Image as ImageIcon,
   Layers3,
   MapPin,
@@ -25,6 +24,7 @@ import {
   DialogClose
 } from '@/components/ui/dialog';
 import { useLanguage } from '@/features/landing/context/language-context';
+import { FavoriteHeartButton } from '@/features/favorite-workspaces';
 import type { PublicWorkspaceDetail, WorkspaceMediaDto } from '../../api/types';
 
 export interface WorkspaceGalleryProps {
@@ -35,8 +35,6 @@ export interface WorkspaceGalleryProps {
   mediaItems?: WorkspaceMediaDto[];
   onScrollToSection?: (sectionId: string) => void;
 }
-
-const SAVED_WORKSPACES_STORAGE_KEY = 'nexspace_saved_workspaces';
 
 function formatCategoryLabel(category?: string, lang: 'en' | 'vi' = 'en'): string {
   const normalized = (category || '').toUpperCase().replace(/-/g, '_');
@@ -154,47 +152,6 @@ export function WorkspaceGallery({
 
     return result;
   }, [mediaItems, workspace, name]);
-
-  // Saved / Favorite state persisted in localStorage
-  const [savedIds, setSavedIds] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const raw = localStorage.getItem(SAVED_WORKSPACES_STORAGE_KEY);
-      const list = raw ? JSON.parse(raw) : [];
-      return Array.isArray(list) ? list : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const isSaved = Boolean(workspaceIdStr && savedIds.includes(workspaceIdStr));
-
-  const handleToggleSave = () => {
-    if (!workspaceIdStr) return;
-    try {
-      let nextSaved = false;
-      let nextList: string[];
-
-      if (savedIds.includes(workspaceIdStr)) {
-        nextList = savedIds.filter((id) => id !== workspaceIdStr);
-        nextSaved = false;
-      } else {
-        nextList = [...savedIds, workspaceIdStr];
-        nextSaved = true;
-      }
-
-      localStorage.setItem(SAVED_WORKSPACES_STORAGE_KEY, JSON.stringify(nextList));
-      setSavedIds(nextList);
-
-      toast.success(
-        nextSaved
-          ? c('Saved to your favorite workspaces', 'Đã lưu vào danh sách không gian yêu thích')
-          : c('Removed from saved workspaces', 'Đã bỏ lưu khỏi danh sách yêu thích')
-      );
-    } catch {
-      // ignore storage errors
-    }
-  };
 
   const handleShare = async () => {
     const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -375,30 +332,9 @@ export function WorkspaceGallery({
             <Share2 className='size-3.5' />
             <span>{c('Share', 'Chia sẻ')}</span>
           </Button>
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            onClick={handleToggleSave}
-            aria-pressed={isSaved}
-            aria-label={
-              isSaved
-                ? c('Remove from saved workspaces', 'Bỏ lưu không gian')
-                : c('Save workspace to favorites', 'Lưu vào yêu thích')
-            }
-            className={`h-9 gap-1.5 rounded-xl px-3 text-xs font-semibold shadow-2xs cursor-pointer transition-colors ${
-              isSaved
-                ? 'border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15'
-                : ''
-            }`}
-          >
-            <Heart
-              className={`size-3.5 transition-transform ${
-                isSaved ? 'text-rose-500 fill-rose-500 scale-110' : 'text-muted-foreground'
-              }`}
-            />
-            <span>{isSaved ? c('Saved', 'Đã lưu') : c('Save', 'Lưu')}</span>
-          </Button>
+          {workspaceIdStr && (
+            <FavoriteHeartButton workspaceId={workspaceIdStr} variant='pill' />
+          )}
         </div>
       </header>
 
