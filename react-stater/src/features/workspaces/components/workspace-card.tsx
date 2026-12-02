@@ -1,13 +1,14 @@
 
-import { UiText, useUiString } from '@/components/ui/ui-text';
+import { UiText } from '@/components/ui/ui-text';
 import { getAmenityIcon } from '@/features/amenities/components/amenity-icons';
 import React, { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Heart, Star, Clock, MapPin, Building, ArrowRight } from '@/components/ui/hugeicons';
+import { Star, Clock, MapPin, Building, ArrowRight } from '@/components/ui/hugeicons';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import type { PublicWorkspaceSummary } from '../api/types';
 import { useCurrency } from '@/features/landing/context/currency-context';
+import { FavoriteHeartButton } from '@/features/favorite-workspaces';
 
 export interface Workspace {
   id: string;
@@ -36,10 +37,8 @@ interface WorkspaceCardProps {
 }
 
 export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardProps) {
-  const uiCopy = useUiString();
   const { formatPrice } = useCurrency();
   const [imageError, setImageError] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
 
   const id = workspace.id;
   const name = workspace.name;
@@ -125,12 +124,7 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
   }, [workspace.amenities]);
 
   return (
-    <Link
-      to='/workspaces/$workspaceId'
-      params={{ workspaceId: String(id) }}
-      search={(prev: any) => prev}
-      onMouseEnter={() => onHover?.(String(id))}
-      onMouseLeave={() => onHover?.(null)}
+    <article
       className={cn(
         'group relative flex flex-col sm:flex-row overflow-hidden rounded-2xl border transition-all duration-200 cursor-pointer sm:min-h-[168px] sm:h-auto',
         isActive
@@ -148,7 +142,7 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
         />
 
         {/* Status / Feature Badges */}
-        <div className='absolute left-2.5 top-2.5 z-10 flex flex-col gap-1'>
+        <div className='pointer-events-none absolute left-2.5 top-2.5 z-10 flex flex-col gap-1'>
           {isFastFilling ? (
             <Badge className='h-5 px-2 text-[10px] font-semibold bg-amber-500/90 hover:bg-amber-500 text-white border-none shadow-xs rounded-full'>
               <Clock className='h-2.5 w-2.5 mr-1' /><UiText value={"Sắp kín"} /></Badge>
@@ -158,24 +152,10 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
           )}
         </div>
 
-        {/* Favorite Button */}
-        <button
-          type='button'
-          aria-label={uiCopy("Lưu vào danh sách yêu thích")}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setIsSaved(!isSaved);
-          }}
-          className={cn(
-            'absolute right-2.5 top-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full shadow-xs backdrop-blur-md transition-all duration-200 cursor-pointer',
-            isSaved
-              ? 'bg-red-500 text-white'
-              : 'bg-background/80 text-foreground hover:bg-background hover:text-red-500 hover:scale-110 active:scale-95'
-          )}
-        >
-          <Heart className={cn('h-3.5 w-3.5', isSaved && 'fill-current')} />
-        </button>
+        {/* Favorite Button (sibling to Link, valid HTML5) */}
+        <div className='absolute right-2.5 top-2.5 z-20'>
+          <FavoriteHeartButton workspaceId={id} />
+        </div>
       </div>
 
       {/* Content Right */}
@@ -216,9 +196,18 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
             </div>
           </div>
 
-          {/* Title */}
+          {/* Title with Stretched Link */}
           <h3 className='mt-1 text-sm sm:text-[15px] font-bold leading-snug text-foreground transition-colors group-hover:text-primary line-clamp-1'>
-            {name}
+            <Link
+              to='/workspaces/$workspaceId'
+              params={{ workspaceId: String(id) }}
+              search={(prev: any) => prev}
+              onMouseEnter={() => onHover?.(String(id))}
+              onMouseLeave={() => onHover?.(null)}
+              className='after:absolute after:inset-0 after:z-10 focus-visible:outline-none'
+            >
+              {name}
+            </Link>
           </h3>
 
           {/* Address */}
@@ -269,6 +258,6 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
           </span>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

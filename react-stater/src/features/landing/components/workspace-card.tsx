@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowRight, Building2, MapPin, Sparkles, Star, Zap } from '@/components/ui/hugeicons';
 import { useLanguage } from '../context/language-context';
 import { useCurrency } from '../context/currency-context';
+import { FavoriteHeartButton } from '@/features/favorite-workspaces';
 import type { CanonicalWorkspace, PublicWorkspaceSummary } from '@/features/workspaces/api/types';
 
 export type LandingWorkspaceCardData = CanonicalWorkspace | PublicWorkspaceSummary;
@@ -86,11 +87,7 @@ export function WorkspaceCard({ workspace, isPreferenceMatch }: WorkspaceCardPro
   }, [workspace]);
 
   return (
-    <Link
-      to='/workspaces/$workspaceId'
-      params={{ workspaceId }}
-      className='ns-workspace-card group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800'
-    >
+    <article className='ns-workspace-card group relative flex h-full flex-col overflow-hidden rounded-[18px] border-0 bg-white shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 focus-within:ring-indigo-600 dark:bg-slate-900'>
       {/* Inset cover keeps badges readable without increasing the card footprint. */}
       <div className='ns-workspace-cover relative aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-slate-800'>
         {coverUrl && !imgError ? (
@@ -99,17 +96,17 @@ export function WorkspaceCard({ workspace, isPreferenceMatch }: WorkspaceCardPro
             alt={name}
             loading='lazy'
             onError={() => setImgError(true)}
-            className='h-full w-full object-cover transition-transform duration-300 group-hover:scale-105'
+            className='pointer-events-none h-full w-full object-cover transition-transform duration-300 group-hover:scale-105'
           />
         ) : (
-          <div className='flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100 text-slate-400 dark:from-slate-800 dark:via-indigo-950/30 dark:to-slate-800 dark:text-slate-500'>
+          <div className='pointer-events-none flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-100 text-slate-400 dark:from-slate-800 dark:via-indigo-950/30 dark:to-slate-800 dark:text-slate-500'>
             <Building2 className='h-9 w-9 stroke-[1.5] text-indigo-400/70' />
             <span className='text-xs font-medium'>{categoryLabel}</span>
           </div>
         )}
 
         {/* Top Left: Category Pill & Optional Instant Book Badge */}
-        <div className='ns-workspace-badges absolute top-3 left-3 flex flex-wrap items-center gap-1.5'>
+        <div className='ns-workspace-badges pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-1.5'>
           <span className='ns-workspace-category rounded-lg bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md'>
             <Building2 className='h-3 w-3 shrink-0' aria-hidden='true' />
             <span className='truncate'>{categoryLabel}</span>
@@ -129,7 +126,7 @@ export function WorkspaceCard({ workspace, isPreferenceMatch }: WorkspaceCardPro
         </div>
 
         {/* Top Right: Honest Rating or New State */}
-        <div className='absolute top-3 right-3'>
+        <div className='pointer-events-none absolute top-3 right-3'>
           {hasVerifiedRating ? (
             <span className='inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-900 shadow-2xs backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95 dark:text-white'>
               <Star className='h-3.5 w-3.5 fill-amber-400 text-amber-400' />
@@ -145,13 +142,24 @@ export function WorkspaceCard({ workspace, isPreferenceMatch }: WorkspaceCardPro
             </span>
           )}
         </div>
+
+        {/* Bottom Right: Favorite Heart Button (sibling to Link, zero overlap with badges/rating) */}
+        <div className='absolute bottom-2.5 right-2.5 z-20'>
+          <FavoriteHeartButton workspaceId={workspaceId} size='md' />
+        </div>
       </div>
 
       {/* Card Body */}
       <div className='ns-workspace-body flex flex-1 flex-col justify-between p-4 sm:p-5'>
         <div>
           <h3 className='ns-workspace-name font-display line-clamp-1 text-base font-bold tracking-tight text-slate-900 transition-colors group-hover:text-[#4b41e1] dark:text-white dark:group-hover:text-indigo-400'>
-            {name}
+            <Link
+              to='/workspaces/$workspaceId'
+              params={{ workspaceId }}
+              className='after:absolute after:inset-0 after:z-10 focus-visible:outline-none'
+            >
+              {name}
+            </Link>
           </h3>
           {shortLocation && (
             <div className='ns-workspace-location flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400'>
@@ -208,6 +216,6 @@ export function WorkspaceCard({ workspace, isPreferenceMatch }: WorkspaceCardPro
           </span>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }
