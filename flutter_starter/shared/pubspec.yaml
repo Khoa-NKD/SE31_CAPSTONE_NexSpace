@@ -1,0 +1,19 @@
+name: shared
+description: Business layer - models, repositories and BLoCs. Pure Dart, no Flutter.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  api_sdk:
+    path: ../api_sdk
+  bloc: ^9.2.2
+  bloc_concurrency: ^0.3.1
+  equatable: ^3.0.0
+dev_dependencies:
+  bloc_test: ^10.0.1
+  lints: ^6.1.0
+  mocktail: ^1.0.5
+  test: ^1.32.0

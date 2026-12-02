@@ -1,0 +1,12 @@
+name: api_sdk
+description: Network layer - HTTP client and raw API endpoints. Pure Dart, no Flutter.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+dependencies:
+  http: ^1.6.0
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0

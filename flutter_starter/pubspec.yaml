@@ -1,0 +1,12 @@
+name: flutter_starter_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+# One `flutter pub get` at this folder resolves all three packages together.
+# Dependency direction: app -> shared -> api_sdk (never the other way).
+workspace:
+  - api_sdk
+  - shared
+  - app
