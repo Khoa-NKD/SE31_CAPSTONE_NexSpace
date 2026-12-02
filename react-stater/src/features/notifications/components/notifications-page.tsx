@@ -220,7 +220,7 @@ export default function NotificationsPage() {
       pageTitle='Thông báo của bạn'
       pageDescription='Xem và quản lý các thông báo đặt chỗ, hồ sơ đối tác, hoàn tiền và tài khoản.'
       pageHeaderAction={
-        <div className='flex items-center gap-2'>
+        <div className='flex flex-wrap items-center gap-2'>
           {selectedIds.length > 0 && (
             <Button
               variant='default'
@@ -248,8 +248,8 @@ export default function NotificationsPage() {
     >
       {/* Batch Selection Action Bar */}
       {displayItems.length > 0 && (
-        <div className='mb-3 flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-xs text-muted-foreground'>
-          <div className='flex items-center gap-3'>
+        <div className='mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-xs text-muted-foreground'>
+          <div className='flex flex-wrap items-center gap-2 sm:gap-3'>
             <span>
               {selectedIds.length > 0
                 ? `Đã chọn ${selectedIds.length} / ${displayItems.length} thông báo`
@@ -277,7 +277,7 @@ export default function NotificationsPage() {
         setActiveTab(val as 'all' | 'unread' | 'read');
         setSelectedIds([]);
       }}>
-        <TabsList>
+        <TabsList className='w-full sm:w-fit'>
           <TabsTrigger value='all'><UiText value={"Tất cả ("} />{allItems.length})</TabsTrigger>
           <TabsTrigger value='unread'><UiText value={"Chưa đọc ("} />{unreadCount})</TabsTrigger>
           <TabsTrigger value='read'><UiText value={"Đã đọc ("} />{allItems.filter((n) => n.read).length})</TabsTrigger>

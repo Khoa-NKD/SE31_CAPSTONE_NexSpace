@@ -33,7 +33,7 @@ export function WorkspaceDirectoryFilters({
   return (
     <div className='flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 bg-card rounded-xl border border-border shadow-2xs mb-6'>
       {/* Left: Search Bar */}
-      <div className='relative flex-1 min-w-[280px] max-w-lg'>
+      <div className='relative flex-1 min-w-0 w-full sm:min-w-[260px] max-w-lg'>
         <Search
           className='absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none'
           aria-hidden='true'
@@ -49,12 +49,12 @@ export function WorkspaceDirectoryFilters({
       </div>
 
       {/* Right: Status Tabs and City Dropdown */}
-      <div className='flex flex-wrap items-center gap-3'>
+      <div className='flex max-w-full flex-wrap items-center gap-3'>
         {/* Status Filter Buttons */}
         <div
           role='tablist'
           aria-label={uiCopy("Filter workspaces by status")}
-          className='inline-flex p-1 bg-muted/60 rounded-lg border border-border'
+          className='inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 bg-muted/60 rounded-lg border border-border [&>button]:shrink-0 [&>button]:whitespace-nowrap'
         >
           <button
             type='button'

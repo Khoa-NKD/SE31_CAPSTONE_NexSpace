@@ -594,7 +594,7 @@ export function StepMediaGalleryView({
             {/* Section Header */}
             <div className='flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-border mb-6 gap-2'>
               <div>
-                <div className='flex items-center gap-2'>
+                <div className='flex flex-wrap items-center gap-2'>
                   <h2 className='text-sm sm:text-base font-bold text-foreground'>
                     {c('Uploaded Media (', 'Ảnh đã tải lên (')}
                     {uploadedCount})
@@ -740,8 +740,8 @@ export function StepMediaGalleryView({
                         </span>
                       </div>
 
-                      {/* Action Overlay: Hover / Focus action toolbar */}
-                      <div className='absolute inset-0 bg-slate-950/65 opacity-0 group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity flex flex-col justify-between p-3 z-20 pointer-events-auto'>
+                      {/* Action Overlay: Hover / Focus action toolbar (always accessible on touch <md) */}
+                      <div className='absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/20 to-slate-950/75 md:bg-slate-950/65 opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex flex-col justify-between p-2.5 sm:p-3 z-20 pointer-events-auto'>
                         {/* Top Row: Left has Cover badge or Set Cover button, Right has Delete + Index */}
                         <div className='flex items-start justify-between gap-2'>
                           <div>
@@ -940,7 +940,7 @@ export function StepMediaGalleryView({
         </Button>
 
         {/* Right: Save Draft & Complete */}
-        <div className='flex items-center gap-3'>
+        <div className='flex flex-wrap items-center gap-2.5 sm:gap-3'>
           <Button
             type='button'
             variant={editing ? 'default' : 'outline'}
@@ -1004,7 +1004,7 @@ export function StepMediaGalleryView({
             </div>
           )}
 
-          <DialogFooter className='flex flex-row justify-between items-center sm:justify-between pt-2 border-t border-border'>
+          <DialogFooter className='flex flex-wrap flex-row justify-between items-center gap-2 pt-2 border-t border-border'>
             <div>
               {previewItem &&
                 (previewItem.id === media.coverPhotoId || previewItem.isCover ? (

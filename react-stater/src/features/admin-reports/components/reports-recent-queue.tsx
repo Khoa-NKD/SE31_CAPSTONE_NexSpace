@@ -39,11 +39,11 @@ export function ReportsRecentQueue() {
         </div>
 
         {/* Filter Segment Tabs */}
-        <div className='flex items-center p-1 rounded-lg bg-muted/60 border border-border self-start sm:self-auto text-xs'>
+        <div className='flex items-center p-1 rounded-lg bg-muted/60 border border-border self-start sm:self-auto text-xs max-w-full overflow-x-auto'>
           <button
             type='button'
             onClick={() => setFilterSegment('all')}
-            className={`px-3 py-1 rounded font-semibold transition-colors ${
+            className={`px-3 py-1 rounded font-semibold transition-colors whitespace-nowrap shrink-0 ${
               filterSegment === 'all'
                 ? 'bg-background text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -52,7 +52,7 @@ export function ReportsRecentQueue() {
           <button
             type='button'
             onClick={() => setFilterSegment('urgent')}
-            className={`px-3 py-1 rounded transition-colors ${
+            className={`px-3 py-1 rounded transition-colors whitespace-nowrap shrink-0 ${
               filterSegment === 'urgent'
                 ? 'bg-background text-red-600 dark:text-red-400 font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -61,7 +61,7 @@ export function ReportsRecentQueue() {
           <button
             type='button'
             onClick={() => setFilterSegment('medium')}
-            className={`px-3 py-1 rounded transition-colors ${
+            className={`px-3 py-1 rounded transition-colors whitespace-nowrap shrink-0 ${
               filterSegment === 'medium'
                 ? 'bg-background text-foreground font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -72,7 +72,7 @@ export function ReportsRecentQueue() {
 
       {/* High-Density Data Table */}
       <div className='overflow-x-auto'>
-        <table className='w-full text-left border-collapse'>
+        <table className='w-full min-w-[850px] text-left border-collapse'>
           <thead>
             <tr className='bg-muted/50 text-muted-foreground text-[11px] font-semibold uppercase tracking-wider h-9 border-b border-border'>
               <th scope='col' className='py-2.5 px-4'><UiText value={"CASE ID"} /></th>

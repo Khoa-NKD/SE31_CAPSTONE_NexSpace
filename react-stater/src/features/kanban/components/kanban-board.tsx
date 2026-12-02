@@ -25,7 +25,7 @@ export function KanbanBoard() {
         autoScroll={false}
       >
         <div className='w-full overflow-x-auto rounded-md pb-4'>
-          <KanbanBoardPrimitive className='flex flex-col items-start gap-4 md:flex-row md:gap-0'>
+          <KanbanBoardPrimitive className='flex flex-col items-start gap-4 md:flex-row'>
             {Object.entries(columns).map(([columnValue, tasks]) => (
               <TaskColumn key={columnValue} value={columnValue} tasks={tasks} />
             ))}

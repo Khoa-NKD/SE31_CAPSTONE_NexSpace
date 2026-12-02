@@ -136,7 +136,7 @@ export const PayoutBalanceCards: React.FC<PayoutBalanceCardsProps> = ({ balance 
       </Card>
 
       {/* 3 Compact Secondary Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {/* Card 1: Đang tạm giữ (HELD / Escrow 24h) */}
         <Card className="border border-border/70 bg-card rounded-xl shadow-xs transition-shadow hover:shadow-sm">
           <CardContent className="p-4 space-y-1.5">

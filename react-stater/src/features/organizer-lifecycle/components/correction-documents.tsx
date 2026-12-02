@@ -223,9 +223,9 @@ export function CorrectionDocuments({
             ? 'Tối đa 10 tệp cho mỗi loại giấy tờ.'
             : 'Maximum 10 files per document type.'
           : files.length &&
-              allowsDocumentPages(type) &&
-              remaining.length + files.length > 1 &&
-              hasPdf
+            allowsDocumentPages(type) &&
+            remaining.length + files.length > 1 &&
+            hasPdf
             ? vi
               ? 'Chọn nhiều ảnh hoặc một tệp PDF cho mỗi loại.'
               : 'Choose multiple images or one PDF per type.'
@@ -268,8 +268,8 @@ export function CorrectionDocuments({
   }, [context.id, identityFile, type]);
   const identityCheck =
     identityResult?.file === identityFile &&
-    identityResult.type === type &&
-    identityResult.applicationId === context.id
+      identityResult.type === type &&
+      identityResult.applicationId === context.id
       ? { ...identityResult, error: identityResult.error ?? identityNameError(representativeName, identityResult.holderName, type === 'ID_CARD_BACK' ? 'mrz' : 'printed') }
       : null;
   const [pair, setPair] = useState<{
@@ -348,8 +348,8 @@ export function CorrectionDocuments({
     ? pairItems[0].error : null;
   const replacements = autoSortIdentity
     ? (query.data?.documents ?? []).filter((doc) =>
-        pairItems?.some((item) => item.side === doc.documentType)
-      )
+      pairItems?.some((item) => item.side === doc.documentType)
+    )
     : current
       ? [current]
       : [];
@@ -423,9 +423,9 @@ export function CorrectionDocuments({
       client.setQueryData<VerificationDocuments>(key, (previous) =>
         previous?.profileId === value.id
           ? {
-              ...previous,
-              documents: previous.documents.filter((document) => document.id !== deletedId)
-            }
+            ...previous,
+            documents: previous.documents.filter((document) => document.id !== deletedId)
+          }
           : previous
       );
       void client.invalidateQueries({ queryKey: key, exact: true });
@@ -445,8 +445,8 @@ export function CorrectionDocuments({
         throw new Error('Confirm replacement of the current document.');
       const uploadContext = isIdentityDocument(type)
         ? await synchronizeDraftIdentity(context, representativeName, businessType, {
-            current: currentApplication, save: saveApplicationDraft, lifecycle: ownerLifecycle
-          })
+          current: currentApplication, save: saveApplicationDraft, lifecycle: ownerLifecycle
+        })
         : context;
       if (uploadContext.revision !== context.revision) await syncDocuments(uploadContext);
       if (checkingIdentityGroup && pairItems) {
@@ -590,7 +590,7 @@ export function CorrectionDocuments({
             return (
               <li key={groupType}>
                 <details className='group overflow-hidden rounded-xl border bg-background open:shadow-sm'>
-                  <summary className='flex min-h-14 cursor-pointer list-none items-center gap-2.5 px-3 py-2.5 text-sm font-semibold hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden'>
+                  <summary className='flex min-h-14 flex-wrap cursor-pointer list-none items-center gap-2 sm:gap-2.5 px-3 py-2.5 text-sm font-semibold hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden'>
                     <span className='grid size-8 shrink-0 place-items-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-300'>
                       <FileText className='size-4' aria-hidden='true' />
                     </span>
@@ -807,9 +807,9 @@ export function CorrectionDocuments({
                       ? 'Chọn một hoặc hai ảnh. Hệ thống tự nhận diện mặt trước và mặt sau.'
                       : 'Choose one or two photos. The system detects each side automatically.'
                     : requirement?.[language === 'vi' ? 'guidanceVi' : 'guidanceEn'] ||
-                      (language === 'vi'
-                        ? 'Chỉ tải lên nếu phù hợp với hồ sơ của bạn.'
-                        : 'Upload only if relevant to your application.')}
+                    (language === 'vi'
+                      ? 'Chỉ tải lên nếu phù hợp với hồ sơ của bạn.'
+                      : 'Upload only if relevant to your application.')}
                 </p>
               </div>
             </div>
@@ -871,7 +871,7 @@ export function CorrectionDocuments({
                           <X className='size-4' aria-hidden='true' />
                         </button>
                         {/^image\/(jpeg|png)$/.test(file.type) &&
-                        !documentFileError(file, query.data.maxFileSizeBytes, type || undefined) ? (
+                          !documentFileError(file, query.data.maxFileSizeBytes, type || undefined) ? (
                           <SelectedPhoto
                             key={file.name + file.size + file.lastModified}
                             file={file}
@@ -994,13 +994,13 @@ export function CorrectionDocuments({
                         ? vi
                           ? 'Họ tên người đại diện không khớp với CCCD. Kiểm tra lại tên đã nhập hoặc chọn đúng CCCD.'
                           : 'The representative name does not match the identity card. Check the entered name or select the correct card.'
-                      : pairItems.some((item) => item.error)
-                        ? vi
-                          ? 'Một hoặc nhiều ảnh chưa nhận diện được.'
-                          : 'One or more photos could not be recognized.'
-                        : vi
-                          ? 'Hai ảnh cùng một mặt. Hãy chọn thêm ảnh mặt còn lại.'
-                          : 'Both photos show the same side. Choose the other side.'}
+                        : pairItems.some((item) => item.error)
+                          ? vi
+                            ? 'Một hoặc nhiều ảnh chưa nhận diện được.'
+                            : 'One or more photos could not be recognized.'
+                          : vi
+                            ? 'Hai ảnh cùng một mặt. Hãy chọn thêm ảnh mặt còn lại.'
+                            : 'Both photos show the same side. Choose the other side.'}
                 </p>
                 {sharedPairError && <p className='text-xs text-destructive'>{tr(sharedPairError)}</p>}
                 {pairItems &&

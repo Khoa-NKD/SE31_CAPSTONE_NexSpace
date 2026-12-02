@@ -330,7 +330,7 @@ export function StepFloorPlanView() {
         </div>
 
         {/* Right Blueprint Controls */}
-        <div className='flex items-center gap-2 sm:gap-3'>
+        <div className='flex flex-wrap items-center gap-2 sm:gap-3'>
           {/* View Toggles */}
           <div className='flex items-center gap-1 bg-muted/40 border border-border p-0.5 rounded-lg text-xs'>
             <button
@@ -558,10 +558,10 @@ export function StepFloorPlanView() {
         </section>
 
         {/* ==================== RIGHT: ARCHITECTURAL BLUEPRINT (68%) ==================== */}
-        <section className='lg:col-span-8 flex flex-col bg-card rounded-xl border border-border shadow-2xs overflow-hidden relative min-h-[500px]'>
+        <section className='lg:col-span-8 flex flex-col bg-card rounded-xl border border-border shadow-2xs overflow-hidden relative min-h-[360px] sm:min-h-[500px]'>
           {/* Blueprint SVG Schematic Viewport */}
           <div
-            className='flex-1 relative overflow-hidden bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4'
+            className='flex-1 relative overflow-auto bg-slate-50 dark:bg-slate-950 flex items-center justify-start sm:justify-center p-3 sm:p-4'
             style={{
               backgroundImage: gridSnap
                 ? 'radial-gradient(var(--border) 1.5px, transparent 1.5px)'
@@ -571,14 +571,12 @@ export function StepFloorPlanView() {
           >
             {/* Architectural SVG Schematic Canvas */}
             <div
-              className='relative transition-transform duration-200'
+              className='relative transition-transform duration-200 w-full max-w-[860px]'
               style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'center center' }}
             >
               <svg
-                width='860'
-                height='520'
                 viewBox='0 0 860 520'
-                className='border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg shadow-sm'
+                className='w-full h-auto min-w-[560px] border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg shadow-sm'
               >
                 <defs>
                   <pattern id='deskPattern' width='20' height='20' patternUnits='userSpaceOnUse'>
@@ -765,7 +763,7 @@ export function StepFloorPlanView() {
       </main>
 
       {/* ==================== BOTTOM STICKY ACTION NAVIGATION BAR ==================== */}
-      <footer className='h-16 bg-card border-t border-border px-4 sm:px-8 flex items-center justify-between shrink-0 z-20'>
+      <footer className='min-h-16 py-2.5 bg-card border-t border-border px-4 sm:px-8 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20'>
         {/* Left Secondary Options */}
         <div className='flex items-center gap-2 sm:gap-3'>
           <Button

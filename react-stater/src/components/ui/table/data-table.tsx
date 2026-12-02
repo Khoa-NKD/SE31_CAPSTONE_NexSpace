@@ -22,9 +22,9 @@ interface DataTableProps<TData> extends React.ComponentProps<'div'> {
 export function DataTable<TData>({ table, actionBar, children }: DataTableProps<TData>) {
   const c = useOrganizerCopy();
   return (
-    <div className='flex flex-1 flex-col space-y-4'>
+    <div className='flex flex-1 min-w-0 w-full flex-col space-y-4'>
       {children}
-      <div className='relative flex flex-1'>
+      <div className='relative flex flex-1 min-h-[320px]'>
         <div className='absolute inset-0 flex overflow-hidden rounded-lg border'>
           <ScrollArea className='h-full w-full'>
             <Table>

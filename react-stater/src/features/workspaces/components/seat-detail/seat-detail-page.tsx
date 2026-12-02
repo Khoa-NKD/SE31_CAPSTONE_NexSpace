@@ -141,7 +141,7 @@ export function SeatDetailPage({
       />
 
       {/* Main 2-Column Workspace Details View (1200px container discipline) */}
-      <main className='mx-auto w-full max-w-[1200px] flex-1 px-6 py-8 lg:px-8'>
+      <main className='mx-auto w-full max-w-[1200px] flex-1 px-4 sm:px-6 py-6 sm:py-8 lg:px-8'>
         <div className='grid grid-cols-1 items-start gap-8 lg:grid-cols-12'>
           {/* Left Column: 65% (8 cols) */}
           <section className='flex flex-col gap-8 lg:col-span-8'>
@@ -173,7 +173,7 @@ export function SeatDetailPage({
           </section>
 
           {/* Right Column: 35% (4 cols) - Sticky Reservation Widget that stays in view on scroll */}
-          <div className='lg:col-span-4 lg:sticky lg:top-[88px] z-20 self-start max-h-[calc(100vh-100px)] overflow-y-auto no-scrollbar'>
+          <div className='lg:col-span-4 lg:sticky lg:top-[88px] z-20 self-start lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto no-scrollbar'>
             <SeatReservationWidget
               workspaceId={workspaceId}
               floorId={floorId}

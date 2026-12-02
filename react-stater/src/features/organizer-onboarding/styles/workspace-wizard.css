@@ -366,7 +366,7 @@
   background: var(--card);
   padding: 1rem;
 }
-@media (max-width: 760px) {
+@media (max-width: 1023px) {
   .overview-grid {
     columns: 1;
   }
@@ -389,6 +389,11 @@
     flex: 1 0 auto;
   }
 }
+@media (max-width: 420px) {
+  .overview-photos {
+    grid-template-columns: 1fr;
+  }
+}
 .wizard-shell {
   width: 100%;
   max-width: 1200px;
@@ -401,9 +406,10 @@
 }
 .wizard-topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem 1rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--border);
   margin-bottom: 1rem;
@@ -464,6 +470,7 @@
 }
 .wizard-step-label {
   max-width: 100%;
+  padding-right: 1rem;
   font-size: 0.75rem;
   font-weight: 550;
   line-height: 1.45;
@@ -581,6 +588,12 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (max-width: 900px) {
+  .wizard-hours-day {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+}
 @media (max-width: 640px) {
   .wizard-step-nav ol {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -591,15 +604,27 @@
   .wizard-intro h1 {
     font-size: 1.125rem;
   }
-  .wizard-hours-day {
-    grid-template-columns: 1fr;
-    gap: 0.6rem;
-  }
-  .wizard-actions > button {
-    flex: 1;
+  .wizard-actions > :is(button, a) {
+    flex: 1 1 120px;
   }
   .wizard-panel {
     padding: 1rem;
+  }
+}
+@media (max-width: 420px) {
+  .wizard-step-nav li > :is(a, div) {
+    padding: 0.6rem 0.5rem;
+    gap: 0.45rem;
+  }
+  .wizard-step-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .wizard-step-number {
+    display: none;
+  }
+  .wizard-step-label {
+    padding-right: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

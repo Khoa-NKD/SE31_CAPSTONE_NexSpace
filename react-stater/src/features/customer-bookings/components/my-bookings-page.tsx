@@ -791,11 +791,11 @@ export function MyBookingsPage() {
             </div>
 
             {/* Modal Actions */}
-            <div className='flex items-center gap-2 pt-2'>
+            <div className='flex flex-col sm:flex-row items-center gap-2 pt-2'>
               <Button
                 variant='outline'
                 onClick={() => setSelectedPass(null)}
-                className='w-1/2 text-xs font-medium h-10 rounded-xl border-border'
+                className='w-full sm:w-1/2 text-xs font-medium h-10 rounded-xl border-border'
               >
                 {isVi ? 'Đóng' : 'Close'}
               </Button>
@@ -808,7 +808,7 @@ export function MyBookingsPage() {
                     search: { bookingId: bId }
                   });
                 }}
-                className='w-1/2 text-xs font-semibold h-10 rounded-xl'
+                className='w-full sm:w-1/2 text-xs font-semibold h-10 rounded-xl'
               >
                 <span>{isVi ? 'Xem toàn bộ vé' : 'Full Boarding Pass'}</span>
                 <ArrowRight className='h-3.5 w-3.5 ml-1' />
@@ -901,7 +901,7 @@ export function MyBookingsPage() {
                         ))}
                       </select>
                     </div>
-                    <div className='grid grid-cols-2 gap-2'>
+                    <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
                       <div>
                         <label className='text-[11px] text-muted-foreground block mb-0.5'>{isVi ? 'Số tài khoản (*):' : 'Account Number (*):'}</label>
                         <input
@@ -944,7 +944,7 @@ export function MyBookingsPage() {
               </div>
             </div>
 
-            <DialogFooter className='gap-2 sm:gap-0'>
+            <DialogFooter className='gap-2'>
               <Button
                 variant='outline'
                 size='sm'

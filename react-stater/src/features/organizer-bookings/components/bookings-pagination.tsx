@@ -74,7 +74,7 @@ export function BookingsPagination({
       </div>
 
       {/* Right: Page size selector and page navigation */}
-      <div className='flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end'>
+      <div className='flex flex-wrap items-center gap-3 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end'>
         {/* Page size dropdown */}
         <div className='flex items-center gap-2'>
           <span className='text-xs text-muted-foreground whitespace-nowrap'>

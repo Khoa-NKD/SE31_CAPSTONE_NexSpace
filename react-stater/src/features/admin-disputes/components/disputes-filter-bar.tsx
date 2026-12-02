@@ -41,7 +41,7 @@ export function DisputesFilterBar({
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div className='text-xs text-muted-foreground'><UiText value={"Investigate submitted evidence, verify terms of service violations, and record binding adjudication."} /></div>
 
-        <div className='flex items-center gap-2 bg-card p-1.5 rounded-lg border border-border shadow-xs'>
+        <div className='flex flex-wrap items-center gap-2 bg-card p-1.5 rounded-lg border border-border shadow-xs max-w-full'>
           <div className='flex items-center gap-2 px-3 py-1 rounded bg-muted border border-border'>
             <span className='text-muted-foreground text-xs'><UiText value={"Open Cases:"} /></span>
             <span className='font-bold text-foreground text-xs'>{kpis.openCases}</span>
@@ -85,7 +85,7 @@ export function DisputesFilterBar({
             <div className='hidden sm:block h-6 w-[1px] bg-border' />
 
             {/* Case Category Pills */}
-            <div className='inline-flex rounded border border-input p-0.5 bg-muted/60 text-xs'>
+            <div className='inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded border border-input p-0.5 bg-muted/60 text-xs'>
               <button
                 type='button'
                 onClick={() => onCategoryChange('all')}

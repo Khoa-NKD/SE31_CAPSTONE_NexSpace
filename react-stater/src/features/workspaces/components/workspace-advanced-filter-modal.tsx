@@ -190,26 +190,26 @@ export function WorkspaceAdvancedFilterModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-w-2xl max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl'>
-        <DialogHeader className='p-6 border-b border-border sticky top-0 bg-background/95 backdrop-blur-sm z-10'>
-          <div className='flex items-center justify-between'>
-            <div className='flex items-center gap-2.5'>
-              <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+      <DialogContent className='w-[calc(100vw-1.5rem)] max-w-2xl max-h-[90dvh] overflow-y-auto p-0 gap-0 rounded-2xl'>
+        <DialogHeader className='p-4 sm:p-6 pr-12 border-b border-border sticky top-0 bg-background/95 backdrop-blur-sm z-10'>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <div className='flex items-center gap-2.5 min-w-0'>
+              <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
                 <Sparkles className='h-5 w-5' />
               </div>
-              <div>
+              <div className='min-w-0 text-left'>
                 <DialogTitle className='text-base font-bold'><UiText value={"Bộ lọc nâng cao"} /></DialogTitle>
                 <p className='text-xs text-muted-foreground'><UiText value={"Tùy chỉnh tiêu chí để tìm không gian làm việc lý tưởng nhất"} /></p>
               </div>
             </div>
             {activeCount > 0 && (
-              <Badge variant='secondary' className='bg-primary/10 text-primary font-bold text-xs'>
+              <Badge variant='secondary' className='bg-primary/10 text-primary font-bold text-xs shrink-0'>
                 {activeCount}<UiText value={" tiêu chí đang chọn"} /></Badge>
             )}
           </div>
         </DialogHeader>
 
-        <div className='p-6 space-y-6'>
+        <div className='p-4 sm:p-6 space-y-6'>
           {/* Section 1: Vị trí (Thành phố & Quận) */}
           <div className='space-y-3'>
             <div className='flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground'>
@@ -467,32 +467,32 @@ export function WorkspaceAdvancedFilterModal({
           </div>
         </div>
 
-        <DialogFooter className='p-4 border-t border-border bg-muted/20 flex sm:justify-between items-center gap-2'>
+        <DialogFooter className='p-4 border-t border-border bg-muted/20 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2'>
           <Button
             type='button'
             variant='ghost'
             size='sm'
             onClick={handleResetDraft}
-            className='text-xs gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer'
+            className='text-xs gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer w-full sm:w-auto'
           >
             <RotateCcw className='h-3.5 w-3.5' />
             <span><UiText value={"Đặt lại bộ lọc"} /></span>
           </Button>
 
-          <div className='flex items-center gap-2'>
+          <div className='flex items-center gap-2 w-full sm:w-auto'>
             <Button
               type='button'
               variant='outline'
               size='sm'
               onClick={() => onOpenChange(false)}
-              className='text-xs cursor-pointer'
+              className='text-xs cursor-pointer flex-1 sm:flex-none'
             ><UiText value={"Hủy"} /></Button>
             <Button
               type='button'
               variant='default'
               size='sm'
               onClick={handleApply}
-              className='text-xs font-bold gap-1.5 cursor-pointer shadow-xs'
+              className='text-xs font-bold gap-1.5 cursor-pointer shadow-xs flex-1 sm:flex-none'
             >
               <Check className='h-3.5 w-3.5' />
               <span><UiText value={"Áp dụng bộ lọc "} />{activeCount > 0 && `(${activeCount})`}</span>

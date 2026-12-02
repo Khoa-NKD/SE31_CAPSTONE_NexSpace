@@ -237,7 +237,7 @@ export function SearchCard({
       <span data-search-orbit aria-hidden='true' className='ns-search-orbit' />
       <form
         onSubmit={(event) => void handleSearch(event)}
-        className='flex flex-col md:flex-row md:items-end gap-3'
+        className='grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-row lg:items-end gap-3'
       >
         {/* 1. Location */}
         <div className='flex-[1.4] min-w-0 space-y-1.5'>

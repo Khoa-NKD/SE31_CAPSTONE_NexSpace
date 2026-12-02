@@ -68,19 +68,22 @@ export function ScheduleMonthCalendar({
         </div>
       </div>
 
-      {/* Weekday Labels Header */}
-      <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-muted-foreground uppercase tracking-wider py-1">
-        <span><UiText value={"Sun"} /></span>
-        <span><UiText value={"Mon"} /></span>
-        <span><UiText value={"Tue"} /></span>
-        <span><UiText value={"Wed"} /></span>
-        <span><UiText value={"Thu"} /></span>
-        <span><UiText value={"Fri"} /></span>
-        <span><UiText value={"Sat"} /></span>
-      </div>
+      {/* Scrollable Calendar Grid Wrapper */}
+      <div className="overflow-x-auto pb-1">
+        <div className="min-w-[560px] space-y-2">
+          {/* Weekday Labels Header */}
+          <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-muted-foreground uppercase tracking-wider py-1">
+            <span><UiText value={"Sun"} /></span>
+            <span><UiText value={"Mon"} /></span>
+            <span><UiText value={"Tue"} /></span>
+            <span><UiText value={"Wed"} /></span>
+            <span><UiText value={"Thu"} /></span>
+            <span><UiText value={"Fri"} /></span>
+            <span><UiText value={"Sat"} /></span>
+          </div>
 
-      {/* Month Days Grid */}
-      <div className="grid grid-cols-7 gap-2">
+          {/* Month Days Grid */}
+          <div className="grid grid-cols-7 gap-2">
         {/* Empty padding cells for start of month */}
         {paddingBefore.map((padIdx) => (
           <div
@@ -162,6 +165,8 @@ export function ScheduleMonthCalendar({
             </button>
           );
         })}
+          </div>
+        </div>
       </div>
     </div>
   );

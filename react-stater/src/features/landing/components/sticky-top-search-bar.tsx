@@ -132,8 +132,8 @@ export function StickyTopSearchBar({
             {/* Divider */}
             <div className='hidden sm:block h-7 w-px bg-slate-200 dark:bg-slate-700' />
 
-            {/* 2. Date & Time (Desktop / Tablet) */}
-            <div className='hidden md:flex shrink-0 items-center rounded-xl px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors'>
+            {/* 2. Date & Time (Desktop lg+) */}
+            <div className='hidden lg:flex shrink-0 items-center rounded-xl px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors'>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -167,7 +167,7 @@ export function StickyTopSearchBar({
             </div>
 
             {/* Divider */}
-            <div className='hidden md:block h-7 w-px bg-slate-200 dark:bg-slate-700' />
+            <div className='hidden lg:block h-7 w-px bg-slate-200 dark:bg-slate-700' />
 
             {/* 3. Space Type (Desktop / Tablet) */}
             <div className='hidden sm:flex shrink-0 items-center rounded-xl px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors'>
@@ -253,7 +253,7 @@ export function StickyTopSearchBar({
             {/* 5. Search Button (Prominent & Clear) */}
             <button
               type='submit'
-              className='shrink-0 flex items-center justify-center gap-2 rounded-xl bg-[#4b41e1] hover:bg-[#3f36c8] px-5 sm:px-7 py-2.5 sm:py-3 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none'
+              className='shrink-0 flex items-center justify-center gap-2 rounded-xl bg-[#4b41e1] hover:bg-[#3f36c8] px-3.5 sm:px-5 lg:px-7 py-2.5 sm:py-3 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition-all duration-150 active:scale-[0.98] cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none'
             >
               <Search className='h-4 w-4' />
               <span className='hidden sm:inline'>{t('search.btn')}</span>

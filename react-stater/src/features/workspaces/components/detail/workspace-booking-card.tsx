@@ -469,15 +469,15 @@ export function WorkspaceBookingCard({
       {/* =====================================================================
           MOBILE STICKY BOTTOM BOOKING BAR
       ===================================================================== */}
-      <div className='lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)]'>
-        <div className='max-w-7xl mx-auto flex items-center justify-between gap-3'>
-          <div className='min-w-0'>
+      <div className='lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2.5 sm:py-3 pb-[calc(0.65rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)]'>
+        <div className='max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3'>
+          <div className='min-w-0 flex-1'>
             {effectiveHourlyRate > 0 ? (
               <div className='flex items-baseline gap-1'>
-                <span className='text-lg font-extrabold text-slate-900 dark:text-white'>
+                <span className='text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate'>
                   {formatPrice(effectiveHourlyRate)}
                 </span>
-                <span className='text-xs text-slate-500 dark:text-slate-400'>
+                <span className='text-xs text-slate-500 dark:text-slate-400 shrink-0'>
                   /{language === 'vi' ? 'giờ' : 'hr'}
                 </span>
               </div>
@@ -490,7 +490,7 @@ export function WorkspaceBookingCard({
             <button
               type='button'
               onClick={() => setPickerOpen(true)}
-              className='inline-flex items-center gap-1 text-xs font-semibold text-primary underline underline-offset-2 truncate max-w-[190px] cursor-pointer'
+              className='inline-flex items-center gap-1 text-xs font-semibold text-primary underline underline-offset-2 truncate max-w-full cursor-pointer'
             >
               <Calendar className='size-3 shrink-0' />
               <span className='truncate'>
@@ -507,7 +507,7 @@ export function WorkspaceBookingCard({
             <button
               type='button'
               disabled
-              className='shrink-0 px-5 py-3 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-bold text-xs sm:text-sm rounded-xl cursor-not-allowed border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 select-none'
+              className='shrink-0 px-3 sm:px-5 py-2.5 sm:py-3 bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-bold text-xs sm:text-sm rounded-xl cursor-not-allowed border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 select-none'
             >
               <span>{unavailableLabel}</span>
             </button>
@@ -515,16 +515,16 @@ export function WorkspaceBookingCard({
             <button
               type='button'
               onClick={() => setPickerOpen(true)}
-              className='shrink-0 px-5 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-primary/20 flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer'
+              className='shrink-0 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-primary/20 flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer'
             >
-              <Calendar className='size-3.5' />
+              <Calendar className='size-3.5 shrink-0' />
               <span>{language === 'vi' ? 'Chọn lịch đặt' : 'Select Schedule'}</span>
             </button>
           ) : (
             <Link
               to='/workspaces/seats'
               search={bookingSearchParams}
-              className='shrink-0 px-5 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-primary/20 flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer'
+              className='shrink-0 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-primary/20 flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer'
             >
               <span>
                 {selectedResource

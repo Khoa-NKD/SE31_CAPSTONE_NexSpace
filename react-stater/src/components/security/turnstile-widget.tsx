@@ -54,12 +54,36 @@ export const TurnstileWidget = React.forwardRef<TurnstileWidgetHandle, Turnstile
     const resolvedSiteKey = (propSiteKey ?? getTurnstileSiteKey()).trim();
     const widgetTheme: 'light' | 'dark' = resolvedTheme === 'dark' ? 'dark' : 'light';
 
+    const wrapperRef = useRef<HTMLDivElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const widgetIdRef = useRef<string | null>(null);
     const [status, setStatus] = useState<TurnstileStatus>(
       resolvedSiteKey ? 'loading' : 'error'
     );
     const [retryEpoch, setRetryEpoch] = useState(0);
+    const [isNarrowContainer, setIsNarrowContainer] = useState(false);
+
+    useEffect(() => {
+      if (size === 'compact' || typeof window === 'undefined') {
+        setIsNarrowContainer(false);
+        return;
+      }
+      const el = wrapperRef.current;
+      if (!el) return;
+      const updateWidth = () => {
+        const width = el.getBoundingClientRect().width;
+        if (width > 0) {
+          setIsNarrowContainer(width < 304);
+        }
+      };
+      updateWidth();
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(updateWidth);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }, [size]);
+
+    const effectiveSize = size === 'compact' || isNarrowContainer ? 'compact' : size;
 
     const callbacksRef = useRef({
       onTokenChange,
@@ -139,7 +163,7 @@ export const TurnstileWidget = React.forwardRef<TurnstileWidgetHandle, Turnstile
             action,
             theme: widgetTheme,
             language,
-            size,
+            size: effectiveSize,
             appearance: 'always',
             retry: 'auto',
             'refresh-expired': 'auto',
@@ -184,7 +208,7 @@ export const TurnstileWidget = React.forwardRef<TurnstileWidgetHandle, Turnstile
         removeCurrentWidget();
         callbacksRef.current.onTokenChange(null);
       };
-    }, [action, resolvedSiteKey, widgetTheme, language, size, retryEpoch, removeCurrentWidget, updateStatus]);
+    }, [action, resolvedSiteKey, widgetTheme, language, effectiveSize, retryEpoch, removeCurrentWidget, updateStatus]);
 
     const handleRetryClick = () => {
       if (disabled) return;
@@ -208,8 +232,9 @@ export const TurnstileWidget = React.forwardRef<TurnstileWidgetHandle, Turnstile
         className={cn('w-full max-w-full space-y-2 overflow-hidden', className)}
       >
         <div
+          ref={wrapperRef}
           className={cn(
-            'relative flex min-h-[65px] w-full max-w-full items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-muted/20 px-2 py-1.5 transition-colors',
+            'relative flex min-h-[65px] w-full max-w-full items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-muted/20 px-1 sm:px-2 py-1.5 transition-colors',
             disabled && 'pointer-events-none opacity-60'
           )}
         >

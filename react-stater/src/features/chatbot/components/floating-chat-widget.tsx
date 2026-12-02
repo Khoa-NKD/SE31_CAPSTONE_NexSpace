@@ -61,32 +61,34 @@ export function FloatingChatWidget() {
   };
 
   return (
-    <div className='fixed bottom-20 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end pointer-events-none'>
+    <div className='fixed bottom-20 right-3 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end pointer-events-none'>
       {/* ── CỬA SỔ HỘI THOẠI CHATBOT ── */}
       {isOpen && (
         <div
           className={`pointer-events-auto mb-3 flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl transition-all duration-300 ease-out ${
-            isMinimized ? 'h-14 w-80' : 'h-[530px] w-[370px] sm:w-[410px]'
+            isMinimized
+              ? 'h-14 w-[min(20rem,calc(100vw-1.5rem))] sm:w-80'
+              : 'h-[min(530px,calc(100dvh-10rem))] sm:h-[min(530px,calc(100dvh-7rem))] w-[min(370px,calc(100vw-1.5rem))] sm:w-[410px]'
           }`}
         >
           {/* Header */}
-          <div className='flex items-center justify-between border-b border-border bg-muted/50 px-3.5 py-2.5 select-none'>
-            <div className='flex items-center gap-2'>
-              <div className='relative flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary border border-primary/20'>
+          <div className='flex items-center justify-between gap-2 border-b border-border bg-muted/50 px-3 sm:px-3.5 py-2.5 select-none'>
+            <div className='flex items-center gap-2 min-w-0'>
+              <div className='relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary border border-primary/20'>
                 <Bot className='h-4.5 w-4.5' />
                 <span className='absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-background' />
               </div>
-              <div className='flex flex-col'>
-                <div className='flex items-center gap-1.5'>
-                  <span className='text-xs font-semibold text-foreground leading-none'><UiText value={"NexBot AI"} /></span>
-                  <span className='inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.2 text-[9px] font-medium text-primary'>
+              <div className='flex flex-col min-w-0'>
+                <div className='flex items-center gap-1.5 min-w-0'>
+                  <span className='text-xs font-semibold text-foreground leading-none truncate'><UiText value={"NexBot AI"} /></span>
+                  <span className='inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.2 text-[9px] font-medium text-primary'>
                     <Sparkles className='h-2.5 w-2.5' /><UiText value={"Trợ lý ảo"} /></span>
                 </div>
-                <span className='text-[10px] text-muted-foreground mt-0.5'><UiText value={"Luôn sẵn sàng hỗ trợ bạn"} /></span>
+                <span className='text-[10px] text-muted-foreground mt-0.5 truncate'><UiText value={"Luôn sẵn sàng hỗ trợ bạn"} /></span>
               </div>
             </div>
 
-            <div className='flex items-center gap-1 text-muted-foreground'>
+            <div className='flex items-center gap-1 shrink-0 text-muted-foreground'>
               {!isMinimized && !isGuidedBookingActive && (
                 <button
                   type='button'
@@ -175,7 +177,7 @@ export function FloatingChatWidget() {
                     onKeyDown={handleKeyDown}
                     disabled={isLoading}
                     placeholder={uiCopy("Hỏi NexBot về đặt chỗ, thanh toán, đối tác...")}
-                    className='flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-50'
+                    className='flex-1 min-w-0 bg-transparent text-sm sm:text-xs text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-50'
                   />
                   <button
                     type='button'

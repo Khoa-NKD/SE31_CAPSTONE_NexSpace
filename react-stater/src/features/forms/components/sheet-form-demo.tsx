@@ -98,7 +98,7 @@ function SheetFormSection() {
 
             <form
               id='sheet-form-id'
-              className='space-y-4 p-4 md:p-4'
+              className='flex-1 overflow-y-auto space-y-4 p-4'
               onSubmit={(e) => {
                 e.preventDefault();
                 form.handleSubmit();

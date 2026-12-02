@@ -579,7 +579,7 @@ export function BookingChatPanel({
       </div>
 
       {/* Input Composer */}
-      <div className='p-3 sm:p-4 border-t border-border/60 bg-card flex items-end gap-2 shrink-0'>
+      <div className='p-2.5 sm:p-4 border-t border-border/60 bg-card flex items-end gap-1.5 sm:gap-2 shrink-0'>
         {/* Nút bấm nhanh @AI - Chỉ dành cho khách hàng */}
         {isCustomer && (
           <Button
@@ -590,12 +590,12 @@ export function BookingChatPanel({
                 prev.startsWith('@NexSpace AI ') ? prev : `@NexSpace AI ${prev}`
               );
             }}
-            className='h-[42px] px-2.5 rounded-xl border border-purple-500/25 bg-purple-500/5 text-purple-600 dark:text-purple-400 hover:bg-purple-500/15 shrink-0 cursor-pointer transition flex items-center gap-1 font-semibold text-xs'
+            className='h-9 w-9 p-0 sm:h-[42px] sm:w-auto sm:px-2.5 rounded-xl border border-purple-500/25 bg-purple-500/5 text-purple-600 dark:text-purple-400 hover:bg-purple-500/15 shrink-0 cursor-pointer transition flex items-center justify-center gap-1 font-semibold text-xs'
             title={uiCopy("Nhắc @NexSpace AI để hỏi thông tin")}
             aria-label={uiCopy("Nhắc @NexSpace AI")}
           >
             <Sparkles className='h-3.5 w-3.5 text-purple-500' />
-            <span>@AI</span>
+            <span className='hidden sm:inline'>@AI</span>
           </Button>
         )}
 
@@ -615,7 +615,7 @@ export function BookingChatPanel({
             isCustomer ? (uiCopy("Nhập tin nhắn (tag @NexSpace AI để hỏi AI)...")) : (uiCopy("Nhập tin nhắn..."))
           }
           rows={1}
-          className='min-h-[42px] max-h-32 text-xs sm:text-sm resize-none rounded-xl border-border/80 focus-visible:ring-indigo-500/30'
+          className='min-w-0 min-h-9 sm:min-h-[42px] max-h-32 text-xs sm:text-sm resize-none rounded-xl border-border/80 focus-visible:ring-indigo-500/30'
         />
 
         {/* AI Tone & Writing Assistant Dropdown */}
@@ -627,7 +627,7 @@ export function BookingChatPanel({
               size='icon'
               disabled={adjustToneMutation.isPending}
               className={cn(
-                'h-[42px] w-[42px] rounded-xl border border-indigo-500/25 bg-indigo-500/5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/15 shrink-0 cursor-pointer transition',
+                'h-9 w-9 sm:h-[42px] sm:w-[42px] rounded-xl border border-indigo-500/25 bg-indigo-500/5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/15 shrink-0 cursor-pointer transition',
                 adjustToneMutation.isPending && 'animate-pulse'
               )}
               title={uiCopy("Trợ lý AI tinh chỉnh văn phong")}
@@ -705,7 +705,7 @@ export function BookingChatPanel({
           onClick={handleSend}
           disabled={!content.trim() || sendMessageMutation.isPending}
           size='icon'
-          className='h-[42px] w-[42px] rounded-xl shrink-0 cursor-pointer shadow-md bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white active:scale-95 transition'
+          className='h-9 w-9 sm:h-[42px] sm:w-[42px] rounded-xl shrink-0 cursor-pointer shadow-md bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white active:scale-95 transition'
         >
           {sendMessageMutation.isPending ? (
             <Loader2 className='h-4 w-4' />

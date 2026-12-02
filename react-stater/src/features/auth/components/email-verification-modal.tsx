@@ -168,7 +168,7 @@ export function EmailVerificationModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className='max-w-[480px] p-8 sm:p-10 bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden'>
+      <DialogContent className='w-[calc(100vw-1.5rem)] max-w-[480px] max-h-[90dvh] overflow-y-auto p-5 sm:p-8 bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 rounded-3xl shadow-2xl'>
         <DialogTitle className='sr-only'>{t('auth.verify.title')}</DialogTitle>
         <DialogDescription className='sr-only'>{t('auth.verify.subtitle')}</DialogDescription>
 

@@ -758,7 +758,7 @@ export function MyRefundsPage({
         </div>
 
         {/* Summary KPI Strip */}
-        <div className='grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6'>
+        <div className='grid grid-cols-1 min-[380px]:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6'>
           <div className='bg-card border-border/80 rounded-2xl border p-4 shadow-2xs flex items-center justify-between'>
             <div>
               <p className='text-xs text-muted-foreground font-medium'>
@@ -1324,7 +1324,7 @@ export function MyRefundsPage({
               </div>
             </div>
 
-            <DialogFooter className='gap-2 sm:gap-0'>
+            <DialogFooter className='gap-2'>
               <Button
                 variant='outline'
                 size='sm'
@@ -1512,7 +1512,7 @@ export function MyRefundsPage({
             </div>
           )}
 
-          <DialogFooter className='gap-2 sm:gap-0'>
+          <DialogFooter className='gap-2'>
             <Button
               variant='outline'
               size='sm'
@@ -1594,7 +1594,7 @@ export function MyRefundsPage({
                   <span className='font-semibold text-foreground block'>
                     {isVi ? 'Mức hoàn tiền yêu cầu (*):' : 'Requested Refund (*):'}
                   </span>
-                  <div className='grid grid-cols-3 gap-2'>
+                  <div className='grid grid-cols-1 sm:grid-cols-3 gap-2'>
                     <button
                       type='button'
                       onClick={() => setComplaintAmountRatio('100')}
@@ -1735,7 +1735,7 @@ export function MyRefundsPage({
             </div>
           )}
 
-          <DialogFooter className='gap-2 sm:gap-0'>
+          <DialogFooter className='gap-2'>
             <Button
               variant='outline'
               size='sm'
@@ -1956,7 +1956,7 @@ export function MyRefundsPage({
               </div>
             </div>
 
-            <DialogFooter className='gap-2 sm:gap-0'>
+            <DialogFooter className='gap-2'>
               {selectedRefundDetail.status === 'PENDING' && (
                 <Button
                   size='sm'

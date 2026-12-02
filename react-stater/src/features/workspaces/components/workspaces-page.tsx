@@ -178,7 +178,7 @@ export function WorkspacesPage() {
   }, [getCurrentLocation]);
 
   return (
-    <div className='flex h-screen w-full flex-col overflow-hidden bg-background text-foreground antialiased selection:bg-primary/20'>
+    <div className='flex h-dvh w-full flex-col overflow-hidden bg-background text-foreground antialiased selection:bg-primary/20'>
       {/* Global Header */}
       <WorkspaceHeader />
 

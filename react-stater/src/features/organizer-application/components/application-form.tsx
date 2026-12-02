@@ -427,13 +427,13 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
   return (
     <div className='space-y-6 [&_input]:rounded-md [&_input]:bg-background [&_input]:shadow-none [&_select]:rounded-md [&_textarea]:rounded-md'>
       {details && (
-        <nav aria-label={tr('Business application')} className='flex flex-wrap gap-2 rounded-2xl border bg-card p-2'>
+        <nav aria-label={tr('Business application')} className='grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-2xl border bg-card p-2'>
           {([
             ['organizer-application-progress', 'Application progress', ClipboardCheck],
             ['organizer-application-form', 'Business details', Building2],
             ['organizer-verification-documents', 'Verification documents', Files]
           ] as const).map(([target, label, Icon]) => (
-            <a key={target} href={`#${target}`} className='inline-flex min-h-10 flex-1 items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-indigo-500/10 focus-visible:ring-2 focus-visible:ring-ring'>
+            <a key={target} href={`#${target}`} className='inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-indigo-500/10 focus-visible:ring-2 focus-visible:ring-ring'>
               <Icon className='size-4 shrink-0 text-indigo-600 dark:text-indigo-300' aria-hidden='true' />
               {tr(label)}
               <ArrowDown className='ml-auto size-3 shrink-0 text-muted-foreground' aria-hidden='true' />
@@ -593,21 +593,23 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
               <OwnerLifecycleStatus actorId={user.id} />
             </div>
           )}
-          <Button
-            type='button'
-            variant='outline'
-            className='mt-5 rounded-md'
-            disabled={busy}
-            onClick={() => void refreshStatus()}
-          >
-            {busy ? <Spinner className={"size-4 "} aria-hidden='true' /> : <RefreshCw className={"size-4 "} aria-hidden='true' />}{' '}
-            {tr('Refresh status')}{' '}
-          </Button>
-          {details.status === 'REJECTED' && (
-            <Button type='button' className='mt-5 ml-2' disabled={busy} onClick={() => void run('start')}>
-              {businessTypes.language === 'vi' ? 'Đăng ký lại' : 'Start a new application'}
+          <div className='mt-5 flex flex-wrap items-center gap-2'>
+            <Button
+              type='button'
+              variant='outline'
+              className='rounded-md'
+              disabled={busy}
+              onClick={() => void refreshStatus()}
+            >
+              {busy ? <Spinner className={"size-4 "} aria-hidden='true' /> : <RefreshCw className={"size-4 "} aria-hidden='true' />}{' '}
+              {tr('Refresh status')}{' '}
             </Button>
-          )}
+            {details.status === 'REJECTED' && (
+              <Button type='button' disabled={busy} onClick={() => void run('start')}>
+                {businessTypes.language === 'vi' ? 'Đăng ký lại' : 'Start a new application'}
+              </Button>
+            )}
+          </div>
           {history.data?.some((item) => item.id !== details.id) && (
             <details className='mt-5 border-t pt-4'>
               <summary className='cursor-pointer text-sm font-medium'>
@@ -940,7 +942,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
               </p>
             </div>
           )}
-          <div className='flex justify-end gap-3'>
+          <div className='flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3'>
             <Button variant='outline' disabled={busy} onClick={() => setConfirmResubmit(false)}>
               {tr('Cancel')}{' '}
             </Button>

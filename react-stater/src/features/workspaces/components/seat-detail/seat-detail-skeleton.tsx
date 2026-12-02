@@ -5,25 +5,23 @@ export function SeatDetailSkeleton() {
     <div className='w-full animate-pulse'>
       {/* Header / Breadcrumb strip skeleton */}
       <div className='w-full border-b border-border/60 bg-card py-3.5'>
-        <div className='mx-auto flex max-w-[1200px] items-center justify-between px-6 lg:px-8'>
-          <div className='flex items-center gap-2'>
-            <Skeleton className='h-4 w-20' />
+        <div className='mx-auto flex flex-wrap max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8'>
+          <div className='flex flex-wrap items-center gap-2 min-w-0'>
+            <Skeleton className='h-4 w-16 sm:w-20' />
             <span className='text-muted-foreground/40'>/</span>
-            <Skeleton className='h-4 w-16' />
-            <span className='text-muted-foreground/40'>/</span>
-            <Skeleton className='h-4 w-32' />
-            <span className='text-muted-foreground/40'>/</span>
-            <Skeleton className='h-4 w-24' />
+            <Skeleton className='h-4 w-14 sm:w-16' />
+            <span className='hidden sm:inline text-muted-foreground/40'>/</span>
+            <Skeleton className='hidden sm:block h-4 w-32' />
           </div>
-          <div className='flex items-center gap-2'>
-            <Skeleton className='h-8 w-20 rounded-lg' />
-            <Skeleton className='h-8 w-16 rounded-lg' />
+          <div className='flex items-center gap-2 shrink-0'>
+            <Skeleton className='h-8 w-16 sm:w-20 rounded-lg' />
+            <Skeleton className='h-8 w-14 sm:w-16 rounded-lg' />
           </div>
         </div>
       </div>
 
       {/* Main 2-column layout */}
-      <div className='mx-auto w-full max-w-[1200px] px-6 py-8 lg:px-8'>
+      <div className='mx-auto w-full max-w-[1200px] px-4 sm:px-6 py-6 sm:py-8 lg:px-8'>
         <div className='grid grid-cols-1 items-start gap-8 lg:grid-cols-12'>
           {/* Left Column (8 cols) */}
           <div className='flex flex-col gap-8 lg:col-span-8'>
@@ -60,13 +58,13 @@ export function SeatDetailSkeleton() {
             </div>
 
             {/* Specs Grid Skeleton */}
-            <div className='rounded-xl border border-border bg-card p-6 shadow-xs space-y-5'>
-              <div className='flex items-center justify-between border-b border-border/60 pb-4'>
-                <div className='space-y-1.5'>
-                  <Skeleton className='h-5 w-48' />
-                  <Skeleton className='h-3.5 w-72' />
+            <div className='rounded-xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-5'>
+              <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-4'>
+                <div className='space-y-1.5 min-w-0 flex-1'>
+                  <Skeleton className='h-5 w-48 max-w-full' />
+                  <Skeleton className='h-3.5 w-72 max-w-full' />
                 </div>
-                <Skeleton className='h-6 w-32 rounded' />
+                <Skeleton className='h-6 w-28 sm:w-32 rounded shrink-0' />
               </div>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <Skeleton className='h-20 rounded-xl' />
@@ -91,13 +89,13 @@ export function SeatDetailSkeleton() {
             </div>
 
             {/* Reviews Bento Skeleton */}
-            <div className='rounded-xl border border-border bg-card p-6 shadow-xs space-y-6'>
-              <div className='flex items-center justify-between border-b border-border/60 pb-5'>
-                <div className='space-y-1.5'>
-                  <Skeleton className='h-5 w-48' />
-                  <Skeleton className='h-3.5 w-64' />
+            <div className='rounded-xl border border-border bg-card p-4 sm:p-6 shadow-xs space-y-6'>
+              <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-5'>
+                <div className='space-y-1.5 min-w-0 flex-1'>
+                  <Skeleton className='h-5 w-48 max-w-full' />
+                  <Skeleton className='h-3.5 w-64 max-w-full' />
                 </div>
-                <Skeleton className='h-9 w-28 rounded-lg' />
+                <Skeleton className='h-9 w-28 rounded-lg shrink-0' />
               </div>
               <Skeleton className='h-28 w-full rounded-xl' />
               <div className='space-y-4 pt-2'>

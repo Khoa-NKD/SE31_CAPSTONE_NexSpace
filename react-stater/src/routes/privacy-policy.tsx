@@ -42,7 +42,7 @@ function PrivacyPolicyPage() {
           <p className='text-muted-foreground text-base leading-relaxed'><UiText value={"If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please feel free to contact us at"} />{' '}
             <a
               href='mailto:contact@kiranism.dev'
-              className='text-primary font-medium hover:underline'
+              className='text-primary font-medium hover:underline break-all'
             >
               contact@kiranism.dev
             </a>

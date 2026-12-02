@@ -328,7 +328,7 @@ export function ScheduleLiveView() {
                   }}
                 >
                   <div className='sticky top-0 z-30 flex border-b bg-muted text-[10px] font-medium text-muted-foreground'>
-                    <div className='sticky left-0 z-40 w-[220px] shrink-0 border-r bg-card p-3 font-medium'>
+                    <div className='sticky left-0 z-40 w-[128px] sm:w-[176px] md:w-[220px] shrink-0 border-r bg-card p-2 sm:p-3 font-medium'>
                       {c('Resource / floor', 'Ghế, phòng / tầng')}
                     </div>
                     <div
@@ -360,7 +360,7 @@ export function ScheduleLiveView() {
                         className='group flex border-b transition-colors last:border-0 hover:bg-primary/[0.025]'
                         style={{ minHeight: height }}
                       >
-                        <div className='sticky left-0 z-20 w-[220px] shrink-0 border-r bg-card p-3'>
+                        <div className='sticky left-0 z-20 w-[128px] sm:w-[176px] md:w-[220px] shrink-0 border-r bg-card p-2 sm:p-3'>
                           <p className='flex items-center gap-2 text-xs font-semibold'>
                             {r.category === 'ROOM' ? (
                               <DoorOpen className='size-3.5 shrink-0 text-primary' />

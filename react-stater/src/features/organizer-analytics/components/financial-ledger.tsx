@@ -82,7 +82,7 @@ function LedgerTable({
           </p>
         </div>
         <div
-          className='inline-flex rounded-xl border border-border/70 bg-muted/40 p-1 text-xs'
+          className='inline-flex max-w-full overflow-x-auto rounded-xl border border-border/70 bg-muted/40 p-1 text-xs'
           role='group'
           aria-label={c('Transaction type', 'Loại giao dịch')}
         >
@@ -97,7 +97,7 @@ function LedgerTable({
               key={val}
               type='button'
               onClick={() => onKind(val)}
-              className={`rounded-lg px-2.5 py-1 font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 font-medium transition-colors ${
                 kind === val
                   ? 'bg-background text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
@@ -155,7 +155,7 @@ function LedgerTable({
       {query.data && !query.isError && (
         <>
           <div className='overflow-x-auto'>
-            <table className='w-full text-left text-sm'>
+            <table className='w-full min-w-[680px] text-left text-sm'>
               <thead className='border-y bg-muted/40 text-xs text-muted-foreground [&_th]:font-medium'>
                 <tr>
                   {[

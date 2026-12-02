@@ -39,7 +39,7 @@ export function TimeRangeFilter({ selectedRange, onRangeChange }: TimeRangeFilte
   return (
     <div className='flex items-center gap-3 flex-wrap'>
       {/* Time Filter Pill Group */}
-      <div className='flex items-center p-1 bg-card border border-border rounded-lg shadow-2xs'>
+      <div className='flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center p-1 bg-card border border-border rounded-lg shadow-2xs'>
         <button
           type='button'
           onClick={() => onRangeChange('today')}

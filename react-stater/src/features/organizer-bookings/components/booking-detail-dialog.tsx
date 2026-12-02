@@ -136,11 +136,11 @@ export function BookingDetailDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className='sm:max-w-[620px] max-h-[90vh] overflow-y-auto p-0 gap-0'>
-        <DialogHeader className='p-6 pb-4 border-b border-border bg-muted/20'>
+      <DialogContent className='sm:max-w-[620px] max-h-[90dvh] overflow-y-auto p-0 gap-0'>
+        <DialogHeader className='p-4 sm:p-6 pb-4 border-b border-border bg-muted/20 pr-10'>
           <div className='flex items-start justify-between gap-4'>
-            <div>
-              <div className='flex items-center gap-2 mb-1'>
+            <div className='min-w-0'>
+              <div className='flex flex-wrap items-center gap-2 mb-1'>
                 <span className='font-mono text-sm font-bold text-foreground'>
                   {booking.bookingCode || booking.id}
                 </span>
@@ -270,12 +270,12 @@ export function BookingDetailDialog({
 
               <Separator className='bg-border/60' />
 
-              <div className='grid grid-cols-2 gap-2 text-xs'>
+              <div className='grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs'>
                 <div>
                   <span className='text-muted-foreground'>
                     {c('Internal Ref:', 'Mã tham chiếu nội bộ:')}
                   </span>{' '}
-                  <span className='font-mono font-medium text-foreground'>{booking.id}</span>
+                  <span className='font-mono font-medium text-foreground break-all'>{booking.id}</span>
                 </div>
                 <div>
                   <span className='text-muted-foreground'>
@@ -296,7 +296,7 @@ export function BookingDetailDialog({
               <ShieldCheck className='w-3.5 h-3.5 text-primary' />{' '}
               {c('Turnstile & Access Control', 'Kiểm soát ra vào')}
             </h3>
-            <div className='p-3.5 bg-muted/40 rounded-xl border border-border flex items-center justify-between'>
+            <div className='p-3.5 bg-muted/40 rounded-xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3'>
               <div>
                 <p className='text-xs text-muted-foreground'>
                   {c('Current Access State', 'Trạng thái ra vào hiện tại')}

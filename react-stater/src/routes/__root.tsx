@@ -149,7 +149,7 @@ function RootDocument() {
           }}
         />
       </head>
-      <body className='bg-background overflow-x-hidden overscroll-none font-sans antialiased'>
+      <body className='bg-background overflow-x-clip overscroll-none font-sans antialiased'>
         <ThemeProvider
           attribute='class'
           defaultTheme='light'

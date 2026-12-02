@@ -55,7 +55,7 @@ export function DisputesTable({
   return (
     <div className='bg-card text-card-foreground rounded-lg border border-border shadow-sm overflow-hidden'>
       <div className='overflow-x-auto'>
-        <table className='w-full text-left border-collapse'>
+        <table className='w-full min-w-[900px] text-left border-collapse'>
           <thead>
             <tr className='bg-muted/60 h-9 border-b border-border text-[11px] font-semibold text-muted-foreground uppercase tracking-wider'>
               <th scope='col' className='px-4 w-24'><UiText value={"Case ID"} /></th>

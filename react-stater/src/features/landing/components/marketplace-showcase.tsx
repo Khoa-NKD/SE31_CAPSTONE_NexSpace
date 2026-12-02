@@ -171,14 +171,14 @@ export function MarketplaceShowcase({ filterCriteria, onResetFilters }: Marketpl
             </p>
           </div>
 
-          <div className='flex flex-wrap items-center gap-2'>
+          <div className='flex max-w-full flex-wrap items-center gap-2'>
             {/* Dynamic City Filter Pills (when multiple real cities exist) */}
             {availableCities.length > 1 && (
-              <div className='inline-flex items-center rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900'>
+              <div className='flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:flex-wrap items-center rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900'>
                 <button
                   type='button'
                   onClick={() => setSelectedCity('all')}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 whitespace-nowrap cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     selectedCity === 'all'
                       ? 'bg-white text-[#4b41e1] shadow-2xs dark:bg-slate-800 dark:text-indigo-400'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -191,7 +191,7 @@ export function MarketplaceShowcase({ filterCriteria, onResetFilters }: Marketpl
                     key={city}
                     type='button'
                     onClick={() => setSelectedCity(city)}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`shrink-0 whitespace-nowrap cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                       selectedCity === city
                         ? 'bg-white text-[#4b41e1] shadow-2xs dark:bg-slate-800 dark:text-indigo-400'
                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'

@@ -594,7 +594,7 @@ export function WorkspaceInfo({
           )}
 
           {/* Compact Workspace Highlights & Specifications Grid */}
-          <div className='mt-5 pt-5 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-3'>
+          <div className='mt-5 pt-5 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-3'>
             {/* 1. Category */}
             <div className='flex items-start gap-2.5 p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800'>
               <div className='size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5'>
@@ -810,7 +810,7 @@ export function WorkspaceInfo({
               <div className='flex flex-wrap items-center gap-2'>
                 {/* Nút chuyển đổi tầng trực tiếp trên khu vực Ticket */}
                 {floors.length > 1 && (
-                  <div className='flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60'>
+                  <div className='flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60'>
                     {floors.map((fl) => {
                       const isCurrent = fl.id === (activeFloor?.id ?? activeFloorId);
                       return (
@@ -819,7 +819,7 @@ export function WorkspaceInfo({
                           type='button'
                           onClick={() => onFloorChange?.(fl.id)}
                           className={cn(
-                            'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
+                            'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer',
                             isCurrent
                               ? 'bg-white dark:bg-slate-900 text-primary shadow-xs border border-slate-200/60 dark:border-slate-700'
                               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -1065,11 +1065,11 @@ export function WorkspaceInfo({
         {/* 2B. Interactive Floor Map Preview */}
         <div
           id='interactive-floor-map-anchor'
-          className='rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 sm:p-6 shadow-xs'
+          className='rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-3 sm:p-6 shadow-xs'
         >
           <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4'>
-            <div>
-              <div className='flex items-center gap-2'>
+            <div className='min-w-0'>
+              <div className='flex flex-wrap items-center gap-2'>
                 <h2 className='text-lg font-bold text-slate-900 dark:text-white tracking-tight'>
                   {language === 'vi' ? 'Sơ đồ mặt bằng tương tác' : 'Interactive Floor Map'}
                 </h2>
@@ -1148,7 +1148,7 @@ export function WorkspaceInfo({
         id='amenities'
         className='scroll-mt-32 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 sm:p-6 shadow-xs'
       >
-        <div className='flex items-center justify-between gap-2 mb-4'>
+        <div className='flex flex-wrap items-center justify-between gap-2 mb-4'>
           <div>
             <h2 className='text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2'>
               <Sparkles className='size-5 text-primary' />

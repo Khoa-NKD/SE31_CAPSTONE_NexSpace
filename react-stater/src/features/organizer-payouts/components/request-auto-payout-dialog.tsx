@@ -115,7 +115,7 @@ export const RequestAutoPayoutDialog: React.FC<RequestAutoPayoutDialogProps> = (
             <Label className="text-xs font-medium text-slate-700 dark:text-slate-300">
               {language === 'vi' ? 'Gợi ý các khung giờ phổ biến' : 'Popular time slots'}
             </Label>
-            <div className="grid grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-5 gap-1.5">
               {presetHours.map((preset) => {
                 const isSelected = hour === preset.hour;
                 return (
@@ -192,7 +192,7 @@ export const RequestAutoPayoutDialog: React.FC<RequestAutoPayoutDialogProps> = (
             />
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+          <DialogFooter className="gap-2 pt-2">
             <Button
               type="button"
               variant="outline"

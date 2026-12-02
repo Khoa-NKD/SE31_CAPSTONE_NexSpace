@@ -248,7 +248,7 @@ export default function AdvancedFormPatterns() {
             children={(field) => (
               <div className='space-y-3'>
                 {field.state.value.map((_, i) => (
-                  <div key={i} className='flex items-start gap-2'>
+                  <div key={i} className='flex flex-col sm:flex-row sm:items-start gap-2'>
                     <form.Field
                       name={`members[${i}].name`}
                       children={(subField) => {

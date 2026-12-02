@@ -10,9 +10,9 @@ export function ReportsCategoryChart() {
   const totalCases = 43;
 
   return (
-    <div className='bg-card text-card-foreground rounded-xl p-6 border border-border shadow-sm flex flex-col justify-between'>
+    <div className='bg-card text-card-foreground rounded-xl p-4 sm:p-6 border border-border shadow-sm flex flex-col justify-between'>
       <div>
-        <div className='flex items-center justify-between pb-4 border-b border-border mb-5'>
+        <div className='flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border mb-5'>
           <div>
             <h2 className='text-base font-bold text-foreground'><UiText value={"Distribution by Violation Category"} /></h2>
             <p className='text-xs text-muted-foreground mt-0.5'><UiText value={"Aggregated triage distribution across Vietnam flagship hubs"} /></p>

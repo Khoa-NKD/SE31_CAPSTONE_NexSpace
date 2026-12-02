@@ -104,7 +104,7 @@ export function SearchSuggestionsDropdown({
   return (
     <div
       ref={dropdownRef}
-      className="absolute left-0 top-full mt-2 w-full max-w-lg min-w-[320px] rounded-xl border border-border bg-popover/95 backdrop-blur-md p-2 text-popover-foreground shadow-xl z-50 animate-in fade-in-0 zoom-in-95 duration-150"
+      className="absolute left-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-full max-w-lg sm:min-w-[320px] rounded-xl border border-border bg-popover/95 backdrop-blur-md p-2 text-popover-foreground shadow-xl z-50 animate-in fade-in-0 zoom-in-95 duration-150"
     >
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground font-medium">

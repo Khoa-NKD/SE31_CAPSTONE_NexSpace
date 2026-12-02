@@ -87,7 +87,7 @@ export function TransactionsFilterBar({
   return (
     <div className='flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 sm:p-3.5 bg-card rounded-xl border border-border shadow-2xs mb-5'>
       {/* Left: Compact Search Input with Clear Button */}
-      <div className='relative flex-1 min-w-[260px] max-w-md'>
+      <div className='relative flex-1 min-w-0 w-full sm:min-w-[260px] max-w-md'>
         <Search
           className='absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground/70 pointer-events-none'
           aria-hidden='true'
@@ -117,12 +117,12 @@ export function TransactionsFilterBar({
       </div>
 
       {/* Right: Segmented Status Pills, Gateway Select & Actions */}
-      <div className='flex flex-wrap items-center gap-2 sm:gap-2.5'>
+      <div className='flex max-w-full flex-wrap items-center gap-2 sm:gap-2.5'>
         {/* Status Segmented Tabs */}
         <div
           role='tablist'
           aria-label={uiCopy("Filter transactions by settlement status")}
-          className='inline-flex p-1 bg-muted/60 rounded-lg border border-border/80'
+          className='inline-flex max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden p-1 bg-muted/60 rounded-lg border border-border/80'
         >
           {STATUS_TABS.map((tab) => {
             const isActive = statusFilter === tab.id;
@@ -133,7 +133,7 @@ export function TransactionsFilterBar({
                 role='tab'
                 aria-selected={isActive}
                 onClick={() => onStatusChange(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold transition-all ${
                   isActive
                     ? 'bg-card text-foreground shadow-2xs'
                     : 'text-muted-foreground hover:text-foreground'

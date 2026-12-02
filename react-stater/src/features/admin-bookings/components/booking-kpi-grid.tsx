@@ -24,7 +24,7 @@ export function BookingKpiGrid({ kpis, language = 'vi' }: BookingKpiGridProps) {
   const isVi = language === 'vi';
 
   return (
-    <div className='grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5'>
+    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5'>
       {/* KPI 1: Total Bookings */}
       <div className='group bg-card p-3.5 sm:p-4 rounded-xl border border-border/70 shadow-2xs hover:border-primary/40 hover:shadow-xs transition-all'>
         <div className='flex items-center justify-between mb-2'>

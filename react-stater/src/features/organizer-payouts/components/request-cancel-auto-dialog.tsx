@@ -85,7 +85,7 @@ export const RequestCancelAutoDialog: React.FC<RequestCancelAutoDialogProps> = (
             />
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+          <DialogFooter className="gap-2 pt-2">
             <Button
               type="button"
               variant="outline"

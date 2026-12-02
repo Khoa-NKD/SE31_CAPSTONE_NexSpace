@@ -86,12 +86,12 @@ export function RefundDetailsDrawer({
         role='dialog'
         aria-label={`Refund Claim Details for ${refund.id}`}
         aria-modal='true'
-        className='fixed top-0 right-0 w-full max-w-[560px] h-screen bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
+        className='fixed top-0 right-0 w-full max-w-[560px] h-dvh bg-card border-l border-border shadow-2xl z-50 flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200'
       >
         {/* Top Header */}
-        <div className='border-b border-border bg-card p-5 select-none shrink-0'>
-          <div className='flex items-center justify-between mb-2'>
-            <div className='flex items-center gap-2.5'>
+        <div className='border-b border-border bg-card p-4 sm:p-5 select-none shrink-0'>
+          <div className='flex items-start justify-between gap-2 mb-2'>
+            <div className='flex flex-wrap items-center gap-2 min-w-0'>
               <span className='font-mono text-base font-bold text-foreground'>
                 {refund.id}
               </span>
@@ -154,7 +154,7 @@ export function RefundDetailsDrawer({
             </div>
 
             <div className='bg-muted/40 border border-border rounded-xl p-3.5 space-y-2.5 text-xs'>
-              <div className='grid grid-cols-2 gap-2'>
+              <div className='grid grid-cols-1 sm:grid-cols-2 gap-2.5'>
                 <div>
                   <span className='text-muted-foreground block text-[11px]'>
                     {isVi ? 'Khách hàng' : 'Customer'}
@@ -173,7 +173,7 @@ export function RefundDetailsDrawer({
                 </div>
               </div>
 
-              <div className='border-t border-border pt-2 grid grid-cols-2 gap-2'>
+              <div className='border-t border-border pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5'>
                 <div>
                   <span className='text-muted-foreground block text-[11px]'>
                     {isVi ? 'Thời gian ghi nhận' : 'Timeline Context'}
@@ -383,24 +383,24 @@ export function RefundDetailsDrawer({
         {/* Sticky Action Footer */}
         <div className='p-4 border-t border-border bg-card select-none space-y-2 shrink-0'>
           {refund.status === 'pending' ? (
-            <div className='flex items-center justify-between gap-3'>
+            <div className='flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3'>
               <Button
                 type='button'
                 variant='outline'
                 onClick={() => setActionModalType('reject')}
-                className='border-rose-500/40 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs h-9 font-semibold flex items-center gap-1.5'
+                className='w-full sm:w-auto border-rose-500/40 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs h-9 font-semibold flex items-center justify-center gap-1.5'
               >
-                <Ban className='size-4' />
+                <Ban className='size-4 shrink-0' />
                 <span>{isVi ? 'Từ chối' : 'Reject'}</span>
               </Button>
 
               <Button
                 type='button'
                 onClick={() => setActionModalType('approve')}
-                className='flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9 font-semibold flex items-center justify-center gap-2 shadow-2xs'
+                className='w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs min-h-9 h-auto py-2 font-semibold flex items-center justify-center gap-2 shadow-2xs'
               >
-                <CheckCircle2 className='size-4' />
-                <span>{isVi ? `Phê duyệt & Chi PayOS (${formatVnd(refund.calculatedRefundVnd)})` : `Approve & PayOS (${formatVnd(refund.calculatedRefundVnd)})`}</span>
+                <CheckCircle2 className='size-4 shrink-0' />
+                <span className='truncate'>{isVi ? `Phê duyệt & Chi PayOS (${formatVnd(refund.calculatedRefundVnd)})` : `Approve & PayOS (${formatVnd(refund.calculatedRefundVnd)})`}</span>
               </Button>
             </div>
           ) : (

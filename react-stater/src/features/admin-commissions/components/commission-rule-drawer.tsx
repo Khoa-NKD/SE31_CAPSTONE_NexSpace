@@ -214,7 +214,7 @@ function CommissionRuleForm({
             <span className='block font-semibold text-foreground mb-2'>
               {language === 'vi' ? 'Loại cấu trúc phí' : 'Commission Rate Type'}
             </span>
-            <div className='grid grid-cols-3 gap-2'>
+            <div className='grid grid-cols-1 sm:grid-cols-3 gap-2'>
               <button
                 type='button'
                 onClick={() => setRateType('PERCENTAGE')}
@@ -315,7 +315,7 @@ function CommissionRuleForm({
           <div className='text-[10px] font-bold text-muted-foreground tracking-wider uppercase font-mono'>
             {language === 'vi' ? '4. Thời gian Hiệu lực & Vòng đời' : '4. Effective Timeline & Lifecycle'}
           </div>
-          <div className='grid grid-cols-2 gap-3'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
             <div>
               <label
                 htmlFor='rule-start-date'
@@ -453,12 +453,12 @@ export function CommissionRuleDrawer({
       {/* Slide-over Panel (560px desktop) */}
       <aside
         aria-label={uiCopy("Commission Rule Configuration Panel")}
-        className='ns-modal-shine fixed top-0 right-0 h-screen w-full sm:w-[560px] z-50 bg-card text-card-foreground border-l border-border/80 shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300'
+        className='ns-modal-shine fixed top-0 right-0 h-dvh w-full sm:w-[560px] z-50 bg-card text-card-foreground border-l border-border/80 shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300'
       >
         {/* Drawer Header */}
-        <div className='p-5 sm:p-6 border-b border-border/70 flex items-start justify-between bg-card shrink-0'>
-          <div>
-            <div className='flex items-center gap-2 mb-1.5'>
+        <div className='p-4 sm:p-6 border-b border-border/70 flex items-start justify-between gap-2 bg-card shrink-0'>
+          <div className='min-w-0'>
+            <div className='flex flex-wrap items-center gap-2 mb-1.5'>
               <span className='bg-primary/10 text-primary font-mono font-bold text-xs px-2.5 py-0.5 rounded'>
                 #{rule.ruleCode}
               </span>

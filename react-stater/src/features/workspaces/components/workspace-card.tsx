@@ -132,7 +132,7 @@ export function WorkspaceCard({ workspace, isActive, onHover }: WorkspaceCardPro
       onMouseEnter={() => onHover?.(String(id))}
       onMouseLeave={() => onHover?.(null)}
       className={cn(
-        'group relative flex flex-col sm:flex-row overflow-hidden rounded-2xl border transition-all duration-200 cursor-pointer sm:h-[168px]',
+        'group relative flex flex-col sm:flex-row overflow-hidden rounded-2xl border transition-all duration-200 cursor-pointer sm:min-h-[168px] sm:h-auto',
         isActive
           ? 'border-primary ring-2 ring-primary/30 shadow-md bg-card'
           : 'border-border/60 bg-card hover:border-primary/40 hover:shadow-sm'

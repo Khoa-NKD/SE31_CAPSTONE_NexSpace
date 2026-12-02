@@ -9,9 +9,9 @@ function PageSkeleton() {
   return (
     <LoadingPlaceholder className='flex flex-1 flex-col min-w-0 w-full gap-4 p-4 md:px-6'>
       <div className='flex items-center justify-between'>
-        <div>
-          <div className='bg-muted mb-2 h-8 w-48 rounded' />
-          <div className='bg-muted h-4 w-96 rounded' />
+        <div className='min-w-0 flex-1'>
+          <div className='bg-muted mb-2 h-8 w-48 max-w-full rounded' />
+          <div className='bg-muted h-4 w-full max-w-96 rounded' />
         </div>
       </div>
       <div className='bg-muted mt-6 h-40 w-full rounded-lg' />
@@ -56,13 +56,13 @@ export default function PageContainer({
   return (
     <div className='flex flex-1 flex-col min-w-0 w-full p-4 md:px-6'>
       {hasHeader && (
-        <div className='mb-4 flex items-start justify-between gap-4'>
+        <div className='mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4'>
           <Heading
             title={pageTitle ?? ''}
             description={pageDescription ?? ''}
             infoContent={infoContent}
           />
-          {pageHeaderAction && <div className='shrink-0'>{pageHeaderAction}</div>}
+          {pageHeaderAction && <div className='flex flex-wrap items-center gap-2 sm:shrink-0'>{pageHeaderAction}</div>}
         </div>
       )}
       {content}

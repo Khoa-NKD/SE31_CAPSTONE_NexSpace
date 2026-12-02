@@ -539,8 +539,8 @@ export function AnalyticsRankings({
             )}
           </p>
         </div>
-        <div className='flex flex-wrap items-center gap-2'>
-          <div className='inline-flex rounded-lg border border-border/70 bg-muted/40 p-0.5 text-xs'>
+        <div className='flex flex-wrap items-center gap-2 max-w-full'>
+          <div className='inline-flex max-w-full overflow-x-auto rounded-lg border border-border/70 bg-muted/40 p-0.5 text-xs'>
             {(
               [
                 ['workspaces', c('Workspaces', 'Không gian')],
@@ -556,7 +556,7 @@ export function AnalyticsRankings({
                   setPage(1);
                   setSearch('');
                 }}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors ${
                   dimension === key
                     ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -575,11 +575,11 @@ export function AnalyticsRankings({
             }}
             aria-label={c('Search rankings', 'Tìm trong xếp hạng')}
             placeholder={c('Search by name…', 'Tìm theo tên…')}
-            className='h-8 min-w-0 rounded-lg border bg-background px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-primary'
+            className='h-8 w-full sm:w-44 min-w-0 rounded-lg border bg-background px-2.5 text-xs focus-visible:outline-2 focus-visible:outline-primary'
           />
           <select
             aria-label={c('Sort by', 'Sắp xếp theo')}
-            className='h-8 rounded-lg border bg-background px-2 text-xs'
+            className='h-8 max-w-full rounded-lg border bg-background px-2 text-xs'
             value={sort}
             onChange={(e) => {
               setSort(e.target.value as typeof sort);
@@ -604,7 +604,7 @@ export function AnalyticsRankings({
         </div>
       </div>
       <div className='overflow-x-auto'>
-        <table className='w-full text-left text-sm'>
+        <table className='w-full min-w-[600px] text-left text-sm'>
           <thead className='border-y bg-muted/40 text-xs text-muted-foreground [&_th]:font-medium'>
             <tr>
               <th className='w-12 p-2.5'>#</th>
@@ -737,9 +737,15 @@ export function BookingBreakdown({ report }: { report: AnalyticsReport }) {
             return (
               <div
                 key={row.name}
-                className='grid grid-cols-[120px_1fr_68px] items-center gap-3 text-xs'
+                className='grid grid-cols-1 gap-1.5 sm:grid-cols-[120px_1fr_68px] sm:items-center sm:gap-3 text-xs'
               >
-                <span className='truncate text-muted-foreground'>{row.name}</span>
+                <div className='flex items-center justify-between sm:contents'>
+                  <span className='truncate text-muted-foreground'>{row.name}</span>
+                  <span className='font-medium tabular-nums sm:hidden'>
+                    {row.count}{' '}
+                    <span className='text-[10px] font-normal text-muted-foreground'>({pct}%)</span>
+                  </span>
+                </div>
                 <span className='h-2 overflow-hidden rounded-full bg-muted'>
                   <span
                     className={`block h-full rounded-full ${
@@ -760,7 +766,7 @@ export function BookingBreakdown({ report }: { report: AnalyticsReport }) {
                     }}
                   />
                 </span>
-                <span className='text-right font-medium tabular-nums'>
+                <span className='hidden sm:inline text-right font-medium tabular-nums'>
                   {row.count}{' '}
                   <span className='text-[10px] font-normal text-muted-foreground'>({pct}%)</span>
                 </span>

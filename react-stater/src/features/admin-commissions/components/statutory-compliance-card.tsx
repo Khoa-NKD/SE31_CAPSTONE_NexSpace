@@ -61,7 +61,7 @@ export function StatutoryComplianceCard() {
           </div>
         </div>
 
-        <div className='flex items-center justify-between pt-2 text-xs'>
+        <div className='flex flex-wrap items-center justify-between gap-2 pt-2 text-xs'>
           <span className='text-muted-foreground font-mono text-[11px]'>
             {language === 'vi' ? 'Phiên bản chính sách:' : 'Policy Version:'}{' '}
             <strong className='text-foreground'>v2.4.1</strong>
@@ -80,9 +80,9 @@ export function StatutoryComplianceCard() {
 
       {/* Card 2: Tax Compliance & Statutory VAT */}
       <div className='bg-card text-card-foreground rounded-xl border border-border/70 p-5 shadow-2xs'>
-        <div className='flex items-center justify-between mb-3'>
+        <div className='flex flex-wrap items-center justify-between gap-2 mb-3'>
           <div className='flex items-center gap-2'>
-            <div className='p-1 rounded-md bg-muted text-muted-foreground'>
+            <div className='p-1 rounded-md bg-muted text-muted-foreground shrink-0'>
               <Receipt className='size-4' />
             </div>
             <h3 className='text-sm font-bold text-foreground'>
@@ -92,7 +92,7 @@ export function StatutoryComplianceCard() {
           <span className='inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-muted text-muted-foreground border border-border'><UiText value={"Nghị định 123/2020/NĐ-CP"} /></span>
         </div>
 
-        <div className='grid grid-cols-2 gap-3 mb-3'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3'>
           <div className='p-3 rounded-lg bg-muted/40 border border-border/60'>
             <span className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider block font-mono'>
               {language === 'vi' ? 'Thuế suất VAT' : 'VAT Take Rate'}

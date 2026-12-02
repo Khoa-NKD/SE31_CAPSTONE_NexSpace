@@ -27,7 +27,7 @@ export function DataTablePagination<TData>({
   return (
     <div
       className={cn(
-        'flex w-full flex-wrap items-center justify-between gap-2 overflow-auto p-1 sm:gap-8',
+        'flex w-full min-w-0 flex-wrap items-center justify-between gap-2 p-1 sm:gap-8',
         className
       )}
       {...props}
@@ -44,7 +44,7 @@ export function DataTablePagination<TData>({
           </>
         )}
       </div>
-      <div className='flex items-center gap-2 sm:gap-6 lg:gap-8'>
+      <div className='flex flex-wrap items-center gap-2 sm:gap-6 lg:gap-8'>
         <div className='hidden items-center space-x-2 sm:flex'>
           <p className='text-sm font-medium whitespace-nowrap'>
             {c('Rows per page', 'Số dòng mỗi trang')}

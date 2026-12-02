@@ -66,7 +66,7 @@ function CommissionOverviewPage() {
           </div>
 
           {/* Action CTAs */}
-          <div className='flex items-center gap-2.5 self-start md:self-auto'>
+          <div className='flex flex-wrap items-center gap-2.5 self-start md:self-auto'>
             <Button
               variant='outline'
               onClick={handleExportFeePolicy}

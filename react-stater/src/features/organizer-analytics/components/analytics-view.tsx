@@ -615,7 +615,7 @@ export function OrganizerAnalyticsView() {
                 ))}
               </select>
             </label>
-            <label className='min-w-40 flex-1 space-y-1 text-xs text-muted-foreground'>
+            <label className='min-w-0 flex-1 space-y-1 text-xs text-muted-foreground'>
               {c('Category', 'Nhóm chỗ')}
               <select
                 className={`${selectClass} w-full rounded-xl`}
@@ -633,7 +633,7 @@ export function OrganizerAnalyticsView() {
                 <option value='ROOM'>{c('Rooms', 'Phòng')}</option>
               </select>
             </label>
-            <label className='min-w-48 flex-1 space-y-1 text-xs text-muted-foreground'>
+            <label className='min-w-0 flex-1 space-y-1 text-xs text-muted-foreground'>
               {c('Resource type', 'Loại chỗ')}
               <select
                 className={`${selectClass} w-full rounded-xl`}
@@ -793,7 +793,7 @@ export function OrganizerAnalyticsView() {
           <div ref={contentSectionRef} id='organizer-analytics-tabs' className='scroll-mt-20 space-y-4'>
             <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-2.5'>
               <nav
-                className='inline-flex rounded-xl border border-border/70 bg-muted/40 p-1'
+                className='inline-flex max-w-full overflow-x-auto rounded-xl border border-border/70 bg-muted/40 p-1'
                 aria-label={c('Analytics sections', 'Các phần thống kê')}
               >
                 {(
@@ -811,7 +811,7 @@ export function OrganizerAnalyticsView() {
                     type='button'
                     aria-pressed={tab === value}
                     onClick={() => setTab(value)}
-                    className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                    className={`shrink-0 whitespace-nowrap cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                       tab === value
                         ? 'bg-background text-foreground shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'

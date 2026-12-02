@@ -133,7 +133,7 @@ export function ProfileManagementView() {
 
       {/* 2. Main Tabs */}
       <Tabs defaultValue='profile' className='w-full'>
-        <TabsList className='inline-flex w-auto max-w-none h-auto p-1.5 gap-1.5 mb-6 bg-muted/80 rounded-xl'>
+        <TabsList className='flex w-full max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-auto sm:flex-wrap h-auto p-1.5 gap-1.5 mb-6 bg-muted/80 rounded-xl'>
           <TabsTrigger value='profile' className='flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium cursor-pointer'>
             <User className='w-4 h-4 shrink-0' />
             <span><UiText value={"Hồ sơ cá nhân"} /></span>

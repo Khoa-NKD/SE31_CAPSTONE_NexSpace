@@ -77,24 +77,24 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
         sticky ? 'sticky top-0 z-50' : 'relative z-30'
       } w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-md transition-colors dark:border-slate-800/80 dark:bg-slate-950/90`}
     >
-      <div className='flex h-16 sm:h-[68px] w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-12'>
+      <div className='flex h-16 sm:h-[68px] w-full items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8 xl:px-12'>
         {/* Brand Logo - Aligned to left corner */}
-        <div className='flex flex-1 items-center justify-start shrink-0'>
+        <div className='flex flex-1 min-w-0 items-center justify-start'>
           <button
             type='button'
             onClick={() => navigate({ to: getRoleHomeUrl(user) })}
-            className='flex cursor-pointer items-center rounded-lg border-none bg-transparent p-1 transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none'
+            className='flex cursor-pointer items-center rounded-lg border-none bg-transparent p-1 transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none max-w-full'
             title={uiCopy("NexSpace Home")}
             aria-label={uiCopy("NexSpace Home")}
           >
-            {brand ?? <NexSpaceLogo className='h-8 sm:h-9 w-auto cursor-pointer' />}
+            {brand ?? <NexSpaceLogo className='h-7 sm:h-9 w-auto cursor-pointer' />}
           </button>
         </div>
 
         {/* Center Primary Navigation (Single-line, strictly centered) */}
         <nav
           aria-label={uiCopy("Primary Navigation")}
-          className='hidden md:flex shrink-0 items-center justify-center gap-5 lg:gap-7 whitespace-nowrap'
+          className='hidden lg:flex shrink-0 items-center justify-center gap-5 xl:gap-7 whitespace-nowrap'
         >
           <Link
             to='/workspaces'
@@ -128,9 +128,9 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
         </nav>
 
         {/* Right Controls - Aligned to right corner */}
-        <div className='flex flex-1 items-center justify-end gap-2 sm:gap-2.5 whitespace-nowrap'>
+        <div className='flex flex-1 items-center justify-end gap-1.5 sm:gap-2.5 whitespace-nowrap'>
           {/* Utility Capsule: Theme and Language */}
-          <div className='flex items-center rounded-full border border-slate-200/90 bg-slate-50/80 p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/80'>
+          <div className='hidden sm:flex items-center rounded-full border border-slate-200/90 bg-slate-50/80 p-0.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/80'>
             <ThemeModeToggle compact />
 
             <div className='mx-0.5 h-3.5 w-px bg-slate-200 dark:bg-slate-800' />
@@ -186,7 +186,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
 
           {/* Auth / Account Controls */}
           {isAuthenticated ? (
-            <div className='flex items-center gap-2 pl-0.5'>
+            <div className='flex items-center gap-1.5 sm:gap-2 pl-0.5'>
               {userRole === 'ADMIN' && (
                 <button
                   type='button'
@@ -194,7 +194,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
                     useAuthStore.getState().setAdminViewMode('admin');
                     navigate({ to: '/dashboard/overview' });
                   }}
-                  className='hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer'
+                  className='hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer'
                 >
                   <ShieldCheck className='size-3.5' />
                   <span>{t('nav.adminPortal')}</span>
@@ -204,7 +204,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
                 <button
                   type='button'
                   onClick={() => navigate({ to: '/dashboard/organizer' })}
-                  className='hidden sm:inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer'
+                  className='hidden lg:inline-flex whitespace-nowrap items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer'
                 >
                   <Building2 className='size-3.5' />
                   <span>{t('nav.organizerPortal')}</span>
@@ -230,7 +230,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
           )}
 
           {/* Mobile Hamburger Menu */}
-          <div className='ns-mobile-menu md:hidden'>
+          <div className='ns-mobile-menu lg:hidden'>
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <button
@@ -241,7 +241,7 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
                   {mobileMenuOpen ? <X className='h-4 w-4' /> : <Menu className='h-4 w-4' />}
                 </button>
               </SheetTrigger>
-              <SheetContent side='right' className='w-80 p-6 flex flex-col justify-between'>
+              <SheetContent side='right' className='w-[min(20rem,85vw)] max-h-dvh overflow-y-auto p-5 sm:p-6 flex flex-col justify-between gap-6'>
                 <div>
                   <SheetHeader className='text-left border-b border-slate-200/80 dark:border-slate-800 pb-4'>
                     <SheetTitle className='text-base font-bold'>NexSpace</SheetTitle>
@@ -311,8 +311,37 @@ export function Navbar({ sticky = true, brand }: NavbarProps = {}) {
                     )}
                   </nav>
 
-                  {/* Mobile Preferences: Language */}
+                  {/* Mobile Preferences: Theme & Language */}
                   <div className='mt-6 border-t border-slate-200/80 dark:border-slate-800 pt-5 space-y-4'>
+                    {isAuthenticated && userRole === 'ADMIN' && (
+                      <button
+                        type='button'
+                        onClick={() => {
+                          useAuthStore.getState().setAdminViewMode('admin');
+                          handleMobileNavigate('/dashboard/overview');
+                        }}
+                        className='flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors'
+                      >
+                        <ShieldCheck className='size-4' />
+                        <span>{t('nav.adminPortal')}</span>
+                      </button>
+                    )}
+                    {isAuthenticated && userRole === 'ORGANIZER' && (
+                      <button
+                        type='button'
+                        onClick={() => handleMobileNavigate('/dashboard/organizer')}
+                        className='flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors'
+                      >
+                        <Building2 className='size-4' />
+                        <span>{t('nav.organizerPortal')}</span>
+                      </button>
+                    )}
+                    <div className='flex items-center justify-between'>
+                      <span className='text-[11px] font-semibold uppercase tracking-wider text-slate-400'>
+                        {language === 'vi' ? 'Giao diện' : 'Theme'}
+                      </span>
+                      <ThemeModeToggle compact />
+                    </div>
                     <div>
                       <span className='block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2'>
                         {language === 'vi' ? 'Ngôn ngữ' : 'Language'}

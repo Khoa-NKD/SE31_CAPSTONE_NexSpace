@@ -1375,7 +1375,7 @@ export function FloorCanvasWorkspace({
             aria-label={c('Workspace', 'Không gian')}
             value={workspaceId}
             disabled={busy || loadingSelection}
-            className='h-9 min-w-0 max-w-full flex-1 rounded-lg border border-input bg-background px-3 text-xs sm:max-w-[320px]'
+            className='h-9 min-w-[160px] shrink-0 max-w-full flex-1 rounded-lg border border-input bg-background px-3 text-xs sm:max-w-[320px]'
             onChange={(event) => {
               const id = Number(event.target.value);
               act(() => onWorkspaceChange(id));
@@ -1392,7 +1392,7 @@ export function FloorCanvasWorkspace({
             aria-label={c('Floor', 'Tầng')}
             value={floorId}
             disabled={busy || loadingSelection}
-            className='h-9 min-w-0 max-w-full rounded-lg border border-input bg-background px-3 text-xs'
+            className='h-9 min-w-[130px] shrink-0 max-w-full rounded-lg border border-input bg-background px-3 text-xs'
             onChange={(event) => {
               const id = Number(event.target.value);
               act(() => {
@@ -1482,7 +1482,7 @@ export function FloorCanvasWorkspace({
         )}
       </div>
       <div
-        className={`grid min-h-0 flex-1 xl:grid-rows-[minmax(0,1fr)] ${canvasFullscreen ? (resourceEditor || (aiOpen && !aiCollapsed) || (!aiOpen && (selection || settings || infoOpen)) ? 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_420px]' : 'grid-cols-1') : `lg:grid-cols-[190px_minmax(0,1fr)] ${resourceEditor ? 'xl:grid-cols-[190px_minmax(0,1fr)_340px] 2xl:grid-cols-[210px_minmax(0,1fr)_380px]' : aiOpen && !aiCollapsed ? 'xl:grid-cols-[150px_minmax(0,1fr)_440px] 2xl:grid-cols-[170px_minmax(0,1fr)_500px]' : !aiProposal && !aiOpen && (selection || settings || availabilityMode || infoOpen) ? 'xl:grid-cols-[210px_minmax(0,1fr)_260px] 2xl:grid-cols-[230px_minmax(0,1fr)_280px]' : 'xl:grid-cols-[210px_minmax(0,1fr)] 2xl:grid-cols-[230px_minmax(0,1fr)]'}`}`}
+        className={`grid min-h-0 flex-1 xl:grid-rows-[minmax(0,1fr)] ${canvasFullscreen ? (resourceEditor || (aiOpen && !aiCollapsed) || (!aiOpen && (selection || settings || infoOpen)) ? 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]' : 'grid-cols-1') : `lg:grid-cols-[190px_minmax(0,1fr)] ${resourceEditor ? 'xl:grid-cols-[190px_minmax(0,1fr)_340px] 2xl:grid-cols-[210px_minmax(0,1fr)_380px]' : aiOpen && !aiCollapsed ? 'xl:grid-cols-[150px_minmax(0,1fr)_360px] 2xl:grid-cols-[170px_minmax(0,1fr)_440px]' : !aiProposal && !aiOpen && (selection || settings || availabilityMode || infoOpen) ? 'xl:grid-cols-[210px_minmax(0,1fr)_260px] 2xl:grid-cols-[230px_minmax(0,1fr)_280px]' : 'xl:grid-cols-[210px_minmax(0,1fr)] 2xl:grid-cols-[230px_minmax(0,1fr)]'}`}`}
       >
         <aside
           inert={!!resourceEditor}

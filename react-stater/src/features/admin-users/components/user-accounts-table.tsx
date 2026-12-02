@@ -79,7 +79,7 @@ export function UserAccountsTable({
     <Card className='rounded-xl border border-border/80 overflow-hidden shadow-xs bg-card'>
       {/* Table Stats Header Toolbar */}
       <div className='px-4 py-3 bg-muted/60 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3'>
-        <div className='flex items-center gap-3 text-xs text-muted-foreground'>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground'>
           <span><UiText value={"Hiển thị "} /><strong className='text-foreground font-semibold'>{users.length}</strong><UiText value={" tài khoản"} />{resolvedTotalAccounts > users.length
               ? <> (<UiText value="out of" /> {resolvedTotalAccounts.toLocaleString()} <UiText value="system accounts" />)</>
               : ''}

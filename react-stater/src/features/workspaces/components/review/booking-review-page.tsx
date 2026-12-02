@@ -250,7 +250,7 @@ export function BookingReviewPage({
       <WorkspaceHeader />
 
       {/* Main Workspace Canvas (Strict 1200px container discipline) */}
-      <main className='mx-auto w-full max-w-[1200px] flex-1 px-6 py-8 lg:px-8'>
+      <main className='mx-auto w-full max-w-[1200px] flex-1 px-4 sm:px-6 py-6 sm:py-8 lg:px-8'>
         {/* Breadcrumb Hierarchy */}
         <ReviewHeader
           workspaceId={workspaceId}

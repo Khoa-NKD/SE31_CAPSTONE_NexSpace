@@ -57,7 +57,7 @@ export function SavedSearchesPopover({
         </button>
       </PopoverTrigger>
 
-      <PopoverContent align="end" className="w-80 sm:w-96 p-0 shadow-xl border border-border">
+      <PopoverContent align="end" className="w-80 sm:w-96 max-w-[calc(100vw-1rem)] p-0 shadow-xl border border-border">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/60 px-4 py-3 bg-muted/20">
           <div className="flex items-center gap-2">

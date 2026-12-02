@@ -209,7 +209,7 @@ export function ManualReservationDialog({
           <div className="space-y-3 pt-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-primary" /><UiText value={" Date & Time Slot"} /></h4>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
                 <Label htmlFor="bookingDate" className="text-xs"><UiText value={"Date"} /></Label>
                 <div className="relative">
@@ -256,7 +256,7 @@ export function ManualReservationDialog({
           <div className="space-y-3 pt-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <CreditCard className="w-3.5 h-3.5 text-primary" /><UiText value={" Settlement & Fee"} /></h4>
-            <div className="grid grid-cols-2 gap-3 items-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
               <div className="space-y-1">
                 <Label className="text-xs"><UiText value={"Payment Method"} /></Label>
                 <Select

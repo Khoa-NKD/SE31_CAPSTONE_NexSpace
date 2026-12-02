@@ -325,7 +325,7 @@ export function StepLocationView() {
 
               {/* Auto-detected Geolocation Card */}
               <div className='rounded-lg bg-muted/50 border border-border p-3.5 space-y-2.5'>
-                <div className='flex items-center justify-between'>
+                <div className='flex flex-wrap items-center justify-between gap-2'>
                   {verification.isMatch ? (
                     <span className='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold'>
                       <CheckCircle2 className='size-3.5 text-emerald-500' /><UiText value={"Geolocation Verified & Matched ("} />{city})
@@ -433,7 +433,7 @@ export function StepLocationView() {
         </Button>
 
         {/* Right: Save Draft & Continue */}
-        <div className='flex items-center gap-3'>
+        <div className='flex flex-wrap items-center gap-2.5 sm:gap-3'>
           <Button
             type='button'
             variant='outline'

@@ -38,8 +38,8 @@ export const WithdrawalHistoryTable: React.FC<WithdrawalHistoryTableProps> = ({
   return (
     <Card className="border border-border/70 shadow-sm rounded-2xl bg-card overflow-hidden">
       <CardHeader className="bg-muted/30 border-b border-border/60 pb-4">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
             <CardTitle className="text-base font-bold text-foreground">
               {language === 'vi' ? 'Lịch sử Rút tiền' : 'Withdrawal History'}
             </CardTitle>
@@ -49,7 +49,7 @@ export const WithdrawalHistoryTable: React.FC<WithdrawalHistoryTableProps> = ({
                 : 'List of manual and automatic payouts transferred to your bank account.'}
             </CardDescription>
           </div>
-          <Badge variant="outline" className="text-xs font-semibold rounded-full border-border/70">
+          <Badge variant="outline" className="text-xs font-semibold rounded-full border-border/70 shrink-0">
             {history?.totalRecords || items.length} {language === 'vi' ? 'giao dịch' : 'transactions'}
           </Badge>
         </div>
@@ -74,7 +74,7 @@ export const WithdrawalHistoryTable: React.FC<WithdrawalHistoryTableProps> = ({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="min-w-[780px]">
               <TableHeader>
                 <TableRow className="text-xs font-semibold text-slate-500 bg-slate-50/30 dark:bg-slate-900/20">
                   <TableHead className="w-[160px]">{language === 'vi' ? 'Mã giao dịch' : 'Transaction Code'}</TableHead>

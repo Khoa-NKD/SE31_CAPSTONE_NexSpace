@@ -473,7 +473,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
         <div className='space-y-3'>
           <Label className='text-sm font-semibold flex items-center gap-2'>
             <Volume2 className='w-4 h-4 text-primary' /><UiText value={"Mức độ yên tĩnh mong muốn"} /></Label>
-          <div className='grid grid-cols-3 gap-2'>
+          <div className='grid grid-cols-1 min-[400px]:grid-cols-3 gap-2'>
             {[
               { id: 'QUIET', label: 'Yên tĩnh', icon: VolumeX, desc: 'Tập trung cao' },
               { id: 'MODERATE', label: 'Vừa phải', icon: Volume1, desc: 'Làm việc chuẩn' },
@@ -505,7 +505,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
         <div className='space-y-3'>
           <Label className='text-sm font-semibold flex items-center gap-2'>
             <Briefcase className='w-4 h-4 text-primary' /><UiText value={"Mục đích làm việc chính"} /></Label>
-          <div className='grid grid-cols-3 gap-2'>
+          <div className='grid grid-cols-1 min-[400px]:grid-cols-3 gap-2'>
             {[
               { id: 'FREELANCE', label: 'Freelance', icon: Laptop },
               { id: 'STUDY', label: 'Học tập', icon: GraduationCap },
@@ -555,7 +555,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
                   setBudgetMin(e.target.value);
                   setValidationError(null);
                 }}
-                className='h-10 text-sm'
+                className='h-10 text-sm pr-24'
               />
               {budgetMin && (
                 <span className='absolute right-3 top-2.5 text-xs text-muted-foreground pointer-events-none'>
@@ -578,7 +578,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
                   setBudgetMax(e.target.value);
                   setValidationError(null);
                 }}
-                className='h-10 text-sm'
+                className='h-10 text-sm pr-24'
               />
               {budgetMax && (
                 <span className='absolute right-3 top-2.5 text-xs text-muted-foreground pointer-events-none'>
@@ -618,7 +618,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
 
       {/* 5. TIỆN ÍCH MONG MUỐN */}
       <div className='space-y-3'>
-        <div className='flex items-center justify-between'>
+        <div className='flex flex-wrap items-center justify-between gap-2'>
           <Label className='text-base font-semibold'><UiText value={"Tiện ích mong muốn"} /></Label>
           <span className='text-xs text-muted-foreground'><UiText value={"Đã chọn "} />{amenityIds.length}<UiText value={"/10 tiện ích"} /></span>
         </div>
@@ -653,14 +653,14 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
       </div>
 
       {/* 6. THAO TÁC / BUTTONS */}
-      <div className='flex items-center justify-between pt-6 border-t'>
+      <div className='flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-6 border-t'>
         {/* Reset / Delete Dialog */}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
               type='button'
               variant='outline'
-              className='text-destructive hover:bg-destructive/10'
+              className='w-full sm:w-auto text-destructive hover:bg-destructive/10'
               disabled={deleteMutation.isPending || saveMutation.isPending}
             >
               <RotateCcw className='w-4 h-4 mr-2' /><UiText value={"Đặt lại mặc định"} /></Button>
@@ -684,7 +684,7 @@ export function CustomerPreferenceForm({ initialData }: CustomerPreferenceFormPr
         <Button
           type='submit'
           disabled={saveMutation.isPending || deleteMutation.isPending}
-          className='min-w-[140px]'
+          className='w-full sm:w-auto sm:min-w-[140px]'
         >
           {saveMutation.isPending ? (
             <span className='flex items-center gap-2'>

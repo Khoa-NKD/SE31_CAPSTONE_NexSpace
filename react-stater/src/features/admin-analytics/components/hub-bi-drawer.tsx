@@ -81,12 +81,12 @@ export function HubBiDrawer({ hub, open, onClose }: HubBiDrawerProps) {
       {/* Slide-over Panel */}
       <aside
         aria-label={uiCopy("Hub Business Intelligence Panel")}
-        className='ns-modal-shine fixed top-0 right-0 h-screen w-full sm:w-[540px] z-50 bg-card text-card-foreground border-l border-border shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300'
+        className='ns-modal-shine fixed top-0 right-0 h-dvh w-full sm:w-[540px] z-50 bg-card text-card-foreground border-l border-border shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300'
       >
         {/* Header */}
-        <div className='p-6 border-b border-border flex items-start justify-between bg-card shrink-0'>
-          <div>
-            <div className='flex items-center gap-2 mb-1.5'>
+        <div className='p-4 sm:p-6 border-b border-border flex items-start justify-between gap-3 bg-card shrink-0'>
+          <div className='min-w-0 flex-1'>
+            <div className='flex flex-wrap items-center gap-2 mb-1.5'>
               <span
                 className={`font-bold text-xs px-2.5 py-0.5 rounded border ${
                   isGold
@@ -128,9 +128,9 @@ export function HubBiDrawer({ hub, open, onClose }: HubBiDrawerProps) {
         </div>
 
         {/* Body Content */}
-        <div className='p-6 space-y-6 overflow-y-auto flex-1 text-xs'>
+        <div className='p-4 sm:p-6 space-y-6 overflow-y-auto flex-1 text-xs'>
           {/* Key Metrics Grid */}
-          <div className='grid grid-cols-2 gap-3'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
             <div className='p-3.5 rounded-xl bg-muted/50 border border-border'>
               <span className='text-[10px] font-bold text-muted-foreground uppercase tracking-wider block'>
                 {language === 'vi' ? 'Doanh thu GMV' : 'Gross Revenue'}

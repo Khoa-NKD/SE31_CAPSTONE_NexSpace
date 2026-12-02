@@ -1,4 +1,5 @@
 .nexspace-building-scene {
+  overflow: hidden;
   touch-action: pan-y;
   isolation: isolate;
 }
@@ -374,10 +375,26 @@ section:fullscreen > .nexspace-building-scene {
     right: 16px;
     top: 80px;
     width: min(82%, 330px);
+    max-height: calc(100% - 96px);
+    overflow-y: auto;
     padding: 16px;
   }
   .has-selected-floor .nexspace-building-rig {
     left: 40%;
+  }
+}
+@media (max-width: 400px) {
+  .nexspace-picked-floor {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+  .nexspace-building-rig,
+  .nexspace-building-storey {
+    width: 200px;
+    height: 140px;
+    margin-left: -100px;
+    margin-top: -70px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

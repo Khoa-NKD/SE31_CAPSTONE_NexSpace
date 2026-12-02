@@ -497,7 +497,7 @@ export function ResourceManagementView({
               </div>
             )}
           <section className='border-border bg-card overflow-hidden rounded-xl border'>
-            <div className='border-border grid gap-3 border-b p-4 md:grid-cols-[minmax(220px,2fr)_1fr_1fr_1fr]'>
+            <div className='border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(220px,2fr)_1fr_1fr_1fr] gap-3 border-b p-4'>
               <form
                 className='flex gap-2'
                 onSubmit={(e) => {
@@ -728,7 +728,7 @@ export function ResourceManagementView({
             {options.data?.types.map((type) => (
               <div
                 key={type.id}
-                className='border-border flex items-start justify-between gap-3 rounded-lg border p-4'
+                className='border-border flex flex-col sm:flex-row sm:items-start justify-between gap-3 rounded-lg border p-4'
               >
                 <div>
                   <p className='font-medium'>

@@ -233,8 +233,8 @@ export function SeatsListView({
                   <div className='absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent' />
 
                   {/* Top Badges */}
-                  <div className='absolute top-3 left-3 right-3 flex items-center justify-between gap-2'>
-                    <div className='flex items-center gap-1.5'>
+                  <div className='absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-1.5'>
+                    <div className='flex flex-wrap items-center gap-1.5 min-w-0'>
                       <span className='rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1 font-mono text-xs font-bold text-foreground shadow-xs'>
                         {res.code}
                       </span>

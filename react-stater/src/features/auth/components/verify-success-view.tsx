@@ -195,10 +195,10 @@ export default function VerifySuccessViewPage() {
         initial={{ opacity: 0, x: 20, filter: 'blur(4px)' }}
         animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
         transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
-        className='flex h-full w-full flex-col p-6 lg:p-10 relative z-10'
+        className='flex h-full w-full flex-col p-4 sm:p-6 lg:p-10 relative z-10'
       >
         {/* Static Header Navigation */}
-        <header className='flex items-center justify-between w-full'>
+        <header className='flex flex-wrap items-center justify-between gap-2 w-full'>
           <button
             type='button'
             onClick={handleReturnToHomeOrSignIn}

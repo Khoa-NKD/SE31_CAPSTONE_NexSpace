@@ -150,7 +150,7 @@ export default function DemoForm() {
   const isSubmitting = useStore(form.store, (s) => s.isSubmitting);
 
   return (
-    <div className='grid grid-cols-1 gap-6 xl:grid-cols-[1fr_320px]'>
+    <div className='grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]'>
       <Card>
         <CardHeader>
           <CardTitle className='text-2xl font-bold'><UiText value={"All Form Inputs Demo"} /></CardTitle>
@@ -484,7 +484,7 @@ export default function DemoForm() {
             <CardTitle><UiText value={"Form Data Preview"} /></CardTitle>
           </CardHeader>
           <CardContent>
-            <pre className='bg-muted max-h-[calc(100vh-8rem)] overflow-auto rounded-lg p-4 text-xs'>
+            <pre className='bg-muted max-h-[calc(100dvh-8rem)] overflow-auto rounded-lg p-4 text-xs'>
               {JSON.stringify(formValues, null, 2)}
             </pre>
           </CardContent>

@@ -10,10 +10,10 @@ export function RefundsKpiGrid({ kpis, language = 'vi' }: RefundsKpiGridProps) {
   const isVi = language === 'vi';
 
   return (
-    <div className='grid grid-cols-1 gap-4 sm:grid-cols-3 mb-5'>
+    <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 mb-5'>
       {/* Card 1: Pending Review */}
       <div className='relative overflow-hidden rounded-xl border bg-card p-4.5 shadow-2xs transition-all hover:border-amber-500/40'>
-        <div className='flex items-center justify-between'>
+        <div className='flex flex-wrap items-center justify-between gap-1.5'>
           <span className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>
             {isVi ? 'Yêu cầu chờ xét duyệt' : 'In Triage Worklist'}
           </span>
@@ -37,7 +37,7 @@ export function RefundsKpiGrid({ kpis, language = 'vi' }: RefundsKpiGridProps) {
 
       {/* Card 2: Approved & Processed */}
       <div className='relative overflow-hidden rounded-xl border bg-card p-4.5 shadow-2xs transition-all hover:border-emerald-500/40'>
-        <div className='flex items-center justify-between'>
+        <div className='flex flex-wrap items-center justify-between gap-1.5'>
           <span className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>
             {isVi ? 'Đã chi trả hoàn tiền' : 'Disbursed Volume'}
           </span>
@@ -61,7 +61,7 @@ export function RefundsKpiGrid({ kpis, language = 'vi' }: RefundsKpiGridProps) {
 
       {/* Card 3: Rejected Claims */}
       <div className='relative overflow-hidden rounded-xl border bg-card p-4.5 shadow-2xs transition-all hover:border-rose-500/40'>
-        <div className='flex items-center justify-between'>
+        <div className='flex flex-wrap items-center justify-between gap-1.5'>
           <span className='text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'>
             {isVi ? 'Khiếu nại bị từ chối' : 'Dispute Exceptions'}
           </span>

@@ -171,9 +171,9 @@ export function CreateResourceView() {
       <CreateResourceHeader />
 
       {/* Main Grid: Form Sections (8 Cols) vs Live Preview Card (4 Cols) */}
-      <div className='grid grid-cols-12 gap-8 items-start'>
+      <div className='grid grid-cols-12 gap-6 lg:gap-8 items-start'>
         {/* Left: Interactive Multi-Section Form */}
-        <div className='col-span-12 lg:col-span-8 bg-card border border-border rounded-2xl p-6 sm:p-7 shadow-xs space-y-7'>
+        <div className='col-span-12 lg:col-span-8 bg-card border border-border rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xs space-y-7'>
           {/* Section 1: Resource Identity */}
           <ResourceIdentitySection
             resourceCode={formData.resourceCode}
