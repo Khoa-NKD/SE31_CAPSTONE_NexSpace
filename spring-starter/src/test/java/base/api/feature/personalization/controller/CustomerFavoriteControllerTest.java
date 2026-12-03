@@ -68,11 +68,11 @@ class CustomerFavoriteControllerTest {
     @Test
     @DisplayName("TC-SEC-01: Guest chưa đăng nhập bị chặn HTTP 401")
     void guestCannotAccessFavorites() throws Exception {
-        mockMvc.perform(get("/api/v1/customer/favorites"))
+        mockMvc.perform(get("/api/customer/favorites"))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(put("/api/v1/customer/favorites/101"))
+        mockMvc.perform(put("/api/customer/favorites/101"))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(delete("/api/v1/customer/favorites/101"))
+        mockMvc.perform(delete("/api/customer/favorites/101"))
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(favoriteWorkspaceService);
     }
@@ -81,18 +81,18 @@ class CustomerFavoriteControllerTest {
     @DisplayName("TC-SEC-02: ADMIN và ORGANIZER bị từ chối HTTP 403")
     void nonCustomerRolesAreForbidden() throws Exception {
         for (String role : List.of("ADMIN", "ORGANIZER")) {
-            mockMvc.perform(get("/api/v1/customer/favorites").with(user(principal(2L, role))))
+            mockMvc.perform(get("/api/customer/favorites").with(user(principal(2L, role))))
                     .andExpect(status().isForbidden());
-            mockMvc.perform(put("/api/v1/customer/favorites/101").with(user(principal(2L, role))))
+            mockMvc.perform(put("/api/customer/favorites/101").with(user(principal(2L, role))))
                     .andExpect(status().isForbidden());
-            mockMvc.perform(delete("/api/v1/customer/favorites/101").with(user(principal(2L, role))))
+            mockMvc.perform(delete("/api/customer/favorites/101").with(user(principal(2L, role))))
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(favoriteWorkspaceService);
     }
 
     @Test
-    @DisplayName("GET /api/v1/customer/favorites - Trả phân trang chuẩn và Cache-Control private no-store")
+    @DisplayName("GET /api/customer/favorites - Trả phân trang chuẩn và Cache-Control private no-store")
     void getMyFavorites_Success() throws Exception {
         FavoriteWorkspaceDto dto = FavoriteWorkspaceDto.builder()
                 .workspaceId(101L)
@@ -112,7 +112,7 @@ class CustomerFavoriteControllerTest {
         when(favoriteWorkspaceService.getMyFavorites(eq(10L), any()))
                 .thenReturn(new PageImpl<>(List.of(dto)));
 
-        mockMvc.perform(get("/api/v1/customer/favorites").with(user(principal(10L, "USER"))))
+        mockMvc.perform(get("/api/customer/favorites").with(user(principal(10L, "USER"))))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
                 .andExpect(header().string("Cache-Control", containsString("private")))
@@ -123,11 +123,11 @@ class CustomerFavoriteControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api/v1/customer/favorites/ids - Trả danh sách ID và Cache-Control private no-store")
+    @DisplayName("GET /api/customer/favorites/ids - Trả danh sách ID và Cache-Control private no-store")
     void getMyFavoriteIds_Success() throws Exception {
         when(favoriteWorkspaceService.getMyFavoriteWorkspaceIds(10L)).thenReturn(List.of(101L, 104L));
 
-        mockMvc.perform(get("/api/v1/customer/favorites/ids").with(user(principal(10L, "USER"))))
+        mockMvc.perform(get("/api/customer/favorites/ids").with(user(principal(10L, "USER"))))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
                 .andExpect(jsonPath("$.data[0]").value(101))
@@ -135,7 +135,7 @@ class CustomerFavoriteControllerTest {
     }
 
     @Test
-    @DisplayName("PUT /api/v1/customer/favorites/{id} - Serialize đúng field JSON isFavorited=true")
+    @DisplayName("PUT /api/customer/favorites/{id} - Serialize đúng field JSON isFavorited=true")
     void addFavorite_SuccessAndExactJsonProperty() throws Exception {
         when(favoriteWorkspaceService.addFavorite(10L, 101L))
                 .thenReturn(FavoriteToggleResponseDto.builder()
@@ -144,7 +144,7 @@ class CustomerFavoriteControllerTest {
                         .favoritedAt(LocalDateTime.of(2026, 12, 2, 8, 10))
                         .build());
 
-        mockMvc.perform(put("/api/v1/customer/favorites/101").with(user(principal(10L, "USER"))))
+        mockMvc.perform(put("/api/customer/favorites/101").with(user(principal(10L, "USER"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statusCode").value(200))
                 .andExpect(jsonPath("$.data.workspaceId").value(101))
@@ -154,7 +154,7 @@ class CustomerFavoriteControllerTest {
     }
 
     @Test
-    @DisplayName("DELETE /api/v1/customer/favorites/{id} - Serialize đúng field JSON isFavorited=false")
+    @DisplayName("DELETE /api/customer/favorites/{id} - Serialize đúng field JSON isFavorited=false")
     void removeFavorite_SuccessAndExactJsonProperty() throws Exception {
         when(favoriteWorkspaceService.removeFavorite(10L, 101L))
                 .thenReturn(FavoriteToggleResponseDto.builder()
@@ -163,7 +163,7 @@ class CustomerFavoriteControllerTest {
                         .favoritedAt(null)
                         .build());
 
-        mockMvc.perform(delete("/api/v1/customer/favorites/101").with(user(principal(10L, "USER"))))
+        mockMvc.perform(delete("/api/customer/favorites/101").with(user(principal(10L, "USER"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statusCode").value(200))
                 .andExpect(jsonPath("$.data.workspaceId").value(101))
@@ -180,11 +180,11 @@ class CustomerFavoriteControllerTest {
         when(favoriteWorkspaceService.addFavorite(10L, 999L))
                 .thenThrow(new NotFoundException("Không tìm thấy không gian làm việc hoặc không gian hiện không khả dụng"));
 
-        mockMvc.perform(put("/api/v1/customer/favorites/0").with(user(principal(10L, "USER"))))
+        mockMvc.perform(put("/api/customer/favorites/0").with(user(principal(10L, "USER"))))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(put("/api/v1/customer/favorites/abc").with(user(principal(10L, "USER"))))
+        mockMvc.perform(put("/api/customer/favorites/abc").with(user(principal(10L, "USER"))))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(put("/api/v1/customer/favorites/999").with(user(principal(10L, "USER"))))
+        mockMvc.perform(put("/api/customer/favorites/999").with(user(principal(10L, "USER"))))
                 .andExpect(status().isNotFound());
     }
 }
