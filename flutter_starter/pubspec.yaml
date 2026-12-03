@@ -1,12 +1,20 @@
-name: flutter_starter_workspace
+name: nexspace_mobile_workspace
 publish_to: none
 
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.8.0
 
-# One `flutter pub get` at this folder resolves all three packages together.
-# Dependency direction: app -> shared -> api_sdk (never the other way).
 workspace:
-  - api_sdk
-  - shared
-  - app
+  - apps/mobile
+  - packages/core
+  - packages/network
+  - packages/ui_kit
+  - packages/features/feature_auth
+  - packages/features/feature_profile
+  - packages/features/feature_workspaces
+  - packages/features/feature_booking
+  - packages/features/feature_payment
+  - packages/features/feature_engagement
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

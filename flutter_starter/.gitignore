@@ -5,3 +5,4 @@ pubspec_overrides.yaml
 .idea/
 *.iml
 .DS_Store
+**/dart_defines/*.local.json
