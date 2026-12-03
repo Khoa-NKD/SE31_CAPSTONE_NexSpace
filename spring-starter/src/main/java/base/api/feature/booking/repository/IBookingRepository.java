@@ -539,13 +539,13 @@ public interface IBookingRepository extends JpaRepository<BookingModel, Long> {
 
     @org.springframework.data.jpa.repository.Query("""
             SELECT b.id FROM BookingModel b
-            WHERE b.status = :checkedInStatus
+            WHERE b.status IN :eligibleStatuses
               AND b.endTime >= :windowStart
               AND b.endTime <= :now
             ORDER BY b.endTime ASC
             """)
-    List<Long> findCheckedInBookingIdsReadyToComplete(
-            @Param("checkedInStatus") BookingStatus checkedInStatus,
+    List<Long> findEligibleBookingIdsReadyToComplete(
+            @Param("eligibleStatuses") Collection<BookingStatus> eligibleStatuses,
             @Param("windowStart") LocalDateTime windowStart,
             @Param("now") LocalDateTime now);
 

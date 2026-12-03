@@ -2,7 +2,6 @@ package base.api.feature.review.scheduler;
 
 import base.api.feature.booking.repository.IBookingRepository;
 import base.api.feature.review.service.FeedbackInvitationService;
-import base.api.shared.entity.booking.BookingModel;
 import base.api.shared.enums.BookingStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,10 +30,11 @@ class FeedbackCompletionSchedulerTest {
     private FeedbackCompletionScheduler scheduler;
 
     @Test
-    @DisplayName("processCompletedBookingsAndSendFeedback: completes CHECKED_IN and dispatches for COMPLETED")
-    void scheduler_completesCheckedInAndDispatchesCompleted() {
-        when(bookingRepository.findCheckedInBookingIdsReadyToComplete(
-                eq(BookingStatus.CHECKED_IN), any(LocalDateTime.class), any(LocalDateTime.class)))
+    @DisplayName("processCompletedBookingsAndSendFeedback: completes CONFIRMED/CHECKED_IN and dispatches for COMPLETED")
+    void scheduler_completesConfirmedAndCheckedInAndDispatchesCompleted() {
+        List<BookingStatus> expectedStatuses = List.of(BookingStatus.CONFIRMED, BookingStatus.CHECKED_IN);
+        when(bookingRepository.findEligibleBookingIdsReadyToComplete(
+                eq(expectedStatuses), any(LocalDateTime.class), any(LocalDateTime.class)))
                 .thenReturn(List.of(101L));
 
         when(bookingRepository.findRecentCompletedBookingIdsForFeedback(
@@ -43,24 +43,23 @@ class FeedbackCompletionSchedulerTest {
 
         scheduler.processCompletedBookingsAndSendFeedback();
 
-        verify(invitationService).completeCheckedInBookingIfEnded(eq(101L), any(LocalDateTime.class));
+        verify(invitationService).completeBookingIfEnded(eq(101L), any(LocalDateTime.class));
         verify(invitationService).sendInvitationIfEligible(101L);
         verify(invitationService).sendInvitationIfEligible(102L);
     }
 
     @Test
-    @DisplayName("processCompletedBookingsAndSendFeedback: never touches CONFIRMED bookings")
-    void scheduler_neverQueriesConfirmedForAutoCompletion() {
-        when(bookingRepository.findCheckedInBookingIdsReadyToComplete(
-                eq(BookingStatus.CHECKED_IN), any(), any())).thenReturn(List.of());
+    @DisplayName("processCompletedBookingsAndSendFeedback: does nothing when no eligible bookings exist")
+    void scheduler_skipsWhenEmpty() {
+        List<BookingStatus> expectedStatuses = List.of(BookingStatus.CONFIRMED, BookingStatus.CHECKED_IN);
+        when(bookingRepository.findEligibleBookingIdsReadyToComplete(
+                eq(expectedStatuses), any(), any())).thenReturn(List.of());
         when(bookingRepository.findRecentCompletedBookingIdsForFeedback(
                 eq(BookingStatus.COMPLETED), any())).thenReturn(List.of());
 
         scheduler.processCompletedBookingsAndSendFeedback();
 
-        verify(bookingRepository, never()).findCheckedInBookingIdsReadyToComplete(
-                eq(BookingStatus.CONFIRMED), any(), any());
-        verify(invitationService, never()).completeCheckedInBookingIfEnded(any(), any());
+        verify(invitationService, never()).completeBookingIfEnded(any(), any());
+        verify(invitationService, never()).sendInvitationIfEligible(any());
     }
 }
-

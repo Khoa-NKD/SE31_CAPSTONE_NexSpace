@@ -67,12 +67,13 @@ public class FeedbackInvitationService {
     }
 
     @Transactional
-    public boolean completeCheckedInBookingIfEnded(Long bookingId, LocalDateTime now) {
+    public boolean completeBookingIfEnded(Long bookingId, LocalDateTime now) {
         if (!feedbackEnabled) {
             return false;
         }
         BookingModel booking = bookingRepository.findByIdForUpdate(bookingId).orElse(null);
-        if (booking == null || booking.getStatus() != BookingStatus.CHECKED_IN) {
+        if (booking == null || (booking.getStatus() != BookingStatus.CONFIRMED
+                && booking.getStatus() != BookingStatus.CHECKED_IN)) {
             return false;
         }
         if (booking.getEndTime() == null || booking.getEndTime().isAfter(now)) {
