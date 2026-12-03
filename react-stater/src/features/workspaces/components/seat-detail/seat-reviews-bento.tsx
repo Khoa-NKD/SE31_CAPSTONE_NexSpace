@@ -12,25 +12,6 @@ interface SeatReviewsBentoProps {
   resourceCode?: string;
 }
 
-const getDimensionLabel = (key: string): string => {
-  switch (key.toLowerCase()) {
-    case 'cleanliness':
-      return 'Vệ sinh & Độ sạch sẽ';
-    case 'facilities':
-      return 'Cơ sở vật chất & Ổ cắm';
-    case 'location':
-      return 'Vị trí & Dễ dàng tiếp cận';
-    case 'service':
-      return 'Dịch vụ & Hỗ trợ nhiệt tình';
-    case 'quietness':
-      return 'Độ yên tĩnh & Không gian tập trung';
-    case 'comfort':
-      return 'Tiện nghi & Ghế công thái học';
-    default:
-      return key.charAt(0).toUpperCase() + key.slice(1);
-  }
-};
-
 const getInitials = (name?: string) => {
   if (!name) return 'KH';
   const parts = name.trim().split(/\s+/);
@@ -85,12 +66,10 @@ export function SeatReviewsBento({
   const reviews = reviewsData?.reviews || [];
   const averageRating = reviewsData?.averageRating ?? 0;
   const totalReviews = reviewsData?.totalReviews ?? reviews.length;
-  const dimensionAverages = reviewsData?.dimensionAverages || {};
-  const hasDimensions = Object.keys(dimensionAverages).length > 0;
 
   const filteredReviews = reviews.filter((r) => {
-    if (activeFilter === '5star') return r.rating === 5;
-    if (activeFilter === '4star') return r.rating === 4;
+    if (activeFilter === '5star') return r.rating >= 4.5;
+    if (activeFilter === '4star') return r.rating >= 4.0 && r.rating < 4.5;
     if (activeFilter === 'replied') return Boolean(r.organizerReply);
     return true;
   });
@@ -137,29 +116,11 @@ export function SeatReviewsBento({
             <span className='text-muted-foreground text-xs font-medium'><UiText value={"Dựa trên "} />{totalReviews}<UiText value={" lượt đánh giá thực tế"} /></span>
           </div>
 
-          {/* Right Sub-metrics Breakdown Bars */}
-          <div className='flex flex-col justify-center gap-2.5 md:col-span-8'>
-            {hasDimensions ? (
-              Object.entries(dimensionAverages).map(([key, score]) => {
-                const percent = Math.min(100, Math.round((score / 5.0) * 100));
-                return (
-                  <div key={key}>
-                    <div className='mb-1 flex justify-between text-xs font-medium text-foreground'>
-                      <span>{getDimensionLabel(key)}</span>
-                      <span className='font-bold'>{score.toFixed(1)} / 5.0</span>
-                    </div>
-                    <div className='bg-muted h-2 w-full overflow-hidden rounded-full'>
-                      <div
-                        className='bg-primary h-full rounded-full transition-all duration-500'
-                        style={{ width: `${percent}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <p className='text-xs text-muted-foreground'><UiText value={"Đánh giá tổng quan từ khách hàng đã trải nghiệm tại không gian."} /></p>
-            )}
+          {/* Right summary note (public view shows only overall average and customer comments) */}
+          <div className='flex flex-col justify-center gap-2 md:col-span-8'>
+            <p className='text-xs leading-relaxed text-muted-foreground'>
+              <UiText value={"Điểm đánh giá được tổng hợp trung bình cộng từ trải nghiệm thực tế của khách hàng sau khi hoàn tất đặt chỗ."} />
+            </p>
           </div>
         </div>
       ) : (
@@ -190,7 +151,7 @@ export function SeatReviewsBento({
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
             }`}
-          ><UiText value={"5 Sao ("} />{reviews.filter((r) => r.rating === 5).length})
+          ><UiText value={"4.5+ Sao ("} />{reviews.filter((r) => r.rating >= 4.5).length})
           </button>
           <button
             type='button'
@@ -200,7 +161,7 @@ export function SeatReviewsBento({
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
             }`}
-          ><UiText value={"4 Sao ("} />{reviews.filter((r) => r.rating === 4).length})
+          ><UiText value={"4.0 – 4.4 Sao ("} />{reviews.filter((r) => r.rating >= 4.0 && r.rating < 4.5).length})
           </button>
           <button
             type='button'
@@ -254,10 +215,22 @@ export function SeatReviewsBento({
                         </p>
                       </div>
                     </div>
-                    <div className='flex items-center text-amber-500'>
-                      {[...Array(review.rating)].map((_, i) => (
-                        <Star key={i} className='h-3.5 w-3.5 fill-amber-500' />
-                      ))}
+                    <div className='flex items-center gap-1.5 text-amber-500'>
+                      <div className='flex items-center'>
+                        {Array.from({ length: 5 }, (_, i) => (
+                          <Star
+                            key={i}
+                            className={`h-3.5 w-3.5 ${
+                              i < Math.round(review.rating ?? 0)
+                                ? 'fill-amber-500 text-amber-500'
+                                : 'text-muted-foreground/30'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className='text-xs font-bold text-foreground'>
+                        {(review.rating ?? 0).toFixed(1)}
+                      </span>
                     </div>
                   </div>
 
