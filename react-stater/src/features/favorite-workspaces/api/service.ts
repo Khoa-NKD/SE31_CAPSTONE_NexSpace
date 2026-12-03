@@ -7,7 +7,7 @@ import type {
 
 export const favoriteWorkspaceService = {
   async getMyFavorites(params: FavoriteListParams = {}, signal?: AbortSignal): Promise<FavoriteListResponse> {
-    return apiClient.get<FavoriteListResponse>('/v1/customer/favorites', {
+    return apiClient.get<FavoriteListResponse>('/customer/favorites', {
       params: {
         page: params.page ?? 1,
         size: params.size ?? 12,
@@ -19,19 +19,19 @@ export const favoriteWorkspaceService = {
   },
 
   async getMyFavoriteIds(signal?: AbortSignal): Promise<number[]> {
-    const result = await apiClient.get<number[]>('/v1/customer/favorites/ids', { signal });
+    const result = await apiClient.get<number[]>('/customer/favorites/ids', { signal });
     return Array.isArray(result) ? result : [];
   },
 
   async addFavorite(workspaceId: number): Promise<FavoriteToggleResponse> {
     return apiClient.put<FavoriteToggleResponse>(
-      `/v1/customer/favorites/${encodeURIComponent(String(workspaceId))}`
+      `/customer/favorites/${encodeURIComponent(String(workspaceId))}`
     );
   },
 
   async removeFavorite(workspaceId: number): Promise<FavoriteToggleResponse> {
     return apiClient.delete<FavoriteToggleResponse>(
-      `/v1/customer/favorites/${encodeURIComponent(String(workspaceId))}`
+      `/customer/favorites/${encodeURIComponent(String(workspaceId))}`
     );
   }
 };
