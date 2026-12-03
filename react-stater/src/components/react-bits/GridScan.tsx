@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react';
+import type { MotionValue } from 'motion/react';
 import './GridScan.css';
-import { getWorkspaceScanState } from './grid-scan-workspace-model';
-import { createWorkspaceRenderer } from './grid-scan-workspace-renderer';
-import { observeContentMask } from './grid-scan-content-mask';
 
 export type GridScanLineStyle = 'solid' | 'dashed' | 'dotted';
 
@@ -21,8 +19,12 @@ export interface GridScanProps extends Omit<HTMLAttributes<HTMLDivElement>, 'sty
   depth?: number;
   depthFade?: number;
   parallax?: number;
+  /** Normalized forward travel driven by a scroll motion value; pointer parallax stays independent. */
+  travelProgress?: MotionValue<number>;
   points?: boolean;
   reflection?: number;
+  /** Local selectors for luminous content reflected by the glazed room surfaces. */
+  reflectionSources?: readonly string[];
   shading?: number;
   scanDirection?: GridScanDirection;
   scanDuration?: number;
@@ -40,10 +42,6 @@ export interface GridScanProps extends Omit<HTMLAttributes<HTMLDivElement>, 'sty
   intro?: boolean;
   lightMode?: boolean;
   dpr?: number;
-  /** Reveal lightweight workspace meshes using the room's existing scan and camera. */
-  workspaceObjects?: boolean;
-  /** Content in the same section that should softly fade the furniture behind it. */
-  contentMaskSelector?: string;
   style?: CSSProperties;
 }
 
@@ -56,8 +54,10 @@ type Settings = {
   depth: number;
   depthFade: number;
   parallax: number;
+  travelProgress?: MotionValue<number>;
   points: boolean;
   reflection: number;
+  reflectionSources?: readonly string[];
   shading: number;
   direction: GridScanDirection;
   duration: number;
@@ -72,7 +72,6 @@ type Settings = {
   intro: boolean;
   lightMode: boolean;
   dpr?: number;
-  workspaceObjects: boolean;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };
@@ -81,7 +80,11 @@ type Target = { texture: WebGLTexture | null; width: number; height: number };
 
 type Ping = { x: number; y: number; z: number; age: number };
 
-type Head = { active: boolean; move: (nx: number, ny: number, near: number) => void; release: () => void };
+type Head = {
+  active: boolean;
+  move: (nx: number, ny: number, near: number) => void;
+  release: () => void;
+};
 
 type Status = 'loading' | 'searching' | 'tracking' | 'blocked';
 
@@ -119,6 +122,7 @@ uniform float uAspect;
 uniform float uPixel;
 uniform vec3 uEye;
 uniform float uDepth;
+uniform float uTravel;
 uniform vec3 uCell;
 uniform float uThick;
 uniform float uDot;
@@ -135,6 +139,7 @@ uniform float uTrail;
 uniform float uReveal;
 uniform float uPoints;
 uniform float uReflect;
+uniform vec4 uContentLights[3];
 uniform float uHaze;
 uniform float uShade;
 uniform float uLight;
@@ -284,7 +289,9 @@ void paint(inout vec4 color, inout float energy, Light l, float gain, float lift
 }
 
 void main() {
-  vec3 p = vec3((vUv.x - 0.5) * uAspect, vUv.y - 0.5, 0.0);
+  float cameraZ = uTravel * uDepth * 0.86;
+  float contentIntensity = 1.0 - smoothstep(0.04, 0.43, uTravel);
+  vec3 p = vec3((vUv.x - 0.5) * uAspect, vUv.y - 0.5, cameraZ);
   vec3 d = p - uEye;
   int face;
   float plane;
@@ -300,6 +307,42 @@ void main() {
 
   vec4 color = vec4(0.0);
   float energy = 0.0;
+
+  // World-space tiles share the grid's perspective; grout stays matte under the glaze.
+  vec2 tileCell = (face == 0 ? uCell.zy : (face == 1 ? uCell.xz : uCell.xy)) * 2.0;
+  vec2 tileEdge = min(fract(uv / tileCell), 1.0 - fract(uv / tileCell)) * tileCell;
+  vec2 bevel = smoothstep(foot * 0.8, foot * 2.2 + vec2(0.002), tileEdge);
+  float glaze = bevel.x * bevel.y;
+  float distanceTone = exp(-h.z * 0.35);
+  float surface = face == 2 ? 0.12 : (face == 1 && plane < 0.0 ? 0.5 : 0.3);
+  vec3 ceramic = uLight > 0.5 ? vec3(0.8, 0.81, 0.84) : vec3(0.055, 0.065, 0.09);
+  over(color, ceramic, surface * (0.8 + glaze * 0.2) * l.reveal * uReflect);
+  float polish = (l.spill * 0.16 + l.core * 0.24 + l.trail * 0.035) * glaze;
+  over(color, mix(uScanColor, uCoreColor, 0.35), polish * distanceTone * l.reveal * uReflect);
+
+  vec3 normal = face == 0 ? vec3(-sign(plane), 0.0, 0.0)
+    : (face == 1 ? vec3(0.0, -sign(plane), 0.0) : vec3(0.0, 0.0, -1.0));
+  // Broad area-light spill is distinct from the sharper reflection in the ceramic glaze.
+  for (int i = 0; i < 3; i++) {
+    vec4 bounds = uContentLights[i];
+    if (bounds.z <= 0.0) continue;
+    float sourceDepth = cameraZ + uDepth * 0.08;
+    vec3 screenPoint = vec3((bounds.x - 0.5) * uAspect, bounds.y - 0.5, cameraZ);
+    vec3 emitter = uEye + (screenPoint - uEye) * ((sourceDepth - uEye.z) / (cameraZ - uEye.z));
+    emitter.xy = clamp(emitter.xy, vec2(-uAspect * 0.5 + 0.04, -0.46), vec2(uAspect * 0.5 - 0.04, 0.46));
+    vec3 toLight = emitter - h;
+    float distanceSquared = dot(toLight, toLight);
+    vec3 lightDirection = normalize(toLight);
+    float incidence = max(dot(normal, lightDirection), 0.0);
+    vec3 halfVector = normalize(lightDirection + normalize(uEye - h));
+    float specular = pow(max(dot(normal, halfVector), 0.0), 36.0) * glaze;
+    float falloff = 1.0 / (1.0 + distanceSquared * 2.8);
+    float sourceArea = clamp(bounds.z * bounds.w * 100.0, 0.45, 1.0);
+    float spill = (incidence * 0.085 + specular * 0.18) * falloff * sourceArea * uReflect * l.reveal * contentIntensity;
+    vec3 accent = uLight > 0.5 ? vec3(0.31, 0.44, 0.65) : vec3(0.42, 0.57, 0.8);
+    over(color, mix(uScanColor, accent, i == 0 ? 0.3 : 0.0), spill);
+    energy += specular * falloff * sourceArea * uReflect * l.reveal * contentIntensity * 0.01;
+  }
 
   if (uShade > 0.0) {
     vec2 gaps = face == 0
@@ -319,8 +362,10 @@ void main() {
     over(color, uScanColor, glowSpill * uShade * occlusion * 0.35);
   }
 
-  if (face == 1 && plane < 0.0 && uReflect > 0.0) {
-    vec3 mirror = vec3(uEye.x, -1.0 - uEye.y, uEye.z);
+  if (face != 2 && uReflect > 0.0) {
+    vec3 mirror = uEye;
+    if (face == 0) mirror.x = 2.0 * plane - uEye.x;
+    else mirror.y = 2.0 * plane - uEye.y;
     vec3 r = h - mirror;
     int face2;
     float plane2;
@@ -331,13 +376,37 @@ void main() {
     vec2 uy2 = faceUv(project(mirror, hy, face2, plane2), face2) - uv2;
     vec2 foot2 = vec2(length(vec2(ux2.x, uy2.x)), length(vec2(ux2.y, uy2.y)));
     float travel = length(h2 - h);
-    Light m = illuminate(h2, face2, uv2, foot2, 1.0 + travel * 4.0);
+    Light m = illuminate(h2, face2, uv2, foot2, 1.0 + travel * 0.9);
     m.reveal *= l.reveal;
-    float grazing = 1.0 - normalize(r).y;
-    float gain = (0.3 + 0.7 * grazing * grazing * grazing * grazing) * uReflect * exp(-travel * 1.1) * (uLight > 0.5 ? 0.6 : 1.0);
+    float grazing = 1.0 - abs(dot(normalize(r), normal));
+    float finish = face == 1 && plane < 0.0 ? 1.0 : 0.32;
+    float gain = (0.12 + 0.88 * pow(grazing, 5.0)) * uReflect * finish * exp(-travel * 0.3) * (uLight > 0.5 ? 0.75 : 1.0) * glaze;
     float reflected = 0.0;
-    paint(color, reflected, m, gain, 0.0, 0.0);
+    paint(color, reflected, m, gain, gain * 0.18, 0.0);
+    over(color, uScanColor, m.spill * gain * 0.18 * m.reveal);
     energy += reflected * 0.6;
+
+    // Reflect a virtual content plane, using measured DOM bounds rather than screen-fixed glows.
+    float contentDepth = uDepth * 0.65;
+    float reflectedDistance = (contentDepth - h.z) / r.z;
+    if (reflectedDistance > 0.0) {
+      vec3 source = h + r * reflectedDistance;
+      vec3 screen = uEye + (source - uEye) * ((cameraZ - uEye.z) / (contentDepth - uEye.z));
+      vec2 screenUv = vec2(screen.x / uAspect + 0.5, screen.y + 0.5);
+      for (int i = 0; i < 3; i++) {
+        vec4 bounds = uContentLights[i];
+        if (bounds.z <= 0.0) continue;
+        vec2 outside = max(abs(screenUv - bounds.xy) - bounds.zw * 0.35, 0.0);
+        vec2 spread = vec2(0.055, 0.028) + bounds.zw * 0.12;
+        float pool = exp(-dot(outside / spread, outside / spread));
+        float contentGain = (0.32 + 0.68 * pow(grazing, 5.0)) * uReflect * finish * glaze;
+        float strength = pool * contentGain * 0.38 * exp(-length(r) * reflectedDistance * 0.15) * l.reveal * contentIntensity;
+        vec3 accent = uLight > 0.5 ? vec3(0.31, 0.44, 0.65) : vec3(0.42, 0.57, 0.8);
+        vec3 emitted = mix(uScanColor, accent, i == 0 ? 0.3 : 0.0);
+        over(color, emitted, strength);
+        energy += strength * 0.14;
+      }
+    }
   }
 
   vec3 near = h - uHover.xyz;
@@ -366,8 +435,8 @@ void main() {
     energy += spark * 0.9;
   }
 
-  if (uHaze > 0.0 && uScanAlpha > 0.0 && uScanZ > 0.0 && h.z > uScanZ) {
-    vec3 c = p + d * (uScanZ / d.z);
+  if (uHaze > 0.0 && uScanAlpha > 0.0 && uScanZ > cameraZ && h.z > uScanZ) {
+    vec3 c = p + d * ((uScanZ - cameraZ) / d.z);
     float grain = hash(floor(c.xy * 180.0) + floor(uTime * 24.0) * 7.0);
     float edge = min(0.5 * uAspect - abs(c.x), 0.5 - abs(c.y));
     float rim = exp(-edge / 0.06);
@@ -499,7 +568,8 @@ const loadFaceApi = () => {
       const script = document.createElement('script');
       script.src = FACE_API_URL;
       script.async = true;
-      script.onload = () => (scope.faceapi ? resolve(scope.faceapi) : reject(new Error('face-api.js')));
+      script.onload = () =>
+        scope.faceapi ? resolve(scope.faceapi) : reject(new Error('face-api.js'));
       script.onerror = () => {
         faceApiLoader = null;
         reject(new Error('face-api.js'));
@@ -526,8 +596,10 @@ export const GridScan = ({
   depth = 3,
   depthFade = 0.6,
   parallax = 1,
+  travelProgress,
   points = true,
   reflection = 0.35,
+  reflectionSources,
   shading = 0.7,
   scanDirection = 'forward',
   scanDuration = 2.4,
@@ -545,8 +617,6 @@ export const GridScan = ({
   intro = true,
   lightMode = false,
   dpr,
-  workspaceObjects = false,
-  contentMaskSelector,
   className = '',
   style,
   ...rest
@@ -566,8 +636,10 @@ export const GridScan = ({
     depth: clamp(depth, 0.5, 12),
     depthFade: clamp(depthFade, 0, 1),
     parallax: clamp(parallax, 0, 3),
+    travelProgress,
     points,
     reflection: clamp(reflection, 0, 1),
+    reflectionSources,
     shading: clamp(shading, 0, 1),
     direction: scanDirection,
     duration: clamp(scanDuration, 0.3, 20),
@@ -581,8 +653,7 @@ export const GridScan = ({
     enableGyro,
     intro,
     lightMode,
-    dpr,
-    workspaceObjects
+    dpr
   };
   const settingsRef = useRef(settings);
   useEffect(() => {
@@ -596,7 +667,7 @@ export const GridScan = ({
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
-      depth: true,
+      depth: false,
       stencil: false
     });
     if (!container || !canvas || !gl) return undefined;
@@ -636,7 +707,17 @@ export const GridScan = ({
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const view = { width: 1, height: 1, ratio: 1 };
-    const eye = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, f: EYE_DISTANCE, vf: 0, tf: EYE_DISTANCE };
+    const eye = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      tx: 0,
+      ty: 0,
+      f: EYE_DISTANCE,
+      vf: 0,
+      tf: EYE_DISTANCE
+    };
     const pointer = { x: 0, y: 0, inside: false };
     const look = { x: 0, y: 0, held: false };
     const tilt = { gamma: 0, beta: 0, ready: false, asked: false };
@@ -645,15 +726,14 @@ export const GridScan = ({
     const pings: Ping[] = [];
     const pingData = new Float32Array(MAX_PINGS * 4);
     const pingAlpha = new Float32Array(MAX_PINGS);
+    const contentLights = new Float32Array(12);
+    let reflectionBoundsDirty = true;
     let time = 0;
     let introClock = settingsRef.current.intro && !reduce ? 0 : 1;
     let raf = 0;
     let last = 0;
     let visible = true;
     let leaveTimer = 0;
-    let workspaceRenderer: ReturnType<typeof createWorkspaceRenderer> = null;
-    let workspaceAttempted = false;
-    let contentMask: ReturnType<typeof observeContentMask> | null = null;
 
     const roomSize = () => {
       const s = settingsRef.current;
@@ -666,6 +746,8 @@ export const GridScan = ({
 
     const castRay = (u: number, v: number) => {
       const { aspect, roomDepth } = roomSize();
+      const travel = reduce ? 0 : clamp(settingsRef.current.travelProgress?.get() ?? 0, 0, 1);
+      const cameraZ = roomDepth * 0.86 * travel;
       const px = (u - 0.5) * aspect;
       const py = v - 0.5;
       const dx = px - eye.x;
@@ -673,14 +755,17 @@ export const GridScan = ({
       const dz = eye.f;
       const sx = dx > 0 ? 0.5 * aspect : -0.5 * aspect;
       const sy = dy > 0 ? 0.5 : -0.5;
-      let t = roomDepth / dz;
+      let t = (roomDepth - cameraZ) / dz;
       if (Math.abs(dx) > 1e-6) t = Math.min(t, (sx - px) / dx);
       if (Math.abs(dy) > 1e-6) t = Math.min(t, (sy - py) / dy);
-      return { x: px + dx * t, y: py + dy * t, z: dz * t };
+      return { x: px + dx * t, y: py + dy * t, z: cameraZ + dz * t };
     };
 
     const startSweep = (s: Settings) => {
-      scan.dir = s.direction === 'backward' || (s.direction === 'pingpong' && scan.sweeps % 2 === 1) ? -1 : 1;
+      scan.dir =
+        s.direction === 'backward' || (s.direction === 'pingpong' && scan.sweeps % 2 === 1)
+          ? -1
+          : 1;
       scan.start = time;
       scan.waiting = false;
       scan.sweeps += 1;
@@ -738,33 +823,59 @@ export const GridScan = ({
     const aimEye = (s: Settings) => {
       const aspect = view.width / view.height;
       const drift = reduce ? 0 : 1;
-      const nx = look.held ? look.x : (Math.sin(time * 0.21) * 0.2 + Math.sin(time * 0.083 + 1.3) * 0.12) * drift;
+      const nx = look.held
+        ? look.x
+        : (Math.sin(time * 0.21) * 0.2 + Math.sin(time * 0.083 + 1.3) * 0.12) * drift;
       const ny = look.held ? look.y : Math.sin(time * 0.17 + 2.1) * 0.16 * drift;
       eye.tx = nx * s.parallax * 0.22 * aspect;
       eye.ty = ny * s.parallax * 0.22;
     };
 
     const resize = () => {
+      reflectionBoundsDirty = true;
       const s = settingsRef.current;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
       view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
-      workspaceRenderer?.resize(canvas.width, canvas.height);
       sizeTarget(gl, scene, canvas.width, canvas.height);
       sizeTarget(gl, light, canvas.width, canvas.height);
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, scene.texture, 0);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, light.texture, 0);
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT0,
+        gl.TEXTURE_2D,
+        scene.texture,
+        0
+      );
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT1,
+        gl.TEXTURE_2D,
+        light.texture,
+        0
+      );
       const bw = Math.max(1, Math.round(canvas.width / 4));
       const bh = Math.max(1, Math.round(canvas.height / 4));
       sizeTarget(gl, bloomA, bw, bh);
       sizeTarget(gl, bloomB, bw, bh);
       gl.bindFramebuffer(gl.FRAMEBUFFER, bloomBufferA);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bloomA.texture, 0);
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT0,
+        gl.TEXTURE_2D,
+        bloomA.texture,
+        0
+      );
       gl.bindFramebuffer(gl.FRAMEBUFFER, bloomBufferB);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bloomB.texture, 0);
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT0,
+        gl.TEXTURE_2D,
+        bloomB.texture,
+        0
+      );
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       draw();
       wake();
@@ -773,26 +884,40 @@ export const GridScan = ({
     const draw = () => {
       const s = settingsRef.current;
       const { aspect, cx, cy, roomDepth } = roomSize();
-      if (s.workspaceObjects && !workspaceAttempted) {
-        workspaceAttempted = true;
-        workspaceRenderer = createWorkspaceRenderer(canvas, gl, wake);
-      }
       const lineRgb = parse(s.linesColor);
       const scanRgb = parse(s.scanColor);
-      const coreRgb = s.lightMode ? scanRgb : scanRgb.map(c => c + (1 - c) * 0.65);
+      const coreRgb = s.lightMode ? scanRgb : scanRgb.map((c) => c + (1 - c) * 0.65);
       const ru = room.uniforms;
+      if (reflectionBoundsDirty) {
+        reflectionBoundsDirty = false;
+        contentLights.fill(0);
+        const bounds = canvas.getBoundingClientRect();
+        const scope = container.closest('section') ?? container;
+        s.reflectionSources?.slice(0, 3).forEach((selector, index) => {
+          const source = scope.querySelector(selector)?.getBoundingClientRect();
+          if (!source || !bounds.width || !bounds.height) return;
+          contentLights.set(
+            [
+              (source.x + source.width / 2 - bounds.x) / bounds.width,
+              1 - (source.y + source.height / 2 - bounds.y) / bounds.height,
+              source.width / bounds.width,
+              source.height / bounds.height
+            ],
+            index * 4
+          );
+        });
+      }
       gl.bindVertexArray(vao);
       gl.disable(gl.BLEND);
-      gl.disable(gl.DEPTH_TEST);
-      gl.disable(gl.CULL_FACE);
-      gl.disable(gl.SCISSOR_TEST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneBuffer);
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(room.program);
       gl.uniform1f(ru.uAspect, aspect);
       gl.uniform1f(ru.uPixel, 1 / canvas.height);
-      gl.uniform3f(ru.uEye, eye.x, eye.y, -eye.f);
+      const travel = reduce ? 0 : clamp(s.travelProgress?.get() ?? 0, 0, 1);
+      gl.uniform3f(ru.uEye, eye.x, eye.y, roomDepth * 0.86 * travel - eye.f);
+      gl.uniform1f(ru.uTravel, travel);
       gl.uniform1f(ru.uDepth, roomDepth);
       gl.uniform3f(ru.uCell, cx, cy, cy);
       gl.uniform1f(ru.uThick, s.thickness * view.ratio * 0.5);
@@ -810,7 +935,8 @@ export const GridScan = ({
       gl.uniform1f(ru.uReveal, introClock < 1 ? scan.z + 0.05 : 1e4);
       gl.uniform1f(ru.uPoints, s.points ? 1 : 0);
       gl.uniform1f(ru.uReflect, s.reflection);
-      gl.uniform1f(ru.uHaze, s.lightMode ? 0.03 : 0.05);
+      gl.uniform4fv(ru.uContentLights, contentLights);
+      gl.uniform1f(ru.uHaze, s.lightMode ? 0.012 : 0.02);
       gl.uniform1f(ru.uShade, s.shading);
       gl.uniform1f(ru.uLight, s.lightMode ? 1 : 0);
       gl.uniform4fv(ru.uPing, pingData);
@@ -854,33 +980,6 @@ export const GridScan = ({
       gl.uniform1f(composite.uniforms.uGlow, glowing ? s.glow * (s.lightMode ? 0.8 : 1.6) : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.activeTexture(gl.TEXTURE0);
-      if (s.workspaceObjects) {
-        workspaceRenderer?.draw({
-          width: canvas.width,
-          height: canvas.height,
-          aspect,
-          depth: roomDepth,
-          gridCell: [cx, cy, cy],
-          eye: [eye.x, eye.y, -eye.f],
-          scanColor: scanRgb,
-          scanPosition: scan.z,
-          scanAlpha: scan.alpha,
-          lightMode: s.lightMode,
-          contentMask: contentMask?.read(),
-          ...getWorkspaceScanState({
-            intro: s.intro,
-            introProgress: introClock,
-            sweep: scan.sweeps,
-            waiting: scan.waiting,
-            scanPosition: scan.z,
-            direction: scan.dir,
-            elapsed: time - scan.start,
-            delay: s.delay,
-            depth: roomDepth
-          })
-        });
-      }
-
     };
 
     const frame = (now: number) => {
@@ -937,7 +1036,8 @@ export const GridScan = ({
         hover.strength > 0.002 ||
         (!reduce && s.parallax > 0 && !look.held) ||
         (s.points && !reduce && scan.alpha > 0);
-      if (busy) raf = requestAnimationFrame(frame);
+      const passageComplete = (s.travelProgress?.get() ?? 0) >= 1;
+      if (busy && !passageComplete) raf = requestAnimationFrame(frame);
       else last = 0;
     };
 
@@ -962,7 +1062,8 @@ export const GridScan = ({
       if (inside) {
         window.clearTimeout(leaveTimer);
         leaveTimer = 0;
-        if (!headRef.current?.active && s.interactive && !reduce) setLook(u * 2 - 1, v * 2 - 1, true);
+        if (!headRef.current?.active && s.interactive && !reduce)
+          setLook(u * 2 - 1, v * 2 - 1, true);
         wake();
       } else if (was && !leaveTimer) {
         leaveTimer = window.setTimeout(() => {
@@ -996,7 +1097,14 @@ export const GridScan = ({
 
     const onOrientation = (event: DeviceOrientationEvent) => {
       const s = settingsRef.current;
-      if (!s.enableGyro || headRef.current?.active || reduce || event.gamma === null || event.beta === null) return;
+      if (
+        !s.enableGyro ||
+        headRef.current?.active ||
+        reduce ||
+        event.gamma === null ||
+        event.beta === null
+      )
+        return;
       if (!tilt.ready) Object.assign(tilt, { gamma: event.gamma, beta: event.beta, ready: true });
       setLook((event.gamma - tilt.gamma) / 25, (event.beta - tilt.beta) / -25, true);
       wake();
@@ -1005,7 +1113,9 @@ export const GridScan = ({
     const onClick = () => {
       const s = settingsRef.current;
       const request = (
-        window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined
+        window.DeviceOrientationEvent as unknown as
+          | { requestPermission?: () => Promise<string> }
+          | undefined
       )?.requestPermission;
       if (!s.enableGyro || tilt.asked || typeof request !== 'function') return;
       tilt.asked = true;
@@ -1018,9 +1128,27 @@ export const GridScan = ({
     };
 
     const resizeObserver = new ResizeObserver(resize);
+    const unsubscribeTravel = travelProgress?.on('change', wake);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const contentObserver = new ResizeObserver(() => {
+      reflectionBoundsDirty = true;
+      wake();
+    });
+    const contentScope = container.closest('section') ?? container;
+    settingsRef.current.reflectionSources?.forEach((selector) => {
+      const source = contentScope.querySelector(selector);
+      if (source) {
+        contentObserver.observe(source);
+        if (source.parentElement) contentObserver.observe(source.parentElement);
+      }
+    });
+    // Entry transforms do not trigger ResizeObserver; refresh after the hero has settled.
+    const reflectionSettledTimer = window.setTimeout(() => {
+      reflectionBoundsDirty = true;
+      wake();
+    }, 1200);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
@@ -1047,16 +1175,18 @@ export const GridScan = ({
         wake();
       }
     };
-    if (contentMaskSelector) contentMask = observeContentMask(container, contentMaskSelector, wake);
     resize();
     wakeRef.current = wake;
 
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(leaveTimer);
+      window.clearTimeout(reflectionSettledTimer);
       wakeRef.current = null;
       headRef.current = null;
       resizeObserver.disconnect();
+      unsubscribeTravel?.();
+      contentObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
@@ -1064,15 +1194,13 @@ export const GridScan = ({
       window.removeEventListener('click', onClick);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
-      workspaceRenderer?.dispose();
-      contentMask?.dispose();
-      [scene, light, bloomA, bloomB].forEach(target => gl.deleteTexture(target.texture));
-      [sceneBuffer, bloomBufferA, bloomBufferB].forEach(buffer => gl.deleteFramebuffer(buffer));
+      [scene, light, bloomA, bloomB].forEach((target) => gl.deleteTexture(target.texture));
+      [sceneBuffer, bloomBufferA, bloomBufferB].forEach((buffer) => gl.deleteFramebuffer(buffer));
       gl.deleteVertexArray(vao);
-      [room, down, blur, composite].forEach(item => gl.deleteProgram(item.program));
+      [room, down, blur, composite].forEach((item) => gl.deleteProgram(item.program));
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [contentMaskSelector]);
+  }, [travelProgress]);
 
   useEffect(() => {
     wakeRef.current?.();
@@ -1099,13 +1227,16 @@ export const GridScan = ({
           audio: false
         });
         if (stopped) {
-          stream.getTracks().forEach(track => track.stop());
+          stream.getTracks().forEach((track) => track.stop());
           return;
         }
         video.srcObject = stream;
         await video.play();
         setStatus('searching');
-        const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.45 });
+        const options = new faceapi.TinyFaceDetectorOptions({
+          inputSize: 224,
+          scoreThreshold: 0.45
+        });
         const detect = async () => {
           if (stopped) return;
           let result = null;
@@ -1150,7 +1281,7 @@ export const GridScan = ({
     return () => {
       stopped = true;
       window.clearTimeout(timer);
-      stream?.getTracks().forEach(track => track.stop());
+      stream?.getTracks().forEach((track) => track.stop());
       video.srcObject = null;
       const head = headRef.current;
       if (head?.active) {
@@ -1161,12 +1292,17 @@ export const GridScan = ({
   }, [enableWebcam, modelsPath]);
 
   return (
-    <div ref={containerRef} className={`grid-scan${className ? ` ${className}` : ''}`} style={style} {...rest}>
-      <canvas key="grid-workspace-pbr" ref={canvasRef} className="grid-scan-canvas" aria-hidden="true" />
+    <div
+      ref={containerRef}
+      className={`grid-scan${className ? ` ${className}` : ''}`}
+      style={style}
+      {...rest}
+    >
+      <canvas ref={canvasRef} className='grid-scan-canvas' aria-hidden='true' />
       {enableWebcam && (
         <div className={showPreview ? 'grid-scan-preview' : 'grid-scan-hidden'}>
-          <video ref={videoRef} className="grid-scan-video" muted playsInline />
-          {showPreview && <span className="grid-scan-status">{STATUS_LABELS[status]}</span>}
+          <video ref={videoRef} className='grid-scan-video' muted playsInline />
+          {showPreview && <span className='grid-scan-status'>{STATUS_LABELS[status]}</span>}
         </div>
       )}
     </div>
