@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -59,9 +60,9 @@ class PublicReviewControllerTest {
                 .id(1L)
                 .authorName("Minh Hien")
                 .avatarUrl("https://example.com/avatar.png")
-                .rating(5)
+                .rating(new BigDecimal("5.0"))
                 .content("Khong gian tuyet voi")
-                .dimensionRatings(Map.of("cleanliness", 5))
+                .dimensionRatings(Map.of("cleanliness", new BigDecimal("5.0")))
                 .helpfulCount(4)
                 .createdAt(LocalDateTime.now())
                 .build();

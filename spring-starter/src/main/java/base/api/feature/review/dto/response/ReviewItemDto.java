@@ -3,6 +3,7 @@ package base.api.feature.review.dto.response;
 import lombok.Builder;
 import lombok.Value;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -13,9 +14,9 @@ public class ReviewItemDto {
     Long id;
     String authorName;
     String avatarUrl;
-    Integer rating;
+    BigDecimal rating;
     String content;
-    Map<String, Integer> dimensionRatings;
+    Map<String, BigDecimal> dimensionRatings;
     List<String> photoUrls;
     String organizerReply;
     LocalDateTime repliedAt;
