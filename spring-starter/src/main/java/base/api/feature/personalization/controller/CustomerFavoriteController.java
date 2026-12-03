@@ -30,7 +30,7 @@ import java.util.List;
  * Sử dụng thao tác PUT/DELETE idempotent theo tài khoản đã xác thực từ JWT.
  */
 @RestController
-@RequestMapping({"/api/v1/customer/favorites", "/api/customer/favorites"})
+@RequestMapping("/api/customer/favorites")
 @PreAuthorize("hasRole('USER')")
 @RequiredArgsConstructor
 @Tag(name = "Customer - Favorites", description = "Quản lý danh sách không gian làm việc yêu thích của khách hàng")
