@@ -20,6 +20,7 @@ import org.hibernate.annotations.Check;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -31,7 +32,7 @@ import java.time.LocalDateTime;
 @Table(name = "customer_review", indexes = {
         @Index(name = "ix_customer_review_public", columnList = "workspace_id, status, created_at")
 })
-@Check(name = "ck_customer_review_rating", constraints = "rating BETWEEN 1 AND 5")
+@Check(name = "ck_customer_review_rating", constraints = "rating >= 0.0 AND rating <= 5.0")
 public class CustomerReviewModel extends BaseModel {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
@@ -42,8 +43,8 @@ public class CustomerReviewModel extends BaseModel {
     @JoinColumn(name = "workspace_id", nullable = false)
     private WorkspaceModel workspace;
 
-    @Column(nullable = false, columnDefinition = "TINYINT")
-    private Integer rating;
+    @Column(nullable = false, precision = 3, scale = 1)
+    private BigDecimal rating;
 
     /** JSON điểm theo tiêu chí. */
     @Column(name = "dimension_ratings", columnDefinition = "TEXT")

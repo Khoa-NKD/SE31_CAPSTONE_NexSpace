@@ -22,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -76,7 +77,7 @@ class PublicReviewServiceImplTest {
         review1.setId(50L);
         review1.setWorkspace(workspace);
         review1.setBooking(booking);
-        review1.setRating(5);
+        review1.setRating(new BigDecimal("5.0"));
         review1.setContent("Bàn làm việc rất êm, mạng nhanh.");
         review1.setDimensionRatings("{\"cleanliness\":5,\"facilities\":5,\"quietness\":4}");
         review1.setPhotoUrls("[\"https://example.com/photo1.jpg\"]");
@@ -98,8 +99,6 @@ class PublicReviewServiceImplTest {
                 .thenReturn(reactionRows);
         when(reviewReactionRepository.findReactedReviewIdsByCustomer(anyCollection(), eq(10L)))
                 .thenReturn(List.of(50L));
-        when(customerReviewRepository.findAllPublishedByWorkspaceId(1L, ReviewStatus.PUBLISHED))
-                .thenReturn(List.of(review1));
 
         ReviewSummaryResponseDto summary = publicReviewService.getWorkspaceReviews(1L, 27L, 10L);
 

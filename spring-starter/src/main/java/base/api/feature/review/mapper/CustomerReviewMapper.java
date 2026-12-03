@@ -5,6 +5,7 @@ import base.api.shared.entity.review.CustomerReviewModel;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +44,7 @@ public final class CustomerReviewMapper {
             resourceCode = resource.getLabel();
         }
 
-        Map<String, Integer> dimensionRatings = parseDimensions(model.getDimensionRatings());
+        Map<String, BigDecimal> dimensionRatings = parseDimensions(model.getDimensionRatings());
         List<String> photoUrls = parsePhotoUrls(model.getPhotoUrls());
 
         return ReviewItemDto.builder()
@@ -65,10 +66,10 @@ public final class CustomerReviewMapper {
                 .build();
     }
 
-    private static Map<String, Integer> parseDimensions(String json) {
+    private static Map<String, BigDecimal> parseDimensions(String json) {
         if (json == null || json.isBlank()) return Collections.emptyMap();
         try {
-            return OBJECT_MAPPER.readValue(json, new TypeReference<Map<String, Integer>>() {});
+            return OBJECT_MAPPER.readValue(json, new TypeReference<Map<String, BigDecimal>>() {});
         } catch (Exception e) {
             return Collections.emptyMap();
         }

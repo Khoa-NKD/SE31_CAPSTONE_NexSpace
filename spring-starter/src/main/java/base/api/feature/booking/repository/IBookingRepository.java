@@ -536,4 +536,26 @@ public interface IBookingRepository extends JpaRepository<BookingModel, Long> {
                 List.of(BookingStatus.CONFIRMED, BookingStatus.CHECKED_IN),
                 BookingStatus.PENDING_PAYMENT);
     }
+
+    @org.springframework.data.jpa.repository.Query("""
+            SELECT b.id FROM BookingModel b
+            WHERE b.status = :checkedInStatus
+              AND b.endTime >= :windowStart
+              AND b.endTime <= :now
+            ORDER BY b.endTime ASC
+            """)
+    List<Long> findCheckedInBookingIdsReadyToComplete(
+            @Param("checkedInStatus") BookingStatus checkedInStatus,
+            @Param("windowStart") LocalDateTime windowStart,
+            @Param("now") LocalDateTime now);
+
+    @org.springframework.data.jpa.repository.Query("""
+            SELECT b.id FROM BookingModel b
+            WHERE b.status = :completedStatus
+              AND (b.endTime >= :windowStart OR b.updatedAt >= :windowStart OR b.createdAt >= :windowStart)
+            ORDER BY b.id DESC
+            """)
+    List<Long> findRecentCompletedBookingIdsForFeedback(
+            @Param("completedStatus") BookingStatus completedStatus,
+            @Param("windowStart") LocalDateTime windowStart);
 }
