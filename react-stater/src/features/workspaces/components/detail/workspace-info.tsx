@@ -28,6 +28,7 @@ import {
   Calendar
 } from '@/components/ui/hugeicons';
 import { toast } from '@/lib/toast';
+import { usePublicWorkspaceReviewsQuery } from '../../api/queries';
 import type { PublicWorkspaceDetail, WorkspaceAmenityDto } from '../../api/types';
 import { useLanguage } from '@/features/landing/context/language-context';
 import { useCurrency } from '@/features/landing/context/currency-context';
@@ -513,10 +514,16 @@ export function WorkspaceInfo({
     return null;
   }, [hasValidCoordinates, workspace?.latitude, workspace?.longitude, fullAddress]);
 
-  const hasReviews =
-    typeof workspace?.rating === 'number' &&
-    workspace.rating > 0 &&
-    (workspace?.reviewsCount ?? 0) > 0;
+  const { data: reviewsSummary, isLoading: loadingReviews } = usePublicWorkspaceReviewsQuery(workspaceId);
+  const reviewItems = reviewsSummary?.reviews ?? [];
+  const resolvedTotalReviews = reviewsSummary?.totalReviews ?? workspace?.reviewsCount ?? 0;
+  const resolvedAvgRating =
+    reviewsSummary && reviewsSummary.totalReviews > 0
+      ? reviewsSummary.averageRating
+      : typeof workspace?.rating === 'number'
+        ? workspace.rating
+        : 0;
+  const hasReviews = resolvedTotalReviews > 0;
 
   const visibleAmenities = showAllAmenities ? normalizedAmenities : normalizedAmenities.slice(0, 6);
 
@@ -1349,16 +1356,66 @@ export function WorkspaceInfo({
             <div className='flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20'>
               <Star className='size-4 text-amber-500 fill-amber-500' />
               <span className='text-base font-extrabold text-slate-900 dark:text-white'>
-                {Number(workspace?.rating).toFixed(1)}
+                {Number(resolvedAvgRating).toFixed(1)}
               </span>
               <span className='text-xs text-slate-500 dark:text-slate-400'>
-                ({workspace?.reviewsCount} {language === 'vi' ? 'đánh giá' : 'reviews'})
+                ({resolvedTotalReviews} {language === 'vi' ? 'đánh giá' : 'reviews'})
               </span>
             </div>
           )}
         </div>
 
-        {!hasReviews && (
+        {loadingReviews ? (
+          <div className='mt-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400'>
+            {language === 'vi' ? 'Đang tải đánh giá...' : 'Loading reviews...'}
+          </div>
+        ) : hasReviews && reviewItems.length > 0 ? (
+          <div className='mt-5 divide-y divide-slate-200/70 dark:divide-slate-800 border-t border-slate-200/70 dark:border-slate-800'>
+            {reviewItems.map((review) => {
+              const safeRating = typeof review.rating === 'number' ? review.rating : 0;
+              return (
+                <article key={review.id} className='py-4 first:pt-4 last:pb-0'>
+                  <div className='flex flex-wrap items-center justify-between gap-2'>
+                    <div className='flex items-center gap-2.5 min-w-0'>
+                      {review.avatarUrl ? (
+                        <img
+                          src={review.avatarUrl}
+                          alt={review.authorName}
+                          className='size-8 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0'
+                        />
+                      ) : (
+                        <div className='size-8 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold shrink-0'>
+                          {(review.authorName || 'KH').slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+                      <div className='min-w-0'>
+                        <div className='text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate'>
+                          {review.authorName}
+                        </div>
+                        <div className='text-[11px] text-slate-500 dark:text-slate-400'>
+                          {review.createdAt
+                            ? new Date(review.createdAt).toLocaleDateString('vi-VN')
+                            : ''}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className='inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-slate-900 dark:text-white'>
+                      <Star className='size-3.5 text-amber-500 fill-amber-500' />
+                      <span>{safeRating.toFixed(1)}</span>
+                    </div>
+                  </div>
+
+                  <p className='mt-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line'>
+                    {review.content}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {!loadingReviews && !hasReviews && (
           <div className='mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800'>
             <div className='flex items-center gap-3'>
               <div className='size-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0'>
