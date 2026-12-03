@@ -1,0 +1,190 @@
+.ns-theme-switch {
+  --switch-width: 64px;
+  --switch-height: 34px;
+  --switch-orb: 28px;
+  --switch-travel: calc(var(--switch-width) - var(--switch-orb) - 6px);
+  --orb-position: 0px;
+  --night-opacity: 0;
+  --cloud-position: 0%;
+  --sky: #7898bd;
+  --orb-color: #edcc75;
+  --switch-edge: #7386a44d;
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    150deg,
+    #c3cad4 0%,
+    #f6f8fb 12%,
+    #8d99aa 28%,
+    #4e5b6e 55%,
+    #d9e0eb 78%,
+    #8190a4 100%
+  );
+  box-shadow:
+    0 1px 2px #11182b38,
+    0 0 0 0.5px #11182b40;
+  cursor: pointer;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ns-theme-switch--compact {
+  --switch-width: 52px;
+  --switch-height: 28px;
+  --switch-orb: 22px;
+}
+
+.ns-theme-switch[data-mode='dark'],
+.dark .ns-theme-switch[data-mounted='false'] {
+  --orb-position: var(--switch-travel);
+  --night-opacity: 1;
+  --cloud-position: 110%;
+  --sky: #1d2235;
+  --orb-color: #d7deeb;
+  --switch-edge: #9da5d94d;
+}
+
+.ns-theme-switch:focus-visible {
+  outline: 2px solid #9990cf;
+  outline-offset: 3px;
+}
+
+.ns-theme-switch__scene {
+  position: absolute;
+  inset: 1.5px;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--sky);
+  background-image: linear-gradient(135deg, #ffffff0a, transparent 50%, #10152b14);
+  box-shadow:
+    inset 0 1px 2px #18263d30,
+    inset 0 -1px 0 #ffffff24,
+    0 0 0 1px var(--switch-edge);
+  transition:
+    background-color 420ms ease,
+    box-shadow 200ms ease;
+  pointer-events: none;
+}
+
+/* A restrained glass reflection sits over the miniature scene and the moving orb. */
+.ns-theme-switch__scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 28% -30%, #ffffff70, transparent 65%),
+    linear-gradient(
+      165deg,
+      #ffffff22 0%,
+      #ffffff0d 35%,
+      transparent 43%,
+      transparent 70%,
+      #ffffff16 100%
+    );
+  box-shadow:
+    inset 0 1px 0 #ffffff70,
+    inset 0 -1px 1px #11172d38;
+}
+
+.ns-theme-switch:hover .ns-theme-switch__scene {
+  box-shadow:
+    inset 0 1px 2px #18263d30,
+    inset 0 -1px 0 #ffffff30,
+    0 0 0 1px #9990cf80;
+}
+
+.ns-theme-switch__halo,
+.ns-theme-switch__orb {
+  position: absolute;
+  top: 1.5px;
+  left: 1.5px;
+  width: calc(var(--switch-orb) - 1px);
+  height: calc(var(--switch-orb) - 1px);
+  border-radius: 50%;
+  transform: translateX(var(--orb-position));
+  transition:
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 420ms ease;
+}
+
+.ns-theme-switch__halo {
+  box-shadow:
+    0 0 0 6px #d5d8f310,
+    0 0 0 13px #d5d8f30d,
+    0 0 0 20px #d5d8f308;
+}
+
+.ns-theme-switch__orb {
+  background: var(--orb-color);
+  background-image:
+    radial-gradient(circle at 32% 22%, #ffffff28, transparent 58%),
+    linear-gradient(150deg, transparent 45%, #1b244020);
+  box-shadow:
+    inset 0 1px 1px #ffffff70,
+    inset 0 -1px 1px #222a4520,
+    0 1px 2px #15233340;
+}
+
+.ns-theme-switch__clouds,
+.ns-theme-switch__stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ns-theme-switch__clouds {
+  transform: translateY(var(--cloud-position));
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ns-theme-switch__stars {
+  color: #d0d7ec;
+  opacity: var(--night-opacity);
+  transition: opacity 300ms ease;
+}
+
+.ns-theme-switch__craters,
+.ns-theme-switch__sun {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 260ms ease;
+}
+
+.ns-theme-switch__craters {
+  opacity: var(--night-opacity);
+}
+
+.ns-theme-switch__sun {
+  opacity: calc(1 - var(--night-opacity));
+}
+
+.ns-theme-switch[data-mounted='false'] * {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-theme-switch * {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ns-theme-switch__scene {
+    background: Canvas;
+    outline: 1px solid ButtonText;
+  }
+  .ns-theme-switch__orb {
+    background: ButtonText;
+  }
+}

@@ -9,16 +9,19 @@ import { DeferredEffect } from '@/components/react-bits/effect-boundary';
 import { LandingReveal } from './landing-effects';
 import { highlightSearchCard } from './search-card-highlight';
 import { scrollLandingTo } from './landing-smooth-scroll';
-import { WORKSPACE_ASSETS } from '@/components/react-bits/grid-scan-workspace-layouts';
-const loadGridScan = () => import('@/components/react-bits/GridScan');
-// Start fetching the visible hero renderer alongside the page, before effect/observer callbacks.
-const gridScanPreload = typeof window !== 'undefined' ? loadGridScan() : null;
-void gridScanPreload?.catch(() => {});
-const GridScan = lazy(() => gridScanPreload ?? loadGridScan());
-const HERO_AURORA_COLORS = {
-  light: ['#312e81', '#3730a3', '#075985', '#5b21b6'],
-  dark: ['#c4b5fd', '#9fa9ff', '#4acbff', '#bfa2ff']
-};
+import { useLandingJourneyProgress } from './landing-space-journey';
+const GridScan = lazy(() => import('@/components/react-bits/GridScan'));
+const HERO_COLORS = [
+  'var(--ns-hero-violet)',
+  'var(--ns-hero-blue)',
+  'var(--ns-hero-lilac)',
+  'var(--ns-hero-violet)'
+];
+const REFLECTION_SOURCES = [
+  '.ns-hero-aurora',
+  '.ns-primary-link',
+  '#landing-search-card button[type="submit"]'
+];
 interface HeroSectionProps {
   criteria?: SearchCriteria;
   onChangeCriteria?: (criteria: SearchCriteria) => void;
@@ -26,9 +29,10 @@ interface HeroSectionProps {
   onFilterChange?: (criteria: SearchCriteria) => void;
 }
 export function HeroSection(props: HeroSectionProps) {
+  const { language, t } = useLanguage();
   const { resolvedTheme } = useTheme();
   const lightMode = resolvedTheme === 'light';
-  const { language, t } = useLanguage();
+  const travelProgress = useLandingJourneyProgress();
   const vi = language === 'vi';
   const title = t('hero.title');
   const titleBreak = title.indexOf(vi ? ' phù hợp' : ' workspace');
@@ -36,42 +40,35 @@ export function HeroSection(props: HeroSectionProps) {
     titleBreak > 0 ? [title.slice(0, titleBreak), title.slice(titleBreak + 1)] : [title];
   return (
     <section className='ns-hero' aria-labelledby='landing-title'>
-      {Object.values(WORKSPACE_ASSETS).map((asset) => (
-        <link
-          key={asset.id}
-          rel='preload'
-          as='fetch'
-          href={`${import.meta.env.BASE_URL}models/workspace/${asset.id}/${asset.file}`}
-          crossOrigin='anonymous'
-          fetchPriority='low'
-        />
-      ))}
       <DeferredEffect className='ns-hero-background' eager>
         <GridScan
           enableWebcam={false}
           enableGyro={false}
           showPreview={false}
-          interactive
-          parallax={1}
-          clickEffect='ping'
-          dpr={2}
+          interactive={false}
+          parallax={0}
+          travelProgress={travelProgress}
+          clickEffect='none'
+          dpr={1.5}
           lightMode={lightMode}
-          linesColor={lightMode ? '#9ba6bd' : '#495379'}
-          scanColor={lightMode ? '#6354df' : '#aa97ff'}
+          linesColor={lightMode ? '#9da5b8' : '#505b74'}
+          scanColor={lightMode ? '#817697' : '#9a90bf'}
           points
           autoScan
-          workspaceObjects
-          reflection={0.35}
-          glow={0.6}
-          scanDuration={4.2}
-          scanDelay={4.5}
+          reflection={0.65}
+          reflectionSources={REFLECTION_SOURCES}
+          depthFade={0.78}
+          shading={0.7}
+          glow={0.42}
+          scanDuration={2.4}
+          scanDelay={1.6}
           intro
         />
       </DeferredEffect>
       <div className='ns-shell'>
         <div className='ns-hero-grid ns-hero-copy-depth'>
           <div className='ns-hero-copy'>
-            <LandingReveal>
+            <LandingReveal className='ns-hero-eyebrow'>
               <p className='ns-eyebrow'>
                 <span className='ns-status-dot' />
                 {vi ? 'KHÔNG GIAN MỚI. CẢM HỨNG MỚI.' : 'A NEW SPACE. A FRESH PERSPECTIVE.'}
@@ -83,7 +80,7 @@ export function HeroSection(props: HeroSectionProps) {
                   <AuroraText
                     key={`${language}-${index}`}
                     className='ns-hero-aurora'
-                    colors={HERO_AURORA_COLORS[lightMode ? 'light' : 'dark']}
+                    colors={HERO_COLORS}
                     speed={0.8}
                   >
                     {line}
@@ -118,6 +115,9 @@ export function HeroSection(props: HeroSectionProps) {
                   if (target) {
                     event.preventDefault();
                     scrollLandingTo(target);
+                    target
+                      .querySelector<HTMLInputElement>('#search-location')
+                      ?.focus({ preventScroll: true });
                   }
                 }}
               >

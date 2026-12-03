@@ -8,6 +8,7 @@ import { PartnerCtaSection } from './partner-cta-section';
 import { ScrollToTopButton } from './scroll-to-top-button';
 import { Footer } from './footer';
 import { LandingSmoothScroll } from './landing-smooth-scroll';
+import { LandingSpaceJourney } from './landing-space-journey';
 import type { SearchCriteria } from './search-card';
 import '../styles/landing-premium.css';
 
@@ -53,20 +54,25 @@ export default function LandingPage() {
         onFilterChange={handleFilterChange}
       />
 
-      {/* 01. Header / Navigation (Normal document flow - scrolls with page) */}
-      <Navbar sticky={false} />
-
       <main className='flex-1'>
-        {/* 02. Hero + Workspace Search */}
-        <HeroSection
-          criteria={searchCriteria}
-          onChangeCriteria={setSearchCriteria}
-          onSearch={handleSearch}
-          onFilterChange={handleFilterChange}
-        />
-
-        {/* 03. Featured Workspaces */}
-        <MarketplaceShowcase filterCriteria={filterCriteria} onResetFilters={handleResetFilters} />
+        <LandingSpaceJourney
+          hero={
+            <>
+              <Navbar sticky={false} />
+              <HeroSection
+                criteria={searchCriteria}
+                onChangeCriteria={setSearchCriteria}
+                onSearch={handleSearch}
+                onFilterChange={handleFilterChange}
+              />
+            </>
+          }
+        >
+          <MarketplaceShowcase
+            filterCriteria={filterCriteria}
+            onResetFilters={handleResetFilters}
+          />
+        </LandingSpaceJourney>
 
         {/* 04. How It Works */}
         <HowItWorksSection />

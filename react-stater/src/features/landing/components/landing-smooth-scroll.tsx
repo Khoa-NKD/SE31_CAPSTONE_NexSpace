@@ -4,12 +4,18 @@ import 'lenis/dist/lenis.css';
 
 /** Use the landing scroller when mounted, otherwise retain native anchor scrolling. */
 export function scrollLandingTo(target: HTMLElement) {
+  // A pinned search card's viewport position is not a document-scroll destination.
+  const journey =
+    target.id === 'landing-search-card'
+      ? target.closest('.ns-space-journey[data-journey="active"]')
+      : null;
+  const scrollTarget = journey?.querySelector<HTMLElement>('.ns-space-journey__track') ?? target;
   const event = new CustomEvent<HTMLElement>('nexspace:landing-scroll', {
-    detail: target,
+    detail: scrollTarget,
     cancelable: true
   });
   if (document.dispatchEvent(event)) {
-    target.scrollIntoView({
+    scrollTarget.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
     });
   }
