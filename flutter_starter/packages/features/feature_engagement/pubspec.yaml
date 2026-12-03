@@ -1,0 +1,37 @@
+name: feature_engagement
+description: Customer notifications inbox, real-time STOMP booking chat with AI assistants, and NexBot AI assistant.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  core:
+    path: ../../core
+  network:
+    path: ../../network
+  ui_kit:
+    path: ../../ui_kit
+  dio: any
+  flutter_bloc: any
+  freezed_annotation: ^3.0.0
+  get_it: any
+  go_router: any
+  intl: any
+  json_annotation: ^4.12.0
+  retrofit: any
+  web_socket_channel: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  bloc_test: any
+  build_runner: any
+  freezed: ^3.0.0
+  json_serializable: any
+  mocktail: any
+  retrofit_generator: any

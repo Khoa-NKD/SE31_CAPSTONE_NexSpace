@@ -1,0 +1,45 @@
+name: mobile
+description: NexSpace mobile application shell.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: any
+  dio: any
+  flutter_bloc: any
+  get_it: any
+  go_router: any
+  shared_preferences: any
+  core:
+    path: ../../packages/core
+  network:
+    path: ../../packages/network
+  ui_kit:
+    path: ../../packages/ui_kit
+  feature_auth:
+    path: ../../packages/features/feature_auth
+  feature_profile:
+    path: ../../packages/features/feature_profile
+  feature_workspaces:
+    path: ../../packages/features/feature_workspaces
+  feature_booking:
+    path: ../../packages/features/feature_booking
+  feature_payment:
+    path: ../../packages/features/feature_payment
+  feature_engagement:
+    path: ../../packages/features/feature_engagement
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,19 @@
+name: ui_kit
+description: Shared NexSpace design tokens, themes, and reusable UI widgets.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  core:
+    path: ../core
+  webview_flutter: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

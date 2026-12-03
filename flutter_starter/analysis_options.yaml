@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/build/**"
+    - "apps/mobile/android/**"
+    - "apps/mobile/ios/**"
+    - "apps/mobile/web/**"
+
+linter:
+  rules:
+    always_use_package_imports: true
+    implementation_imports: true

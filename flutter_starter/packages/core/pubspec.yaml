@@ -1,0 +1,18 @@
+name: core
+description: Shared core contracts (Result, Failure, FeatureModule, AppRoutes, SessionReader, getIt).
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get_it: any
+  go_router: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
