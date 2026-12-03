@@ -69,12 +69,13 @@ final class OrganizerIdentityImageCheck {
                         holderName = OrganizerIdentityNameOcr.read(image, executable, alternateName, qr, number);
                 }
             } else {
-                holderName = mrzName(text);
-                for (String pageMode : new String[] {"3", "6"}) {
-                    if (holderName != null) break;
-                    // Automatic layout separates MRZ from fingerprints/signatures; keep the block fallback.
-                    var english = command(executable, dataDirectory, pageMode);
-                    english.set(english.indexOf("-l") + 1, "eng");
+                // A whole-card block may silently drop surname letters next to the signature/fingerprints.
+                // Prefer the independent automatic layout before accepting a syntactically valid block name.
+                var english = command(executable, dataDirectory, "3");
+                english.set(english.indexOf("-l") + 1, "eng");
+                holderName = preferredMrzName(readOcr(image, english), text);
+                if (holderName == null) {
+                    english.set(english.indexOf("--psm") + 1, "6");
                     holderName = mrzName(text + "\n" + readOcr(image, english));
                 }
             }
@@ -116,6 +117,12 @@ final class OrganizerIdentityImageCheck {
         if (reading.holderName() == null) throw new BadRequestException(reading.side() == 1
                 ? OrganizerIdentityName.UNREADABLE : OrganizerIdentityName.BACK_UNREADABLE);
         return reading.holderName();
+    }
+
+    /** Keep each OCR layout independent so a truncated fallback cannot poison a complete MRZ reading. */
+    static String preferredMrzName(String automaticLayout, String blockLayout) {
+        String automaticName = mrzName(automaticLayout);
+        return automaticName != null ? automaticName : mrzName(blockLayout);
     }
 
     /** MRZ names contain Latin letters and fillers; never guess digits as letters or borrow the entered name. */
