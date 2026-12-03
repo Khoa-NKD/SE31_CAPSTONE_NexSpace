@@ -1,0 +1,60 @@
+name: NexSpace Backend CI/CD
+
+on:
+  push:
+    branches:
+      - feature/backend
+
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: nexspace-backend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy Backend
+    if: github.ref == 'refs/heads/feature/backend'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Configure SSH
+        shell: bash
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          umask 077
+
+          printf '%s\n' "$VPS_SSH_KEY" \
+            > "$RUNNER_TEMP/nexspace_key"
+
+          printf '%s\n' "$VPS_KNOWN_HOSTS" \
+            > "$RUNNER_TEMP/nexspace_known_hosts"
+
+      - name: Deploy NexSpace Backend
+        shell: bash
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          ssh -T \
+            -i "$RUNNER_TEMP/nexspace_key" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/nexspace_known_hosts" \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=3 \
+            -p 22 \
+            "deploy-nexspace@$VPS_HOST" deploy
+
+      - name: Cleanup SSH credentials
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/nexspace_key"
+          rm -f "$RUNNER_TEMP/nexspace_known_hosts"
