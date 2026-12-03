@@ -112,6 +112,23 @@ class OrganizerIdentityImageCheckTest {
                 .isInstanceOf(OrganizerApplicationValidationException.class);
     }
 
+    @Test void automaticMrzLayoutTakesPriorityOverATruncatedBlockSurname() {
+        String numberLines = "IDVNM3456789013012345678901<<0\n9001011M3001019VNM<<<<<<<<<<<8\n";
+        String automatic = numberLines + "NGUYEN<<HUY<VU<<<<<<<<<<<<<<";
+        String truncatedBlock = numberLines + "AEN<<HUY<VU<<<<<<<<<<<<<<<<";
+        String holder = OrganizerIdentityImageCheck.preferredMrzName(automatic, truncatedBlock);
+        assertThat(holder).isEqualTo("NGUYEN HUY VU");
+        for (String entered : java.util.List.of("Nguyen huy vŨ", "Nguyễn Huy Vũ", "Nguyen Huy Vu")) {
+            assertThatCode(() -> OrganizerIdentityName.requireMrzMatch(entered, holder)).doesNotThrowAnyException();
+        }
+        assertThatThrownBy(() -> OrganizerIdentityName.requireMrzMatch("Nguyen Huy Van", holder))
+                .isInstanceOf(OrganizerApplicationValidationException.class);
+        assertThat(OrganizerIdentityImageCheck.preferredMrzName("No machine-readable lines", automatic))
+                .isEqualTo("NGUYEN HUY VU");
+        assertThat(OrganizerIdentityImageCheck.preferredMrzName("NGUYEN<<HUY<VU<<<<<<<<", "unreadable"))
+                .isNull();
+    }
+
     @Test void readsFullNidFromOptionalMrzFieldInsteadOfDocumentNumberAndChecksum() {
         String front = "012345678901";
         String back = OrganizerIdentityImageCheck.identityNumber("IDVNM3456789013012345678901<<0", 2);
