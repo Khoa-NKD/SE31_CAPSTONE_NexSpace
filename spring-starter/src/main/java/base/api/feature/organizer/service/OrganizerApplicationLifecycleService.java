@@ -323,8 +323,11 @@ public class OrganizerApplicationLifecycleService {
                 !(correctable(profile) && currentDocuments(profile).stream().anyMatch(document ->
                         document.getDocumentType() == type && document.getStatus() == OrganizerDocumentStatus.REJECTED)))
             throw new ConflictException("This application does not allow the requested edit");
-        // Preflight checks the selected photo independently. Saving still checks it against the other current side.
-        return storage.inspectIdentityPhoto(file, type, null);
+        // Use the same front/QR evidence during back preflight and saving.
+        String frontKey = type == OrganizerDocumentType.ID_CARD_BACK ? currentDocuments(profile).stream()
+                .filter(document -> document.getDocumentType() == OrganizerDocumentType.ID_CARD_FRONT)
+                .map(OrganizerDocumentModel::getFileUrl).findFirst().orElse(null) : null;
+        return storage.inspectIdentityPhoto(file, type, frontKey);
     }
 
     public record IdentityPairCheck(boolean firstIsFront, String holderName) {

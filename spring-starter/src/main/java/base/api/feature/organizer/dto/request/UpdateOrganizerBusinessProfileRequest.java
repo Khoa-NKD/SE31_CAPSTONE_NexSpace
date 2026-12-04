@@ -5,18 +5,19 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import base.api.shared.validation.VietnamesePhone;
 import jakarta.validation.constraints.Size;
 
 /** Owner contact and banking updates preserve approved legal identity and verification state. */
 public record UpdateOrganizerBusinessProfileRequest(
         @NotBlank @Size(max = 500) String address,
         @NotBlank @Email @Size(max = 255) String contactEmail,
-        @NotBlank @Pattern(regexp = "[+0-9() .-]{8,20}") String contactPhone,
+        @NotBlank @Pattern(regexp = VietnamesePhone.PATTERN, message = VietnamesePhone.MESSAGE) String contactPhone,
         @Valid BankDetails bankDetails) {
     public UpdateOrganizerBusinessProfileRequest {
         address = trim(address);
         contactEmail = trim(contactEmail);
-        contactPhone = trim(contactPhone);
+        contactPhone = VietnamesePhone.normalize(contactPhone);
     }
 
     public UpdateOrganizerBusinessProfileRequest(String address, String contactEmail, String contactPhone) {

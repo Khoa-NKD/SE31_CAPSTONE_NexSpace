@@ -81,11 +81,11 @@ class OrganizerRepresentativeIdentityServiceTest {
     }
 
     @Test void diacriticVariantsReuseTheRecognizedNameWithoutOcrOrChangingTheApplicantName() {
-        front.setIdentityHolderName("NGUYÊN VĂN AN");
+        front.setIdentityHolderName("NGUYỄN VĂN AN");
 
         assertThat(service.checkRepresentativeName(7L, 42L, "nguyễn VĂN An").valid()).isTrue();
         assertThat(service.checkRepresentativeName(7L, 42L, "Nguyen Văn An").valid()).isTrue();
-        assertThat(front.getIdentityHolderName()).isEqualTo("NGUYÊN VĂN AN");
+        assertThat(front.getIdentityHolderName()).isEqualTo("NGUYỄN VĂN AN");
         assertThat(profile.getRepresentativeName()).isEqualTo("Nguyễn Văn An");
         service.saveDraft(7L, draft("Nguyen Văn An"));
         assertThat(profile.getRepresentativeName()).isEqualTo("Nguyen Văn An");
@@ -99,12 +99,34 @@ class OrganizerRepresentativeIdentityServiceTest {
         verifyNoInteractions(storage);
     }
 
+    @Test void anIncorrectAccentFailsDuringNameEditingAndSavingThenRecoversWhenCorrected() {
+        front.setIdentityHolderName("NGUYỄN HUY VŨ");
+        when(storage.readIdentityHolderName("front-private")).thenReturn("NGUYỄN HUY VŨ");
+        when(documents.findByOrganizerProfileIdAndCurrentTrueOrderByIdDesc(42L)).thenReturn(List.of(front));
+        for (String wrong : List.of("Nguyễn Huy Vủ", "Nguyển Huy Vũ", "Nguyễn Húy Vũ")) {
+            assertThat(service.checkRepresentativeName(7L, 42L, wrong).valid()).isFalse();
+            assertThatThrownBy(() -> service.saveDraft(7L, draft(wrong)))
+                    .isInstanceOf(OrganizerApplicationValidationException.class);
+            assertThat(service.checkRepresentativeName(7L, 42L, "Nguyễn Huy Vũ").valid()).isTrue();
+            assertThat(service.checkRepresentativeName(7L, 42L, "Nguyen Huy Vu").valid()).isTrue();
+        }
+    }
+
+    @Test void staleOcrAccentsAreRefreshedFromTheCardRatherThanFromTheEnteredName() {
+        front.setIdentityHolderName("NGUYÊN VĂN AN");
+        when(storage.readIdentityHolderName("front-private")).thenReturn("NGUYỄN VĂN AN");
+        assertThat(service.checkRepresentativeName(7L, 42L, "Nguyễn Văn An").valid()).isTrue();
+        assertThat(front.getIdentityHolderName()).isEqualTo("NGUYỄN VĂN AN");
+    }
+
     @Test void aStoredBackAloneRevalidatesWhenTheEnteredNameChangesInEitherDirection() {
         var back = new OrganizerDocumentModel(); back.setDocumentType(OrganizerDocumentType.ID_CARD_BACK);
         back.setFileUrl("back-private"); back.setIdentityHolderName("MAI DANG HUY");
         when(documents.findByOrganizerProfileIdAndCurrentTrueOrderByIdDesc(42L)).thenReturn(List.of(back));
         assertThat(service.checkRepresentativeName(7L, 42L, "Phan Trần Anh Thư").valid()).isFalse();
-        assertThat(service.checkRepresentativeName(7L, 42L, "Mai Đăng Huy").valid()).isTrue();
+        assertThat(service.checkRepresentativeName(7L, 42L, "Mai Dang Huy").valid()).isTrue();
+        assertThat(service.checkRepresentativeName(7L, 42L, "Mai Đăng Huy").message())
+                .isEqualTo(OrganizerIdentityName.ACCENT_EVIDENCE_REQUIRED);
         assertThat(service.checkRepresentativeName(7L, 42L, "Mai Đăng Huy Anh").valid()).isFalse();
         assertThatThrownBy(() -> service.saveDraft(7L, draft("Phan Trần Anh Thư")))
                 .isInstanceOf(OrganizerApplicationValidationException.class);

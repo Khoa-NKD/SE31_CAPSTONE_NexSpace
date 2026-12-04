@@ -23,10 +23,11 @@ final class OrganizerRepresentativeIdentity {
         var back = documents.stream().filter(document -> document.isCurrent()
                 && document.getDocumentType() == OrganizerDocumentType.ID_CARD_BACK).findFirst().orElse(null);
         if (back == null) return;
-        if (back.getIdentityHolderName() == null || !OrganizerIdentityName.matches(name, back.getIdentityHolderName())) {
+        if (back.getIdentityHolderName() == null || !OrganizerIdentityName.mrzForm(name).equals(OrganizerIdentityName.mrzForm(back.getIdentityHolderName()))) {
             String refreshed = storage.readIdentityHolderName(back.getFileUrl(), OrganizerDocumentType.ID_CARD_BACK);
             if (refreshed != null) back.setIdentityHolderName(refreshed);
         }
-        OrganizerIdentityName.requireMrzMatch(name, back.getIdentityHolderName());
+        // A verified front supplies accents; the back contributes the complete unaccented MRZ name.
+        OrganizerIdentityName.requireMrzMatch(front == null ? name : OrganizerIdentityName.mrzForm(name), back.getIdentityHolderName());
     }
 }
