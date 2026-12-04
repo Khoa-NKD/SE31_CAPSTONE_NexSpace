@@ -62,6 +62,8 @@ export function BookingReviewPage({
 }: BookingReviewPageProps) {
   const [customerNotes, setCustomerNotes] = useState('');
   const [activeBooking, setActiveBooking] = useState<BookingDto | null>(null);
+  const [isConfirmingBooking, setIsConfirmingBooking] = useState(false);
+  const [isPaymentConfirmed, setIsPaymentConfirmed] = useState(false);
   const { data: holdData } = useCurrentPendingBooking();
 
   // Load existing held booking if bookingId or bookingCode is provided from seats page or resume link
@@ -71,6 +73,12 @@ export function BookingReviewPage({
   const initialBooking = heldBookingById || heldBookingByCode || null;
 
   const effectiveBooking = activeBooking || initialBooking || null;
+  const isPaidBooking =
+    isPaymentConfirmed ||
+    effectiveBooking?.status === 'CONFIRMED' ||
+    effectiveBooking?.status === 'CHECKED_IN' ||
+    effectiveBooking?.status === 'COMPLETED';
+  const isBookingLocked = Boolean(effectiveBooking) || isConfirmingBooking;
 
   // Resolve effective parameters with fallback to loaded booking
   const workspaceId = propWorkspaceId ?? effectiveBooking?.workspaceId;
@@ -125,6 +133,7 @@ export function BookingReviewPage({
   const { language } = useLanguage();
 
   const handleHoldExpired = useCallback(() => {
+    if (isPaidBooking) return;
     toast.error(
       language === 'vi'
         ? 'Phiên giữ chỗ của bạn đã hết hạn. Đang chuyển về trang đơn đặt chỗ của bạn để theo dõi...'
@@ -133,14 +142,14 @@ export function BookingReviewPage({
     setTimeout(() => {
       navigate({ to: '/workspaces/my-bookings' });
     }, 1500);
-  }, [language, navigate]);
+  }, [isPaidBooking, language, navigate]);
 
   // Tự động out khi đơn booking bị phát hiện đã EXPIRED từ server
   useEffect(() => {
-    if (effectiveBooking?.status === 'EXPIRED') {
+    if (!isPaidBooking && effectiveBooking?.status === 'EXPIRED') {
       handleHoldExpired();
     }
-  }, [effectiveBooking?.status, handleHoldExpired]);
+  }, [isPaidBooking, effectiveBooking?.status, handleHoldExpired]);
 
   // Single Source of Truth cho bộ đếm thời gian giữ chỗ - duy trì liên tục bất kể đóng/mở popup QR
   const [secondsRemaining, setSecondsRemaining] = useState<number>(() => {
@@ -258,8 +267,8 @@ export function BookingReviewPage({
           resourceCode={selectedResource?.code}
         />
 
-        {/* Hold Urgency Top Banner (hiển thị khi đơn đặt chỗ/giữ chỗ đã được tạo) */}
-        {effectiveBooking && (
+        {/* Hold Urgency Top Banner (hiển thị khi đơn đặt chỗ/giữ chỗ đang chờ thanh toán) */}
+        {effectiveBooking && !isPaidBooking && (
           <HoldUrgencyBanner
             bookingId={Number(effectiveBooking.id)}
             seatCode={seatCode || 'Desk A-12'}
@@ -305,8 +314,13 @@ export function BookingReviewPage({
               endTime={endTime}
               date={date}
               isLoading={isLoadingWorkspace || isLoadingFloors}
+              isHeld={Boolean(effectiveBooking)}
             />
-            <BookerInfoCard notes={customerNotes} onNotesChange={setCustomerNotes} />
+            <BookerInfoCard
+              notes={customerNotes}
+              onNotesChange={setCustomerNotes}
+              locked={isBookingLocked}
+            />
             <CancellationPolicyCard
               snapshot={effectiveBooking?.cancellationPolicySnapshot}
               rules={workspace?.cancellationRules}
@@ -328,6 +342,8 @@ export function BookingReviewPage({
               workspaceName={workspace?.name}
               activeBooking={effectiveBooking}
               onBookingCreated={setActiveBooking}
+              onConfirmingChange={setIsConfirmingBooking}
+              onPaymentConfirmed={() => setIsPaymentConfirmed(true)}
               autoOpen={autoOpen}
               secondsRemaining={secondsRemaining}
               onExpired={handleHoldExpired}

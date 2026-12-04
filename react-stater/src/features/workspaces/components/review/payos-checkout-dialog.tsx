@@ -11,10 +11,8 @@ import {
   CheckCircle2,
   Copy,
   Check,
-  Timer,
   ArrowLeft,
   RefreshCw,
-  FileText,
   AlertTriangle,
   Ban
 } from '@/components/ui/hugeicons';
@@ -30,8 +28,10 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from '@tanstack/react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { bookingKeys } from '../../api/booking-queries';
 import type { PaymentCheckoutResponse } from '@/features/payments/api/types';
-import { usePaymentStatus, useCancelPayment, paymentService } from '@/features/payments/api';
+import { usePaymentStatus, useCancelPayment, paymentKeys } from '@/features/payments/api';
 import { toast } from '@/lib/toast';
 
 interface PayOSCheckoutDialogProps {
@@ -45,6 +45,7 @@ interface PayOSCheckoutDialogProps {
   secondsRemaining?: number;
   isLoading?: boolean;
   onRetry?: () => void;
+  onPaymentConfirmed?: () => void;
   onCancelCheckoutSuccess?: () => void;
 }
 
@@ -58,18 +59,21 @@ export function PayOSCheckoutDialog({
   holdExpiresAt,
   secondsRemaining: propSecondsRemaining,
   isLoading = false,
-  onRetry,
-  onCancelCheckoutSuccess
+  onRetry: _onRetry,
+  onPaymentConfirmed,
+  onCancelCheckoutSuccess: _onCancelCheckoutSuccess
 }: PayOSCheckoutDialogProps) {
   const uiCopy = useUiString();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isManualSuccess, setIsManualSuccess] = useState(false);
-  const [isDownloadingInvoice, setIsDownloadingInvoice] = useState(false);
+  const [redirectSeconds, setRedirectSeconds] = useState(5);
 
   const effectiveExpiry = checkoutData?.expiresAt || holdExpiresAt;
   const hasNotifiedSuccessRef = useRef(false);
   const hasNotifiedExpiryRef = useRef(false);
+  const hasRedirectedRef = useRef(false);
 
   const [internalSecondsRemaining, setInternalSecondsRemaining] = useState<number>(() => {
     if (effectiveExpiry) {
@@ -94,11 +98,18 @@ export function PayOSCheckoutDialog({
 
   // Real-time polling for payment status
   const bookingId = checkoutData?.bookingId;
-  const { data: statusData } = usePaymentStatus(bookingId, open && !isManualSuccess);
+  const {
+    data: statusData,
+    refetch: refetchPaymentStatus,
+    isFetching: isCheckingPaymentStatus
+  } = usePaymentStatus(bookingId, open && !isManualSuccess);
 
   const isConfirmed =
     isManualSuccess ||
-    statusData?.bookingStatus === 'CONFIRMED';
+    statusData?.paymentStatus === 'SUCCESS' ||
+    statusData?.bookingStatus === 'CONFIRMED' ||
+    statusData?.bookingStatus === 'CHECKED_IN' ||
+    statusData?.bookingStatus === 'COMPLETED';
 
   // Countdown timer clock đồng bộ mốc thời gian máy chủ (chỉ chạy khi không được truyền secondsRemaining từ component cha)
   useEffect(() => {
@@ -154,23 +165,93 @@ export function PayOSCheckoutDialog({
   useEffect(() => {
     if (isConfirmed && !hasNotifiedSuccessRef.current) {
       hasNotifiedSuccessRef.current = true;
+      void queryClient.invalidateQueries({ queryKey: bookingKeys.all });
+      void queryClient.invalidateQueries({ queryKey: paymentKeys.all });
+      onPaymentConfirmed?.();
       toast.success('Thanh toán thành công!', {
         description: `Đơn đặt chỗ #${checkoutData?.bookingCode || orderRef} đã được xác nhận.`
       });
     }
-  }, [isConfirmed, checkoutData, orderRef]);
+  }, [isConfirmed, checkoutData, orderRef, onPaymentConfirmed, queryClient]);
 
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
       if (!isOpen) {
         setIsManualSuccess(false);
+        setRedirectSeconds(5);
         hasNotifiedSuccessRef.current = false;
         hasNotifiedExpiryRef.current = false;
+        hasRedirectedRef.current = false;
       }
       onOpenChange(isOpen);
     },
     [onOpenChange]
   );
+
+  const handleGoToConfirmation = useCallback(() => {
+    if (hasRedirectedRef.current) return;
+    hasRedirectedRef.current = true;
+    void queryClient.invalidateQueries({ queryKey: bookingKeys.all });
+    void queryClient.invalidateQueries({ queryKey: paymentKeys.all });
+    const resolvedBookingId = checkoutData?.bookingId ?? statusData?.bookingId;
+    const resolvedBookingCode =
+      checkoutData?.bookingCode ??
+      orderRef?.replace(/^#/, '');
+    handleOpenChange(false);
+    navigate({
+      to: '/workspaces/confirmation',
+      search: {
+        ...(resolvedBookingId ? { bookingId: resolvedBookingId } : {}),
+        ...(resolvedBookingCode ? { bookingCode: resolvedBookingCode } : {})
+      }
+    });
+  }, [
+    checkoutData?.bookingCode,
+    checkoutData?.bookingId,
+    handleOpenChange,
+    navigate,
+    orderRef,
+    queryClient,
+    statusData?.bookingId
+  ]);
+
+  // Đếm ngược 5 giây sau khi thanh toán thành công để tự động chuyển sang trang xác nhận
+  useEffect(() => {
+    if (!open || !isConfirmed) return;
+
+    const timer = setInterval(() => {
+      setRedirectSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [open, isConfirmed]);
+
+  useEffect(() => {
+    if (
+      open &&
+      isConfirmed &&
+      redirectSeconds === 0 &&
+      !hasRedirectedRef.current
+    ) {
+      handleGoToConfirmation();
+    }
+  }, [open, isConfirmed, redirectSeconds, handleGoToConfirmation]);
+
+  const handleCheckPaymentStatus = async () => {
+    if (!bookingId || isCheckingPaymentStatus) return;
+    const result = await refetchPaymentStatus();
+    const latest = result.data;
+    const confirmedNow =
+      latest?.paymentStatus === 'SUCCESS' ||
+      latest?.bookingStatus === 'CONFIRMED' ||
+      latest?.bookingStatus === 'CHECKED_IN' ||
+      latest?.bookingStatus === 'COMPLETED';
+    if (!confirmedNow) {
+      toast.info(
+        'Chưa ghi nhận giao dịch từ PayOS. Vui lòng đợi vài giây sau khi chuyển khoản rồi thử lại.'
+      );
+    }
+  };
 
   // Notify when booking/payment expires
   useEffect(() => {
@@ -194,39 +275,7 @@ export function PayOSCheckoutDialog({
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const handleCancelCheckout = () => {
-    if (checkoutData?.orderCode) {
-      cancelMutation.mutate(
-        { orderCode: checkoutData.orderCode, reason: 'Khách hàng hủy giữ chỗ' },
-        {
-          onSuccess: () => {
-            toast.info('Đã hủy phiên thanh toán và giải phóng slot giữ chỗ');
-            onCancelCheckoutSuccess?.();
-            handleOpenChange(false);
-          }
-        }
-      );
-    } else {
-      onCancelCheckoutSuccess?.();
-      handleOpenChange(false);
-    }
-  };
-
-  const handleDownloadInvoice = async () => {
-    if (!bookingId) return;
-    try {
-      setIsDownloadingInvoice(true);
-      toast.info('Đang tạo và tải hóa đơn điện tử VAT...');
-      await paymentService.downloadInvoicePdf(bookingId);
-      toast.success('Hóa đơn VAT đã được tải về máy thành công');
-    } catch (err: unknown) {
-      toast.error('Lỗi khi tải hóa đơn', {
-        description: err instanceof Error ? err.message : 'Vui lòng thử lại sau.'
-      });
-    } finally {
-      setIsDownloadingInvoice(false);
-    }
-  };
+  void cancelMutation;
 
   const mins = Math.floor(secondsRemaining / 60);
   const secs = secondsRemaining % 60;
@@ -313,34 +362,19 @@ export function PayOSCheckoutDialog({
                   <DialogTitle className='text-foreground text-lg font-bold tracking-tight'><UiText value={"Thanh Toán Đã Được Xác Nhận!"} /></DialogTitle>
                   <DialogDescription className='text-muted-foreground text-xs'><UiText value={"Hệ thống đã nhận thanh toán qua PayOS • Chỗ ngồi đã được giữ chính thức"} /></DialogDescription>
                 </DialogHeader>
+                <p className='pt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400'>
+                  <UiText value={'Tự động chuyển sang trang thanh toán thành công sau '} />
+                  <span className='font-mono font-bold'>{redirectSeconds}</span>
+                  <UiText value={' giây...'} />
+                </p>
               </div>
 
-              <div className='flex flex-col sm:flex-row items-center gap-2 pt-2'>
+              <div className='pt-2'>
                 <Button
                   type='button'
-                  variant='outline'
-                  disabled={isDownloadingInvoice}
-                  onClick={handleDownloadInvoice}
-                  className='w-full sm:w-1/2 cursor-pointer h-10 text-xs font-medium border-border'
-                >
-                  {isDownloadingInvoice ? (
-                    <Loader2 className='mr-1.5 h-3.5 w-3.5 text-primary' />
-                  ) : (
-                    <FileText className='mr-1.5 h-3.5 w-3.5 text-primary' />
-                  )}
-                  {isDownloadingInvoice ? (<UiText value={"Đang tải..."} />) : (<UiText value={"Tải Hóa Đơn (PDF)"} />)}
-                </Button>
-                <Button
-                  onClick={() => {
-                    handleOpenChange(false);
-                    const bId = checkoutData?.bookingId ?? statusData?.bookingId;
-                    navigate({
-                      to: '/workspaces/confirmation',
-                      search: bId ? { bookingId: bId } : undefined
-                    });
-                  }}
-                  className='w-full sm:w-1/2 cursor-pointer h-10 text-xs font-semibold shadow-md'
-                ><UiText value={"Xem Chi Tiết Đặt Chỗ"} /></Button>
+                  onClick={handleGoToConfirmation}
+                  className='w-full cursor-pointer h-10 text-xs font-semibold shadow-md bg-emerald-600 hover:bg-emerald-500 text-white'
+                ><UiText value={"Xác nhận thanh toán thành công"} /></Button>
               </div>
             </div>
           ) : (
@@ -588,7 +622,29 @@ export function PayOSCheckoutDialog({
                 </div>
               </div>
 
-              {/* Expired Action Control Buttons */}
+              {/* Active Payment Check Action & Expired Action Control Buttons */}
+              {!isExpired && checkoutData?.bookingId && (
+                <div className='pt-1'>
+                  <Button
+                    type='button'
+                    onClick={() => void handleCheckPaymentStatus()}
+                    disabled={isCheckingPaymentStatus}
+                    className='w-full cursor-pointer h-10 text-xs font-semibold shadow-sm bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2'
+                  >
+                    {isCheckingPaymentStatus ? (
+                      <>
+                        <Loader2 className='h-3.5 w-3.5 animate-spin' />
+                        <span><UiText value={"Đang kiểm tra trạng thái thanh toán..."} /></span>
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className='h-3.5 w-3.5' />
+                        <span><UiText value={"Tôi đã thanh toán — Kiểm tra ngay"} /></span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+              )}
               {isExpired && (
                 <div className='space-y-2 pt-1'>
                   <Button
