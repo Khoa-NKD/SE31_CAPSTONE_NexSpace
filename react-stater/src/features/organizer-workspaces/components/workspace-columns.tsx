@@ -57,7 +57,19 @@ export function WorkspaceCellAction({ workspace, onStatusChange }: WorkspaceCell
       <DropdownMenuContent align='end' className='w-56'>
         <DropdownMenuGroup>
           <DropdownMenuLabel>{c('Actions', 'Thao tác')}</DropdownMenuLabel>
-          {isDraft ? (
+          {workspace.status !== 'ARCHIVED' && (
+            <DropdownMenuItem asChild onSelect={() => useWizardStore.getState().resetDraft()}>
+              <Link
+                to='/dashboard/organizer/workspaces/create'
+                search={{ id: workspace.id, mode: 'edit' }}
+                className='cursor-pointer flex items-center text-indigo-600 dark:text-indigo-400 font-medium'
+              >
+                <Edit className='mr-2 h-4 w-4' />
+                <span>{c('Edit workspace profile', 'Chỉnh sửa hồ sơ')}</span>
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {isDraft && (
             <DropdownMenuItem asChild onSelect={() => useWizardStore.getState().resetDraft()}>
               <Link
                 to={resumeRoute}
@@ -68,19 +80,6 @@ export function WorkspaceCellAction({ workspace, onStatusChange }: WorkspaceCell
                 <span>{c('Resume Setup', 'Tiếp tục thiết lập')}</span>
               </Link>
             </DropdownMenuItem>
-          ) : (
-            workspace.status !== 'ARCHIVED' && (
-              <DropdownMenuItem asChild onSelect={() => useWizardStore.getState().resetDraft()}>
-                <Link
-                  to='/dashboard/organizer/workspaces/create'
-                  search={{ id: workspace.id, mode: 'edit' }}
-                  className='cursor-pointer flex items-center text-indigo-600 dark:text-indigo-400 font-medium'
-                >
-                  <Edit className='mr-2 h-4 w-4' />
-                  <span>{c('Edit workspace profile', 'Chỉnh sửa hồ sơ')}</span>
-                </Link>
-              </DropdownMenuItem>
-            )
           )}
           <DropdownMenuItem asChild>
             <Link
