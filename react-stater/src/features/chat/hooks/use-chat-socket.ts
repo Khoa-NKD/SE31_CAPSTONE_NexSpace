@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Client } from '@stomp/stompjs';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { useQueryClient } from '@tanstack/react-query';
+import { getApiBaseUrl, getWebSocketUrl } from '@/lib/api-client';
 import { chatKeys } from '../api/queries';
 import type { BookingChatMessageDto, BookingConversationDto } from '../api/types';
 
@@ -15,8 +16,7 @@ export function useChatSocket(conversationId?: number) {
   useEffect(() => {
     if (!accessToken || typeof window === 'undefined') return;
 
-    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${wsProto}//${window.location.host}/ws-chat`;
+    const wsUrl = getWebSocketUrl('/ws-chat', getApiBaseUrl());
 
     const client = new Client({
       brokerURL: wsUrl,

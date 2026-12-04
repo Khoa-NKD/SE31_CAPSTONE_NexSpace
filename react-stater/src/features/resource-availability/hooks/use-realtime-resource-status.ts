@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { getApiBaseUrl } from '@/lib/api-client';
+import { buildApiUrl, getApiBaseUrl } from '@/lib/api-client';
 import { availabilityKeys } from '../api/queries';
 import type { ResourceAvailabilityEventPayloadDto } from '../api/types';
 
@@ -43,8 +43,10 @@ export function useRealtimeResourceStatus(
       return;
     }
 
-    const baseUrl = getApiBaseUrl().replace(/\/+$/, '');
-    const streamUrl = `${baseUrl}/public/availability/stream?workspaceId=${workspaceId}`;
+    const streamUrl = buildApiUrl(
+      `/public/availability/stream?workspaceId=${workspaceId}`,
+      getApiBaseUrl()
+    );
 
     const eventSource = new EventSource(streamUrl);
 

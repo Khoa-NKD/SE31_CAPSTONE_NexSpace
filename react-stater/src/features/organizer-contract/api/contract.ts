@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { backendRequest } from '../../auth/api/session.ts';
 import { useAuthStore } from '../../auth/store/auth-store.ts';
-import { ApiError } from '../../../lib/api-client.ts';
+import { ApiError, buildApiUrl, getApiBaseUrl } from '../../../lib/api-client.ts';
 import type { AuthResponse } from '../../auth/api/types.ts';
 
 export interface OrganizerContractSignResult {
@@ -94,7 +94,7 @@ export async function fetchContractPdf(
     throw new Error('Invalid addendum ID');
   const suffix = addendumId === undefined ? '/pdf' : `/addenda/${addendumId}/pdf`;
   const response = await fetch(
-    `${import.meta.env.VITE_BACKEND_API_URL || '/api'}${path(applicationId)}${suffix}`,
+    buildApiUrl(`${path(applicationId)}${suffix}`, getApiBaseUrl()),
     {
       headers: { Authorization: `Bearer ${token}` },
       signal,

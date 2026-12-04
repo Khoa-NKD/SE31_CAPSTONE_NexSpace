@@ -23,7 +23,7 @@ afterEach(() => {
 });
 test('loads bilingual master data from the real public Spring route without a login', async () => {
   globalThis.fetch = async (url, init) => {
-    assert.equal(url, '/api/public/business-types');
+    assert.equal(url, 'http://localhost:8080/api/public/business-types');
     assert.equal(init?.method, 'GET');
     return Response.json({ success: true, statusCode: 200, data: options });
   };

@@ -1,4 +1,4 @@
-import { apiClient, type RequestOptions } from '../../../lib/api-client.ts';
+import { apiClient, getApiBaseUrl, type RequestOptions } from '../../../lib/api-client.ts';
 import type {
   AuthResponse,
   ChangePasswordRequest,
@@ -11,10 +11,10 @@ import type {
   UserDto
 } from './types';
 
-// Auth targets Spring's /api prefix while unrelated feature modules retain their mock configuration.
+// Auth targets Spring's /api prefix via centralized API base URL resolution.
 const authOptions = (options?: RequestOptions): RequestOptions => ({
   ...options,
-  baseUrl: import.meta.env?.VITE_BACKEND_API_URL || '/api'
+  baseUrl: options?.baseUrl ?? getApiBaseUrl()
 });
 const authApiClient = {
   get: <T>(path: string, options?: RequestOptions) => apiClient.get<T>(path, authOptions(options)),

@@ -74,20 +74,84 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
   unauthorizedHandler = handler;
 }
 
+function normalizeApiBaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, '');
+  return trimmed || '/api';
+}
+
 /**
  * Resolves the appropriate API base URL with SSR safety for TanStack Start.
  */
 export function getApiBaseUrl(): string {
   // Client-side browser execution
   if (typeof window !== 'undefined') {
-    return import.meta.env.VITE_API_BASE_URL || '/api';
+    return normalizeApiBaseUrl(
+      import.meta.env?.VITE_API_BASE_URL || import.meta.env?.VITE_BACKEND_API_URL || '/api'
+    );
   }
   // Server-side rendering (SSR) execution inside Node.js / Nitro
-  return (
-    process.env.INTERNAL_API_URL ||
-    process.env.VITE_API_BASE_URL ||
-    'http://localhost:8080/api'
+  const serverEnv = typeof process !== 'undefined' ? process.env : undefined;
+  return normalizeApiBaseUrl(
+    serverEnv?.INTERNAL_API_URL ||
+      serverEnv?.VITE_API_BASE_URL ||
+      serverEnv?.VITE_BACKEND_API_URL ||
+      'http://localhost:8080/api'
   );
+}
+
+/**
+ * Joins an API base URL and endpoint without double slashes or duplicate `/api` segments.
+ */
+export function buildApiUrl(endpoint: string, baseUrl: string = getApiBaseUrl()): string {
+  const trimmedEndpoint = endpoint.trim();
+  if (/^https?:\/\//i.test(trimmedEndpoint)) {
+    return trimmedEndpoint;
+  }
+
+  const normalizedBase = normalizeApiBaseUrl(baseUrl);
+  let cleanEndpoint = trimmedEndpoint.startsWith('/') ? trimmedEndpoint : `/${trimmedEndpoint}`;
+
+  if (
+    normalizedBase.endsWith('/api/v1') &&
+    (cleanEndpoint === '/api/v1' || cleanEndpoint.startsWith('/api/v1/'))
+  ) {
+    cleanEndpoint = cleanEndpoint.slice('/api/v1'.length) || '/';
+  } else if (
+    normalizedBase.endsWith('/api') &&
+    (cleanEndpoint === '/api' || cleanEndpoint.startsWith('/api/'))
+  ) {
+    cleanEndpoint = cleanEndpoint.slice('/api'.length) || '/';
+  }
+
+  if (cleanEndpoint === '/' && normalizedBase !== '/') {
+    return normalizedBase;
+  }
+  return `${normalizedBase}${cleanEndpoint}`;
+}
+
+/**
+ * Resolves a WebSocket endpoint URL from the configured Backend API base URL,
+ * falling back to `window.location` only when the API base URL is relative (local proxy).
+ */
+export function getWebSocketUrl(
+  path: string = '/ws-chat',
+  baseUrl: string = getApiBaseUrl()
+): string {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  const normalizedBase = normalizeApiBaseUrl(baseUrl);
+
+  if (/^https?:\/\//i.test(normalizedBase)) {
+    const parsed = new URL(normalizedBase);
+    const wsProto = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${wsProto}//${parsed.host}${cleanPath}`;
+  }
+
+  if (typeof window !== 'undefined' && window.location) {
+    const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${wsProto}//${window.location.host}${cleanPath}`;
+  }
+
+  return `ws://localhost:8080${cleanPath}`;
 }
 
 /**
@@ -123,9 +187,8 @@ export async function request<T>(
   const { params, headers: customHeaders, unwrapEnvelope = true, skipSessionTransitionWait = false,
     signal, baseUrl = getApiBaseUrl(), ...restOptions } = options;
 
-  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const queryString = buildQueryString(params);
-  const fullUrl = `${baseUrl}${cleanEndpoint}${queryString}`;
+  const fullUrl = `${buildApiUrl(endpoint, baseUrl)}${queryString}`;
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
