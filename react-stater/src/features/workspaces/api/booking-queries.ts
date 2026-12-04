@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { workspaceService } from './service';
 import type {
   CreateBookingPayload,
@@ -47,7 +47,9 @@ export const bookingKeys = {
       payload.workspaceId,
       payload.resourceId,
       payload.startTime,
-      payload.endTime
+      payload.endTime,
+      payload.priceType ?? 'HOURLY',
+      [...(payload.amenityIds ?? [])].sort((a, b) => a - b).join(',')
     ] as const
 };
 
@@ -86,6 +88,7 @@ export function useCalculatePriceQuery(
       Boolean(payload?.startTime) &&
       Boolean(payload?.endTime) &&
       (options?.enabled ?? true),
+    placeholderData: keepPreviousData,
     staleTime: 30_000
   });
 }

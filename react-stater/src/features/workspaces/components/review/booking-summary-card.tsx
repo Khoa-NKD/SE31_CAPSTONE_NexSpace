@@ -30,6 +30,7 @@ interface BookingSummaryCardProps {
   endTime?: string;
   date?: string;
   isLoading?: boolean;
+  isHeld?: boolean;
 }
 
 export function BookingSummaryCard({
@@ -39,7 +40,8 @@ export function BookingSummaryCard({
   startTime,
   endTime,
   date,
-  isLoading = false
+  isLoading = false,
+  isHeld = false
 }: BookingSummaryCardProps) {
   const schedule = formatSchedule(startTime, endTime, date);
 
@@ -110,21 +112,23 @@ export function BookingSummaryCard({
 
       {/* Highlighted Resource Pill / Badge */}
       <div className='bg-primary/5 border-primary/20 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5'>
-        <div className='flex items-center gap-3'>
-          <div className='bg-primary text-primary-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold font-mono'>
-            {seatCode}
+        <div className='flex min-w-0 items-center gap-3'>
+          <div className='bg-primary text-primary-foreground flex h-9 min-w-9 max-w-[150px] shrink-0 items-center justify-center rounded-lg px-2 text-xs font-bold font-mono'>
+            <span className='truncate'>{seatCode}</span>
           </div>
-          <div>
-            <div className='text-primary text-xs font-semibold sm:text-sm'>
+          <div className='min-w-0'>
+            <div className='text-primary text-xs font-semibold sm:text-sm break-words'>
               {seatName} ({seatCode})
             </div>
             <p className='text-muted-foreground text-xs'><UiText value={"Ergonomic workspace station with high-bandwidth power & data connection"} /></p>
           </div>
         </div>
-        <div className='text-amber-600 dark:text-amber-400 flex items-center gap-1 text-xs font-bold uppercase tracking-wider'>
-          <Lock className='h-3.5 w-3.5' />
-          <span><UiText value={"Locked for Hold"} /></span>
-        </div>
+        {isHeld && (
+          <div className='text-amber-600 dark:text-amber-400 flex shrink-0 items-center gap-1 text-xs font-bold uppercase tracking-wider'>
+            <Lock className='h-3.5 w-3.5' />
+            <span><UiText value={"Locked for Hold"} /></span>
+          </div>
+        )}
       </div>
 
       {/* Booking Time & Slot */}

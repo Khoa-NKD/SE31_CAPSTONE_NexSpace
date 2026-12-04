@@ -29,6 +29,7 @@ import {
 import { formatBookingMoney, snapshotCurrency } from '../../utils/booking-money';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import {
+  bookingKeys,
   useCalculatePriceQuery,
   useCreateBookingMutation,
   useCancelBookingMutation
@@ -59,6 +60,8 @@ interface PriceBreakdownCardProps {
   workspaceName?: string;
   activeBooking?: BookingDto | null;
   onBookingCreated?: (booking: BookingDto | null) => void;
+  onConfirmingChange?: (confirming: boolean) => void;
+  onPaymentConfirmed?: () => void;
   autoOpen?: boolean;
   secondsRemaining?: number;
   onExpired?: () => void;
@@ -78,6 +81,8 @@ export function PriceBreakdownCard({
   seatCode = 'Desk A-01',
   activeBooking,
   onBookingCreated,
+  onConfirmingChange,
+  onPaymentConfirmed,
   autoOpen,
   secondsRemaining,
   onExpired
@@ -88,7 +93,11 @@ export function PriceBreakdownCard({
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  const [addonBusy, setAddonBusy] = useState(false);
+  const [addonSelection, setAddonSelection] = useState<{ scopeKey: string; ids: number[] }>({
+    scopeKey: '',
+    ids: []
+  });
+  const [isPaidLocal, setIsPaidLocal] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   const [createdBooking, setCreatedBooking] = useState<BookingDto | null>(activeBooking || null);
@@ -110,14 +119,26 @@ export function PriceBreakdownCard({
   const penaltyMinutes = holdData?.penaltyBlockMinutes ?? 20;
 
   const effectiveBooking = createdBooking || activeBooking || null;
+  const isPaymentConfirmed =
+    isPaidLocal ||
+    effectiveBooking?.status === 'CONFIRMED' ||
+    effectiveBooking?.status === 'CHECKED_IN' ||
+    effectiveBooking?.status === 'COMPLETED';
+
+  const scopeKey = `${workspaceId ?? 0}:${resourceId ?? 0}`;
+  const selectedAmenityIds = addonSelection.scopeKey === scopeKey ? addonSelection.ids : [];
+  const handleAmenitySelectionChange = (ids: number[]) => {
+    setAddonSelection({ scopeKey, ids });
+  };
 
   const { data: exchangeRateData } = useExchangeRate();
   const exchangeRate = exchangeRateData?.exchangeRate;
 
-  // Price calculation query from backend
+  // Price calculation query from backend (recalculates live before confirmation when add-ons toggle)
   const {
     data: priceData,
     isLoading: isCalculating,
+    isFetching: isFetchingPrice,
     isError: priceError
   } = useCalculatePriceQuery(
     workspaceId && resourceId && startTime && endTime
@@ -126,14 +147,23 @@ export function PriceBreakdownCard({
           resourceId,
           startTime,
           endTime,
-          priceType
+          priceType,
+          amenityIds: selectedAmenityIds
         }
-      : null
+      : null,
+    { enabled: !effectiveBooking }
   );
 
   const createBookingMutation = useCreateBookingMutation();
   const cancelBookingMutation = useCancelBookingMutation();
   const createPaymentMutation = useCreatePaymentCheckout();
+
+  const isSubmitting = createBookingMutation.isPending || createPaymentMutation.isPending;
+  const isBookingLocked = Boolean(effectiveBooking) || isSubmitting || Boolean(checkoutData);
+
+  useEffect(() => {
+    onConfirmingChange?.(isSubmitting);
+  }, [isSubmitting, onConfirmingChange]);
 
   // Existing bookings retain their immutable totals; a later quote must not reprice a held order.
   const priceSource = effectiveBooking ?? priceData;
@@ -186,7 +216,6 @@ export function PriceBreakdownCard({
         : null;
 
   const handleConfirmBooking = async () => {
-    if (addonBusy) return;
     setBookingError(null);
     if (!priceSource || !sourceCurrency) {
       setBookingError('Chưa tải được giá hợp lệ. Vui lòng thử lại trước khi thanh toán.');
@@ -194,7 +223,11 @@ export function PriceBreakdownCard({
     }
 
     if (effectiveBooking) {
-      // Booking is already held from the seats page, open payment modal
+      if (checkoutData && (!checkoutData.bookingId || checkoutData.bookingId === effectiveBooking.id)) {
+        setCheckoutOpen(true);
+        return;
+      }
+      // Booking is already held, fetch or reuse PayOS VietQR session
       createPaymentMutation.mutate(effectiveBooking.id, {
         onSuccess: (data: PaymentCheckoutResponse) => {
           setCheckoutData(data);
@@ -204,6 +237,11 @@ export function PriceBreakdownCard({
           setCheckoutOpen(true);
         }
       });
+      return;
+    }
+
+    if (isFetchingPrice) {
+      setBookingError('Đang cập nhật giá tiện ích mới nhất, vui lòng đợi giây lát.');
       return;
     }
 
@@ -236,6 +274,7 @@ export function PriceBreakdownCard({
         endTime,
         priceType,
         partySize,
+        amenityIds: selectedAmenityIds.length > 0 ? selectedAmenityIds : undefined,
         notes: customerNotes,
         turnstileToken: captchaToken
       });
@@ -340,17 +379,15 @@ export function PriceBreakdownCard({
           </div>
         </div>
 
-        {effectiveBooking && (
+        {workspaceId && (
           <BookingAddonSelector
-            key={effectiveBooking.id}
+            key={`${workspaceId}-${effectiveBooking?.id ?? 'draft'}`}
+            workspaceId={workspaceId}
+            selectedAmenityIds={selectedAmenityIds}
+            onSelectionChange={handleAmenitySelectionChange}
             booking={effectiveBooking}
-            locked={!!checkoutData || createPaymentMutation.isPending}
-            onBusy={setAddonBusy}
-            onUpdated={(booking) => {
-              setCreatedBooking(booking);
-              onBookingCreated?.(booking);
-              void queryClient.invalidateQueries({ queryKey: paymentKeys.all });
-            }}
+            locked={isBookingLocked}
+            isRecalculating={!effectiveBooking && isFetchingPrice}
           />
         )}
         {/* Error Notification */}
@@ -473,8 +510,38 @@ export function PriceBreakdownCard({
         </div>
 
         {/* Primary Action Button */}
-        {/* Primary Action Button */}
         {(() => {
+          if (isPaymentConfirmed) {
+            return (
+              <div className='space-y-3'>
+                <div className='rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2'>
+                  <CheckCircle2 className='size-4 shrink-0 text-emerald-600 dark:text-emerald-400' />
+                  <span className='font-medium'>
+                    <UiText value={'Đơn đặt chỗ đã được thanh toán và giữ chỗ chính thức.'} />
+                  </span>
+                </div>
+                <Button
+                  type='button'
+                  onClick={() => {
+                    void queryClient.invalidateQueries({ queryKey: bookingKeys.all });
+                    void queryClient.invalidateQueries({ queryKey: paymentKeys.all });
+                    navigate({
+                      to: '/workspaces/confirmation',
+                      search: {
+                        bookingCode: effectiveBooking?.bookingCode,
+                        bookingId: effectiveBooking?.id
+                      }
+                    });
+                  }}
+                  className='h-12 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-md bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2'
+                >
+                  <CheckCircle2 className='size-4' />
+                  <span><UiText value={'Xác nhận thanh toán thành công'} /></span>
+                </Button>
+              </div>
+            );
+          }
+
           const isBookingExpired =
             effectiveBooking?.status === 'EXPIRED' ||
             (secondsRemaining !== undefined && secondsRemaining <= 0);
@@ -512,23 +579,21 @@ export function PriceBreakdownCard({
                   ref={turnstileRef}
                   action={TURNSTILE_ACTIONS.CREATE_BOOKING}
                   onTokenChange={handleTurnstileTokenChange}
-                  disabled={createBookingMutation.isPending || createPaymentMutation.isPending}
+                  disabled={isSubmitting}
                   showHint
                 />
               )}
               <Button
                 onClick={handleConfirmBooking}
                 disabled={
-                  addonBusy ||
-                  createBookingMutation.isPending ||
-                  createPaymentMutation.isPending ||
-                  (!effectiveBooking && (isCalculating || !turnstileToken)) ||
+                  isSubmitting ||
+                  (!effectiveBooking && (isCalculating || isFetchingPrice || !turnstileToken)) ||
                   !priceSource ||
                   !sourceCurrency
                 }
                 className='h-12 w-full cursor-pointer rounded-xl text-sm font-semibold shadow-md bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed'
               >
-                {createBookingMutation.isPending || createPaymentMutation.isPending ? (
+                {isSubmitting ? (
                   <>
                     <Loader2 className='size-4 animate-spin' />
                     <span><UiText value={"Đang xử lý xác nhận..."} /></span>
@@ -537,30 +602,15 @@ export function PriceBreakdownCard({
                   <>
                     <CheckCircle2 className='size-4' />
                     <span>
-                      {effectiveBooking ? (<><UiText value={"Xác nhận ("} />{effectiveBooking.bookingCode}{")"}</>) : (<UiText value={"Xác nhận"} />)}
+                      {effectiveBooking ? (
+                        <><UiText value={"Mở mã QR thanh toán ("} />{effectiveBooking.bookingCode}{")"}</>
+                      ) : (
+                        <UiText value={"Xác nhận & Thanh toán"} />
+                      )}
                     </span>
                   </>
                 )}
               </Button>
-
-              {effectiveBooking && (
-                <Button
-                  onClick={() =>
-                    navigate({
-                      to: '/workspaces/confirmation',
-                      search: {
-                        bookingCode: effectiveBooking.bookingCode,
-                        bookingId: effectiveBooking.id
-                      }
-                    })
-                  }
-                  variant='secondary'
-                  className='h-10 w-full text-xs font-semibold'
-                >
-                  <CheckCircle2 className='size-3.5 mr-1.5' />
-                  <span><UiText value={"Xem vé điện tử ("} />{effectiveBooking.bookingCode})</span>
-                </Button>
-              )}
 
               {effectiveBooking && (
                 <Button
@@ -619,6 +669,11 @@ export function PriceBreakdownCard({
         }
         isLoading={createPaymentMutation.isPending}
         onRetry={handleConfirmBooking}
+        onPaymentConfirmed={() => {
+          setIsPaidLocal(true);
+          setCreatedBooking((prev) => (prev ? { ...prev, status: 'CONFIRMED' } : prev));
+          onPaymentConfirmed?.();
+        }}
         onCancelCheckoutSuccess={() => {
           setCreatedBooking(null);
           setCheckoutData(null);

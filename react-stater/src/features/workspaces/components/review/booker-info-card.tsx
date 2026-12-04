@@ -1,6 +1,6 @@
 
 import { UiText, useUiString } from '@/components/ui/ui-text';
-import { ShieldCheck, User, Mail, Smartphone, Receipt, Sparkles, AlertCircle } from '@/components/ui/hugeicons';
+import { ShieldCheck, User, Mail, Smartphone, Receipt, Sparkles, AlertCircle, Lock } from '@/components/ui/hugeicons';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
@@ -8,9 +8,10 @@ import { Button } from '@/components/ui/button';
 interface BookerInfoCardProps {
   notes?: string;
   onNotesChange?: (notes: string) => void;
+  locked?: boolean;
 }
 
-export function BookerInfoCard({ notes = '', onNotesChange }: BookerInfoCardProps) {
+export function BookerInfoCard({ notes = '', onNotesChange, locked = false }: BookerInfoCardProps) {
   const uiCopy = useUiString();
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -122,16 +123,31 @@ export function BookerInfoCard({ notes = '', onNotesChange }: BookerInfoCardProp
         <div className='space-y-1.5 sm:col-span-2'>
           <label htmlFor='booker-purpose' className='text-foreground flex items-center justify-between text-xs font-medium'>
             <span><UiText value={"Special Requests or Notes for Concierge"} /></span>
-            <span className='text-muted-foreground text-[11px]'><UiText value={"Optional"} /></span>
+            {locked ? (
+              <span className='inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground'>
+                <Lock className='h-3 w-3' aria-hidden='true' />
+                <UiText value={"Đã khóa sau khi xác nhận"} />
+              </span>
+            ) : (
+              <span className='text-muted-foreground text-[11px]'><UiText value={"Optional"} /></span>
+            )}
           </label>
           <div className='relative'>
             <input
               id='booker-purpose'
               type='text'
+              readOnly={locked}
+              disabled={locked}
               value={notes}
-              onChange={(e) => onNotesChange?.(e.target.value)}
+              onChange={(e) => {
+                if (!locked) onNotesChange?.(e.target.value);
+              }}
               placeholder={uiCopy("e.g. Need external monitor setup, quiet call booth at 2 PM...")}
-              className='bg-card border-border text-foreground focus:border-primary focus:ring-primary/20 h-10 w-full rounded-lg border px-3 text-xs sm:text-sm transition-colors focus:ring-2 focus:outline-none'
+              className={`border-border text-foreground h-10 w-full rounded-lg border px-3 pr-10 text-xs sm:text-sm transition-colors focus:outline-none ${
+                locked
+                  ? 'bg-muted/60 cursor-not-allowed opacity-80'
+                  : 'bg-card focus:border-primary focus:ring-primary/20 focus:ring-2'
+              }`}
             />
             <Sparkles className='text-muted-foreground/50 pointer-events-none absolute top-3 right-3 h-4 w-4' />
           </div>
