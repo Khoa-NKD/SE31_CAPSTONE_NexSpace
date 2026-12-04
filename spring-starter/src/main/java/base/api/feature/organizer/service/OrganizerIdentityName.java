@@ -11,6 +11,7 @@ final class OrganizerIdentityName {
     static final String MISMATCH = "The representative name must match the full name on the identity card.";
     static final String BACK_UNREADABLE = "Could not read the full name in the back MRZ. Upload a clearer back photo.";
     static final String BACK_MISMATCH = "The representative name must match the full name in the back MRZ.";
+    static final String ACCENT_EVIDENCE_REQUIRED = "The back MRZ has no accents. Add the matching front photo or a readable QR to verify the entered accents.";
     private static final Pattern LABEL = Pattern.compile("(?:ho\\s*,?\\s*(?:(?:chu\\s+dem\\s+va|va)\\s+)?ten|full\\s+name)");
     private static final Pattern NEXT_FIELD = Pattern.compile("(?:ngay\\s*(?:thang\\s*nam\\s*)?sinh|date\\s+of\\s+birth|gioi\\s+tinh|sex\\b|quoc\\s+tich|nationality|que\\s+quan|noi\\s+(?:thuong\\s+tru|cu\\s+tru|sinh)|place\\s+of|co\\s+gia\\s+tri|date\\s+of\\s+expiry)");
 
@@ -69,15 +70,31 @@ final class OrganizerIdentityName {
         return Normalizer.normalize(normalize(name), Normalizer.Form.NFD).replaceAll("\\p{M}", "").replace('Đ', 'D');
     }
 
-    /** Diacritics do not affect identity-name comparison; every letter and word position still must match. */
+    /** Omitted marks are allowed; supplied marks must agree with the card at the same letter. */
     static boolean matches(String submitted, String recognized) {
-        return mrzForm(submitted).equals(mrzForm(recognized));
+        if (normalize(submitted).isEmpty() || !Character.isLetter(normalize(submitted).codePointAt(0))) return false;
+        if (!mrzForm(submitted).equals(mrzForm(recognized))) return false;
+        var letters = Pattern.compile("[^\\p{M}]\\p{M}*");
+        var entered = letters.matcher(Normalizer.normalize(normalize(submitted), Normalizer.Form.NFD));
+        var reference = letters.matcher(Normalizer.normalize(normalize(recognized), Normalizer.Form.NFD));
+        while (entered.find()) {
+            if (!reference.find()) return false;
+            String part = entered.group(), target = reference.group();
+            if (part.charAt(0) == 'Đ' && target.charAt(0) != 'Đ') return false;
+            if (part.substring(1).codePoints().distinct().count() != part.substring(1).codePointCount(0, part.length() - 1)) return false;
+            if (part.substring(1).codePoints().anyMatch(mark -> target.indexOf(mark) < 0)) return false;
+        }
+        return !reference.find();
     }
 
     static void requireMrzMatch(String submitted, String recognized) {
         if (normalize(submitted).isEmpty()) return;
         if (recognized == null || recognized.isBlank())
             throw new OrganizerApplicationValidationException(java.util.Map.of("representativeName", BACK_UNREADABLE));
+        if (!mrzForm(submitted).equals(mrzForm(recognized)))
+            throw new OrganizerApplicationValidationException(java.util.Map.of("representativeName", BACK_MISMATCH));
+        if (normalize(recognized).equals(mrzForm(recognized)) && !normalize(submitted).equals(mrzForm(submitted)))
+            throw new OrganizerApplicationValidationException(java.util.Map.of("representativeName", ACCENT_EVIDENCE_REQUIRED));
         if (!matches(submitted, recognized))
             throw new OrganizerApplicationValidationException(java.util.Map.of("representativeName", BACK_MISMATCH));
     }

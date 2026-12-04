@@ -69,11 +69,12 @@ final class OrganizerIdentityImageCheck {
                         holderName = OrganizerIdentityNameOcr.read(image, executable, alternateName, qr, number);
                 }
             } else {
+                holderName = readMrzNameLine(image, executable, dataDirectory, text);
                 // A whole-card block may silently drop surname letters next to the signature/fingerprints.
                 // Prefer the independent automatic layout before accepting a syntactically valid block name.
                 var english = command(executable, dataDirectory, "3");
                 english.set(english.indexOf("-l") + 1, "eng");
-                holderName = preferredMrzName(readOcr(image, english), text);
+                if (holderName == null) holderName = preferredMrzName(readOcr(image, english), text);
                 if (holderName == null) {
                     english.set(english.indexOf("--psm") + 1, "6");
                     holderName = mrzName(text + "\n" + readOcr(image, english));
@@ -125,11 +126,70 @@ final class OrganizerIdentityImageCheck {
         return automaticName != null ? automaticName : mrzName(blockLayout);
     }
 
+    private static String readMrzNameLine(java.awt.image.BufferedImage image, String executable,
+            String dataDirectory, String verifiedText) {
+        String numberLines = verifiedText.lines().filter(line -> identityNumber(line, 2) != null)
+                .collect(java.util.stream.Collectors.joining("\n"));
+        if (numberLines.isBlank()) return null;
+        var args = command(executable, dataDirectory, "6");
+        args.set(args.indexOf("-l") + 1, "eng");
+        args.add("-c"); args.add("tessedit_create_tsv=1");
+        var bounds = mrzNameBounds(readOcr(image, args), image.getWidth(), image.getHeight());
+        if (bounds == null) return null;
+        var line = new java.awt.image.BufferedImage(bounds.width + 40, bounds.height + 40,
+                java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var graphics = line.createGraphics();
+        try {
+            graphics.setColor(java.awt.Color.WHITE);
+            graphics.fillRect(0, 0, line.getWidth(), line.getHeight());
+            graphics.drawImage(image, 20, 20, bounds.width + 20, bounds.height + 20,
+                    bounds.x, bounds.y, bounds.x + bounds.width, bounds.y + bounds.height, null);
+        } finally { graphics.dispose(); }
+        // Use the bundled model on every OS; distro English models disagree on MRZ fillers and surname edges.
+        return mrzName(numberLines + "\n" + readVietnamese(line, executable, "7", false));
+    }
+
+    /** Locate one alphabetic MRZ row; ignore numeric rows and reject multiple candidate name rows. */
+    static java.awt.Rectangle mrzNameBounds(String tsv, int imageWidth, int imageHeight) {
+        var rows = new java.util.LinkedHashMap<String, java.awt.Rectangle>();
+        var texts = new java.util.LinkedHashMap<String, StringBuilder>();
+        for (String line : tsv.lines().toList()) {
+            String[] fields = line.split("\t", 12);
+            if (fields.length != 12 || !fields[0].equals("5") || fields[11].isBlank()) continue;
+            try {
+                int x = Integer.parseInt(fields[6]), y = Integer.parseInt(fields[7]);
+                int width = Integer.parseInt(fields[8]), height = Integer.parseInt(fields[9]);
+                if (x < 0 || y < 0 || width <= 0 || height <= 0
+                        || (long) x + width > imageWidth || (long) y + height > imageHeight) continue;
+                String key = String.join(":", fields[1], fields[2], fields[3], fields[4]);
+                var box = new java.awt.Rectangle(x, y, width, height);
+                rows.merge(key, box, (first, second) -> first.union(second));
+                texts.computeIfAbsent(key, ignored -> new StringBuilder()).append(fields[11]);
+            } catch (NumberFormatException ignored) { /* Malformed OCR metadata is not an identity reading. */ }
+        }
+        var candidates = rows.entrySet().stream().filter(entry -> {
+            String text = texts.get(entry.getKey()).toString().toUpperCase(Locale.ROOT);
+            return text.contains("<<") && text.matches(".*[A-Z]{3,}.*") && !text.matches(".*[0-9].*");
+        }).map(java.util.Map.Entry::getValue).toList();
+        if (candidates.size() != 1) return null;
+        var box = candidates.get(0);
+        // TD1 rows have 30 monospace characters. A photo frame is much taller than their printed glyphs.
+        int glyphHeight = Math.max(1, (int) Math.ceil(box.width / 30.0 * 1.2));
+        boolean attachedFrame = box.x == 0 && box.height > glyphHeight;
+        int margin = attachedFrame ? Math.max(12, Math.min(24, (int) Math.ceil(glyphHeight * 0.4)))
+                : Math.max(6, Math.min(16, glyphHeight / 4));
+        int x = Math.max(attachedFrame ? (int) (imageWidth * 0.03) : 0, box.x - margin);
+        int y = Math.max(0, box.y - margin);
+        int right = Math.min(imageWidth, box.x + box.width + margin);
+        int bottom = Math.min(imageHeight, box.y + (attachedFrame ? glyphHeight : box.height) + margin);
+        return right > x && bottom > y ? new java.awt.Rectangle(x, y, right - x, bottom - y) : null;
+    }
+
     /** MRZ names contain Latin letters and fillers; never guess digits as letters or borrow the entered name. */
     static String mrzName(String text) {
         if (identityNumber(text, 2) == null) return null;
         var candidates = new java.util.LinkedHashSet<String>();
-        var pattern = java.util.regex.Pattern.compile("^[^A-Z0-9<]*([A-Z]+(?:<[A-Z]+)*)<<([A-Z]+(?:<[A-Z]+)*)<{3,}.*$");
+        var pattern = java.util.regex.Pattern.compile("^[^A-Z0-9<]*([A-Z]+(?:<[A-Z]+)*)<<([A-Z]+(?:<[A-Z]+)*)<{2,}.*$");
         for (String line : text.lines().toList()) {
             String compact = line.toUpperCase(Locale.ROOT).replaceAll("[\\s\\p{Z}]", "");
             var match = pattern.matcher(compact);
@@ -271,8 +331,10 @@ final class OrganizerIdentityImageCheck {
     private static String readOcr(java.awt.image.BufferedImage image, List<String> arguments) {
         Process process = null;
         try {
-            process = new ProcessBuilder(arguments)
-                    .start();
+            var builder = new ProcessBuilder(arguments);
+            // Two documents already run concurrently. Extra OpenMP workers can exceed the OCR deadline on a VPS.
+            builder.environment().putIfAbsent("OMP_THREAD_LIMIT", "1");
+            process = builder.start();
             Process running = process;
             var output = new java.util.concurrent.FutureTask<>(() -> {
                 try (var stream = running.getInputStream()) { return stream.readNBytes(32 * 1024); }

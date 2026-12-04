@@ -2,7 +2,7 @@
 
 The identity-check implementation is committed source, not a local installation patch. The backend branch includes:
 
-- Full-name normalization across case, Unicode whitespace, Vietnamese accents and `Đ`/`D`.
+- Full-name normalization across case and Unicode whitespace; omitted Vietnamese marks are accepted, conflicting supplied marks are rejected.
 - Front-side name reading, local QR decoding and printed-detail consistency checks.
 - Independent back-side MRZ reading, document-number checks and front/back consistency checks.
 - Representative-name validation during draft changes, document saves and final submission.
@@ -16,9 +16,26 @@ versions. A frontend success message alone does not bypass backend checks.
 
 ## Deploy the corrected backend
 
-Merge `codex/identity-mrz-layout-be-20261204` into `feature/backend`, then pull the merged backend branch on the build
-machine. Commit `91802a9` introduces the MRZ layout correction: an automatic-layout reading takes precedence over a
-whole-card block that may truncate a surname. All earlier identity-check code is inherited from its backend base.
+Merge the reviewed `codex/identity-name-phone-validation-be` changes into `feature/backend`, then pull the merged
+backend branch on the build machine. Deploy the matching `codex/identity-name-phone-validation-fe` changes as well.
+The backend isolates the MRZ name row and reads it with the bundled model, avoiding distribution-specific English
+OCR differences. Each OCR process defaults to one OpenMP worker to avoid CPU oversubscription on a VPS.
+
+## Name-validation behavior
+
+- `Nguyen Huy Vu`, `Nguyen Huy Vũ` and `Nguyễn Huy Vũ` match an authoritative `NGUYỄN HUY VŨ` reading.
+- `Nguyễn Huy Vủ`, changed letters, omitted/extra words and reordered words fail validation.
+- NFC/NFD Unicode forms, normal spacing and letter case do not change the result. Conflicting or duplicated marks do.
+- MRZ has no Vietnamese accents. An unaccented name can be checked against a back photo alone. Accented input needs
+  the matching front/QR name to establish its marks; absence of that evidence is reported explicitly, never as a
+  successful accent check. Front/back document numbers must still agree.
+- Photo preflight, name edits, saving, replacement uploads and submission use the same server guard. The frontend
+  rechecks selected-photo evidence immediately when input changes and cancels obsolete OCR requests.
+- Single-photo preflight remains independent of stored opposite-side photos. A stored front supplies optional accent
+  evidence only when the strict pair check succeeds. A mismatching or unavailable stored photo does not invalidate
+  the new standalone photo; saving still requires the complete pair checks without that optional fallback.
+- Organizer contact numbers accept ordinary Vietnamese mobile and geographic landline ranges, domestic `0` or
+  international `+84`, with optional space/dot/hyphen formatting. Validation checks structure, not subscriber ownership.
 
 Build using `spring-starter/Dockerfile`, with `spring-starter` as the Docker build context. For example, from that
 directory, replace the image name and tag with the deployment's actual values:

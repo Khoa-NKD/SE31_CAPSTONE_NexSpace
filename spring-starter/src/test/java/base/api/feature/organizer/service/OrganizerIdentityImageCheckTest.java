@@ -104,8 +104,10 @@ class OrganizerIdentityImageCheckTest {
         assertThat(OrganizerIdentityImageCheck.mrzName(mrz.replace("MAI", "MA1"))).isNull();
         assertThat(OrganizerIdentityImageCheck.mrzName("MAI<<DANG<HUY<<<<<<<<<<<<<<<")).isNull();
         assertThat(OrganizerIdentityImageCheck.mrzName(mrz + "\nTRAN<<VAN<AN<<<<<<<<<<<<<<<")).isNull();
-        assertThatCode(() -> OrganizerIdentityName.requireMrzMatch("Mai Đăng Huy", "MAI DANG HUY"))
+        assertThatCode(() -> OrganizerIdentityName.requireMrzMatch("Mai Dang Huy", "MAI DANG HUY"))
                 .doesNotThrowAnyException();
+        assertThatThrownBy(() -> OrganizerIdentityName.requireMrzMatch("Mai Đăng Huy", "MAI DANG HUY"))
+                .isInstanceOf(OrganizerApplicationValidationException.class);
         assertThatThrownBy(() -> OrganizerIdentityName.requireMrzMatch("Phan Trần Anh Thư", "MAI DANG HUY"))
                 .isInstanceOf(OrganizerApplicationValidationException.class);
         assertThatThrownBy(() -> OrganizerIdentityName.requireMrzMatch("Mai Đăng Huy", null))
@@ -119,7 +121,8 @@ class OrganizerIdentityImageCheckTest {
         String holder = OrganizerIdentityImageCheck.preferredMrzName(automatic, truncatedBlock);
         assertThat(holder).isEqualTo("NGUYEN HUY VU");
         for (String entered : java.util.List.of("Nguyen huy vŨ", "Nguyễn Huy Vũ", "Nguyen Huy Vu")) {
-            assertThatCode(() -> OrganizerIdentityName.requireMrzMatch(entered, holder)).doesNotThrowAnyException();
+            assertThatCode(() -> OrganizerIdentityName.requireMrzMatch(OrganizerIdentityName.mrzForm(entered), holder))
+                    .doesNotThrowAnyException();
         }
         assertThatThrownBy(() -> OrganizerIdentityName.requireMrzMatch("Nguyen Huy Van", holder))
                 .isInstanceOf(OrganizerApplicationValidationException.class);
@@ -127,6 +130,22 @@ class OrganizerIdentityImageCheckTest {
                 .isEqualTo("NGUYEN HUY VU");
         assertThat(OrganizerIdentityImageCheck.preferredMrzName("NGUYEN<<HUY<VU<<<<<<<<", "unreadable"))
                 .isNull();
+    }
+
+    @Test void locatesTheNameRowAndRemovesAnAttachedPhotoFrameWithoutChangingLetters() {
+        String frame = "5\t1\t1\t1\t3\t1\t0\t645\t1184\t147\t80\tiNGUYEN<<HUY<VU<<<<<<<<";
+        var bounds = OrganizerIdentityImageCheck.mrzNameBounds(frame, 1249, 792);
+        assertThat(bounds).isNotNull();
+        assertThat(bounds.x).isGreaterThan(0).isLessThan(60);
+        assertThat(bounds.y).isLessThan(645);
+        assertThat(bounds.y + bounds.height).isLessThan(760);
+        String another = "\n5\t1\t1\t1\t4\t1\t60\t500\t1000\t45\t80\tTRAN<<VAN<AN<<<<";
+        assertThat(OrganizerIdentityImageCheck.mrzNameBounds(frame + another, 1249, 792)).isNull();
+        assertThat(OrganizerIdentityImageCheck.mrzNameBounds(frame.replace("1184", "99999"), 1249, 792)).isNull();
+        assertThat(OrganizerIdentityImageCheck.mrzNameBounds("malformed\ttsv", 1249, 792)).isNull();
+        String number = "IDVNM3456789013012345678901<<0\n";
+        assertThat(OrganizerIdentityImageCheck.mrzName(number + "NGUYEN<<HUY<VU<<LLLLLLLLLLLL"))
+                .isEqualTo("NGUYEN HUY VU");
     }
 
     @Test void readsFullNidFromOptionalMrzFieldInsteadOfDocumentNumberAndChecksum() {

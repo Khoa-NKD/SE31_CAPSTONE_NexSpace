@@ -31,6 +31,34 @@ final class OrganizerIdentityQr {
     }
 
     static Reading read(BufferedImage image) {
+        Reading direct = decode(image);
+        if (direct != null) return direct;
+        // Cropped views restore QR quiet zones and module resolution without changing the decoded payload.
+        var readings = new java.util.LinkedHashSet<Reading>();
+        for (int row = 0; row < 2; row++) {
+            for (int column = 0; column < 2; column++) {
+                int x = column * image.getWidth() / 3, y = row * image.getHeight() / 3;
+                int width = image.getWidth() - image.getWidth() / 3;
+                int height = image.getHeight() - image.getHeight() / 3;
+                double scale = Math.min(2.0, 1600.0 / Math.max(width, height));
+                var view = new BufferedImage((int) (width * scale) + 48, (int) (height * scale) + 48, BufferedImage.TYPE_INT_RGB);
+                var graphics = view.createGraphics();
+                try {
+                    graphics.setColor(java.awt.Color.WHITE);
+                    graphics.fillRect(0, 0, view.getWidth(), view.getHeight());
+                    graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+                    graphics.drawImage(image, 24, 24, view.getWidth() - 24, view.getHeight() - 24,
+                            x, y, Math.min(image.getWidth(), x + width), Math.min(image.getHeight(), y + height), null);
+                } finally { graphics.dispose(); }
+                Reading candidate = decode(view);
+                if (candidate != null) readings.add(candidate);
+            }
+        }
+        if (readings.size() > 1) throw new BadRequestException(MULTIPLE);
+        return readings.isEmpty() ? null : readings.iterator().next();
+    }
+
+    private static Reading decode(BufferedImage image) {
         var source = new RGBLuminanceSource(image.getWidth(), image.getHeight(),
                 image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth()));
         var candidates = new ArrayList<Reading>();

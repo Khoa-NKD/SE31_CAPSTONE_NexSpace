@@ -11,6 +11,21 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class OrganizerIdentityNameTest {
+    @Test
+    void acceptsMissingAccentsButRejectsConflictingAccentsBeforeSaving() {
+        for (String entered : List.of("Nguyen Huy Vu", "Nguyên Huy Vu", "Nguyen Huy Vũ")) {
+            assertThatCode(() -> OrganizerIdentityName.requireMatch(entered, "NGUYỄN HUY VŨ"))
+                    .doesNotThrowAnyException();
+        }
+        for (String entered : List.of("Nguyễn Huy Vủ", "Nguyển Huy Vũ", "Nguyễn Húy Vũ", "Nguyễn Huy Vụ",
+                "\u0303Nguyen Huy Vu", "Nguyen Huy Vu\u0303\u0303")) {
+            assertThatThrownBy(() -> OrganizerIdentityName.requireMatch(entered, "NGUYỄN HUY VŨ"))
+                    .isInstanceOf(OrganizerApplicationValidationException.class);
+        }
+        assertThatThrownBy(() -> OrganizerIdentityName.requireMrzMatch("Nguyễn Huy Vủ", "NGUYEN HUY VU"))
+                .isInstanceOf(OrganizerApplicationValidationException.class);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "Họ và tên: NGUYỄN VĂN AN\nNgày sinh: 01/01/1990",
@@ -50,10 +65,9 @@ class OrganizerIdentityNameTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Nguyen Huy Vu", "Nguyễn Huy Vũ", "Nguyen Huy Vũ", "nguyễn\u00a0HUY  vu"})
-    void acceptsDiacriticVariantsForEitherSideAndEitherEntryOrder(String entered) {
-        for (String recognized : List.of("NGUYỄN HUY VŨ", "NGUYEN HUY VU", "Nguyen Huy Vũ")) {
+    void acceptsOmittedAccentsAgainstAnAuthoritativeFrontOrQrName(String entered) {
+        for (String recognized : List.of("NGUYỄN HUY VŨ")) {
             assertThatCode(() -> OrganizerIdentityName.requireMatch(entered, recognized)).doesNotThrowAnyException();
-            assertThatCode(() -> OrganizerIdentityName.requireMatch(recognized, entered)).doesNotThrowAnyException();
             assertThatCode(() -> OrganizerIdentityName.requireMrzMatch(entered, recognized)).doesNotThrowAnyException();
         }
         assertThatCode(() -> OrganizerIdentityName.requireMatch(

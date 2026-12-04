@@ -62,6 +62,18 @@ class OrganizerIdentityQrTest {
         assertThat(OrganizerIdentityQr.read(new BufferedImage(300, 300, BufferedImage.TYPE_INT_RGB))).isNull();
     }
 
+    @Test void aSmallQrNearThePhotoEdgeRetainsTheAccentedNameAfterLocalEnlargement() throws Exception {
+        var source = qr(PAYLOAD);
+        var photo = new BufferedImage(1200, 760, BufferedImage.TYPE_INT_RGB);
+        var graphics = photo.createGraphics();
+        try {
+            graphics.setColor(java.awt.Color.WHITE);
+            graphics.fillRect(0, 0, photo.getWidth(), photo.getHeight());
+            graphics.drawImage(source, 1020, 12, 160, 160, null);
+        } finally { graphics.dispose(); }
+        assertThat(OrganizerIdentityQr.read(photo).holderName()).isEqualTo("NGUYỄN VĂN AN");
+    }
+
     @Test void multipleCardsCannotBeCombinedIntoOneIdentityPhoto() throws Exception {
         var first = qr(PAYLOAD);
         var second = qr(PAYLOAD.replace("012345678901", "112345678901"));

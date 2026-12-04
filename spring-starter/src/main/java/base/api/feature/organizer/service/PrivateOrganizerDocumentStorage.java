@@ -146,6 +146,19 @@ public class PrivateOrganizerDocumentStorage {
         return reading.holderName();
     }
 
+    /** Optional accent evidence after independent inspection; final saves always use the strict pair check. */
+    String matchingFrontNameForPreflight(MultipartFile back, String frontKey) {
+        if (frontKey == null) return null;
+        try {
+            // Reuse the strict number, side and full-name checks before borrowing any accents from a stored card.
+            return inspectIdentityPhoto(back, OrganizerDocumentType.ID_CARD_BACK, frontKey);
+        } catch (BadRequestException | NotFoundException | PrivateDocumentUnavailableException
+                | OrganizerIdentityCheckUnavailableException unavailableEvidence) {
+            // A stale, mismatching or unavailable stored photo is not a failure of the new standalone photo.
+            return null;
+        }
+    }
+
     /** Recheck immutable draft photos once per server cache entry; never log their OCR text. */
     public String readIdentityHolderName(String key) {
         return readIdentityHolderName(key, OrganizerDocumentType.ID_CARD_FRONT);
