@@ -13,8 +13,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Job chạy ngầm kết hợp 2 cơ chế an toàn cho Feedback:
- * 1. Tự động chuyển CHECKED_IN -> COMPLETED khi hết endTime (giữ nguyên CONFIRMED chưa check-in để tránh gửi nhầm cho NO_SHOW).
+ * Job chạy ngầm kết hợp 2 cơ chế cho Feedback:
+ * 1. Tự động chuyển CONFIRMED / CHECKED_IN -> COMPLETED khi hết endTime (trong cửa sổ 24 giờ gần nhất).
  * 2. Quét các đơn COMPLETED trong 24 giờ gần nhất (bao gồm đơn vừa hoàn tất hoặc chỉnh tay để test) để gửi Gmail Feedback nếu chưa gửi.
  */
 @Slf4j
@@ -22,6 +22,11 @@ import java.util.List;
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = {"app.feedback.enabled", "app.feedback.email-dispatch-enabled"}, havingValue = "true")
 public class FeedbackCompletionScheduler {
+
+    private static final List<BookingStatus> COMPLETABLE_STATUSES = List.of(
+            BookingStatus.CONFIRMED,
+            BookingStatus.CHECKED_IN
+    );
 
     private final IBookingRepository bookingRepository;
     private final FeedbackInvitationService invitationService;
@@ -32,17 +37,17 @@ public class FeedbackCompletionScheduler {
         LocalDateTime windowStart = now.minusHours(24);
 
         try {
-            List<Long> checkedInIds = bookingRepository.findCheckedInBookingIdsReadyToComplete(
-                    BookingStatus.CHECKED_IN, windowStart, now);
-            for (Long bookingId : checkedInIds) {
+            List<Long> readyIds = bookingRepository.findEligibleBookingIdsReadyToComplete(
+                    COMPLETABLE_STATUSES, windowStart, now);
+            for (Long bookingId : readyIds) {
                 try {
-                    invitationService.completeCheckedInBookingIfEnded(bookingId, now);
+                    invitationService.completeBookingIfEnded(bookingId, now);
                 } catch (Exception ex) {
-                    log.warn("Failed to auto-complete CHECKED_IN bookingId={}: {}", bookingId, ex.getMessage());
+                    log.warn("Failed to auto-complete bookingId={}: {}", bookingId, ex.getMessage());
                 }
             }
         } catch (Exception ex) {
-            log.error("Error scanning CHECKED_IN bookings for completion: {}", ex.getMessage());
+            log.error("Error scanning CONFIRMED/CHECKED_IN bookings for completion: {}", ex.getMessage());
         }
 
         try {
@@ -60,4 +65,3 @@ public class FeedbackCompletionScheduler {
         }
     }
 }
-
