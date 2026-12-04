@@ -11,8 +11,12 @@ import base.api.shared.entity.resource.BookableResourceModel;
 import base.api.shared.entity.workspace.WorkspaceModel;
 import base.api.shared.enums.BookingStatus;
 import base.api.shared.enums.PaymentStatus;
+import base.api.shared.enums.PriceType;
 import base.api.shared.exception.BadRequestException;
 import base.api.shared.exception.NotFoundException;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -146,5 +150,111 @@ class InvoiceServiceImplTest {
         assertThat(result.getTotalAmount()).isEqualByComparingTo(BigDecimal.valueOf(250000));
         assertThat(result.getStatus()).isEqualTo("CONFIRMED");
         assertThat(result.getInvoiceUrl()).isNotBlank();
+    }
+
+    @Test
+    @DisplayName("generateInvoicePdf preserves Vietnamese diacritics, fits 1 page, and renders breakdown")
+    void generateInvoicePdf_preservesVietnameseDiacriticsAndBreakdown() throws Exception {
+        customer.setFirstName("Nguyễn Thị");
+        customer.setLastName("Hồng Nhung");
+        customer.setEmail("hongnhung@nexspace.sbs");
+        customer.setPhone("0912345678");
+
+        workspace.setName("Không gian làm việc NexSpace Quận 1");
+        workspace.setAddress("68 Nguyễn Huệ");
+        workspace.setDistrict("Phường Bến Nghé, Quận 1");
+        workspace.setCity("TP. Hồ Chí Minh");
+        workspace.setSupportPhone("028 3822 9999");
+
+        resource.setName("Phòng họp Sáng Tạo");
+        resource.setLabel("MR-02");
+        resource.setZoneName("Tầng 5 - Khu yên tĩnh");
+
+        booking.setPriceType(PriceType.HOURLY);
+        booking.setBaseAmount(BigDecimal.valueOf(500000));
+        booking.setSurchargeAmount(BigDecimal.valueOf(50000));
+        booking.setAddonAmount(BigDecimal.valueOf(100000));
+        booking.setDiscountAmount(BigDecimal.valueOf(75000));
+        booking.setServiceFeeAmount(BigDecimal.valueOf(25000));
+        booking.setTaxAmount(BigDecimal.valueOf(60000));
+        booking.setFinalPrice(BigDecimal.valueOf(660000));
+
+        transaction.setReceivedAmount(BigDecimal.valueOf(660000));
+        transaction.setPaidAt(LocalDateTime.of(2026, 11, 15, 8, 30));
+
+        when(bookingRepository.findById(500L)).thenReturn(Optional.of(booking));
+        when(paymentTransactionRepository.findTopByBookingIdOrderByCreatedAtDesc(500L)).thenReturn(Optional.of(transaction));
+
+        byte[] pdfBytes = invoiceService.generateInvoicePdf(500L, 100L);
+
+        try (PDDocument pdf = Loader.loadPDF(pdfBytes)) {
+            assertThat(pdf.getNumberOfPages()).isEqualTo(1);
+            String extractedText = new PDFTextStripper().getText(pdf);
+
+            assertThat(extractedText).contains("HÓA ĐƠN ĐIỆN TỬ");
+            assertThat(extractedText).contains("ĐÃ THANH TOÁN");
+            assertThat(extractedText).contains("Nguyễn Thị Hồng Nhung");
+            assertThat(extractedText).contains("Không gian làm việc NexSpace Quận 1");
+            assertThat(extractedText).contains("Phường Bến Nghé");
+            assertThat(extractedText).contains("Quận 1");
+            assertThat(extractedText).contains("TP. Hồ Chí Minh");
+            assertThat(extractedText).contains("Phòng họp Sáng Tạo");
+            assertThat(extractedText).contains("TỔNG THANH TOÁN");
+            assertThat(extractedText).contains("Giảm giá");
+            assertThat(extractedText).contains("Thuế VAT");
+            assertThat(extractedText).contains("VNĐ");
+            assertThat(extractedText).contains("nexspace.sbs");
+        }
+    }
+
+    @Test
+    @DisplayName("generateInvoicePdf handles null optional fields, null tx, and CANCELLED status")
+    void generateInvoicePdf_handlesNullOptionalFieldsAndCancelledStatus() throws Exception {
+        customer.setFirstName(null);
+        customer.setLastName(null);
+        customer.setUserName("khachhang01");
+        customer.setPhone(null);
+
+        workspace.setName(null);
+        workspace.setAddress("120 Cầu Giấy");
+        workspace.setDistrict(null);
+        workspace.setCity("Hà Nội");
+        workspace.setSupportPhone(null);
+
+        resource.setName(null);
+        resource.setLabel("Bàn đơn B-12");
+        resource.setZoneName(null);
+
+        booking.setBaseAmount(null);
+        booking.setPriceType(null);
+        booking.setQrTokenHash(null);
+        booking.setStartTime(LocalDateTime.of(2026, 11, 15, 9, 0));
+        booking.setEndTime(LocalDateTime.of(2026, 11, 16, 17, 0));
+
+        // 1. Null transaction fallback
+        when(bookingRepository.findById(500L)).thenReturn(Optional.of(booking));
+        when(paymentTransactionRepository.findTopByBookingIdOrderByCreatedAtDesc(500L)).thenReturn(Optional.empty());
+
+        byte[] noTxPdf = invoiceService.generateInvoicePdf(500L, 100L);
+        try (PDDocument pdf = Loader.loadPDF(noTxPdf)) {
+            assertThat(pdf.getNumberOfPages()).isEqualTo(1);
+            String text = new PDFTextStripper().getText(pdf);
+            assertThat(text).contains("khachhang01");
+            assertThat(text).contains("Bàn đơn B-12");
+            assertThat(text).contains("INV-500");
+            assertThat(text).doesNotContain("null");
+        }
+
+        // 2. Cancelled booking/transaction status badge
+        booking.setStatus(BookingStatus.CANCELLED);
+        transaction.setStatus(PaymentStatus.CANCELLED);
+        when(paymentTransactionRepository.findTopByBookingIdOrderByCreatedAtDesc(500L)).thenReturn(Optional.of(transaction));
+
+        byte[] cancelledPdf = invoiceService.generateInvoicePdf(500L, 100L);
+        try (PDDocument pdf = Loader.loadPDF(cancelledPdf)) {
+            assertThat(pdf.getNumberOfPages()).isEqualTo(1);
+            String text = new PDFTextStripper().getText(pdf);
+            assertThat(text).contains("ĐÃ HỦY");
+        }
     }
 }
