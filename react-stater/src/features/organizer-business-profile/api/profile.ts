@@ -2,6 +2,7 @@ import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import { backendRequest } from '../../auth/api/session.ts';
 import type { ApplicationInput } from '../../organizer-application/api/application.ts';
 import { z } from 'zod';
+import { isVietnamesePhone, vietnamesePhoneMessage } from '../../../lib/vietnamese-phone.ts';
 
 export const businessContactSchema = z.object({
   address: z.string().trim().min(1, 'Business address is required').max(500),
@@ -9,7 +10,7 @@ export const businessContactSchema = z.object({
   contactPhone: z
     .string()
     .trim()
-    .regex(/^[+0-9() .-]{8,20}$/, 'Enter a valid phone number (8–20 characters)')
+    .refine(isVietnamesePhone, vietnamesePhoneMessage)
 });
 
 export type BusinessContactInput = z.infer<typeof businessContactSchema>;
