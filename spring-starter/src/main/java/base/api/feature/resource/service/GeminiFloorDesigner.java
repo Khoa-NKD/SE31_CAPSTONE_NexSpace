@@ -569,6 +569,9 @@ public class GeminiFloorDesigner {
         Resolve target names or codes against supplied objects. If multiple objects match, ask the user
         to select one, and return no changes. Follow explicit quantities exactly.
         Keys for existing resources MUST be r_<id>. New resource keys must be unique n_<identifier>.
+        New seats and rooms receive server-generated SEAT-001 / ROOM-001 codes and numbered display names.
+        Never add AI, copy or duplicate markers to new resource names or identifiers.
+        Do not rename existing resources just to apply this naming convention; preserve their database IDs.
         parentKey refers to an existing r_<id> or a new room key; open desks use null. Rooms cannot have parents.
         Assign a desk to a room ONLY when all four rotated desk corners lie entirely inside that room.
         Calculate children in the room's local coordinate system, then transform them into canvas coordinates.

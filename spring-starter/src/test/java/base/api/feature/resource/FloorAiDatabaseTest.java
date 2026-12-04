@@ -92,8 +92,59 @@ class FloorAiDatabaseTest {
         var draft = ai.propose(owner,workspace,floor,request()); assertThat(draft.applicable()).isTrue();
         var result = ai.apply(owner,workspace,floor,new FloorDesign.Apply(draft.proposalId(),false));
         assertThat(result.resources()).hasSize(1); assertThat(result.resources().get(0).id()).isPositive();
+        assertThat(draft.design().resources().get(0).name()).isEqualTo("Ghế 001");
+        assertThat(draft.design().resources().get(0).key()).isEqualTo("n_SEAT-001");
+        assertThat(result.resources().get(0).code()).isEqualTo("SEAT-001");
+        assertThat(result.resources().get(0).name()).isEqualTo("Ghế 001");
         assertThat(ai.apply(owner,workspace,floor,new FloorDesign.Apply(draft.proposalId(),false))).isEqualTo(result);
         assertThat(resources.floorLayout(owner,workspace,floor).resources()).hasSize(1);
+    }
+
+    @Test void manualCreationKeepsItsNameAndAiReservesArchivedCodes() {
+        var manual = resources.create(owner, workspace, new ResourceRequests.Input(floor, type,
+                "CUSTOM-17", "Custom manual name", null, null, 1, null, null,
+                new BigDecimal("500"), new BigDecimal("100"), new BigDecimal("36"), new BigDecimal("30"), BigDecimal.ZERO, null, null));
+        tx.executeWithoutResult(status -> {
+            var archived = new BookableResourceModel();
+            archived.setFloorPlan(em.find(FloorPlanModel.class, floor));
+            archived.setResourceType(em.find(ResourceTypeModel.class, type));
+            archived.setLabel("seat-009"); archived.setName("Archived seat");
+            archived.setStatus(BookableResourceStatus.ARCHIVED); em.persist(archived);
+        });
+        when(gemini.design(any(), any(), any(), any())).thenReturn(proposal(false));
+        var draft = ai.propose(owner, workspace, floor, request());
+        assertThat(draft.design().resources().get(0).key()).isEqualTo("n_SEAT-010");
+        var saved = ai.apply(owner, workspace, floor, new FloorDesign.Apply(draft.proposalId(), false));
+        assertThat(saved.resources()).anySatisfy(item -> {
+            assertThat(item.code()).isEqualTo("SEAT-010"); assertThat(item.name()).isEqualTo("Ghế 010");
+        });
+        assertThat(resources.detail(owner, manual.id()).name()).isEqualTo("Custom manual name");
+        assertThat(resources.detail(owner, manual.id()).code()).isEqualTo("CUSTOM-17");
+    }
+
+    @Test void namingRemapsNewRoomLinksEvenWhenTheSeatPrecedesItsRoom() {
+        Long roomType = tx.execute(status -> {
+            var room = new ResourceTypeModel(); room.setWorkspace(em.find(WorkspaceModel.class, workspace));
+            room.setName("Meeting room"); room.setCategory(ResourceCategory.ROOM); room.setCurrency(ResourceCurrency.VND);
+            room.setCapacity(6); room.setUsageKind(ResourceUsageKind.MEETING_ROOM); room.setPricePerHour(new BigDecimal("50000"));
+            room.setStandardWidthM(new BigDecimal("4")); room.setStandardLengthM(new BigDecimal("3")); em.persist(room); em.flush();
+            return room.getId();
+        });
+        var seat = new FloorDesign.ResourceChange("n_ai_seat", null, type, "AI seat (copy)", "n_ai_room", 1,
+                new BigDecimal("150"), new BigDecimal("150"), new BigDecimal("36"), new BigDecimal("30"), BigDecimal.ZERO, ResourceUsageKind.WORK_SEAT);
+        var room = new FloorDesign.ResourceChange("n_ai_room", null, roomType, "AI room (copy)", null, 6,
+                new BigDecimal("100"), new BigDecimal("100"), new BigDecimal("240"), new BigDecimal("180"), BigDecimal.ZERO, ResourceUsageKind.MEETING_ROOM);
+        when(gemini.design(any(), any(), any(), any())).thenReturn(new FloorDesign.Design("Room with seat", null,
+                List.of(seat, room), List.of(), List.of(), List.of()));
+        var draft = ai.propose(owner, workspace, floor, request());
+        assertThat(draft.issues()).isEmpty();
+        assertThat(draft.design().resources().get(0).parentKey()).isEqualTo("n_ROOM-001");
+        var saved = ai.apply(owner, workspace, floor, new FloorDesign.Apply(draft.proposalId(), false));
+        var savedRoom = saved.resources().stream().filter(item -> item.category() == ResourceCategory.ROOM).findFirst().orElseThrow();
+        var savedSeat = saved.resources().stream().filter(item -> item.category() == ResourceCategory.DESK).findFirst().orElseThrow();
+        assertThat(savedRoom.name()).isEqualTo("Phòng 001"); assertThat(savedRoom.code()).isEqualTo("ROOM-001");
+        assertThat(savedSeat.parentRoomId()).isEqualTo(savedRoom.id());
+        assertThat(savedSeat.code()).isEqualTo("SEAT-001");
     }
     @Test void libraryFailureRollsBackResourcesAndProposalCanBeRetried() {
         design.saveTemplate(owner,null,new FloorDesign.TemplateInput("Sofa",FloorDecorations.Kind.OTHER,BigDecimal.ONE,BigDecimal.ONE,"#334455",null));
@@ -323,7 +374,11 @@ class FloorAiDatabaseTest {
         var other = new FloorDesign.ResourceChange("n_other",null,type,"Other",null,1,first.posX(),first.posY(),first.width(),first.height(),first.rotation(), ResourceUsageKind.WORK_SEAT);
         when(gemini.design(any(), any(), any(), any())).thenReturn(new FloorDesign.Design("Overlap",null,List.of(first,other),List.of(),List.of(),List.of()));
         var draft = ai.propose(owner, workspace, floor, request());
-        assertThat(draft.design().resources()).containsExactly(first, other);
+        var expectedFirst = new FloorDesign.ResourceChange("n_SEAT-001", null, type, "Ghế 001", null, 1,
+                first.posX(), first.posY(), first.width(), first.height(), first.rotation(), first.usageKind());
+        var expectedOther = new FloorDesign.ResourceChange("n_SEAT-002", null, type, "Ghế 002", null, 1,
+                other.posX(), other.posY(), other.width(), other.height(), other.rotation(), other.usageKind());
+        assertThat(draft.design().resources()).containsExactly(expectedFirst, expectedOther);
         verify(gemini).design(any(), isNull(), isNull(), any());
         assertThatThrownBy(() -> ai.apply(owner, workspace, floor, new FloorDesign.Apply(draft.proposalId(), false)))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("overlapping resources");

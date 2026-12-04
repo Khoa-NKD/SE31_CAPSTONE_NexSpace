@@ -415,6 +415,16 @@ public class OrganizerResourceService {
         return save(resource);
     }
 
+    /** Include archived codes because the floor-level uniqueness constraint still reserves them. */
+    public List<FloorAiResourceNames.Existing> aiResourceNames(Long actorId, Long workspaceId, Long floorId) {
+        eligible(actorId);
+        owned(actorId, workspaceId, false);
+        floor(workspaceId, floorId);
+        return resources.findByFloorPlanId(floorId).stream()
+                .sorted(Comparator.comparing(BookableResourceModel::getId))
+                .map(item -> new FloorAiResourceNames.Existing(item.getLabel(), item.getName())).toList();
+    }
+
     /** Validate an AI/manual preview as one final state, avoiding false collisions during swaps. */
     @Transactional
     public FloorLayout saveAiDesign(Long actorId, Long workspaceId, Long floorId, String expectedRevision,
@@ -428,6 +438,8 @@ public class OrganizerResourceService {
         var existing = new ArrayList<>(resources.findByFloorPlanId(floorId));
         existing.sort(Comparator.comparing(BookableResourceModel::getId));
         for (var item : existing) em.refresh(item, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        var generatedNames = new FloorAiResourceNames.Allocator(existing.stream()
+                .map(item -> new FloorAiResourceNames.Existing(item.getLabel(), item.getName())).toList());
         var removed = new ArrayList<BookableResourceModel>();
         for (var id : plan.removeResourceIds()) {
             var item = existing.stream().filter(r -> r.getId().equals(id)).findFirst()
@@ -464,10 +476,12 @@ public class OrganizerResourceService {
             if (editing && type.getCategory() == ResourceCategory.ROOM && geometryChanged) previousPoses.put(item,ResourceCanvas.pose(item));
             if (previousParent != null) changedRooms.add(previousParent);
             if (!editing) {
-                item.setFloorPlan(floor); item.setLabel("AI-" + UUID.randomUUID().toString().substring(0,12).toUpperCase(Locale.ROOT));
+                var identity = generatedNames.next(type.getCategory());
+                item.setFloorPlan(floor); item.setLabel(identity.code()); item.setName(identity.name());
                 item.setResourceType(type); finalState.add(item);
             }
-            item.setName(change.name()); item.setCapacityOverride(capacity); item.setPosX(change.posX()); item.setPosY(change.posY());
+            if (editing) item.setName(change.name());
+            item.setCapacityOverride(capacity); item.setPosX(change.posX()); item.setPosY(change.posY());
             item.setWidth(change.width()); item.setHeight(change.height()); item.setRotation(change.rotation());
             byKey.put(change.key(),item);
         }

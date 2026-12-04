@@ -17,6 +17,10 @@ publish floors, activate resources or bypass existing booking restrictions.
 
 ## Persistence and limits
 
+- New assistant-created seats use `Ghế 001` / `SEAT-001`; rooms use `Phòng 001` / `ROOM-001`.
+  Numbering is separate per category and floor, shared with seat/room copies, and reserves archived codes.
+  Names and codes contain no AI or copy suffix. Preview room links are remapped together with temporary keys.
+  Existing resources, database IDs, manual creation, and furnishing-copy naming remain unchanged.
 - Geometry remains in the existing resource rows and floor decoration JSON.
 - Physical measurements and occupancy limits do not silently rewrite legacy pixel positions.
 - Workspace mapped area is calculated from its allocations; declared area is shown for comparison.

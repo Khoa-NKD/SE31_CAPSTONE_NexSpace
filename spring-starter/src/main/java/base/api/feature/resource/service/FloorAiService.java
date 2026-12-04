@@ -28,7 +28,8 @@ public class FloorAiService {
     private final Map<Long, ArrayDeque<Instant>> requests = new HashMap<>();
     private final Set<Long> generating = new HashSet<>();
     private record Snapshot(ResourceResponses.FloorLayout layout, List<ResourceResponses.Detail> resources,
-            ResourceResponses.Options options, FloorDesign.Metrics metrics, List<FloorDesign.Template> library) {}
+            ResourceResponses.Options options, FloorDesign.Metrics metrics, List<FloorDesign.Template> library,
+            List<FloorAiResourceNames.Existing> resourceNames) {}
     private static final class Draft {
         final Long actor, workspace, floor;
         final Snapshot before;
@@ -53,7 +54,8 @@ public class FloorAiService {
     private Snapshot snapshot(Long actor, Long workspace, Long floor) {
         var layout = resources.floorLayout(actor, workspace, floor);
         return new Snapshot(layout, layout.resources().stream().sorted(Comparator.comparing(ResourceResponses.LayoutItem::id)).map(r -> resources.detail(actor, r.id())).toList(),
-                resources.options(actor, workspace), design.metrics(actor, workspace, floor), design.library(actor));
+                resources.options(actor, workspace), design.metrics(actor, workspace, floor), design.library(actor),
+                resources.aiResourceNames(actor, workspace, floor));
     }
     public FloorDesign.Proposal propose(Long actor, Long workspace, Long floor, FloorDesign.Propose request) {
         var before = transaction.execute(s -> { design.owned(actor, workspace, floor, true); return snapshot(actor, workspace, floor); });
@@ -127,6 +129,7 @@ public class FloorAiService {
                 }
             });
             result = FloorAiValidation.normalizeProposal(result, before.options(), proposalMetrics, before.layout());
+            result = FloorAiResourceNames.normalize(result, before.options(), before.resourceNames());
             if (deletionOnlyWithoutMeasurements && !FloorAiValidation.onlyRemoves(result, before.layout()))
                 throw new ConflictException("Confirm the physical floor dimensions in meters before using AI to change geometry");
             var issues = new ArrayList<String>();
@@ -188,7 +191,7 @@ public class FloorAiService {
                 if (current.metrics().geometryVersion() < 2 && !FloorAiValidation.onlyRemoves(submitted, current.layout()))
                     throw new ConflictException("Review the physical floor dimensions before applying AI geometry; the proposal can be saved as a draft");
                 if (!fingerprint(current).equals(fingerprint(draft.before))) throw new ConflictException("The floor, dimensions or resource types changed. Generate a fresh proposal");
-                var plan = submitted;
+                var plan = FloorAiResourceNames.normalize(submitted, current.options(), current.resourceNames());
                 FloorAiValidation.validate(plan, current.layout(), current.resources(), current.options(), draft.request, current.metrics());
                 if (!plan.newTypes().isEmpty()) {
                     if (!input.confirmNewTypes()) throw new BadRequestException("Confirm new resource types and their prices before applying");
