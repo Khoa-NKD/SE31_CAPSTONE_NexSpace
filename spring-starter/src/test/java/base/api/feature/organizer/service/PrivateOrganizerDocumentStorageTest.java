@@ -88,4 +88,22 @@ class PrivateOrganizerDocumentStorageTest {
         assertThatThrownBy(() -> new PrivateOrganizerDocumentStorage("relative-directory").store(OrganizerApplicationServiceTest.license()))
                 .isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void aMissingStoredFrontDoesNotSupplyAccentsOrBlockStandalonePreflight() throws Exception {
+        var storage = new PrivateOrganizerDocumentStorage(directory.toString());
+        org.springframework.test.util.ReflectionTestUtils.setField(storage, "identityOcrCommand", "not-used-for-missing-front");
+        org.springframework.test.util.ReflectionTestUtils.setField(storage, "identityOcrDataDirectory", "");
+        var bytes = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(220, 300,
+                java.awt.image.BufferedImage.TYPE_INT_RGB), "png", bytes);
+        var photo = new MockMultipartFile("file", "back.png", "image/png", bytes.toByteArray());
+        String missingFront = "11111111-1111-1111-1111-111111111111.png";
+        assertThat(storage.matchingFrontNameForPreflight(photo, missingFront)).isNull();
+        assertThat(storage.matchingFrontNameForPreflight(photo, null)).isNull();
+        // Saving remains strict even when optional preflight evidence is unavailable.
+        assertThatThrownBy(() -> storage.inspectIdentityPhoto(photo,
+                base.api.shared.enums.OrganizerDocumentType.ID_CARD_BACK, missingFront))
+                .isInstanceOf(base.api.shared.exception.NotFoundException.class);
+    }
 }

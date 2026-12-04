@@ -31,6 +31,9 @@ OCR differences. Each OCR process defaults to one OpenMP worker to avoid CPU ove
   successful accent check. Front/back document numbers must still agree.
 - Photo preflight, name edits, saving, replacement uploads and submission use the same server guard. The frontend
   rechecks selected-photo evidence immediately when input changes and cancels obsolete OCR requests.
+- Single-photo preflight remains independent of stored opposite-side photos. A stored front supplies optional accent
+  evidence only when the strict pair check succeeds. A mismatching or unavailable stored photo does not invalidate
+  the new standalone photo; saving still requires the complete pair checks without that optional fallback.
 - Organizer contact numbers accept ordinary Vietnamese mobile and geographic landline ranges, domestic `0` or
   international `+84`, with optional space/dot/hyphen formatting. Validation checks structure, not subscriber ownership.
 
