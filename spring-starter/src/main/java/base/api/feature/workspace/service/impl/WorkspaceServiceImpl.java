@@ -129,6 +129,7 @@ public class WorkspaceServiceImpl implements IWorkspaceService {
         WorkspaceModel saved = workspaceRepository.save(workspace);
         holidays.saveSelection(saved,dto.getHolidayCodes(),dto.getHolidaySchedules());
         if (dto.getOperatingHours() != null) saveOperatingHoursInternal(saved, dto.getOperatingHours());
+        workspaceRepository.flush();
         List<WorkspaceOperatingHourModel> hours = operatingHourRepository.findByWorkspaceIdOrderByDayOfWeekAsc(saved.getId());
         return policyDetail(WorkspaceMapper.toDetailDto(saved, hours), saved);
     }
@@ -151,9 +152,9 @@ public class WorkspaceServiceImpl implements IWorkspaceService {
             throw new ConflictException("Không gian làm việc đã được cập nhật bởi phiên khác. Vui lòng tải lại dữ liệu mới nhất.");
         }
 
+        buildings.syncWorkspaceLocation(workspace, false);
         holidays.saveSelection(workspace,dto.getHolidayCodes(),dto.getHolidaySchedules());
         validateWorkspaceName(dto.getName());
-        buildings.syncWorkspaceLocation(workspace, false);
         if (dto.getName() != null && !dto.getName().isBlank()) {
             workspace.setName(dto.getName().trim());
         }
@@ -179,6 +180,7 @@ public class WorkspaceServiceImpl implements IWorkspaceService {
 
         WorkspaceModel updated = workspaceRepository.save(workspace);
         if (dto.getOperatingHours() != null) saveOperatingHoursInternal(updated, dto.getOperatingHours());
+        workspaceRepository.flush();
         return policyDetail(WorkspaceMapper.toDetailDto(updated, operatingHourRepository.findByWorkspaceIdOrderByDayOfWeekAsc(workspaceId)), updated);
     }
 

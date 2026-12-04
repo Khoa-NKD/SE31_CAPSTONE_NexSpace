@@ -31,8 +31,13 @@ public class WorkspaceEditService {
         var workspace = workspaces.findOwnedForResourceUpdate(id, actor)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy không gian."));
         var status = workspace.getBaseStatus();
-        if (input.site() != null) buildings.saveWorkspaceSite(actor, id, input.site());
         workspaceService.updateWorkspace(actor, id, input.workspace());
+        if (input.site() != null) {
+            // Check the submitted workspace version before changing the site. The site
+            // service refreshes the workspace, so persist pending core changes first.
+            workspaces.flush();
+            buildings.saveWorkspaceSite(actor, id, input.site());
+        }
         if (input.amenities() != null) amenities.syncWorkspaceAmenities(id, actor, input.amenities());
         if (input.media() != null) media.syncMedia(id, input.media(), actor);
         workspace.setStatus(status);
