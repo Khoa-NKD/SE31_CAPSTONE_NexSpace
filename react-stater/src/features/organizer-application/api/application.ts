@@ -1,6 +1,7 @@
 import { backendRequest } from '../../auth/api/session.ts';
 import { ApiError } from '../../../lib/api-client.ts';
 import { z } from 'zod';
+import { isVietnamesePhone, vietnamesePhoneMessage } from '../../../lib/vietnamese-phone.ts';
 
 // Stable domain codes remain aligned with the backend enum; labels come from the master API.
 export const BUSINESS_TYPE_CODES = [
@@ -33,7 +34,7 @@ export const applicationDraftSchema = z.object({
   contactPhone: z
     .string()
     .trim()
-    .regex(/^$|^[+0-9() .-]{8,20}$/, 'Enter a valid phone number (8–20 characters)'),
+    .refine((value) => value === '' || isVietnamesePhone(value), vietnamesePhoneMessage),
   contactEmail: z
     .string()
     .trim()

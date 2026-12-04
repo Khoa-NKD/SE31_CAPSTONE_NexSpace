@@ -12,7 +12,8 @@ import {
 } from '../api/document-requirements';
 import { verificationDocumentsQueryOptions } from '@/features/organizer-verification-documents/api/documents';
 import { useOrganizerTranslation } from '@/features/organizer-application/hooks/use-organizer-translation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { isVietnamesePhone, vietnamesePhoneMessage } from '@/lib/vietnamese-phone';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
@@ -138,6 +139,13 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
     enabled: !!user && !!details
   });
   const form = useForm<ApplicationInput>({ defaultValues: formValues(null) });
+  const selectedIdentityError = useRef<string | null>(null);
+  const onIdentityValidationChange = useCallback((message: string | null) => {
+    selectedIdentityError.current = message;
+    if (message) form.setError('representativeName', { type: 'identitySelection', message });
+    else if (form.getFieldState('representativeName').error?.type === 'identitySelection')
+      form.clearErrors('representativeName');
+  }, [form]);
   const representativeName = useRepresentativeIdentityValidation(form, details, user?.id);
   const isDirty = form.formState.isDirty;
   const [focusRequest, setFocusRequest] = useState<{
@@ -225,6 +233,14 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
     setError('');
     setFeedback('');
     form.clearErrors();
+    if (action !== 'start' && selectedIdentityError.current) {
+      form.setError('representativeName', { type: 'identitySelection', message: selectedIdentityError.current });
+      setError('Correct the highlighted fields before saving or submitting.');
+      operation.current = false;
+      setBusy(false);
+      document.getElementById('representativeName')?.focus();
+      return;
+    }
     let submittedToBackend = false;
     try {
       let successMessage: string;
@@ -754,7 +770,10 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
                     aria-required='true'
                     {...form.register(name, name === 'taxId' ? { onBlur: checkTaxId, onChange: () => {
                       if (form.getFieldState('taxId').error?.type === 'taxIdFormat') checkTaxId();
-                    } } : undefined)}
+                    } } : name === 'contactPhone' ? {
+                      validate: (value) => !value.trim() || isVietnamesePhone(value) || vietnamesePhoneMessage,
+                      onChange: () => { void form.trigger('contactPhone'); }
+                    } : undefined)}
                     onKeyDown={name === 'taxId' ? (event) => {
                       if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
                       event.preventDefault();
@@ -767,7 +786,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
                     <p className='text-muted-foreground text-xs'>{tr(householdBusiness ? '12 digits' : '10 digits')}</p>
                   )}
                   {name === 'representativeName' && ['SOLE_PROPRIETOR', 'HOUSEHOLD_BUSINESS'].includes(selectedBusinessType) && (
-                    <p className='text-muted-foreground text-xs'>{tr('Enter the full name on the identity card. Accented, unaccented or partly accented names are accepted.')}</p>
+                    <p className='text-muted-foreground text-xs'>{tr('Enter the full name on the identity card. Missing accents are accepted; supplied accents must match the card.')}</p>
                   )}
                   {form.formState.errors[name] && (
                     <p id={`${name}-error`} role='alert' className='text-sm text-red-600'>
@@ -852,6 +871,7 @@ function OwnedApplicationForm({ onRetry }: { onRetry: () => void }) {
             <DraftVerificationDocuments
               businessType={selectedBusinessType}
               representativeName={representativeName}
+              onIdentityValidationChange={onIdentityValidationChange}
               actorId={user.id}
               disabled={busy}
               onBusyChange={(value) => {

@@ -10,13 +10,15 @@ export function DraftVerificationDocuments({
   representativeName,
   actorId,
   disabled,
-  onBusyChange
+  onBusyChange,
+  onIdentityValidationChange
 }: {
   businessType?: ApplicationInput['businessType'];
   representativeName?: string;
   actorId: number;
   disabled: boolean;
   onBusyChange: (busy: boolean) => void;
+  onIdentityValidationChange?: (message: string | null) => void;
 }) {
   const tr = useOrganizerTranslation();
   const client = useQueryClient();
@@ -39,6 +41,7 @@ export function DraftVerificationDocuments({
       disabled={disabled}
       onUpdated={(value) => client.setQueryData(options.queryKey, value)}
       onBusyChange={onBusyChange}
+      onIdentityValidationChange={onIdentityValidationChange}
     />
   );
 }

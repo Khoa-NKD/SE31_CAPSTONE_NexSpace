@@ -112,7 +112,8 @@ export function CorrectionDocuments({
   context,
   disabled,
   onUpdated,
-  onBusyChange
+  onBusyChange,
+  onIdentityValidationChange
 }: {
   focusRequest?: { documentId: number; requestId: number } | null;
   businessType?: ApplicationInput['businessType'];
@@ -122,6 +123,7 @@ export function CorrectionDocuments({
   disabled: boolean;
   onUpdated: (value: LifecycleContext) => void;
   onBusyChange: (busy: boolean) => void;
+  onIdentityValidationChange?: (message: string | null) => void;
 }) {
   const tr = useOrganizerTranslation();
   const { language } = useLanguage();
@@ -242,16 +244,20 @@ export function CorrectionDocuments({
     file: File;
     type: UploadDocumentType;
     applicationId: number;
+    evidenceVersion: number;
     error: string | null;
     holderName?: string | null;
   } | null>(null);
+  const documentEvidenceVersion = query.dataUpdatedAt;
   useEffect(() => {
     if (!identityFile || !type) return;
+    // Uploaded front evidence can change the result for an already selected back photo.
+    if (!documentEvidenceVersion) return;
     const controller = new AbortController();
     void checkIdentityPhoto(context.id, type, identityFile, controller.signal).then(
       (result) => {
         if (!controller.signal.aborted)
-          setIdentityResult({ file: identityFile, type, applicationId: context.id, error: null, holderName: result.holderName });
+          setIdentityResult({ file: identityFile, type, applicationId: context.id, evidenceVersion: documentEvidenceVersion, error: null, holderName: result.holderName });
       },
       (failure: unknown) => {
         if (!controller.signal.aborted)
@@ -259,22 +265,25 @@ export function CorrectionDocuments({
             file: identityFile,
             type,
             applicationId: context.id,
+            evidenceVersion: documentEvidenceVersion,
             error:
               identityFailureMessage(failure)
           });
       }
     );
     return () => controller.abort();
-  }, [context.id, identityFile, type]);
+  }, [context.id, identityFile, type, documentEvidenceVersion]);
   const identityCheck =
     identityResult?.file === identityFile &&
       identityResult.type === type &&
+      identityResult.evidenceVersion === documentEvidenceVersion &&
       identityResult.applicationId === context.id
       ? { ...identityResult, error: identityResult.error ?? identityNameError(representativeName, identityResult.holderName, type === 'ID_CARD_BACK' ? 'mrz' : 'printed') }
       : null;
   const [pair, setPair] = useState<{
     files: File[];
     applicationId: number;
+    evidenceVersion: number;
     items: {
       side: (typeof identitySides)[number] | null;
       error: string | null;
@@ -282,7 +291,7 @@ export function CorrectionDocuments({
     }[];
   } | null>(null);
   useEffect(() => {
-    if (!checkingIdentityGroup || fileError) return;
+    if (!checkingIdentityGroup || fileError || !documentEvidenceVersion) return;
     const controller = new AbortController();
     if (files.length === 2) {
       void checkIdentityPair(context.id, files[0], files[1], controller.signal).then(
@@ -291,6 +300,7 @@ export function CorrectionDocuments({
             setPair({
               files,
               applicationId: context.id,
+              evidenceVersion: documentEvidenceVersion,
               items: [
                 { side: result.firstIsFront ? 'ID_CARD_FRONT' : 'ID_CARD_BACK', error: null, holderName: result.holderName },
                 { side: result.firstIsFront ? 'ID_CARD_BACK' : 'ID_CARD_FRONT', error: null, holderName: result.holderName }
@@ -302,6 +312,7 @@ export function CorrectionDocuments({
             setPair({
               files,
               applicationId: context.id,
+              evidenceVersion: documentEvidenceVersion,
               items: files.map(() => ({
                 side: null,
                 error:
@@ -331,11 +342,11 @@ export function CorrectionDocuments({
       }
     });
     void Promise.all(items).then((results) => {
-      if (!controller.signal.aborted) setPair({ files, applicationId: context.id, items: results });
+      if (!controller.signal.aborted) setPair({ files, applicationId: context.id, evidenceVersion: documentEvidenceVersion, items: results });
     });
     return () => controller.abort();
-  }, [checkingIdentityGroup, context.id, fileError, files]);
-  const pairItems = pair?.files === files && pair.applicationId === context.id
+  }, [checkingIdentityGroup, context.id, fileError, files, documentEvidenceVersion]);
+  const pairItems = pair?.files === files && pair.applicationId === context.id && pair.evidenceVersion === documentEvidenceVersion
     ? pair.items.map((item) => ({ ...item, error: item.error ?? identityNameError(representativeName, item.holderName, item.side === 'ID_CARD_BACK' ? 'mrz' : 'printed') }))
     : null;
   const pairReady =
@@ -356,6 +367,13 @@ export function CorrectionDocuments({
   const identityBlocked = checkingIdentityGroup
     ? !pairReady
     : !!identityFile && (!identityCheck || !!identityCheck.error);
+  const selectedNameError = checkingIdentityGroup
+    ? pairItems?.find((item) => item.holderName && item.error)?.error ?? null
+    : identityCheck?.holderName ? identityCheck.error : null;
+  useEffect(() => {
+    onIdentityValidationChange?.(selectedNameError);
+  }, [selectedNameError, representativeName, onIdentityValidationChange]);
+  useEffect(() => () => onIdentityValidationChange?.(null), [onIdentityValidationChange]);
   const oppositeSide = type === 'ID_CARD_FRONT' ? 'ID_CARD_BACK' : 'ID_CARD_FRONT';
   const wrongSide = identityCheck?.error === wrongIdentitySide;
   const canSwitchSide = wrongSide && allowedTypes.includes(oppositeSide);

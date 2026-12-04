@@ -2,6 +2,12 @@ import { translateUiText } from '@/lib/ui-translation';
 
 /** English source messages remain stable; user-entered content is never translated. */
 export const organizerVietnamese: Record<string, string> = {
+  'Enter the full name on the identity card. Missing accents are accepted; supplied accents must match the card.':
+    'Nhập đầy đủ họ tên trên CCCD. Có thể nhập không dấu hoặc thiếu dấu; dấu đã nhập phải đúng với CCCD.',
+  'The back MRZ has no accents. Add the matching front photo or a readable QR to verify the entered accents.':
+    'Dòng MRZ mặt sau không có dấu. Vui lòng bổ sung mặt trước cùng CCCD hoặc QR đọc được để xác minh dấu trong họ tên.',
+  'Enter a valid Vietnamese mobile or landline number (0… or +84…).':
+    'Nhập đúng số điện thoại di động hoặc cố định Việt Nam, bắt đầu bằng 0 hoặc +84, đúng đầu số và số chữ số.',
   'The agreement has not been signed': 'Hợp đồng chưa được ký xác nhận.',
   'Organizer access could not be activated': 'Chưa thể kích hoạt quyền Organizer. Vui lòng thử lại.',
   'The agreement already has the correct platform name and address':
