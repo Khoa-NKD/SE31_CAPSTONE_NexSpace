@@ -205,11 +205,12 @@ export function StepFloorPlanView() {
 
   const handleProceedToReview = async () => {
     saveDraft();
-    await saveDraftToServer({ silent: true });
-    toast.success('Floor Plan draft saved successfully', {
-      description: 'Proceeding to Pre-submission Review Checklist (O15).'
+    const saved = await saveDraftToServer({ silent: true });
+    if (!saved) return;
+    void router.navigate({
+      to: '/dashboard/organizer/workspaces/create/review',
+      search: (prev) => ({ ...prev, id: String(saved.id) })
     });
-    router.navigate({ to: '/dashboard/organizer/workspaces/create/review', search: (prev) => prev });
   };
 
   return (

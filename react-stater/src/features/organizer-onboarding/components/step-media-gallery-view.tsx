@@ -36,17 +36,15 @@ import {
   DialogFooter
 } from '@/components/ui/dialog';
 import { toast } from '@/lib/toast';
+import { showWizardSaveResult } from '../utils/wizard-save-notification';
+import { useAuthStore } from '@/features/auth/store/auth-store';
 import { WizardHeader } from './wizard-header';
 import { WizardStepper } from './wizard-stepper';
 import { useWizardStore } from '../store/wizard-store';
 import { useWizardDraftSync } from '../hooks/use-wizard-draft-sync';
 import { mediaGallerySchema } from '../schemas/wizard-schemas';
 import type { MediaItem } from '../types/wizard';
-import {
-  useUploadMediaMutation,
-  workspaceService,
-  workspaceQueryKeys
-} from '@/features/workspaces/api';
+import { workspaceService, workspaceQueryKeys } from '@/features/workspaces/api';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { isDurableMediaUrl } from '../utils/wizard-api-mapper';
 import { workspaceMediaId } from '../utils/workspace-media-id';
@@ -55,6 +53,8 @@ export interface StepMediaGalleryViewProps {
   routeWorkspaceId?: string;
   routeMode?: 'create' | 'edit';
 }
+
+const pendingGalleryWrites = new Map<number, Promise<boolean>>();
 
 export function StepMediaGalleryView({
   routeWorkspaceId,
@@ -65,7 +65,6 @@ export function StepMediaGalleryView({
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const editing = (useLocation().search as Record<string, unknown>).mode === 'edit';
-  const uploadMediaMutation = useUploadMediaMutation();
   const fileRefMap = useRef<Map<string, File>>(new Map());
 
   const {
@@ -162,33 +161,31 @@ export function StepMediaGalleryView({
   const progressPercent = Math.min(100, Math.round((uploadedCount / recommendedMin) * 100));
 
   const uploadFileItem = async (id: string, file: File) => {
+    const actorId = useAuthStore.getState().user?.id;
+    const stillEditingPhoto = () =>
+      useAuthStore.getState().user?.id === actorId &&
+      useWizardStore.getState().media.items.some((item) => item.id === id);
     try {
+      useWizardStore.setState({ editMediaDirty: true });
       updateMediaItem(id, { uploadStatus: 'uploading', uploadError: undefined });
-      const res = await uploadMediaMutation.mutateAsync({
-        file,
-        filename: file.name
-      });
+      const res = await workspaceService.uploadMedia(file, file.name);
+      if (!stillEditingPhoto()) return;
       updateMediaItem(id, {
         url: res.url,
         uploadStatus: 'uploaded',
         uploadError: undefined
       });
-      toast.success(c('Photo Uploaded', 'Đã tải ảnh lên'), {
-        description: `${file.name} successfully uploaded to media storage.`
-      });
-      // In edit mode: Synchronize newly durable media to server
       if (activeWorkspaceId) {
         await syncMediaToBackend(activeWorkspaceId);
       }
     } catch (err: unknown) {
+      if (!stillEditingPhoto()) return;
       const msg = err instanceof Error ? err.message : 'Media upload failed';
       updateMediaItem(id, {
         uploadStatus: 'error',
         uploadError: msg
       });
-      toast.error(c('Upload Failed', 'Tải ảnh thất bại'), {
-        description: `Could not upload ${file.name}: ${msg}`
-      });
+      showWizardSaveResult('error', c('Upload failed', 'Tải ảnh thất bại'), `${file.name}: ${msg}`);
     }
   };
 
@@ -282,46 +279,33 @@ export function StepMediaGalleryView({
     handleFileSelect(e.dataTransfer.files);
   };
 
-  const handleDeletePhoto = (id: string, name: string) => {
+  const handleDeletePhoto = (id: string) => {
+    useWizardStore.setState({ editMediaDirty: true });
     fileRefMap.current.delete(id);
     removeMediaItem(id);
-    toast.info(c('Photo Removed', 'Đã xóa ảnh'), {
-      description: `${name} has been removed from the gallery.`
-    });
     if (activeWorkspaceId) {
-      setTimeout(() => {
-        void syncMediaToBackend(activeWorkspaceId);
-      }, 50);
+      void syncMediaToBackend(activeWorkspaceId);
     }
   };
 
-  const handleSetCover = (id: string, name: string) => {
+  const handleSetCover = (id: string) => {
+    useWizardStore.setState({ editMediaDirty: true });
     setCoverPhoto(id);
-    toast.success(c('Cover Photo Updated', 'Đã cập nhật ảnh bìa'), {
-      description: `${name} designated as primary cover photo.`
-    });
     if (activeWorkspaceId) {
-      setTimeout(() => {
-        void syncMediaToBackend(activeWorkspaceId);
-      }, 50);
+      void syncMediaToBackend(activeWorkspaceId);
     }
   };
 
   const handleMove = (index: number, direction: 'left' | 'right') => {
+    useWizardStore.setState({ editMediaDirty: true });
     const toIndex = direction === 'left' ? index - 1 : index + 1;
     reorderMediaItems(index, toIndex);
     if (activeWorkspaceId) {
-      setTimeout(() => {
-        void syncMediaToBackend(activeWorkspaceId);
-      }, 50);
+      void syncMediaToBackend(activeWorkspaceId);
     }
   };
 
-  // -----------------------------------------------------------------------------------------------
-  // Synchronizes media gallery photos to backend
-  // In edit mode: syncs directly to the workspace being edited.
-  // In create mode: syncs once draft record is initialized.
-  // -----------------------------------------------------------------------------------------------
+  // Each sync replaces the gallery. Read the latest selection after earlier writes finish.
   const syncMediaToBackend = async (workspaceIdStr?: string | number): Promise<boolean> => {
     if (editing) {
       useWizardStore.setState({ editMediaDirty: true });
@@ -329,66 +313,82 @@ export function StepMediaGalleryView({
     }
     const wsId = workspaceMediaId(workspaceIdStr ?? activeWorkspaceId);
     if (!wsId) {
-      const message = 'Save the workspace draft before synchronizing its photos.';
+      const message = c('Save the workspace draft before saving photos.', 'Lưu bản nháp trước khi lưu ảnh.');
       setValidationError(message);
-      toast.error(c('Gallery not saved', 'Chưa lưu được thư viện ảnh'), { description: message });
       return false;
     }
 
-    try {
+    const actorId = useAuthStore.getState().user?.id;
+    const isCurrentGallery = () => useAuthStore.getState().user?.id === actorId &&
+      workspaceMediaId(useWizardStore.getState().canonicalWorkspaceId) === wsId;
+    const write = async () => {
+      if (!isCurrentGallery()) return false;
       const currentMedia = useWizardStore.getState().media;
       const durableItems = currentMedia.items.filter((item) => isDurableMediaUrl(item.url));
+      const cover = durableItems.find((item) => item.id === currentMedia.coverPhotoId) ?? durableItems[0];
 
       const items = durableItems.map((item, index) => ({
         url: item.url,
-        isCover:
-          item.id === currentMedia.coverPhotoId ||
-          item.isCover ||
-          (index === 0 && !currentMedia.coverPhotoId),
+        isCover: item === cover,
         displayOrder: index,
         mediaType: 'IMAGE' as const
       }));
 
-      await workspaceService.syncWorkspaceMedia(wsId, { items });
-      queryClient.invalidateQueries({
-        queryKey: workspaceQueryKeys.media(wsId)
-      });
-      toast.success(c('Gallery Photos Synced', 'Đã đồng bộ ảnh'), {
-        description: `Successfully synchronized ${items.length} photos to workspace #${wsId}.`
-      });
-      return true;
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Could not save the gallery. Please retry.';
-      setValidationError(message);
-      toast.error(c('Gallery not saved', 'Chưa lưu được thư viện ảnh'), { description: message });
-      return false;
+      try {
+        const saved = await workspaceService.syncWorkspaceMedia(wsId, { items });
+        queryClient.setQueryData(workspaceQueryKeys.media(wsId), saved);
+        if (!isCurrentGallery()) return false;
+        if (useWizardStore.getState().media === currentMedia &&
+            durableItems.length === currentMedia.items.length) {
+          useWizardStore.setState({ editMediaDirty: false });
+        }
+        setValidationError(null);
+        return true;
+      } catch (err: unknown) {
+        if (isCurrentGallery()) {
+          setValidationError(err instanceof Error ? err.message : c(
+            'Could not save the gallery. Please retry.', 'Chưa lưu được thư viện ảnh. Vui lòng thử lại.'
+          ));
+        }
+        return false;
+      }
+    };
+    const pending = (pendingGalleryWrites.get(wsId) ?? Promise.resolve(true)).then(write);
+    pendingGalleryWrites.set(wsId, pending);
+    try {
+      return await pending;
+    } finally {
+      if (pendingGalleryWrites.get(wsId) === pending) pendingGalleryWrites.delete(wsId);
     }
   };
 
   const handleSaveDraft = async () => {
-    if (editing) {
+    if (continuingRef.current) return;
+    continuingRef.current = true;
+    setIsContinuing(true);
+    try {
       if (
         media.items.some(
           (item) => item.uploadStatus === 'uploading' || item.uploadStatus === 'error'
         )
       ) {
-        setValidationError('Hoàn tất tải ảnh hoặc xử lý ảnh lỗi trước khi lưu.');
+        setValidationError(c('Finish uploading or resolve failed photos before saving.',
+          'Hoàn tất tải ảnh hoặc xử lý ảnh lỗi trước khi lưu.'));
         return;
       }
-      useWizardStore.setState({ editMediaDirty: true });
-      await saveDraftToServer({ commitEdit: true });
-      return;
-    }
-    saveDraft();
-    if (activeWorkspaceId) {
-      await syncMediaToBackend(activeWorkspaceId);
-    } else {
-      const updated = await saveDraftToServer();
-      const targetId = updated?.id || canonicalWorkspaceId;
-      if (targetId) {
-        await syncMediaToBackend(targetId);
+      if (editing) {
+        await saveDraftToServer({ commitEdit: true });
+        return;
       }
+      saveDraft();
+      const targetId = activeWorkspaceId || canonicalWorkspaceId ||
+        (await saveDraftToServer({ silent: true }))?.id;
+      if (targetId && await syncMediaToBackend(targetId)) {
+        showWizardSaveResult('success', c('Draft saved', 'Đã lưu bản nháp'));
+      }
+    } finally {
+      continuingRef.current = false;
+      setIsContinuing(false);
     }
   };
 
@@ -421,12 +421,10 @@ export function StepMediaGalleryView({
       return;
     }
 
-    const hasDurable = media.items.some((i) => isDurableMediaUrl(i.url));
-    if (!hasDurable && media.items.length > 0) {
+    if (media.items.some((item) => !isDurableMediaUrl(item.url))) {
       const err =
         'Uploaded photos are still in local preview mode. Please wait for upload to complete.';
       setValidationError(err);
-      toast.error(c('Media Validation Required', 'Cần kiểm tra ảnh'), { description: err });
       return;
     }
 
@@ -436,9 +434,6 @@ export function StepMediaGalleryView({
         result.error.issues[0]?.message ||
         'Please add at least 1 photo for your workspace gallery.';
       setValidationError(err);
-      toast.error(c('Media Validation Required', 'Cần kiểm tra ảnh'), {
-        description: err
-      });
       return;
     }
 
@@ -447,7 +442,7 @@ export function StepMediaGalleryView({
     setIsContinuing(true);
     try {
       saveDraft();
-      let targetId = activeWorkspaceId;
+      let targetId = activeWorkspaceId || canonicalWorkspaceId;
       if (!targetId) {
         const updated = await saveDraftToServer({ silent: true });
         if (!updated) return;
@@ -464,7 +459,6 @@ export function StepMediaGalleryView({
           ? err.message
           : c('Unable to continue. Please retry.', 'Không thể tiếp tục. Vui lòng thử lại.');
       setValidationError(message);
-      toast.error(c('Unable to continue', 'Không thể tiếp tục'), { description: message });
     } finally {
       continuingRef.current = false;
       setIsContinuing(false);
@@ -757,7 +751,7 @@ export function StepMediaGalleryView({
                                 variant='secondary'
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleSetCover(item.id, item.name);
+                                  handleSetCover(item.id);
                                 }}
                                 className='h-7 px-2.5 bg-slate-900/80 hover:bg-primary text-white hover:text-white border border-white/20 text-xs font-semibold shadow transition-colors'
                                 title={c('Set as primary cover photo', 'Đặt làm ảnh bìa chính')}
@@ -775,7 +769,7 @@ export function StepMediaGalleryView({
                               variant='destructive'
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleDeletePhoto(item.id, item.name);
+                                handleDeletePhoto(item.id);
                               }}
                               className='size-7 rounded-md bg-red-600 hover:bg-red-700 text-white shadow'
                               title={c('Delete photo', 'Xóa ảnh')}
@@ -1019,7 +1013,7 @@ export function StepMediaGalleryView({
                     variant='outline'
                     onClick={() => {
                       if (previewItem) {
-                        handleSetCover(previewItem.id, previewItem.name);
+                        handleSetCover(previewItem.id);
                       }
                     }}
                     className='h-8 text-xs font-medium border-border hover:bg-muted'

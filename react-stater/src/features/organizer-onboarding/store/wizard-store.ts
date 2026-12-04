@@ -537,7 +537,6 @@ export const useWizardStore = create<WizardStore>()(
         set(() => ({
           canonicalWorkspaceId: id,
           serverVersion: version,
-          isDraftSynced: true,
           syncError: null
         })),
 
@@ -548,8 +547,7 @@ export const useWizardStore = create<WizardStore>()(
 
       setServerVersion: (version) =>
         set(() => ({
-          serverVersion: version,
-          isDraftSynced: true
+          serverVersion: version
         })),
 
       setIsSavingToServer: (saving) =>

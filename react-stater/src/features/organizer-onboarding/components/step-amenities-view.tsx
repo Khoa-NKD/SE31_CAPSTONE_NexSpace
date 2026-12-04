@@ -1,4 +1,3 @@
-
 import { UiText } from '@/components/ui/ui-text';
 import { WizardStepIntro } from './wizard-step-intro';
 import { getAmenityIcon } from '@/features/amenities/components/amenity-icons';
@@ -23,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/lib/toast';
+import { showWizardSaveResult } from '../utils/wizard-save-notification';
 import { WizardHeader } from './wizard-header';
 import { WizardStepper } from './wizard-stepper';
 import { useWizardStore } from '../store/wizard-store';
@@ -77,6 +77,7 @@ export function StepAmenitiesView() {
   const { saveDraftToServer, isSaving: isSavingDraft } = useWizardDraftSync();
   const [syncing, setSyncing] = useState(false);
   const isSaving = isSavingDraft || syncing;
+  const savingRef = useRef(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -194,14 +195,8 @@ export function StepAmenitiesView() {
     });
   };
 
-  const syncAmenitiesToBackend = async (targetWorkspaceId?: string | number) => {
-    if (editing) {
-      useWizardStore.setState({ editAmenitiesDirty: true });
-      return true;
-    }
-    const rawId = targetWorkspaceId || canonicalWorkspaceId;
-    const wsId = Number(rawId);
-    if (isNaN(wsId) || wsId <= 0) return false;
+  const syncAmenitiesToBackend = async (workspaceId: string | number) => {
+    const wsId = Number(workspaceId);
 
     const validAmenities = amenities
       .map((id) => {
@@ -214,40 +209,8 @@ export function StepAmenitiesView() {
       })
       .filter((item): item is { amenityId: number; addonPricePerHour: number } => item !== null);
 
-    try {
-      setSyncing(true);
-      await amenityService.syncWorkspaceAmenities(wsId, { amenities: validAmenities });
-      queryClient.invalidateQueries({
-        queryKey: [...amenityQueries.all, 'workspace', String(wsId)]
-      });
-      useWizardStore.getState().markDraftSynced(true);
-      toast.success(c('Workspace Amenities Synced', 'Đã đồng bộ tiện ích'), {
-        description: c(
-          `Successfully synchronized ${validAmenities.length} amenities to workspace #${wsId}.`,
-          `Đã đồng bộ ${validAmenities.length} tiện ích cho không gian #${wsId}.`
-        )
-      });
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Không lưu được tiện ích.');
-      return false;
-    } finally {
-      setSyncing(false);
-    }
-    return true;
-  };
-
-  const handleSaveDraft = async () => {
-    if (editing) {
-      useWizardStore.setState({ editAmenitiesDirty: true });
-      await saveDraftToServer({ commitEdit: true });
-      return;
-    }
-    saveDraft();
-    const updated = await saveDraftToServer();
-    const targetId = updated?.id || canonicalWorkspaceId;
-    if (targetId) {
-      if (!(await syncAmenitiesToBackend(targetId))) return;
-    }
+    await amenityService.syncWorkspaceAmenities(wsId, { amenities: validAmenities });
+    void queryClient.invalidateQueries({ queryKey: amenityQueries.workspaceAmenities(String(wsId)).queryKey });
   };
 
   const handleBack = () => {
@@ -255,39 +218,43 @@ export function StepAmenitiesView() {
     router.navigate({ to: '/dashboard/organizer/workspaces/create/hours', search: (prev) => prev });
   };
 
-  const handleContinue = async (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const saveAmenities = async (advance: boolean) => {
+    if (savingRef.current || isSaving) return;
     const result = amenitiesSchema.safeParse(amenities);
     if (!result.success) {
       const err = result.error.issues[0]?.message || 'Lựa chọn tiện ích không hợp lệ.';
       setValidationError(err);
-      toast.error(c('Invalid amenities', 'Thông tin tiện ích chưa hợp lệ'), {
-        description: err
-      });
       return;
     }
 
     setValidationError(null);
-    saveDraft();
-    const updated = await saveDraftToServer({ silent: true });
-    if (!updated) return;
-    const targetId = updated.id;
-    if (targetId) {
+    savingRef.current = true;
+    setSyncing(true);
+    try {
+      saveDraft();
+      if (editing) {
+        await saveDraftToServer({ commitEdit: true });
+        return;
+      }
+      const targetId = canonicalWorkspaceId || (await saveDraftToServer({ silent: true }))?.id;
+      if (!targetId) return;
       await syncAmenitiesToBackend(targetId);
+      if (useWizardStore.getState().canonicalWorkspaceId !== String(targetId)) return;
+      if (advance) {
+        await router.navigate({
+          to: '/dashboard/organizer/workspaces/create/media',
+          search: (prev) => ({ ...prev, id: String(targetId) })
+        });
+      } else {
+        showWizardSaveResult('success', c('Draft saved', 'Đã lưu bản nháp'));
+      }
+    } catch (err) {
+      showWizardSaveResult('error', c('Could not save amenities', 'Chưa lưu được tiện ích'),
+        err instanceof Error ? err.message : undefined);
+    } finally {
+      savingRef.current = false;
+      setSyncing(false);
     }
-
-    toast.success(c('Amenities Saved', 'Đã lưu tiện ích'), {
-      description: c(
-        'Proceeding to Media Gallery & Cover Photo.',
-        'Tiếp tục thiết lập thư viện ảnh và ảnh bìa.'
-      )
-    });
-
-    router.navigate({
-      to: '/dashboard/organizer/workspaces/create/media',
-      search: (prev) => prev
-    });
   };
 
   return (
@@ -309,13 +276,24 @@ export function StepAmenitiesView() {
         />
         <div className='mb-5 grid gap-3 sm:grid-cols-2'>
           <div className='wizard-hint'>
-            <p className='mb-1 font-medium text-foreground'><UiText value={"Tiện ích miễn phí"} /></p><UiText value={"Hiển thị trên trang không gian và đã bao gồm trong tiền thuê."} /></div>
+            <p className='mb-1 font-medium text-foreground'>
+              <UiText value={'Tiện ích miễn phí'} />
+            </p>
+            <UiText value={'Hiển thị trên trang không gian và đã bao gồm trong tiền thuê.'} />
+          </div>
           <div className='wizard-hint'>
-            <p className='mb-1 font-medium text-foreground'><UiText value={"Tiện ích tính phí"} /></p><UiText value={"Đặt đơn giá theo giờ. Khách tự chọn trước khi thanh toán."} /></div>
+            <p className='mb-1 font-medium text-foreground'>
+              <UiText value={'Tiện ích tính phí'} />
+            </p>
+            <UiText value={'Đặt đơn giá theo giờ. Khách tự chọn trước khi thanh toán.'} />
+          </div>
         </div>
         {isError && (
-          <div role='alert' className='mb-4 rounded-lg border border-destructive p-4 text-sm'><UiText value={"Không tải được danh mục tiện ích."} />{' '}
-            <Button variant='link' onClick={() => void refetch()}><UiText value={"Thử lại"} /></Button>
+          <div role='alert' className='mb-4 rounded-lg border border-destructive p-4 text-sm'>
+            <UiText value={'Không tải được danh mục tiện ích.'} />{' '}
+            <Button variant='link' onClick={() => void refetch()}>
+              <UiText value={'Thử lại'} />
+            </Button>
           </div>
         )}
         {/* Validation Error Banner */}
@@ -423,7 +401,15 @@ export function StepAmenitiesView() {
               )}
             </p>
             <p className='text-xs text-muted-foreground mt-1 max-w-md mx-auto'>
-              {searchQuery ? (<UiText value={"Thử tìm kiếm với từ khóa khác"} />) : (<UiText value={"Tổ chức của bạn chưa tạo tiện ích riêng nào. Hãy nhấn nút bên dưới để tạo các tiện ích độc quyền cho không gian làm việc này."} />)}
+              {searchQuery ? (
+                <UiText value={'Thử tìm kiếm với từ khóa khác'} />
+              ) : (
+                <UiText
+                  value={
+                    'Tổ chức của bạn chưa tạo tiện ích riêng nào. Hãy nhấn nút bên dưới để tạo các tiện ích độc quyền cho không gian làm việc này.'
+                  }
+                />
+              )}
             </p>
             {!searchQuery && (
               <Button
@@ -605,7 +591,11 @@ export function StepAmenitiesView() {
                             ) : (
                               <div className='flex items-center justify-between text-[10px] text-muted-foreground'>
                                 <span>
-                                  {item.isCommon ? (<UiText value={"Popular Essential"} />) : (<UiText value={"Tiện ích không gian"} />)}
+                                  {item.isCommon ? (
+                                    <UiText value={'Popular Essential'} />
+                                  ) : (
+                                    <UiText value={'Tiện ích không gian'} />
+                                  )}
                                 </span>
                                 <span className='text-primary font-medium'>
                                   {c('Select to enable', 'Chọn để bật')}
@@ -643,7 +633,7 @@ export function StepAmenitiesView() {
             type='button'
             variant={editing ? 'default' : 'outline'}
             disabled={isSaving || isError}
-            onClick={handleSaveDraft}
+            onClick={() => void saveAmenities(false)}
             className='gap-1.5 text-xs sm:text-sm border-border hover:bg-muted'
           >
             {isSaving ? <Loader2 className='size-4' /> : <Save className='size-4' />}
@@ -660,7 +650,7 @@ export function StepAmenitiesView() {
             <Button
               type='button'
               disabled={isSaving}
-              onClick={handleContinue}
+              onClick={() => void saveAmenities(true)}
               className='h-11 px-6 bg-primary hover:bg-primary/90 text-white font-medium text-xs sm:text-sm gap-2 shadow-2xs'
             >
               <span>{c('Continue to Media Gallery', 'Tiếp tục đến thư viện ảnh')}</span>

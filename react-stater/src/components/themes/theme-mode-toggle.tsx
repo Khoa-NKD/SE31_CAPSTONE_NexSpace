@@ -112,7 +112,8 @@ export function ThemeModeToggle({ className, compact = false }: ThemeModeToggleP
                       seed='11'
                       result='grain'
                     />
-                    <feBlend in='SourceGraphic' in2='grain' mode='soft-light' />
+                    <feComposite in='grain' in2='SourceAlpha' operator='in' result='surfaceGrain' />
+                    <feBlend in='SourceGraphic' in2='surfaceGrain' mode='soft-light' />
                   </filter>
                 </defs>
                 <circle cx='16' cy='16' r='16' fill={`url(#${textureId}-sun)`} />
@@ -133,6 +134,11 @@ export function ThemeModeToggle({ className, compact = false }: ThemeModeToggleP
                     <stop offset='0.85' stopColor='#8d97a6' />
                     <stop offset='1' stopColor='#677489' />
                   </radialGradient>
+                  <radialGradient id={`${textureId}-crater`} cx='65%' cy='75%' r='80%'>
+                    <stop offset='0' stopColor='#abb4be' />
+                    <stop offset='0.6' stopColor='#7e8b9c' />
+                    <stop offset='1' stopColor='#5e6c80' />
+                  </radialGradient>
                   <filter id={`${textureId}-moon-grain`} x='0' y='0' width='100%' height='100%'>
                     <feTurbulence
                       type='fractalNoise'
@@ -142,7 +148,13 @@ export function ThemeModeToggle({ className, compact = false }: ThemeModeToggleP
                       result='grain'
                     />
                     <feColorMatrix in='grain' type='saturate' values='0' result='terrain' />
-                    <feBlend in='SourceGraphic' in2='terrain' mode='multiply' />
+                    <feComposite
+                      in='terrain'
+                      in2='SourceAlpha'
+                      operator='in'
+                      result='surfaceTerrain'
+                    />
+                    <feBlend in='SourceGraphic' in2='surfaceTerrain' mode='multiply' />
                   </filter>
                 </defs>
                 <circle cx='16' cy='16' r='16' fill={`url(#${textureId}-moon)`} />
@@ -155,16 +167,16 @@ export function ThemeModeToggle({ className, compact = false }: ThemeModeToggleP
                   opacity='0.32'
                 />
                 <path
-                  d='M7 7 12 5 17 7 18 11 14 14 9 13 6 10Zm11 7 6-2 4 4-2 6-5 3-5-4Z'
+                  d='M6.5 8.5C7.5 5.8 10.4 5 13.1 5.8S18 8 17.1 10.8 13.4 14 10.8 13.1 5.7 11.1 6.5 8.5ZM18 15C20 12.8 24 13.1 25.5 16S25.5 22.8 22.2 23.5 17.4 22.5 16.6 19.7 16.3 16.9 18 15Z'
                   fill='#596a80'
-                  opacity='0.22'
+                  opacity='0.16'
                 />
                 <g
-                  fill='#718097'
-                  fillOpacity='0.32'
+                  fill={`url(#${textureId}-crater)`}
+                  fillOpacity='0.55'
                   stroke='#e6e8e8'
-                  strokeOpacity='0.4'
-                  strokeWidth='0.45'
+                  strokeOpacity='0.3'
+                  strokeWidth='0.3'
                 >
                   <circle cx='9' cy='20' r='2.3' />
                   <circle cx='17' cy='26' r='1.5' />

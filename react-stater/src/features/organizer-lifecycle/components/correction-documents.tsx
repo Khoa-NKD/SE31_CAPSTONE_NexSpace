@@ -14,7 +14,10 @@ import { ApiError } from '@/lib/api-client';
 import { identityNameError } from '@/features/organizer-application/api/identity-name';
 import { identityPairFeedback } from '../api/identity-pair-feedback';
 import { synchronizeDraftIdentity } from '../api/synchronize-draft-identity';
-import { currentApplication, saveApplicationDraft } from '@/features/organizer-application/api/application';
+import {
+  currentApplication,
+  saveApplicationDraft
+} from '@/features/organizer-application/api/application';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -32,10 +35,10 @@ import {
   Check,
   FileCheck2,
   ArrowUpFromLine,
-  ArrowLeftRight,
   ChevronDown,
   Trash2,
-  X
+  X,
+  Plus
 } from '@/components/ui/hugeicons';
 import {
   AlertDialog,
@@ -47,9 +50,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '@/components/ui/alert-dialog';
-import {
-  OwnerDocumentActions
-} from '@/features/organizer-verification-documents/components/owner-document-actions';
+import { OwnerDocumentActions } from '@/features/organizer-verification-documents/components/owner-document-actions';
 import {
   DOCUMENT_LABELS,
   allowsDocumentPages,
@@ -64,7 +65,6 @@ import {
 } from '@/features/organizer-verification-documents/api/documents';
 import {
   addDocumentPages,
-  checkIdentityPhoto,
   checkIdentityPair,
   saveIdentityPair,
   ownerLifecycle,
@@ -75,12 +75,13 @@ import {
 } from '../api/lifecycle';
 
 const identitySides = ['ID_CARD_FRONT', 'ID_CARD_BACK'] as const;
-const wrongIdentitySide = 'The photo shows the other side of the identity card';
 
 function identityFailureMessage(failure: unknown) {
   return failure instanceof ApiError
-    ? failure.validationErrors?.representativeName ?? failure.message
-    : failure instanceof Error ? failure.message : 'Identity photo checking is temporarily unavailable. Try again.';
+    ? (failure.validationErrors?.representativeName ?? failure.message)
+    : failure instanceof Error
+      ? failure.message
+      : 'Identity photo checking is temporarily unavailable. Try again.';
 }
 
 function SelectedPhoto({ file }: { file: File }) {
@@ -184,12 +185,16 @@ export function CorrectionDocuments({
   const type = allowedTypes.includes(selectedType) ? selectedType : (allowedTypes[0] ?? '');
   const [uploadError, setUploadError] = useState({ message: '', name: representativeName });
   const setError = (message: string) => setUploadError({ message, name: representativeName });
-  const identityMismatch = uploadError.message === 'The representative name must match the full name on the identity card.' ||
+  const identityMismatch =
+    uploadError.message ===
+      'The representative name must match the full name on the identity card.' ||
     uploadError.message === 'The representative name must match the full name in the back MRZ.';
-  const error = identityMismatch && uploadError.name !== representativeName ? '' : uploadError.message;
+  const error =
+    identityMismatch && uploadError.name !== representativeName ? '' : uploadError.message;
   const [feedback, setFeedback] = useState('');
   useApplicationNotice(feedback, error, disabled, true);
   const input = useRef<HTMLInputElement>(null);
+  const additionalInput = useRef<HTMLInputElement>(null);
   const submitting = useRef(false);
   const matching = (query.data?.documents ?? []).filter(
     (document) => document.documentType === type
@@ -202,8 +207,9 @@ export function CorrectionDocuments({
   const vi = language === 'vi';
   const groupIdentityOptions = identitySides.every((side) => allowedTypes.includes(side));
   const canPickPair = isIdentityDocument(type) && groupIdentityOptions;
-  const autoSortIdentity = canPickPair && targetId === null;
-  const checkingIdentityGroup = autoSortIdentity && files.length > 0 && files.length <= 2;
+  const autoSortIdentity = isIdentityDocument(type);
+  const checkingIdentityGroup = autoSortIdentity && files.length === 2;
+  const missingIdentityPhoto = autoSortIdentity && files.length === 1;
   const hasPdf = [
     ...remaining.map((item) => item.fileName),
     ...files.map((file) => file.name)
@@ -225,9 +231,9 @@ export function CorrectionDocuments({
             ? 'Tối đa 10 tệp cho mỗi loại giấy tờ.'
             : 'Maximum 10 files per document type.'
           : files.length &&
-            allowsDocumentPages(type) &&
-            remaining.length + files.length > 1 &&
-            hasPdf
+              allowsDocumentPages(type) &&
+              remaining.length + files.length > 1 &&
+              hasPdf
             ? vi
               ? 'Chọn nhiều ảnh hoặc một tệp PDF cho mỗi loại.'
               : 'Choose multiple images or one PDF per type.'
@@ -236,50 +242,7 @@ export function CorrectionDocuments({
                 ? 'Tổng dung lượng mỗi lượt tải phải dưới 20 MB.'
                 : 'Each upload must total less than 20 MB.'
               : null);
-  const identityFile =
-    !autoSortIdentity && isIdentityDocument(type) && !fileError && files.length === 1
-      ? files[0]
-      : null;
-  const [identityResult, setIdentityResult] = useState<{
-    file: File;
-    type: UploadDocumentType;
-    applicationId: number;
-    evidenceVersion: number;
-    error: string | null;
-    holderName?: string | null;
-  } | null>(null);
   const documentEvidenceVersion = query.dataUpdatedAt;
-  useEffect(() => {
-    if (!identityFile || !type) return;
-    // Uploaded front evidence can change the result for an already selected back photo.
-    if (!documentEvidenceVersion) return;
-    const controller = new AbortController();
-    void checkIdentityPhoto(context.id, type, identityFile, controller.signal).then(
-      (result) => {
-        if (!controller.signal.aborted)
-          setIdentityResult({ file: identityFile, type, applicationId: context.id, evidenceVersion: documentEvidenceVersion, error: null, holderName: result.holderName });
-      },
-      (failure: unknown) => {
-        if (!controller.signal.aborted)
-          setIdentityResult({
-            file: identityFile,
-            type,
-            applicationId: context.id,
-            evidenceVersion: documentEvidenceVersion,
-            error:
-              identityFailureMessage(failure)
-          });
-      }
-    );
-    return () => controller.abort();
-  }, [context.id, identityFile, type, documentEvidenceVersion]);
-  const identityCheck =
-    identityResult?.file === identityFile &&
-      identityResult.type === type &&
-      identityResult.evidenceVersion === documentEvidenceVersion &&
-      identityResult.applicationId === context.id
-      ? { ...identityResult, error: identityResult.error ?? identityNameError(representativeName, identityResult.holderName, type === 'ID_CARD_BACK' ? 'mrz' : 'printed') }
-      : null;
   const [pair, setPair] = useState<{
     files: File[];
     applicationId: number;
@@ -293,99 +256,83 @@ export function CorrectionDocuments({
   useEffect(() => {
     if (!checkingIdentityGroup || fileError || !documentEvidenceVersion) return;
     const controller = new AbortController();
-    if (files.length === 2) {
-      void checkIdentityPair(context.id, files[0], files[1], controller.signal).then(
-        (result) => {
-          if (!controller.signal.aborted)
-            setPair({
-              files,
-              applicationId: context.id,
-              evidenceVersion: documentEvidenceVersion,
-              items: [
-                { side: result.firstIsFront ? 'ID_CARD_FRONT' : 'ID_CARD_BACK', error: null, holderName: result.holderName },
-                { side: result.firstIsFront ? 'ID_CARD_BACK' : 'ID_CARD_FRONT', error: null, holderName: result.holderName }
-              ]
-            });
-        },
-        (failure) => {
-          if (!controller.signal.aborted)
-            setPair({
-              files,
-              applicationId: context.id,
-              evidenceVersion: documentEvidenceVersion,
-              items: files.map(() => ({
-                side: null,
-                error:
-                  identityFailureMessage(failure)
-              }))
-            });
-        }
-      );
-      return () => controller.abort();
-    }
-    const items = files.map(async (file) => {
-      try {
-        const result = await checkIdentityPhoto(context.id, 'ID_CARD_FRONT', file, controller.signal);
-        return { side: 'ID_CARD_FRONT' as const, error: null, holderName: result.holderName };
-      } catch (failure) {
-        const error = identityFailureMessage(failure);
-        if (error !== wrongIdentitySide) return { side: null, error };
-        try {
-          const result = await checkIdentityPhoto(context.id, 'ID_CARD_BACK', file, controller.signal);
-          return { side: 'ID_CARD_BACK' as const, error: null, holderName: result.holderName };
-        } catch (backFailure) {
-          return {
-            side: null,
-            error: backFailure instanceof Error ? backFailure.message : error
-          };
-        }
+    void checkIdentityPair(context.id, files[0], files[1], controller.signal).then(
+      (result) => {
+        if (!controller.signal.aborted)
+          setPair({
+            files,
+            applicationId: context.id,
+            evidenceVersion: documentEvidenceVersion,
+            items: [
+              {
+                side: result.firstIsFront ? 'ID_CARD_FRONT' : 'ID_CARD_BACK',
+                error: null,
+                holderName: result.holderName
+              },
+              {
+                side: result.firstIsFront ? 'ID_CARD_BACK' : 'ID_CARD_FRONT',
+                error: null,
+                holderName: result.holderName
+              }
+            ]
+          });
+      },
+      (failure: unknown) => {
+        if (!controller.signal.aborted)
+          setPair({
+            files,
+            applicationId: context.id,
+            evidenceVersion: documentEvidenceVersion,
+            items: files.map(() => ({ side: null, error: identityFailureMessage(failure) }))
+          });
       }
-    });
-    void Promise.all(items).then((results) => {
-      if (!controller.signal.aborted) setPair({ files, applicationId: context.id, evidenceVersion: documentEvidenceVersion, items: results });
-    });
+    );
     return () => controller.abort();
   }, [checkingIdentityGroup, context.id, fileError, files, documentEvidenceVersion]);
-  const pairItems = pair?.files === files && pair.applicationId === context.id && pair.evidenceVersion === documentEvidenceVersion
-    ? pair.items.map((item) => ({ ...item, error: item.error ?? identityNameError(representativeName, item.holderName, item.side === 'ID_CARD_BACK' ? 'mrz' : 'printed') }))
-    : null;
+  const pairItems =
+    pair?.files === files &&
+    pair.applicationId === context.id &&
+    pair.evidenceVersion === documentEvidenceVersion
+      ? pair.items.map((item) => ({
+          ...item,
+          error:
+            item.error ??
+            identityNameError(
+              representativeName,
+              item.holderName,
+              item.side === 'ID_CARD_BACK' ? 'mrz' : 'printed'
+            )
+        }))
+      : null;
   const pairReady =
-    !!pairItems &&
+    checkingIdentityGroup &&
+    pairItems?.length === 2 &&
     pairItems.every((item) => item.side !== null && !item.error) &&
     new Set(pairItems.map((item) => item.side)).size === files.length;
   const pairFeedback = pairItems ? identityPairFeedback(pairItems, files.length) : null;
-  const sharedPairError = pairItems?.length === 2 && pairItems[0].error &&
+  const sharedPairError =
+    pairItems?.length === 2 &&
+    pairItems[0].error &&
     pairItems.every((item) => item.side === null && item.error === pairItems[0].error)
-    ? pairItems[0].error : null;
+      ? pairItems[0].error
+      : null;
   const replacements = autoSortIdentity
-    ? (query.data?.documents ?? []).filter((doc) =>
-      pairItems?.some((item) => item.side === doc.documentType)
-    )
+    ? (query.data?.documents ?? []).filter(
+        (doc) =>
+          allowedTypes.includes(doc.documentType as UploadDocumentType) &&
+          pairItems?.some((item) => item.side === doc.documentType)
+      )
     : current
       ? [current]
       : [];
-  const identityBlocked = checkingIdentityGroup
-    ? !pairReady
-    : !!identityFile && (!identityCheck || !!identityCheck.error);
+  const identityBlocked = autoSortIdentity && !pairReady;
   const selectedNameError = checkingIdentityGroup
-    ? pairItems?.find((item) => item.holderName && item.error)?.error ?? null
-    : identityCheck?.holderName ? identityCheck.error : null;
+    ? (pairItems?.find((item) => item.holderName && item.error)?.error ?? null)
+    : null;
   useEffect(() => {
     onIdentityValidationChange?.(selectedNameError);
-  }, [selectedNameError, representativeName, onIdentityValidationChange]);
+  }, [selectedNameError, onIdentityValidationChange]);
   useEffect(() => () => onIdentityValidationChange?.(null), [onIdentityValidationChange]);
-  const oppositeSide = type === 'ID_CARD_FRONT' ? 'ID_CARD_BACK' : 'ID_CARD_FRONT';
-  const wrongSide = identityCheck?.error === wrongIdentitySide;
-  const canSwitchSide = wrongSide && allowedTypes.includes(oppositeSide);
-
-  function switchIdentitySide() {
-    setType(oppositeSide);
-    setTargetId(null);
-    setIdentityResult(null);
-    setConfirmed(false);
-    setError('');
-    setFeedback('');
-  }
 
   const label = (value: UploadDocumentType | keyof typeof DOCUMENT_LABELS) =>
     documentTypeLabel(value, language, policy);
@@ -404,7 +351,6 @@ export function CorrectionDocuments({
   function selectFiles(value: FileList | File[] | null) {
     const selected = Array.from(value ?? []);
     const version = ++selectionVersion.current;
-    setIdentityResult(null);
     setConfirmed(false);
     setError('');
     setFeedback('');
@@ -441,9 +387,9 @@ export function CorrectionDocuments({
       client.setQueryData<VerificationDocuments>(key, (previous) =>
         previous?.profileId === value.id
           ? {
-            ...previous,
-            documents: previous.documents.filter((document) => document.id !== deletedId)
-          }
+              ...previous,
+              documents: previous.documents.filter((document) => document.id !== deletedId)
+            }
           : previous
       );
       void client.invalidateQueries({ queryKey: key, exact: true });
@@ -457,52 +403,32 @@ export function CorrectionDocuments({
       if (deleteId !== undefined) return deleteDraftDocument(context.revision, deleteId);
       if (!type) throw new Error('No requested documents remain to be replaced.');
       if (fileError || !files.length) throw new Error(fileError || 'Choose a file.');
+      if (autoSortIdentity && files.length !== 2)
+        throw new Error(
+          vi
+            ? 'Chọn đủ ảnh mặt trước và mặt sau CCCD trước khi kiểm tra.'
+            : 'Select both identity card sides before checking.'
+        );
       if (identityBlocked)
         throw new Error('Identity photo checking is temporarily unavailable. Try again.');
       if (replacements.length && !confirmed)
         throw new Error('Confirm replacement of the current document.');
       const uploadContext = isIdentityDocument(type)
         ? await synchronizeDraftIdentity(context, representativeName, businessType, {
-          current: currentApplication, save: saveApplicationDraft, lifecycle: ownerLifecycle
-        })
+            current: currentApplication,
+            save: saveApplicationDraft,
+            lifecycle: ownerLifecycle
+          })
         : context;
       if (uploadContext.revision !== context.revision) await syncDocuments(uploadContext);
       if (checkingIdentityGroup && pairItems) {
-        if (files.length === 2)
+        if (groupIdentityOptions)
           return saveIdentityPair(uploadContext.id, uploadContext.revision, files[0], files[1]);
-        let latest = uploadContext;
-        const saved = new Set<File>();
-        try {
-          for (const [index, item] of pairItems.entries()) {
-            if (!item.side) continue;
-            const existing = query.data?.documents.find((doc) => doc.documentType === item.side);
-            latest = await correctDocument(
-              latest.revision,
-              item.side,
-              existing?.id ?? null,
-              files[index]
-            );
-            saved.add(files[index]);
-          }
-          return latest;
-        } catch (failure) {
-          if (saved.size) {
-            const pendingIndex = files.findIndex((file) => !saved.has(file));
-            const pendingSide = pairItems[pendingIndex].side;
-            if (pendingSide) setType(pendingSide);
-            setTargetId(null);
-            setFiles(files.filter((file) => !saved.has(file)));
-            setConfirmed(false);
-            await syncDocuments(latest);
-            throw new Error(
-              vi
-                ? 'Đã lưu một mặt CCCD. Vui lòng thử tải lại mặt còn lại.'
-                : 'One side was saved. Retry the remaining side.',
-              { cause: failure }
-            );
-          }
-          throw failure;
-        }
+        // A correction may replace only the rejected side; both selected photos still undergo pair validation.
+        const index = pairItems.findIndex((item) => item.side === type);
+        if (index < 0 || !current)
+          throw new Error('Choose the identity side requested for replacement.');
+        return correctDocument(uploadContext.revision, type, current.id, files[index]);
       }
       if (addingPages) return addDocumentPages(context.id, context.revision, type, files);
       if (files.length !== 1) throw new Error('Choose one file.');
@@ -551,12 +477,7 @@ export function CorrectionDocuments({
     );
   return (
     <section
-      aria-busy={
-        mutation.isPending ||
-        optimizing ||
-        (!!identityFile && !identityCheck) ||
-        (checkingIdentityGroup && !pairItems)
-      }
+      aria-busy={mutation.isPending || optimizing || (checkingIdentityGroup && !pairItems)}
       className='overflow-hidden rounded-2xl border border-indigo-500/15 bg-card shadow-sm'
       aria-label={tr(
         correcting ? 'Correct verification documents' : 'Upload verification document'
@@ -791,19 +712,6 @@ export function CorrectionDocuments({
                     ))}
                 </SelectContent>
               </Select>
-              {canPickPair && !autoSortIdentity && (
-                <div className='flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background/70 px-3 py-2'>
-                  <span className='text-xs font-medium'>{label(type)}</span>
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='sm'
-                    onClick={() => selectType('ID_CARD_FRONT')}
-                  >
-                    {vi ? 'Về chế độ tự nhận diện' : 'Use automatic detection'}
-                  </Button>
-                </div>
-              )}
               {current && allowsDocumentPages(type) && (
                 <Button type='button' variant='outline' size='sm' onClick={() => selectType(type)}>
                   {language === 'vi' ? 'Thêm trang thay vì thay tệp' : 'Add pages instead'}
@@ -822,12 +730,12 @@ export function CorrectionDocuments({
                 <p>
                   {autoSortIdentity
                     ? vi
-                      ? 'Chọn một hoặc hai ảnh. Hệ thống tự nhận diện mặt trước và mặt sau.'
-                      : 'Choose one or two photos. The system detects each side automatically.'
+                      ? 'Chọn đủ 2 ảnh mặt trước và mặt sau. Hệ thống chỉ kiểm tra khi đã có cả hai ảnh.'
+                      : 'Select both front and back photos. Checking starts only when both photos are selected.'
                     : requirement?.[language === 'vi' ? 'guidanceVi' : 'guidanceEn'] ||
-                    (language === 'vi'
-                      ? 'Chỉ tải lên nếu phù hợp với hồ sơ của bạn.'
-                      : 'Upload only if relevant to your application.')}
+                      (language === 'vi'
+                        ? 'Chỉ tải lên nếu phù hợp với hồ sơ của bạn.'
+                        : 'Upload only if relevant to your application.')}
                 </p>
               </div>
             </div>
@@ -869,7 +777,7 @@ export function CorrectionDocuments({
               {files.length ? (
                 <div className='w-full space-y-3'>
                   <div
-                    className={`grid gap-2 ${files.length > 1 ? 'grid-cols-2 sm:grid-cols-3' : 'mx-auto max-w-52'}`}
+                    className={`grid gap-2 ${autoSortIdentity ? 'mx-auto max-w-md grid-cols-2' : files.length > 1 ? 'grid-cols-2 sm:grid-cols-3' : 'mx-auto max-w-52'}`}
                   >
                     {files.slice(0, 10).map((file, index) => (
                       <div
@@ -889,7 +797,7 @@ export function CorrectionDocuments({
                           <X className='size-4' aria-hidden='true' />
                         </button>
                         {/^image\/(jpeg|png)$/.test(file.type) &&
-                          !documentFileError(file, query.data.maxFileSizeBytes, type || undefined) ? (
+                        !documentFileError(file, query.data.maxFileSizeBytes, type || undefined) ? (
                           <SelectedPhoto
                             key={file.name + file.size + file.lastModified}
                             file={file}
@@ -912,6 +820,20 @@ export function CorrectionDocuments({
                         </p>
                       </div>
                     ))}
+                    {missingIdentityPhoto && (
+                      <button
+                        type='button'
+                        className='relative z-10 flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-indigo-500/40 bg-background/80 p-3 text-primary transition-colors hover:border-indigo-500 hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50'
+                        aria-label={vi ? 'Thêm ảnh CCCD còn lại' : 'Add the other identity photo'}
+                        disabled={disabled || mutation.isPending || optimizing}
+                        onClick={() => additionalInput.current?.click()}
+                      >
+                        <Plus className='size-7' aria-hidden='true' />
+                        <span className='text-xs font-medium'>
+                          {vi ? 'Thêm ảnh mặt còn lại' : 'Add the other side'}
+                        </span>
+                      </button>
+                    )}
                   </div>
                   <span className='block text-xs font-medium text-indigo-600 dark:text-indigo-300'>
                     {vi
@@ -956,6 +878,18 @@ export function CorrectionDocuments({
                 }}
                 className='absolute inset-0 h-full w-full cursor-pointer opacity-0'
               />
+              <input
+                ref={additionalInput}
+                type='file'
+                accept={documentAccept(type)}
+                aria-label={vi ? 'Chọn ảnh CCCD còn lại' : 'Choose the other identity photo'}
+                onChange={(event) => {
+                  const added = Array.from(event.target.files ?? []);
+                  if (added.length) selectFiles([...files, ...added]);
+                  event.target.value = '';
+                }}
+                className='hidden'
+              />
             </div>
             {optimizing && (
               <div
@@ -975,6 +909,17 @@ export function CorrectionDocuments({
                 {vi ? 'Bỏ tệp đã chọn' : 'Clear selection'}
               </Button>
             )}
+            {missingIdentityPhoto && !fileError && (
+              <p
+                role='status'
+                aria-live='polite'
+                className='rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-800 dark:text-amber-300'
+              >
+                {vi
+                  ? 'Còn thiếu 1 ảnh CCCD. Nhấn dấu + bên cạnh để thêm ảnh mặt còn lại. Đủ 2 ảnh mới bắt đầu kiểm tra.'
+                  : 'One identity photo is missing. Press + beside the photo to add the other side. Checking starts when both photos are selected.'}
+              </p>
+            )}
             {checkingIdentityGroup && !fileError && (
               <div className='space-y-2 rounded-xl border bg-background/75 p-3 text-sm'>
                 <p
@@ -983,31 +928,16 @@ export function CorrectionDocuments({
                   className={`flex items-center gap-3 ${pairItems && !pairReady ? 'text-destructive' : 'text-muted-foreground'}`}
                 >
                   {!pairItems && (
-                    <LoaderCircle
-                      className='size-5 shrink-0 text-primary'
-                      aria-hidden='true'
-                    />
+                    <LoaderCircle className='size-5 shrink-0 text-primary' aria-hidden='true' />
                   )}
                   {!pairItems
                     ? vi
                       ? 'Đang kiểm tra ảnh CCCD…'
                       : 'Checking identity photos…'
                     : pairReady
-                      ? files.length === 2
-                        ? vi
-                          ? 'Đã đối chiếu số định danh và họ tên giữa hai mặt CCCD.'
-                          : 'Front and back have matching identity numbers and full names.'
-                        : vi
-                          ? representativeName?.trim()
-                            ? pairItems[0]?.side === 'ID_CARD_BACK'
-                              ? 'Họ tên khớp với dòng MRZ mặt sau (đối chiếu không dấu).'
-                              : 'Họ tên khớp với mặt trước CCCD.'
-                            : 'Đã đọc ảnh CCCD. Nhập họ tên người đại diện để đối chiếu.'
-                          : representativeName?.trim()
-                            ? pairItems[0]?.side === 'ID_CARD_BACK'
-                              ? 'The full name matches the back MRZ (without diacritics).'
-                              : 'The full name matches the front of the identity card.'
-                            : 'Identity photo read. Enter the representative name to compare.'
+                      ? vi
+                        ? 'Đã đối chiếu số định danh và họ tên giữa hai mặt CCCD.'
+                        : 'Front and back have matching identity numbers and full names.'
                       : pairFeedback?.issue === 'name'
                         ? vi
                           ? 'Họ tên người đại diện không khớp với CCCD. Kiểm tra lại tên đã nhập hoặc chọn đúng CCCD.'
@@ -1020,7 +950,9 @@ export function CorrectionDocuments({
                             ? 'Hai ảnh cùng một mặt. Hãy chọn thêm ảnh mặt còn lại.'
                             : 'Both photos show the same side. Choose the other side.'}
                 </p>
-                {sharedPairError && <p className='text-xs text-destructive'>{tr(sharedPairError)}</p>}
+                {sharedPairError && (
+                  <p className='text-xs text-destructive'>{tr(sharedPairError)}</p>
+                )}
                 {pairItems &&
                   !pairReady &&
                   pairItems.map((item, index) => (
@@ -1030,69 +962,24 @@ export function CorrectionDocuments({
                           {files[index].name} · {tr(item.error)}
                         </p>
                       )}
-                      {pairFeedback?.canKeepPhoto && <Button
-                        key={index}
-                        type='button'
-                        size='sm'
-                        variant='outline'
-                        onClick={() => {
-                          setType(item.side ?? 'ID_CARD_FRONT');
-                          setTargetId(null);
-                          setFiles([files[index]]);
-                          setConfirmed(false);
-                        }}
-                      >
-                        {vi ? 'Giữ ảnh' : 'Keep photo'} {index + 1}
-                      </Button>}
+                      {pairFeedback?.canKeepPhoto && (
+                        <Button
+                          key={index}
+                          type='button'
+                          size='sm'
+                          variant='outline'
+                          onClick={() => {
+                            if (groupIdentityOptions) setType(item.side ?? 'ID_CARD_FRONT');
+                            setTargetId(null);
+                            setFiles([files[index]]);
+                            setConfirmed(false);
+                          }}
+                        >
+                          {vi ? 'Giữ ảnh' : 'Keep photo'} {index + 1}
+                        </Button>
+                      )}
                     </div>
                   ))}
-              </div>
-            )}
-            {identityFile && (
-              <div
-                className={
-                  wrongSide
-                    ? 'space-y-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3'
-                    : undefined
-                }
-              >
-                <p
-                  role={identityCheck?.error ? 'alert' : 'status'}
-                  className={`flex items-center gap-2 text-sm ${identityCheck?.error ? 'text-destructive' : identityCheck ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'}`}
-                >
-                  {!identityCheck && (
-                    <LoaderCircle className='size-4' aria-hidden='true' />
-                  )}
-                  {wrongSide
-                    ? oppositeSide === 'ID_CARD_BACK'
-                      ? vi
-                        ? 'Bạn đã chọn nhầm ảnh mặt sau CCCD.'
-                        : 'You selected the back of the identity card.'
-                      : vi
-                        ? 'Bạn đã chọn nhầm ảnh mặt trước CCCD.'
-                        : 'You selected the front of the identity card.'
-                    : identityCheck?.error
-                      ? tr(identityCheck.error)
-                      : identityCheck
-                        ? vi
-                          ? 'Đã kiểm tra ảnh. Hai mặt chỉ được xác nhận cùng người khi đọc được số định danh trùng nhau.'
-                          : 'Photo checked. Both sides are confirmed together only when their identity numbers match.'
-                        : vi
-                          ? 'Đang kiểm tra ảnh căn cước…'
-                          : 'Checking identity card photo…'}
-                </p>
-                {canSwitchSide && (
-                  <Button type='button' variant='outline' size='sm' onClick={switchIdentitySide}>
-                    <ArrowLeftRight className='size-3.5' aria-hidden='true' />
-                    {oppositeSide === 'ID_CARD_BACK'
-                      ? vi
-                        ? 'Chuyển sang mặt sau'
-                        : 'Switch to back'
-                      : vi
-                        ? 'Chuyển sang mặt trước'
-                        : 'Switch to front'}
-                  </Button>
-                )}
               </div>
             )}
             {!!replacements.length && (
@@ -1137,7 +1024,7 @@ export function CorrectionDocuments({
               )}
               {mutation.isPending && mutation.variables === undefined
                 ? tr('Uploading…')
-                : checkingIdentityGroup && files.length === 2
+                : checkingIdentityGroup && groupIdentityOptions
                   ? vi
                     ? 'Tải lên cả hai mặt CCCD'
                     : 'Upload both identity card sides'
