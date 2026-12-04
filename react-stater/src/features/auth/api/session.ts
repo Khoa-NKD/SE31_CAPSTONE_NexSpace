@@ -1,4 +1,4 @@
-import { ApiError, request, type RequestOptions } from '../../../lib/api-client.ts';
+import { ApiError, getApiBaseUrl, request, type RequestOptions } from '../../../lib/api-client.ts';
 import { useAuthStore } from '../store/auth-store.ts';
 import type { AuthResponse, UserDto } from './types.ts';
 
@@ -23,7 +23,7 @@ export async function backendRequest<T>(
   }
   try {
     return await request<T>(endpoint, method, body, {
-      baseUrl: import.meta.env?.VITE_BACKEND_API_URL || '/api',
+      baseUrl: getApiBaseUrl(),
       headers: authenticated && token ? { Authorization: `Bearer ${token}` } : {},
       signal,
       ...options

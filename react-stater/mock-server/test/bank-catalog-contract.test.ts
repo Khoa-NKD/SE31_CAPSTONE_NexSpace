@@ -11,7 +11,7 @@ test('loads the bank directory from the public BE contract and caches it', async
   let calls = 0;
   globalThis.fetch = async (url, options) => {
     calls++;
-    assert.equal(url, '/api/public/banks');
+    assert.equal(url, 'http://localhost:8080/api/public/banks');
     assert.equal(options?.method, 'GET');
     assert.equal((options?.headers as Record<string, string>).Authorization, undefined);
     return Response.json({ success: true, statusCode: 200, data: [bank] });

@@ -1,4 +1,4 @@
-import { apiClient } from '@/lib/api-client';
+import { apiClient, buildApiUrl, getApiBaseUrl } from '@/lib/api-client';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import type {
   PaymentCheckoutResponse,
@@ -91,7 +91,11 @@ export const paymentService = {
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
-    const response = await fetch(`/api/customer/bookings/${bookingId}/receipt/download`, {
+    const downloadUrl = buildApiUrl(
+      `/customer/bookings/${bookingId}/receipt/download`,
+      getApiBaseUrl()
+    );
+    const response = await fetch(downloadUrl, {
       method: 'GET',
       headers
     });

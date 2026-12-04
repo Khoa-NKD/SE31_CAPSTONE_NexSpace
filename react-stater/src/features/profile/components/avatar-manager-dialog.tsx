@@ -31,7 +31,7 @@ import {
   useUpdateAvatarUrlMutation,
   useDeleteAvatarMutation
 } from '../api/mutations';
-import { ApiError, getApiBaseUrl } from '@/lib/api-client';
+import { ApiError, buildApiUrl, getApiBaseUrl } from '@/lib/api-client';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import type { UserDto } from '../api/types';
 import { ImageCropperModal } from './image-cropper-modal';
@@ -255,7 +255,10 @@ export function AvatarManagerDialog({ open, onOpenChange, user }: AvatarManagerD
 
       // 2. Nếu direct fetch bị chặn CORS, gọi qua proxy an toàn của Backend NexSpace
       if (!imageBlob) {
-        const proxyEndpoint = `${getApiBaseUrl()}/users/me/avatar/proxy?url=${encodeURIComponent(targetUrl)}`;
+        const proxyEndpoint = buildApiUrl(
+          `/users/me/avatar/proxy?url=${encodeURIComponent(targetUrl)}`,
+          getApiBaseUrl()
+        );
         const token = useAuthStore.getState().accessToken;
         const headers: Record<string, string> = {};
         if (token) {

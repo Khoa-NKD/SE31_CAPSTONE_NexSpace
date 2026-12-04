@@ -1,4 +1,4 @@
-import { ApiError } from '../../../lib/api-client.ts';
+import { ApiError, buildApiUrl, getApiBaseUrl } from '../../../lib/api-client.ts';
 import { useAuthStore } from '../../auth/store/auth-store.ts';
 import { validApplicationId } from './application-details.ts';
 
@@ -57,7 +57,7 @@ export async function fetchDocumentContent(
           ? 'Administrator sign-in is required.'
           : 'Applicant sign-in is required.'
     });
-  const response = await fetch(`${import.meta.env?.VITE_BACKEND_API_URL || '/api'}${endpoint}`, {
+  const response = await fetch(buildApiUrl(endpoint, getApiBaseUrl()), {
     method: 'GET',
     headers: { Authorization: `Bearer ${token}` },
     signal,
