@@ -3,6 +3,10 @@ import type { FloorLayout, ResourceOptions } from '../api/resources';
 import { moveWithRoom, type Placement } from './placement.ts';
 import { insideRoom, layoutGeometry, withSpatialParents } from './layout-placement.ts';
 import { decorationBelongsToRoom } from './room-door.ts';
+import {
+  generatedResourceCodeFromKey,
+  nextGeneratedResourceIdentity
+} from './generated-resource-names.ts';
 
 const poseFields = (p: Placement) => ({
   posX: p.x,
@@ -112,6 +116,7 @@ export function aiDesignPreview(
   options: ResourceOptions
 ): FloorLayout {
   const changes = proposal.design.resources;
+  const reservedNames = layout.resources.map((item) => ({ code: item.code, name: item.name }));
   const ids = new Map(changes.map((item, index) => [item.key, item.id ?? -(index + 1)]));
   const resources = layout.resources.filter(
     (item) =>
@@ -124,6 +129,14 @@ export function aiDesignPreview(
       ...resources,
       ...changes.map((change) => {
         const old = layout.resources.find((item) => item.id === change.id);
+        const category =
+          options.types.find((type) => type.id === change.resourceTypeId)?.category ??
+          proposal.design.newTypes?.find((type) => type.tempId === change.resourceTypeId)?.category;
+        const code =
+          old?.code ??
+          generatedResourceCodeFromKey(change.key) ??
+          nextGeneratedResourceIdentity(category, reservedNames).code;
+        if (!old) reservedNames.push({ code, name: change.name });
         return {
           ...old,
           id: ids.get(change.key)!,
@@ -134,16 +147,13 @@ export function aiDesignPreview(
             old?.capacity ??
             proposal.design.newTypes?.find((type) => type.tempId === change.resourceTypeId)
               ?.capacity,
-          code: old?.code ?? 'AI',
+          code,
           visual3d:
             old?.visual3d ??
             options.types.find((type) => type.id === change.resourceTypeId)?.visual3d ??
             proposal.design.newTypes?.find((type) => type.tempId === change.resourceTypeId)
               ?.visual3d,
-          category:
-            options.types.find((type) => type.id === change.resourceTypeId)?.category ??
-            proposal.design.newTypes?.find((type) => type.tempId === change.resourceTypeId)
-              ?.category,
+          category,
           parentRoomId: change.parentKey
             ? (ids.get(change.parentKey) ?? Number(change.parentKey.slice(2)))
             : null,

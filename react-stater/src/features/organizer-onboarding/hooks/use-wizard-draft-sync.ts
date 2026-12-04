@@ -10,8 +10,9 @@ import { useLocation } from '@tanstack/react-router';
 import { toast } from '@/lib/toast';
 import { useWizardSaveFeedback } from '../components/wizard-save-feedback';
 import { getWizardValidationMessage } from '../utils/wizard-copy';
+import { dismissWizardSaveResult, showWizardSaveResult } from '../utils/wizard-save-notification';
 import { useWizardStore } from '../store/wizard-store';
-import { mapWizardStateToCreateDto, mapWizardStateToUpdateDto } from '../utils/wizard-api-mapper';
+import { isDurableMediaUrl, mapWizardStateToCreateDto, mapWizardStateToUpdateDto } from '../utils/wizard-api-mapper';
 import { workspaceService, workspaceQueryKeys } from '@/features/workspaces/api';
 import type { CanonicalWorkspace } from '@/features/workspaces/api/types';
 import { ApiError, apiClient } from '@/lib/api-client';
@@ -26,6 +27,7 @@ export function useWizardDraftSync() {
   const location = useLocation();
   const store = useWizardStore();
   const [isSaving, setIsSaving] = useState(false);
+  const [hasConflict, setHasConflict] = useState(false);
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(store.lastSavedAt);
 
   const search = (location.search as Record<string, unknown>) || {};
@@ -54,33 +56,40 @@ export function useWizardDraftSync() {
     async (options?: {
       silent?: boolean;
       commitEdit?: boolean;
+      inlineErrors?: boolean;
     }): Promise<CanonicalWorkspace | null> => {
       const currentState = useWizardStore.getState();
+      dismissWizardSaveResult();
+      setHasConflict(false);
+      const failSave = (message: string) => {
+        currentState.setSyncError(message);
+        if (!options?.inlineErrors) {
+          showWizardSaveResult('error', c('Changes could not be saved', 'Chưa lưu được thay đổi'), message);
+        }
+        return null;
+      };
       const holidayError = holidayScheduleError(
         currentState.operatingHours.holidayCodes,
         currentState.operatingHours.holidaySchedules
       );
       if (holidayError) {
-        toast.error(holidayError);
-        return null;
+        return failSave(holidayError);
       }
       if (!currentState.canonicalWorkspaceId && !currentState.basicInfo.name.trim()) {
-        toast.error(
+        return failSave(
           c(
             'Enter the workspace name before saving or setting up floors.',
             'Nhập tên không gian trước khi lưu hoặc thiết lập sơ đồ tầng.'
           )
         );
-        return null;
       }
       if (routeWorkspaceId && currentState.canonicalWorkspaceId !== routeWorkspaceId) {
-        toast.error(
+        return failSave(
           c(
             'Wait for the workspace to finish loading before saving.',
             'Chờ tải xong thông tin không gian trước khi lưu.'
           )
         );
-        return null;
       }
       const editing = search.mode === 'edit';
       if (
@@ -90,8 +99,10 @@ export function useWizardDraftSync() {
           (item) => item.uploadStatus === 'uploading' || item.uploadStatus === 'error'
         )
       ) {
-        toast.error('Hoàn tất tải ảnh hoặc xử lý ảnh lỗi trước khi lưu.');
-        return null;
+        return failSave(c(
+          'Finish uploading or resolve failed photos before saving.',
+          'Hoàn tất tải ảnh hoặc xử lý ảnh lỗi trước khi lưu.'
+        ));
       }
       if (
         editing &&
@@ -126,6 +137,7 @@ export function useWizardDraftSync() {
       };
       setIsSaving(true);
       currentState.setIsSavingToServer(true);
+      currentState.setSyncError(null);
 
       const savePromise = Promise.resolve().then(async (): Promise<CanonicalWorkspace | null> => {
         try {
@@ -145,21 +157,13 @@ export function useWizardDraftSync() {
 
             currentState.setCanonicalWorkspace(
               String(updatedRecord.id),
-              updatedRecord.version ?? 1
+              updatedRecord.version
             );
             currentState.saveDraft();
             setLastSavedTime(updatedRecord.updatedAt);
 
             queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.all });
 
-            if (!options?.silent) {
-              toast.success(c('Workspace Draft Initialized', 'Đã tạo bản nháp không gian'), {
-                description: c(
-                  `Created draft "${updatedRecord.name}" (#${updatedRecord.id}).`,
-                  `Đã tạo bản nháp "${updatedRecord.name}" (#${updatedRecord.id}).`
-                )
-              });
-            }
           } else {
             // Incremental Draft Update via PATCH with optimistic concurrency
             const updateDto = mapWizardStateToUpdateDto(currentState, currentState.serverVersion);
@@ -180,7 +184,7 @@ export function useWizardDraftSync() {
                     media: currentState.editMediaDirty
                       ? {
                           items: currentState.media.items
-                            .filter((item) => /^https?:/.test(item.url))
+                            .filter((item) => isDurableMediaUrl(item.url))
                             .map((item, displayOrder) => ({
                               url: item.url,
                               isCover: item.id === currentState.media.coverPhotoId,
@@ -203,19 +207,6 @@ export function useWizardDraftSync() {
 
             queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.all });
 
-            if (!options?.silent && !editing) {
-              toast.success(
-                editing
-                  ? c('Changes saved', 'Đã lưu thay đổi')
-                  : c('Draft Saved to Server', 'Đã lưu bản nháp'),
-                {
-                  description: c(
-                    `Saved at ${new Date(updatedRecord.updatedAt).toLocaleTimeString('en-US')} (v${updatedRecord.version}).`,
-                    `Đã lưu lúc ${new Date(updatedRecord.updatedAt).toLocaleTimeString('vi-VN')} (v${updatedRecord.version}).`
-                  )
-                }
-              );
-            }
           }
 
           const latest = useWizardStore.getState();
@@ -235,43 +226,27 @@ export function useWizardDraftSync() {
                 stagedSite: undefined
               });
           }
+          if (!options?.silent && !editing) {
+            showWizardSaveResult('success', c('Draft saved', 'Đã lưu bản nháp'));
+          }
           if (editing && currentState.editAmenitiesDirty) {
             await queryClient.invalidateQueries({
               queryKey: amenityQueries.workspaceAmenities(currentState.canonicalWorkspaceId)
                 .queryKey
             });
           }
-          if (editing && options?.commitEdit && !location.pathname.endsWith('/review')) {
-            useWizardSaveFeedback.setState({ workspaceId: String(updatedRecord.id) });
-          }
           return updatedRecord;
         } catch (err: unknown) {
           if (!isCurrentDraft()) return null;
-          if (err instanceof ApiError) {
-            if (err.status === 409) {
-              const message = getWizardValidationMessage(err.message, c);
-              currentState.setSyncError(message);
-              toast.error(c('Changes could not be saved', 'Chưa lưu được thay đổi'), {
-                description: message
-              });
-            } else if (err.status === 400 && err.validationErrors) {
-              const firstErr = Object.values(err.validationErrors)[0];
-              toast.error(c('Draft Validation Warning', 'Bản nháp chưa hợp lệ'), {
-                description: firstErr || err.message
-              });
-            } else {
-              toast.error(c('Save Draft Failed', 'Không thể lưu bản nháp'), {
-                description: err.message
-              });
-            }
-          } else {
-            const msg =
-              err instanceof Error
-                ? err.message
-                : c('Unknown network failure', 'Lỗi kết nối không xác định');
-            toast.error(c('Network Error', 'Lỗi kết nối'), { description: msg });
-          }
-          return null;
+          setHasConflict(err instanceof ApiError && err.status === 409);
+          const detail =
+            err instanceof ApiError && err.validationErrors
+              ? Object.values(err.validationErrors)[0]
+              : undefined;
+          const message = detail || (err instanceof Error
+            ? err.message
+            : c('Unknown network failure', 'Lỗi kết nối không xác định'));
+          return failSave(getWizardValidationMessage(message, c));
         } finally {
           setIsSaving(false);
           if (isCurrentDraft()) currentState.setIsSavingToServer(false);
@@ -292,16 +267,25 @@ export function useWizardDraftSync() {
   const loadWorkspaceFromServer = useCallback(
     async (workspaceId: string) => {
       const sequence = ++loadSequenceRef.current;
+      const actorId = useAuthStore.getState().user?.id;
+      const initialDraft = useWizardStore.getState();
+      const isCurrentLoad = () => {
+        const draft = useWizardStore.getState();
+        return sequence === loadSequenceRef.current &&
+          useAuthStore.getState().user?.id === actorId &&
+          draft.canonicalWorkspaceId === initialDraft.canonicalWorkspaceId &&
+          draft.clientDraftKey === initialDraft.clientDraftKey;
+      };
       try {
         const [canonical, media, amenities, site] = await Promise.all([
           workspaceService.getWorkspaceById(workspaceId),
           workspaceService.getWorkspaceMedia(Number(workspaceId)),
           amenityService.getWorkspaceAmenities(workspaceId),
           queryClient.fetchQuery(
-            workspaceSiteOptions(useAuthStore.getState().user?.id ?? 0, Number(workspaceId))
+            workspaceSiteOptions(actorId ?? 0, Number(workspaceId))
           )
         ]);
-        if (sequence !== loadSequenceRef.current) return;
+        if (!isCurrentLoad()) return false;
         useWizardStore.getState().hydrateFromServer(canonical);
         const state = useWizardStore.getState();
         const items = media.map((item) => ({
@@ -329,8 +313,10 @@ export function useWizardDraftSync() {
         });
         state.markDraftSynced(true);
         setLastSavedTime(canonical.updatedAt);
+        setHasConflict(false);
+        return true;
       } catch (err: unknown) {
-        if (sequence !== loadSequenceRef.current) return;
+        if (!isCurrentLoad()) return false;
         const msg =
           err instanceof Error
             ? err.message
@@ -339,6 +325,7 @@ export function useWizardDraftSync() {
           c('Could not load workspace from server', 'Không thể tải thông tin không gian'),
           { description: msg }
         );
+        return false;
       }
     },
     [c, queryClient]
@@ -381,6 +368,7 @@ export function useWizardDraftSync() {
     isSaving: isSaving || store.isSavingToServer,
     lastSavedTime,
     syncError: store.syncError,
+    hasConflict,
     saveDraftToServer,
     loadWorkspaceFromServer
   };

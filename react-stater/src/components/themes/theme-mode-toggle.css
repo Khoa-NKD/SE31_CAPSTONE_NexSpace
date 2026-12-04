@@ -123,6 +123,9 @@
 }
 
 .ns-theme-switch__orb {
+  /* Texture filters must stay inside the spherical surface, including while it moves. */
+  overflow: hidden;
+  isolation: isolate;
   background: var(--orb-color);
   background-image:
     radial-gradient(circle at 32% 22%, #ffffff28, transparent 58%),
@@ -155,6 +158,7 @@
 .ns-theme-switch__craters,
 .ns-theme-switch__sun {
   position: absolute;
+  display: block;
   inset: 0;
   width: 100%;
   height: 100%;

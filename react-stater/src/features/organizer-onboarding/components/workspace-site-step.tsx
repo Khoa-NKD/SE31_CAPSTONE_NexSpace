@@ -1,4 +1,3 @@
-
 import { UiText } from '@/components/ui/ui-text';
 import { WizardStepIntro } from './wizard-step-intro';
 import { useWizardDraftSync } from '../hooks/use-wizard-draft-sync';
@@ -14,6 +13,8 @@ import { Input } from '@/components/ui/input';
 import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
 import { useAuthStore } from '@/features/auth/store/auth-store';
 import { workspaceQueryKeys } from '@/features/workspaces/api';
+import type { CanonicalWorkspace } from '@/features/workspaces/api/types';
+import { apiClient } from '@/lib/api-client';
 import { BuildingAddressFields } from '@/features/organizer-resources/components/building-address-fields';
 import { invalidateResources } from '@/features/organizer-resources/api/resources';
 import {
@@ -274,7 +275,7 @@ function SiteForm({
     try {
       if (editing) {
         useWizardStore.setState({ stagedSite: payload, isDraftSynced: false });
-        const saved = await saveDraftToServer({ commitEdit: true });
+        const saved = await saveDraftToServer({ commitEdit: true, inlineErrors: true });
         if (!saved) {
           setError(
             useWizardStore.getState().syncError ||
@@ -293,12 +294,32 @@ function SiteForm({
         ]);
         return;
       }
-      const saved = await saveWorkspaceSite(workspaceId, payload);
-      client.setQueryData(workspaceSiteOptions(actorId, workspaceId).queryKey, saved);
+      const siteKey = workspaceSiteOptions(actorId, workspaceId).queryKey;
+      const draft = useWizardStore.getState();
+      if (studio) {
+        const saved = await saveWorkspaceSite(workspaceId, payload);
+        client.setQueryData(siteKey, saved);
+      } else {
+        if (draft.canonicalWorkspaceId !== String(workspaceId) || draft.serverVersion == null) {
+          setError(c('Wait for the draft to load.', 'Chờ thông tin bản nháp tải xong.'));
+          return;
+        }
+        const saved = await apiClient.put<CanonicalWorkspace>(`/workspaces/${workspaceId}/editor`, {
+          workspace: { expectedVersion: draft.serverVersion },
+          site: payload
+        });
+        if (useAuthStore.getState().user?.id !== actorId ||
+            useWizardStore.getState().canonicalWorkspaceId !== draft.canonicalWorkspaceId) return;
+        draft.setServerVersion(saved.version);
+        draft.setSyncError(null);
+        draft.saveDraft();
+        await client.invalidateQueries({ queryKey: siteKey });
+      }
       await Promise.all([
         invalidateResources(client, actorId),
         client.invalidateQueries({ queryKey: workspaceQueryKeys.all })
       ]);
+      if (useAuthStore.getState().user?.id !== actorId) return;
       await forward();
     } catch (reason) {
       setError(
@@ -369,8 +390,8 @@ function SiteForm({
         >
           {showFloors && (
             <span className='rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground'>
-              <strong className='text-foreground'>{floors.length}</strong><UiText value={" tầng"} />{' '}
-              <span className='mx-2'>·</span>
+              <strong className='text-foreground'>{floors.length}</strong>
+              <UiText value={' tầng'} /> <span className='mx-2'>·</span>
               <strong className='text-primary'>{format(totalArea)} m²</strong>
             </span>
           )}

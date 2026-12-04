@@ -2,7 +2,7 @@
 import { UiText } from '@/components/ui/ui-text';
 import { holidayScheduleError } from '@/features/workspaces/utils/workspace-holiday-schedules';
 import { WorkspaceOverviewHero, WorkspaceOverviewNavigation } from './workspace-overview-hero';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useRouter, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/features/auth/store/auth-store';
@@ -11,8 +11,10 @@ import { amenityQueries } from '@/features/amenities/api/queries';
 import { amenityService } from '@/features/amenities/api/service';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Save, ArrowLeft, Pencil, X } from '@/components/ui/hugeicons';
-import { toast } from '@/lib/toast';
-import { workspaceQueryKeys, workspaceService } from '@/features/workspaces/api';
+import { showWizardSaveResult } from '../utils/wizard-save-notification';
+import { isDurableMediaUrl } from '../utils/wizard-api-mapper';
+import { useOrganizerCopy } from '@/hooks/use-organizer-copy';
+import { workspaceService } from '@/features/workspaces/api';
 import { useWizardStore } from '../store/wizard-store';
 import { useWizardDraftSync } from '../hooks/use-wizard-draft-sync';
 import { workspaceEditSnapshot, snapshotFromServer } from '../utils/workspace-edit-snapshot';
@@ -24,13 +26,16 @@ import {
 import { WizardStepIntro } from './wizard-step-intro';
 
 export function StepReviewChecklistView() {
+  const c = useOrganizerCopy();
   const router = useRouter();
   const client = useQueryClient();
   const search = useLocation().search as Record<string, unknown>;
   const editing = search.mode === 'edit';
   const state = useWizardStore();
   const workspaceId = state.canonicalWorkspaceId ?? String(search.id ?? '');
-  const { saveDraftToServer, isSaving } = useWizardDraftSync();
+  const { saveDraftToServer, loadWorkspaceFromServer, hasConflict, isSaving } = useWizardDraftSync();
+  const submitting = useRef(false);
+  const [reloading, setReloading] = useState(false);
   const [error, setError] = useState('');
   const actorId = useAuthStore((s) => s.user?.id ?? 0);
   const site = useQuery({
@@ -65,31 +70,48 @@ export function StepReviewChecklistView() {
     !!value.address.trim() &&
     value.floors.length > 0 &&
     (value.is247 || value.schedule.some((day) => day.isOpen)) &&
-    value.media.some((photo) => photo.cover && /^https?:/.test(photo.url));
+    value.media.some((photo) => photo.cover && isDurableMediaUrl(photo.url));
   const ready = !site.isPending && !site.isError && (!editing || !!original);
   async function save(next: boolean) {
-    if (isSaving || !ready) return;
+    if (submitting.current || isSaving || reloading || !ready || (!editing && !valid)) return;
+    submitting.current = true;
     setError('');
-    const saved = await saveDraftToServer({ commitEdit: editing, silent: true });
-    if (!saved) {
-      setError(
-        useWizardStore.getState().syncError || 'Chưa lưu được. Vui lòng kiểm tra lại thông tin.'
-      );
-      return;
+    try {
+      const saved = await saveDraftToServer({ commitEdit: editing, silent: true, inlineErrors: true });
+      const latest = useWizardStore.getState();
+      if (!saved || !latest.isDraftSynced) {
+        setError(latest.syncError || c(
+          'Review your latest changes before saving again.',
+          'Kiểm tra phần vừa chỉnh rồi lưu lại.'
+        ));
+        return;
+      }
+      latest.resetDraft();
+      showWizardSaveResult('success', c('Workspace saved', 'Đã lưu thông tin không gian'));
+      if (next) {
+        await router.navigate({
+          to: '/dashboard/organizer/floorplan',
+          search: { workspaceId: Number(saved.id) }
+        });
+      } else {
+        await router.navigate({
+          to: '/dashboard/organizer/workspaces/lifecycle',
+          search: { id: String(saved.id) }
+        });
+      }
+    } finally {
+      submitting.current = false;
     }
-    await client.invalidateQueries({ queryKey: workspaceQueryKeys.all });
-    useWizardStore.getState().resetDraft();
-    toast.success(editing ? 'Đã lưu thay đổi' : 'Đã lưu thông tin không gian');
-    if (next)
-      void router.navigate({
-        to: '/dashboard/organizer/floorplan',
-        search: { workspaceId: Number(saved.id) }
-      });
-    else
-      void router.navigate({
-        to: '/dashboard/organizer/workspaces/lifecycle',
-        search: { id: String(saved.id) }
-      });
+  }
+  async function reloadWorkspace() {
+    if (reloading || submitting.current || isSaving) return;
+    setReloading(true);
+    try {
+      await client.invalidateQueries({ queryKey: workspaceSiteOptions(actorId, Number(workspaceId)).queryKey });
+      if (await loadWorkspaceFromServer(workspaceId)) setError('');
+    } finally {
+      setReloading(false);
+    }
   }
   function cancel() {
     // Discard only this local working copy; no compensating write can overwrite another update.
@@ -187,12 +209,17 @@ export function StepReviewChecklistView() {
         editing={editing}
       />
       {error && (
-        <p
+        <div
           role='alert'
           className='rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-xs text-destructive'
         >
-          {error}
-        </p>
+          <p>{error}</p>
+          {hasConflict && (
+            <Button className='mt-3' size='sm' variant='outline' onClick={reloadWorkspace} disabled={reloading || isSaving}>
+              {c('Discard unsaved changes and reload', 'Bỏ thay đổi chưa lưu và tải lại')}
+            </Button>
+          )}
+        </div>
       )}
       <div className='wizard-actions overview-review-actions'>
         <p className='mr-auto text-xs text-muted-foreground'>
@@ -200,7 +227,7 @@ export function StepReviewChecklistView() {
         </p>
         {editing ? (
           <>
-            <Button variant='ghost' disabled={isSaving} onClick={cancel}>
+            <Button variant='ghost' disabled={isSaving || reloading} onClick={cancel}>
               <X className='size-4' /><UiText value={"Hủy thay đổi"} /></Button>
             <Button variant='outline' disabled={isSaving} asChild>
               <Link
@@ -210,7 +237,7 @@ export function StepReviewChecklistView() {
                 <Pencil className='size-4' /><UiText value={"Tiếp tục chỉnh sửa"} /></Link>
             </Button>
             <Button
-              disabled={isSaving || !ready || changeCount === 0}
+              disabled={isSaving || reloading || !ready || changeCount === 0}
               onClick={() => void save(false)}
             >
               <Save className='size-4' />
@@ -221,10 +248,10 @@ export function StepReviewChecklistView() {
           <>
             <Button
               variant='outline'
-              disabled={isSaving || !ready || !valid}
+              disabled={isSaving || reloading || !ready || !valid}
               onClick={() => void save(false)}
             ><UiText value={"Lưu và hoàn tất"} /></Button>
-            <Button disabled={isSaving || !ready || !valid} onClick={() => void save(true)}><UiText value={"Lưu và thiết lập sơ đồ"} /></Button>
+            <Button disabled={isSaving || reloading || !ready || !valid} onClick={() => void save(true)}><UiText value={"Lưu và thiết lập sơ đồ"} /></Button>
           </>
         )}
       </div>

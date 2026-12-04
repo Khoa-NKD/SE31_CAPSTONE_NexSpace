@@ -12,7 +12,7 @@ import { ResourceTypePhotoField } from './resource-type-photo-field';
 import { OrganizerPageHeader } from '@/components/layout/organizer-page-header';
 import { useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { copyDisplayName, copyResourceCode } from '../utils/copy-names';
+import { nextGeneratedResourceIdentity } from '../utils/generated-resource-names';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/features/auth/store/auth-store';
@@ -685,16 +685,16 @@ export function ResourceEditor({
     }
     const before = draftGeometry(snapshot.root.form)!;
     const after = { ...before, x: before.x + before.width + 20 };
-    const codes = canvasLayout.resources.map((item) => item.code);
-    const names = canvasLayout.resources.map((item) => item.name);
+    const identities = canvasLayout.resources.map((item) => ({ code: item.code, name: item.name }));
     const rootKey = nextKey.current--;
     const copies = [snapshot.root, ...snapshot.children].map((source, index) => {
       const pose = draftGeometry(source.form)!;
       const moved = index === 0 ? after : moveWithRoom(pose, before, after);
-      const code = copyResourceCode(source.form.code, codes);
-      const name = copyDisplayName(source.form.name, names, c('en', 'vi') as 'en' | 'vi');
-      codes.push(code);
-      names.push(name);
+      const category = options.types.find(
+        (type) => type.id === Number(source.form.resourceTypeId)
+      )?.category;
+      const { code, name } = nextGeneratedResourceIdentity(category, identities);
+      identities.push({ code, name });
       return {
         key: index === 0 ? rootKey : nextKey.current--,
         form: {

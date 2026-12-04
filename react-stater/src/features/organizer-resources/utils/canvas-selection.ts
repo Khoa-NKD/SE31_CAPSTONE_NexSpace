@@ -2,7 +2,8 @@ import type { FloorLayout } from '../api/resources';
 import { insideRoom, layoutGeometry, withSpatialParents } from './layout-placement.ts';
 import { floorCornerRadius } from './floor-outline.ts';
 import { placementFits, placementsOverlap, type Placement } from './placement.ts';
-import { copyDisplayName, copyResourceCode } from './copy-names.ts';
+import { copyDisplayName } from './copy-names.ts';
+import { nextGeneratedResourceIdentity } from './generated-resource-names.ts';
 import { decorationBelongsToRoom } from './room-door.ts';
 
 export function selectableShapes(layout: FloorLayout) {
@@ -177,14 +178,11 @@ export function pasteCanvasSelection(
   const [dx, dy] = offset;
   let nextId = Math.min(0, ...destination.resources.map((item) => item.id)) - 1;
   const idMap = new Map(resources.map((item) => [item.id, nextId--]));
-  const codes = destination.resources.map((item) => item.code);
-  const names = destination.resources.map((item) => item.name);
+  const identities = destination.resources.map((item) => ({ code: item.code, name: item.name }));
   const objectNames = (destination.decorations ?? []).map((item) => item.label);
   const copies = resources.map((item) => {
-    const code = copyResourceCode(item.code, codes),
-      name = copyDisplayName(item.name, names, language);
-    codes.push(code);
-    names.push(name);
+    const { code, name } = nextGeneratedResourceIdentity(item.category, identities);
+    identities.push({ code, name });
     return {
       ...item,
       id: idMap.get(item.id)!,

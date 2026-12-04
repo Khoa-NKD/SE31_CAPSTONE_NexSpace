@@ -1,4 +1,4 @@
-import { floorCornerRadius } from './floor-outline';
+import { floorCornerRadius } from './floor-outline.ts';
 import type { Category, FloorDecoration, FloorLayout } from '../api/resources';
 import { moveWithRoom, placementFits, placementsOverlap, type Placement } from './placement.ts';
 import { decorationBelongsToRoom, doorRoomBoundary } from './room-door.ts';
