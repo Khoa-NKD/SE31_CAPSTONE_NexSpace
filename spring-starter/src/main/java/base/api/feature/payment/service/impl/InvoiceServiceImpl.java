@@ -5,10 +5,14 @@ import base.api.feature.payment.dto.response.InvoiceResponseDTO;
 import base.api.feature.payment.repository.IPaymentTransactionRepository;
 import base.api.feature.payment.service.IInvoiceService;
 import base.api.shared.config.EmailService;
+import base.api.shared.entity.UserModel;
 import base.api.shared.entity.booking.BookingModel;
 import base.api.shared.entity.payment.PaymentTransactionModel;
+import base.api.shared.entity.resource.BookableResourceModel;
+import base.api.shared.entity.workspace.WorkspaceModel;
 import base.api.shared.enums.BookingStatus;
 import base.api.shared.enums.PaymentStatus;
+import base.api.shared.enums.PriceType;
 import base.api.shared.exception.BadRequestException;
 import base.api.shared.exception.NotFoundException;
 import com.cloudinary.Cloudinary;
@@ -16,10 +20,11 @@ import com.cloudinary.utils.ObjectUtils;
 import com.lowagie.text.Document;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
-import com.lowagie.text.FontFactory;
 import com.lowagie.text.PageSize;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Phrase;
+import com.lowagie.text.Rectangle;
+import com.lowagie.text.pdf.BaseFont;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
@@ -32,9 +37,15 @@ import org.springframework.util.StringUtils;
 
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Slf4j
@@ -59,6 +70,34 @@ public class InvoiceServiceImpl implements IInvoiceService {
     private String invoiceRootFolder;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter DATE_ONLY_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter TIME_ONLY_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+
+    private static final Color COLOR_INDIGO = new Color(79, 70, 229);
+    private static final Color COLOR_INDIGO_DARK = new Color(67, 56, 202);
+    private static final Color COLOR_INDIGO_BG = new Color(238, 242, 255);
+    private static final Color COLOR_INDIGO_BORDER = new Color(199, 210, 254);
+    private static final Color COLOR_INK = new Color(15, 23, 42);
+    private static final Color COLOR_BODY = new Color(51, 65, 85);
+    private static final Color COLOR_MUTED = new Color(100, 116, 139);
+    private static final Color COLOR_SURFACE = new Color(248, 250, 252);
+    private static final Color COLOR_TABLE_HEADER_BG = new Color(241, 245, 249);
+    private static final Color COLOR_BORDER = new Color(226, 232, 240);
+    private static final Color COLOR_TABLE_HEADER_BORDER = new Color(203, 213, 225);
+
+    private static final Color COLOR_EMERALD = new Color(4, 120, 87);
+    private static final Color COLOR_EMERALD_BG = new Color(236, 253, 245);
+    private static final Color COLOR_EMERALD_BORDER = new Color(167, 243, 208);
+
+    private static final Color COLOR_AMBER = new Color(180, 83, 9);
+    private static final Color COLOR_AMBER_BG = new Color(255, 251, 235);
+    private static final Color COLOR_AMBER_BORDER = new Color(253, 230, 138);
+
+    private static final Color COLOR_RED = new Color(185, 28, 28);
+    private static final Color COLOR_RED_BG = new Color(254, 242, 242);
+    private static final Color COLOR_RED_BORDER = new Color(254, 202, 202);
+
+    private static volatile byte[] cachedFontBytes;
 
     @Override
     @Transactional(readOnly = true)
@@ -120,9 +159,7 @@ public class InvoiceServiceImpl implements IInvoiceService {
             secureUrl = "/api/customer/bookings/" + booking.getId() + "/receipt/download";
         }
 
-        BigDecimal amount = (tx != null && tx.getReceivedAmount() != null)
-                ? tx.getReceivedAmount()
-                : booking.getFinalPrice();
+        BigDecimal amount = resolveTotalAmount(booking, tx);
 
         return InvoiceResponseDTO.builder()
                 .bookingId(booking.getId())
@@ -154,131 +191,52 @@ public class InvoiceServiceImpl implements IInvoiceService {
 
     private byte[] createPdfDocument(BookingModel booking, PaymentTransactionModel tx) {
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            Document document = new Document(PageSize.A4, 36, 36, 36, 36);
+            Document document = new Document(PageSize.A4, 40, 40, 32, 32);
             PdfWriter.getInstance(document, out);
+
+            BaseFont baseFont = createVietnameseBaseFont();
+            String orderCodeStr = (tx != null && tx.getOrderCode() != null)
+                    ? String.valueOf(tx.getOrderCode())
+                    : String.valueOf(booking.getId());
+            String invoiceNumber = "INV-" + orderCodeStr;
+
+            document.addTitle(nfc("Hóa đơn điện tử NexSpace - " + invoiceNumber));
+            document.addAuthor("NexSpace");
+            document.addSubject(nfc("Biên nhận thanh toán đặt chỗ"));
             document.open();
 
-            Font fontBrand = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 22, new Color(30, 41, 59));
-            Font fontHeader = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, new Color(30, 41, 59));
-            Font fontSub = FontFactory.getFont(FontFactory.HELVETICA, 10, new Color(100, 116, 139));
-            Font fontBold = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, new Color(30, 41, 59));
-            Font fontNormal = FontFactory.getFont(FontFactory.HELVETICA, 10, new Color(51, 65, 85));
-            Font fontPaid = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, new Color(16, 185, 129));
+            Font fontBrand = new Font(baseFont, 22, Font.BOLD, COLOR_INDIGO);
+            Font fontDocTitle = new Font(baseFont, 15, Font.BOLD, COLOR_INK);
+            Font fontKicker = new Font(baseFont, 8.5f, Font.BOLD, COLOR_INDIGO);
+            Font fontCardTitle = new Font(baseFont, 10.5f, Font.BOLD, COLOR_INK);
+            Font fontBody = new Font(baseFont, 9.5f, Font.NORMAL, COLOR_BODY);
+            Font fontBodyBold = new Font(baseFont, 9.5f, Font.BOLD, COLOR_INK);
+            Font fontDiscount = new Font(baseFont, 9.5f, Font.BOLD, COLOR_EMERALD);
+            Font fontMuted = new Font(baseFont, 9, Font.NORMAL, COLOR_MUTED);
+            Font fontSmallMuted = new Font(baseFont, 8.5f, Font.NORMAL, COLOR_MUTED);
+            Font fontTinyMuted = new Font(baseFont, 8, Font.NORMAL, COLOR_MUTED);
+            Font fontTotalLabel = new Font(baseFont, 8.5f, Font.BOLD, COLOR_INDIGO_DARK);
+            Font fontTotalValue = new Font(baseFont, 15, Font.BOLD, COLOR_INDIGO);
 
-            // Header Section
-            PdfPTable headerTable = new PdfPTable(2);
-            headerTable.setWidthPercentage(100);
-            headerTable.setWidths(new float[]{60, 40});
+            // 1. Top Brand Bar
+            addTopBrandBar(document);
 
-            PdfPCell leftCell = new PdfPCell();
-            leftCell.setBorder(PdfPCell.NO_BORDER);
-            leftCell.addElement(new Paragraph("NEXSPACE", fontBrand));
-            leftCell.addElement(new Paragraph("Nền tảng Đặt Không gian làm việc thông minh", fontSub));
-            leftCell.addElement(new Paragraph("support@nexspace.vn • www.nexspace.vn", fontSub));
-            headerTable.addCell(leftCell);
+            // 2. Header (Brand left | Invoice title, number, date, status pill right)
+            addHeaderSection(document, booking, tx, invoiceNumber, baseFont, fontBrand, fontDocTitle, fontBodyBold, fontMuted, fontSmallMuted);
+            addHorizontalDivider(document, 10f, 14f);
 
-            String orderCodeStr = (tx != null && tx.getOrderCode() != null) ? String.valueOf(tx.getOrderCode()) : String.valueOf(booking.getId());
-            PdfPCell rightCell = new PdfPCell();
-            rightCell.setBorder(PdfPCell.NO_BORDER);
-            rightCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
-            rightCell.addElement(new Paragraph("HÓA ĐƠN ĐIỆN TỬ / RECEIPT", fontHeader));
-            rightCell.addElement(new Paragraph("Số hóa đơn: INV-" + orderCodeStr, fontBold));
-            String dateStr = (tx != null && tx.getPaidAt() != null)
-                    ? tx.getPaidAt().format(DATE_FORMATTER)
-                    : LocalDateTime.now().format(DATE_FORMATTER);
-            rightCell.addElement(new Paragraph("Ngày thanh toán: " + dateStr, fontSub));
-            rightCell.addElement(new Paragraph("[ ĐÃ THANH TOÁN / PAID ]", fontPaid));
-            headerTable.addCell(rightCell);
+            // 3. Customer & Workspace Info Cards
+            addInfoCardsSection(document, booking, fontKicker, fontCardTitle, fontBody, fontBodyBold);
 
-            document.add(headerTable);
-            document.add(new Paragraph(" "));
+            // 4. Service Details Table
+            BigDecimal totalAmount = resolveTotalAmount(booking, tx);
+            addDetailsSection(document, booking, totalAmount, fontKicker, fontBodyBold, fontBody, fontSmallMuted);
 
-            // Billed To & Workspace Info Table
-            PdfPTable infoTable = new PdfPTable(2);
-            infoTable.setWidthPercentage(100);
-            infoTable.setWidths(new float[]{50, 50});
+            // 5. Payment Metadata & Financial Summary
+            addSummarySection(document, booking, tx, totalAmount, fontKicker, fontBody, fontBodyBold, fontDiscount, fontSmallMuted, fontTinyMuted, fontTotalLabel, fontTotalValue);
 
-            PdfPCell customerCell = new PdfPCell();
-            customerCell.setBackgroundColor(new Color(248, 250, 252));
-            customerCell.setPadding(10);
-            customerCell.addElement(new Paragraph("THÔNG TIN KHÁCH HÀNG (BILLED TO)", fontBold));
-            String customerName = booking.getCustomer() != null ? booking.getCustomer().getFullName() : "N/A";
-            String customerEmail = booking.getCustomer() != null ? booking.getCustomer().getEmail() : "N/A";
-            customerCell.addElement(new Paragraph("Họ và tên: " + customerName, fontNormal));
-            customerCell.addElement(new Paragraph("Email: " + customerEmail, fontNormal));
-            infoTable.addCell(customerCell);
-
-            PdfPCell workspaceCell = new PdfPCell();
-            workspaceCell.setBackgroundColor(new Color(248, 250, 252));
-            workspaceCell.setPadding(10);
-            workspaceCell.addElement(new Paragraph("ĐỊA ĐIỂM SỬ DỤNG (WORKSPACE)", fontBold));
-            String wsName = booking.getWorkspace() != null ? booking.getWorkspace().getName() : "NexSpace Workspace";
-            String wsAddress = booking.getWorkspace() != null ? booking.getWorkspace().getAddress() : "Việt Nam";
-            workspaceCell.addElement(new Paragraph("Không gian: " + wsName, fontNormal));
-            workspaceCell.addElement(new Paragraph("Địa chỉ: " + wsAddress, fontNormal));
-            infoTable.addCell(workspaceCell);
-
-            document.add(infoTable);
-            document.add(new Paragraph(" "));
-
-            // Booking Details Table
-            PdfPTable detailsTable = new PdfPTable(4);
-            detailsTable.setWidthPercentage(100);
-            detailsTable.setWidths(new float[]{40, 25, 15, 20});
-
-            addTableHeader(detailsTable, "Mục Dịch Vụ", fontBold);
-            addTableHeader(detailsTable, "Thời Gian Đặt", fontBold);
-            addTableHeader(detailsTable, "Số Người", fontBold);
-            addTableHeader(detailsTable, "Thành Tiền", fontBold);
-
-            String resourceName = booking.getResource() != null ? booking.getResource().getName() : "Chỗ ngồi làm việc";
-            String startStr = booking.getStartTime() != null ? booking.getStartTime().format(DATE_FORMATTER) : "";
-            String endStr = booking.getEndTime() != null ? booking.getEndTime().format(DATE_FORMATTER) : "";
-            String timeRange = startStr + " - " + endStr;
-
-            BigDecimal amount = (tx != null && tx.getReceivedAmount() != null)
-                    ? tx.getReceivedAmount()
-                    : booking.getFinalPrice();
-
-            addTableCell(detailsTable, "Đặt chỗ: " + resourceName + "\nMã đặt chỗ: #" + booking.getBookingCode(), fontNormal);
-            addTableCell(detailsTable, timeRange, fontNormal);
-            addTableCell(detailsTable, String.valueOf(booking.getPartySize()) + " người", fontNormal);
-            addTableCell(detailsTable, formatCurrency(amount) + " VND", fontBold);
-
-            document.add(detailsTable);
-            document.add(new Paragraph(" "));
-
-            // Payment Summary Box
-            PdfPTable summaryTable = new PdfPTable(2);
-            summaryTable.setWidthPercentage(100);
-            summaryTable.setWidths(new float[]{60, 40});
-
-            PdfPCell notesCell = new PdfPCell();
-            notesCell.setBorder(PdfPCell.NO_BORDER);
-            notesCell.addElement(new Paragraph("PHƯƠNG THỨC THANH TOÁN: PayOS (VietQR Napas 24/7)", fontBold));
-            if (tx != null && StringUtils.hasText(tx.getGatewayTransactionId())) {
-                notesCell.addElement(new Paragraph("Mã tham chiếu ngân hàng: " + tx.getGatewayTransactionId(), fontSub));
-            }
-            if (StringUtils.hasText(booking.getQrTokenHash())) {
-                notesCell.addElement(new Paragraph("Mã check-in số hóa: " + booking.getQrTokenHash(), fontSub));
-            }
-            summaryTable.addCell(notesCell);
-
-            PdfPCell totalCell = new PdfPCell();
-            totalCell.setBackgroundColor(new Color(241, 245, 249));
-            totalCell.setPadding(10);
-            totalCell.addElement(new Paragraph("TỔNG THANH TOÁN (TOTAL):", fontSub));
-            Paragraph totalPara = new Paragraph(formatCurrency(amount) + " VND", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, new Color(79, 70, 229)));
-            totalCell.addElement(totalPara);
-            summaryTable.addCell(totalCell);
-
-            document.add(summaryTable);
-            document.add(new Paragraph(" "));
-
-            // Footer
-            Paragraph footer = new Paragraph("Cảm ơn bạn đã lựa chọn NexSpace! Hóa đơn điện tử này có giá trị xác nhận dịch vụ chính thức.", fontSub);
-            footer.setAlignment(Element.ALIGN_CENTER);
-            document.add(footer);
+            // 6. Footer
+            addFooterSection(document, fontSmallMuted);
 
             document.close();
             return out.toByteArray();
@@ -288,17 +246,539 @@ public class InvoiceServiceImpl implements IInvoiceService {
         }
     }
 
-    private void addTableHeader(PdfPTable table, String text, Font font) {
-        PdfPCell cell = new PdfPCell(new Phrase(text, font));
-        cell.setBackgroundColor(new Color(226, 232, 240));
-        cell.setPadding(6);
+    private void addTopBrandBar(Document document) throws Exception {
+        PdfPTable bar = new PdfPTable(1);
+        bar.setWidthPercentage(100);
+        bar.setSpacingAfter(14f);
+        PdfPCell cell = new PdfPCell(new Phrase(" "));
+        cell.setBorder(Rectangle.NO_BORDER);
+        cell.setBackgroundColor(COLOR_INDIGO);
+        cell.setFixedHeight(4f);
+        cell.setPadding(0);
+        bar.addCell(cell);
+        document.add(bar);
+    }
+
+    private void addHeaderSection(
+            Document document,
+            BookingModel booking,
+            PaymentTransactionModel tx,
+            String invoiceNumber,
+            BaseFont baseFont,
+            Font fontBrand,
+            Font fontDocTitle,
+            Font fontBodyBold,
+            Font fontMuted,
+            Font fontSmallMuted) throws Exception {
+
+        PdfPTable headerTable = new PdfPTable(2);
+        headerTable.setWidthPercentage(100);
+        headerTable.setWidths(new float[]{56f, 44f});
+
+        PdfPCell leftCell = new PdfPCell();
+        leftCell.setBorder(Rectangle.NO_BORDER);
+        leftCell.setPadding(0);
+        leftCell.addElement(paragraph("NEXSPACE", fontBrand, Element.ALIGN_LEFT, 24f, 3f));
+        leftCell.addElement(paragraph("Nền tảng đặt không gian làm việc thông minh", fontMuted, Element.ALIGN_LEFT, 13f, 2f));
+        leftCell.addElement(paragraph("nexspace305@gmail.com  |  https://nexspace.sbs", fontSmallMuted, Element.ALIGN_LEFT, 12f, 0f));
+        headerTable.addCell(leftCell);
+
+        LocalDateTime issuedDate = resolveIssuedDate(booking, tx);
+        PdfPCell rightCell = new PdfPCell();
+        rightCell.setBorder(Rectangle.NO_BORDER);
+        rightCell.setPadding(0);
+        rightCell.addElement(paragraph("HÓA ĐƠN ĐIỆN TỬ", fontDocTitle, Element.ALIGN_RIGHT, 18f, 3f));
+        rightCell.addElement(paragraph("Số hóa đơn: " + invoiceNumber, fontBodyBold, Element.ALIGN_RIGHT, 13f, 2f));
+        rightCell.addElement(paragraph("Ngày xuất: " + issuedDate.format(DATE_FORMATTER), fontMuted, Element.ALIGN_RIGHT, 13f, 6f));
+        rightCell.addElement(createStatusPillTable(booking, tx, baseFont));
+        headerTable.addCell(rightCell);
+
+        document.add(headerTable);
+    }
+
+    private PdfPTable createStatusPillTable(BookingModel booking, PaymentTransactionModel tx, BaseFont baseFont) {
+        String label = "ĐÃ THANH TOÁN";
+        Color textColor = COLOR_EMERALD;
+        Color bgColor = COLOR_EMERALD_BG;
+        Color borderColor = COLOR_EMERALD_BORDER;
+
+        if (booking.getStatus() == BookingStatus.CANCELLED
+                || (tx != null && tx.getStatus() == PaymentStatus.CANCELLED)) {
+            label = "ĐÃ HỦY";
+            textColor = COLOR_RED;
+            bgColor = COLOR_RED_BG;
+            borderColor = COLOR_RED_BORDER;
+        } else if (booking.getStatus() == BookingStatus.NO_SHOW) {
+            label = "KHÔNG ĐẾN NHẬN CHỖ";
+            textColor = COLOR_AMBER;
+            bgColor = COLOR_AMBER_BG;
+            borderColor = COLOR_AMBER_BORDER;
+        }
+
+        String normalized = nfc(label);
+        Font badgeFont = new Font(baseFont, 8.5f, Font.BOLD, textColor);
+        float textWidth = baseFont.getWidthPoint(normalized, 8.5f);
+
+        PdfPTable pillTable = new PdfPTable(1);
+        pillTable.setTotalWidth(textWidth + 22f);
+        pillTable.setLockedWidth(true);
+        pillTable.setHorizontalAlignment(Element.ALIGN_RIGHT);
+
+        PdfPCell pillCell = new PdfPCell(new Phrase(normalized, badgeFont));
+        pillCell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        pillCell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        pillCell.setBackgroundColor(bgColor);
+        pillCell.setBorderColor(borderColor);
+        pillCell.setBorderWidth(0.75f);
+        pillCell.setPaddingTop(4f);
+        pillCell.setPaddingBottom(5f);
+        pillCell.setPaddingLeft(10f);
+        pillCell.setPaddingRight(10f);
+        pillTable.addCell(pillCell);
+        return pillTable;
+    }
+
+    private void addInfoCardsSection(
+            Document document,
+            BookingModel booking,
+            Font fontKicker,
+            Font fontCardTitle,
+            Font fontBody,
+            Font fontBodyBold) throws Exception {
+
+        PdfPTable infoTable = new PdfPTable(3);
+        infoTable.setWidthPercentage(100);
+        infoTable.setWidths(new float[]{48.5f, 3f, 48.5f});
+        infoTable.setSpacingAfter(16f);
+
+        PdfPCell customerCell = createInfoCardCell();
+        customerCell.addElement(paragraph("THÔNG TIN KHÁCH HÀNG", fontKicker, Element.ALIGN_LEFT, 12f, 5f));
+        customerCell.addElement(paragraph(resolveCustomerName(booking.getCustomer()), fontCardTitle, Element.ALIGN_LEFT, 14f, 4f));
+        String customerEmail = booking.getCustomer() != null && StringUtils.hasText(booking.getCustomer().getEmail())
+                ? booking.getCustomer().getEmail().trim()
+                : "Chưa cập nhật";
+        customerCell.addElement(paragraph("Email: " + customerEmail, fontBody, Element.ALIGN_LEFT, 14f, 2f));
+        if (booking.getCustomer() != null && StringUtils.hasText(booking.getCustomer().getPhone())) {
+            customerCell.addElement(paragraph("Điện thoại: " + booking.getCustomer().getPhone().trim(), fontBody, Element.ALIGN_LEFT, 14f, 2f));
+        }
+        String bookingCode = StringUtils.hasText(booking.getBookingCode()) ? booking.getBookingCode().trim() : String.valueOf(booking.getId());
+        customerCell.addElement(paragraph("Mã đặt chỗ: #" + bookingCode, fontBodyBold, Element.ALIGN_LEFT, 14f, 0f));
+        infoTable.addCell(customerCell);
+
+        PdfPCell spacerCell = new PdfPCell();
+        spacerCell.setBorder(Rectangle.NO_BORDER);
+        infoTable.addCell(spacerCell);
+
+        PdfPCell workspaceCell = createInfoCardCell();
+        workspaceCell.addElement(paragraph("ĐỊA ĐIỂM SỬ DỤNG", fontKicker, Element.ALIGN_LEFT, 12f, 5f));
+        String wsName = (booking.getWorkspace() != null && StringUtils.hasText(booking.getWorkspace().getName()))
+                ? booking.getWorkspace().getName().trim()
+                : "NexSpace Workspace";
+        workspaceCell.addElement(paragraph(wsName, fontCardTitle, Element.ALIGN_LEFT, 14f, 4f));
+        workspaceCell.addElement(paragraph("Địa chỉ: " + resolveWorkspaceAddress(booking.getWorkspace()), fontBody, Element.ALIGN_LEFT, 14f, 2f));
+        if (booking.getWorkspace() != null && StringUtils.hasText(booking.getWorkspace().getSupportPhone())) {
+            workspaceCell.addElement(paragraph("Liên hệ cơ sở: " + booking.getWorkspace().getSupportPhone().trim(), fontBody, Element.ALIGN_LEFT, 14f, 0f));
+        }
+        infoTable.addCell(workspaceCell);
+
+        document.add(infoTable);
+    }
+
+    private PdfPCell createInfoCardCell() {
+        PdfPCell cell = new PdfPCell();
+        cell.setBackgroundColor(COLOR_SURFACE);
+        cell.setBorderColor(COLOR_BORDER);
+        cell.setBorderWidth(0.75f);
+        cell.setPadding(11f);
+        return cell;
+    }
+
+    private void addDetailsSection(
+            Document document,
+            BookingModel booking,
+            BigDecimal totalAmount,
+            Font fontKicker,
+            Font fontBodyBold,
+            Font fontBody,
+            Font fontSmallMuted) throws Exception {
+
+        document.add(paragraph("CHI TIẾT DỊCH VỤ", fontKicker, Element.ALIGN_LEFT, 12f, 6f));
+
+        PdfPTable detailsTable = new PdfPTable(4);
+        detailsTable.setWidthPercentage(100);
+        detailsTable.setWidths(new float[]{42f, 26f, 12f, 20f});
+        detailsTable.setSpacingAfter(16f);
+
+        addDetailsHeaderCell(detailsTable, "Dịch vụ / Vị trí", fontBodyBold, Element.ALIGN_LEFT);
+        addDetailsHeaderCell(detailsTable, "Thời gian sử dụng", fontBodyBold, Element.ALIGN_LEFT);
+        addDetailsHeaderCell(detailsTable, "Số khách", fontBodyBold, Element.ALIGN_CENTER);
+        addDetailsHeaderCell(detailsTable, "Thành tiền", fontBodyBold, Element.ALIGN_RIGHT);
+
+        // Col 1: Resource name/label + zone & price type
+        PdfPCell serviceCell = createDetailsDataCell();
+        serviceCell.addElement(paragraph(resolveResourceTitle(booking.getResource()), fontBodyBold, Element.ALIGN_LEFT, 14f, 2f));
+        String subMeta = resolveResourceSubMeta(booking);
+        if (StringUtils.hasText(subMeta)) {
+            serviceCell.addElement(paragraph(subMeta, fontSmallMuted, Element.ALIGN_LEFT, 12f, 0f));
+        }
+        detailsTable.addCell(serviceCell);
+
+        // Col 2: Smart date/time range
+        PdfPCell timeCell = createDetailsDataCell();
+        addTimeRangeContent(timeCell, booking.getStartTime(), booking.getEndTime(), fontBodyBold, fontBody);
+        detailsTable.addCell(timeCell);
+
+        // Col 3: Party size
+        PdfPCell partyCell = createDetailsDataCell();
+        partyCell.addElement(paragraph(booking.getPartySize() + " người", fontBody, Element.ALIGN_CENTER, 14f, 0f));
+        detailsTable.addCell(partyCell);
+
+        // Col 4: Base line amount (or totalAmount when baseAmount absent)
+        BigDecimal lineAmount = (booking.getBaseAmount() != null && booking.getBaseAmount().compareTo(BigDecimal.ZERO) > 0)
+                ? booking.getBaseAmount()
+                : totalAmount;
+        PdfPCell amountCell = createDetailsDataCell();
+        amountCell.addElement(paragraph(formatCurrency(lineAmount) + " VNĐ", fontBodyBold, Element.ALIGN_RIGHT, 14f, 0f));
+        detailsTable.addCell(amountCell);
+
+        document.add(detailsTable);
+    }
+
+    private void addDetailsHeaderCell(PdfPTable table, String text, Font font, int alignment) {
+        PdfPCell cell = new PdfPCell();
+        cell.setBackgroundColor(COLOR_TABLE_HEADER_BG);
+        cell.setBorder(Rectangle.BOTTOM);
+        cell.setBorderColorBottom(COLOR_TABLE_HEADER_BORDER);
+        cell.setBorderWidthBottom(0.75f);
+        cell.setPadding(8f);
+        cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        cell.addElement(paragraph(text, font, alignment, 13f, 0f));
         table.addCell(cell);
     }
 
-    private void addTableCell(PdfPTable table, String text, Font font) {
-        PdfPCell cell = new PdfPCell(new Phrase(text, font));
-        cell.setPadding(6);
-        table.addCell(cell);
+    private PdfPCell createDetailsDataCell() {
+        PdfPCell cell = new PdfPCell();
+        cell.setBorder(Rectangle.BOTTOM);
+        cell.setBorderColorBottom(COLOR_BORDER);
+        cell.setBorderWidthBottom(0.75f);
+        cell.setPaddingTop(10f);
+        cell.setPaddingBottom(10f);
+        cell.setPaddingLeft(8f);
+        cell.setPaddingRight(8f);
+        cell.setVerticalAlignment(Element.ALIGN_TOP);
+        return cell;
+    }
+
+    private void addTimeRangeContent(
+            PdfPCell cell,
+            LocalDateTime startTime,
+            LocalDateTime endTime,
+            Font fontBold,
+            Font fontBody) {
+
+        if (startTime == null && endTime == null) {
+            cell.addElement(paragraph("Chưa cập nhật", fontBody, Element.ALIGN_LEFT, 14f, 0f));
+            return;
+        }
+        if (startTime != null && endTime != null && startTime.toLocalDate().equals(endTime.toLocalDate())) {
+            cell.addElement(paragraph(startTime.format(DATE_ONLY_FORMATTER), fontBold, Element.ALIGN_LEFT, 14f, 2f));
+            cell.addElement(paragraph(startTime.format(TIME_ONLY_FORMATTER) + " – " + endTime.format(TIME_ONLY_FORMATTER), fontBody, Element.ALIGN_LEFT, 13f, 0f));
+            return;
+        }
+        if (startTime != null) {
+            cell.addElement(paragraph(startTime.format(DATE_FORMATTER), fontBody, Element.ALIGN_LEFT, 14f, 2f));
+        }
+        if (endTime != null) {
+            cell.addElement(paragraph("→ " + endTime.format(DATE_FORMATTER), fontBody, Element.ALIGN_LEFT, 13f, 0f));
+        }
+    }
+
+    private void addSummarySection(
+            Document document,
+            BookingModel booking,
+            PaymentTransactionModel tx,
+            BigDecimal totalAmount,
+            Font fontKicker,
+            Font fontBody,
+            Font fontBodyBold,
+            Font fontDiscount,
+            Font fontSmallMuted,
+            Font fontTinyMuted,
+            Font fontTotalLabel,
+            Font fontTotalValue) throws Exception {
+
+        PdfPTable summaryTable = new PdfPTable(3);
+        summaryTable.setWidthPercentage(100);
+        summaryTable.setWidths(new float[]{51f, 3f, 46f});
+        summaryTable.setSpacingAfter(18f);
+
+        // Left: Payment details box
+        PdfPCell paymentInfoCell = createInfoCardCell();
+        paymentInfoCell.setPadding(10f);
+        paymentInfoCell.addElement(paragraph("THÔNG TIN THANH TOÁN", fontKicker, Element.ALIGN_LEFT, 12f, 5f));
+        paymentInfoCell.addElement(paragraph("Phương thức: PayOS (VietQR Napas 24/7)", fontBodyBold, Element.ALIGN_LEFT, 14f, 2f));
+        if (tx != null && tx.getOrderCode() != null) {
+            paymentInfoCell.addElement(paragraph("Mã đơn thanh toán: " + tx.getOrderCode(), fontBody, Element.ALIGN_LEFT, 13.5f, 2f));
+        }
+        if (tx != null && StringUtils.hasText(tx.getGatewayTransactionId())) {
+            paymentInfoCell.addElement(paragraph("Mã giao dịch NH: " + tx.getGatewayTransactionId().trim(), fontBody, Element.ALIGN_LEFT, 13.5f, 2f));
+        }
+        if (tx != null && tx.getPaidAt() != null) {
+            paymentInfoCell.addElement(paragraph("Thời gian thanh toán: " + tx.getPaidAt().format(DATE_FORMATTER), fontBody, Element.ALIGN_LEFT, 13.5f, 2f));
+        }
+        if (StringUtils.hasText(booking.getQrTokenHash())) {
+            paymentInfoCell.addElement(paragraph("Mã check-in: " + booking.getQrTokenHash().trim(), fontSmallMuted, Element.ALIGN_LEFT, 12.5f, 0f));
+        }
+        summaryTable.addCell(paymentInfoCell);
+
+        PdfPCell spacerCell = new PdfPCell();
+        spacerCell.setBorder(Rectangle.NO_BORDER);
+        summaryTable.addCell(spacerCell);
+
+        // Right: Breakdown (if applicable) + Total Box
+        PdfPCell rightWrapper = new PdfPCell();
+        rightWrapper.setBorder(Rectangle.NO_BORDER);
+        rightWrapper.setPadding(0);
+
+        if (hasBreakdownDetails(booking)) {
+            PdfPTable breakdownTable = new PdfPTable(2);
+            breakdownTable.setWidthPercentage(100);
+            breakdownTable.setWidths(new float[]{55f, 45f});
+            breakdownTable.setSpacingAfter(8f);
+
+            addBreakdownRow(breakdownTable, "Giá cơ bản", formatCurrency(booking.getBaseAmount()) + " VNĐ", fontBody, fontBody);
+            if (isPositive(booking.getSurchargeAmount())) {
+                addBreakdownRow(breakdownTable, "Phụ thu", "+" + formatCurrency(booking.getSurchargeAmount()) + " VNĐ", fontBody, fontBody);
+            }
+            if (isPositive(booking.getAddonAmount())) {
+                addBreakdownRow(breakdownTable, "Dịch vụ đi kèm", "+" + formatCurrency(booking.getAddonAmount()) + " VNĐ", fontBody, fontBody);
+            }
+            if (isPositive(booking.getDiscountAmount())) {
+                addBreakdownRow(breakdownTable, "Giảm giá", "-" + formatCurrency(booking.getDiscountAmount()) + " VNĐ", fontBody, fontDiscount);
+            }
+            if (isPositive(booking.getServiceFeeAmount())) {
+                addBreakdownRow(breakdownTable, "Phí dịch vụ", "+" + formatCurrency(booking.getServiceFeeAmount()) + " VNĐ", fontBody, fontBody);
+            }
+            if (isPositive(booking.getTaxAmount())) {
+                addBreakdownRow(breakdownTable, "Thuế VAT", "+" + formatCurrency(booking.getTaxAmount()) + " VNĐ", fontBody, fontBody);
+            }
+            rightWrapper.addElement(breakdownTable);
+        }
+
+        PdfPTable totalCard = new PdfPTable(1);
+        totalCard.setWidthPercentage(100);
+        PdfPCell totalCell = new PdfPCell();
+        totalCell.setBackgroundColor(COLOR_INDIGO_BG);
+        totalCell.setBorderColor(COLOR_INDIGO_BORDER);
+        totalCell.setBorderWidth(1f);
+        totalCell.setPadding(11f);
+        totalCell.addElement(paragraph("TỔNG THANH TOÁN", fontTotalLabel, Element.ALIGN_RIGHT, 12f, 4f));
+        totalCell.addElement(paragraph(formatCurrency(totalAmount) + " VNĐ", fontTotalValue, Element.ALIGN_RIGHT, 18f, 3f));
+        totalCell.addElement(paragraph("Đã bao gồm thuế và phí (nếu có)", fontTinyMuted, Element.ALIGN_RIGHT, 11f, 0f));
+        totalCard.addCell(totalCell);
+        rightWrapper.addElement(totalCard);
+
+        summaryTable.addCell(rightWrapper);
+        document.add(summaryTable);
+    }
+
+    private void addBreakdownRow(PdfPTable table, String label, String value, Font labelFont, Font valueFont) {
+        PdfPCell left = new PdfPCell();
+        left.setBorder(Rectangle.NO_BORDER);
+        left.setPaddingTop(2f);
+        left.setPaddingBottom(2f);
+        left.setPaddingLeft(0);
+        left.setPaddingRight(4f);
+        left.addElement(paragraph(label, labelFont, Element.ALIGN_LEFT, 13f, 0f));
+        table.addCell(left);
+
+        PdfPCell right = new PdfPCell();
+        right.setBorder(Rectangle.NO_BORDER);
+        right.setPaddingTop(2f);
+        right.setPaddingBottom(2f);
+        right.setPaddingLeft(4f);
+        right.setPaddingRight(0);
+        right.addElement(paragraph(value, valueFont, Element.ALIGN_RIGHT, 13f, 0f));
+        table.addCell(right);
+    }
+
+    private void addFooterSection(Document document, Font fontSmallMuted) throws Exception {
+        addHorizontalDivider(document, 4f, 10f);
+        document.add(paragraph("Cảm ơn quý khách đã lựa chọn NexSpace!", fontSmallMuted, Element.ALIGN_CENTER, 13f, 2f));
+        document.add(paragraph("Hóa đơn điện tử này có giá trị xác nhận giao dịch thanh toán và đặt chỗ chính thức.", fontSmallMuted, Element.ALIGN_CENTER, 13f, 2f));
+        document.add(paragraph("Hỗ trợ: nexspace305@gmail.com  |  https://nexspace.sbs", fontSmallMuted, Element.ALIGN_CENTER, 12f, 0f));
+    }
+
+    private void addHorizontalDivider(Document document, float spacingBefore, float spacingAfter) throws Exception {
+        PdfPTable divider = new PdfPTable(1);
+        divider.setWidthPercentage(100);
+        divider.setSpacingBefore(spacingBefore);
+        divider.setSpacingAfter(spacingAfter);
+        PdfPCell cell = new PdfPCell(new Phrase(""));
+        cell.setBorder(Rectangle.BOTTOM);
+        cell.setBorderColorBottom(COLOR_BORDER);
+        cell.setBorderWidthBottom(0.75f);
+        cell.setFixedHeight(1f);
+        cell.setPadding(0);
+        divider.addCell(cell);
+        document.add(divider);
+    }
+
+    private Paragraph paragraph(String text, Font font, int alignment, float leading, float spacingAfter) {
+        Paragraph p = new Paragraph(leading, nfc(text), font);
+        p.setAlignment(alignment);
+        p.setSpacingAfter(spacingAfter);
+        return p;
+    }
+
+    private BigDecimal resolveTotalAmount(BookingModel booking, PaymentTransactionModel tx) {
+        if (tx != null && tx.getReceivedAmount() != null) {
+            return tx.getReceivedAmount();
+        }
+        return booking.getFinalPrice() != null ? booking.getFinalPrice() : BigDecimal.ZERO;
+    }
+
+    private LocalDateTime resolveIssuedDate(BookingModel booking, PaymentTransactionModel tx) {
+        if (tx != null && tx.getPaidAt() != null) {
+            return tx.getPaidAt();
+        }
+        if (booking.getCreatedAt() != null) {
+            return booking.getCreatedAt();
+        }
+        return LocalDateTime.now();
+    }
+
+    private String resolveCustomerName(UserModel customer) {
+        if (customer == null) {
+            return "Khách hàng";
+        }
+        String fullName = customer.getFullName();
+        if (StringUtils.hasText(fullName)) {
+            return fullName.trim();
+        }
+        if (StringUtils.hasText(customer.getUserName())) {
+            return customer.getUserName().trim();
+        }
+        return "Khách hàng";
+    }
+
+    private String resolveWorkspaceAddress(WorkspaceModel workspace) {
+        if (workspace == null) {
+            return "Việt Nam";
+        }
+        List<String> parts = new ArrayList<>();
+        String baseAddress = StringUtils.hasText(workspace.getAddress()) ? workspace.getAddress().trim() : "";
+        if (!baseAddress.isEmpty()) {
+            parts.add(baseAddress);
+        }
+        String normalizedBase = baseAddress.toLowerCase(Locale.ROOT);
+        if (StringUtils.hasText(workspace.getDistrict())) {
+            String district = workspace.getDistrict().trim();
+            if (!normalizedBase.contains(district.toLowerCase(Locale.ROOT))) {
+                parts.add(district);
+            }
+        }
+        if (StringUtils.hasText(workspace.getCity())) {
+            String city = workspace.getCity().trim();
+            if (!normalizedBase.contains(city.toLowerCase(Locale.ROOT))) {
+                parts.add(city);
+            }
+        }
+        return parts.isEmpty() ? "Việt Nam" : String.join(", ", parts);
+    }
+
+    private String resolveResourceTitle(BookableResourceModel resource) {
+        if (resource == null) {
+            return "Chỗ ngồi làm việc";
+        }
+        String name = StringUtils.hasText(resource.getName()) ? resource.getName().trim() : "";
+        String label = StringUtils.hasText(resource.getLabel()) ? resource.getLabel().trim() : "";
+        if (!name.isEmpty() && !label.isEmpty()
+                && !name.toLowerCase(Locale.ROOT).contains(label.toLowerCase(Locale.ROOT))) {
+            return name + " (" + label + ")";
+        }
+        if (!name.isEmpty()) {
+            return name;
+        }
+        if (!label.isEmpty()) {
+            return label;
+        }
+        return "Chỗ ngồi làm việc";
+    }
+
+    private String resolveResourceSubMeta(BookingModel booking) {
+        List<String> meta = new ArrayList<>();
+        if (booking.getResource() != null && StringUtils.hasText(booking.getResource().getZoneName())) {
+            meta.add("Khu vực: " + booking.getResource().getZoneName().trim());
+        }
+        String priceTypeLabel = formatPriceType(booking.getPriceType());
+        if (StringUtils.hasText(priceTypeLabel)) {
+            meta.add("Gói: " + priceTypeLabel);
+        }
+        return String.join("  •  ", meta);
+    }
+
+    private String formatPriceType(PriceType priceType) {
+        if (priceType == null) {
+            return "";
+        }
+        return switch (priceType) {
+            case HOURLY -> "Theo giờ";
+            case DAILY -> "Theo ngày";
+            case MONTHLY -> "Theo tháng";
+        };
+    }
+
+    private boolean hasBreakdownDetails(BookingModel booking) {
+        return booking.getBaseAmount() != null && (
+                isPositive(booking.getSurchargeAmount())
+                        || isPositive(booking.getAddonAmount())
+                        || isPositive(booking.getDiscountAmount())
+                        || isPositive(booking.getServiceFeeAmount())
+                        || isPositive(booking.getTaxAmount())
+        );
+    }
+
+    private boolean isPositive(BigDecimal value) {
+        return value != null && value.compareTo(BigDecimal.ZERO) > 0;
+    }
+
+    private static BaseFont createVietnameseBaseFont() throws Exception {
+        byte[] fontBytes = loadVietnameseFontBytes();
+        return BaseFont.createFont(
+                "LiberationSans-Regular.ttf",
+                BaseFont.IDENTITY_H,
+                BaseFont.EMBEDDED,
+                true,
+                fontBytes,
+                null
+        );
+    }
+
+    private static byte[] loadVietnameseFontBytes() throws IOException {
+        if (cachedFontBytes != null) {
+            return cachedFontBytes;
+        }
+        String[] candidates = {
+                "/font-fallback/LiberationSans-Regular.ttf",
+                "/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf"
+        };
+        for (String path : candidates) {
+            try (InputStream stream = InvoiceServiceImpl.class.getResourceAsStream(path)) {
+                if (stream != null) {
+                    cachedFontBytes = stream.readAllBytes();
+                    return cachedFontBytes;
+                }
+            }
+        }
+        throw new IllegalStateException("Không tìm thấy font Unicode hỗ trợ tiếng Việt để xuất hóa đơn PDF");
+    }
+
+    private String nfc(String value) {
+        if (value == null) {
+            return "";
+        }
+        return Normalizer.normalize(value, Normalizer.Form.NFC);
     }
 
     private String formatCurrency(BigDecimal amount) {
@@ -325,17 +805,16 @@ public class InvoiceServiceImpl implements IInvoiceService {
             }
 
             String customerEmail = booking.getCustomer().getEmail();
-            String customerName = StringUtils.hasText(booking.getCustomer().getFirstName())
-                    ? (booking.getCustomer().getFirstName() + " " + (booking.getCustomer().getLastName() != null ? booking.getCustomer().getLastName() : "")).trim()
-                    : booking.getCustomer().getUserName();
+            String customerName = resolveCustomerName(booking.getCustomer());
 
             PaymentTransactionModel tx = paymentTransactionRepository.findTopByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
             byte[] pdfBytes = createPdfDocument(booking, tx);
 
-            String workspaceName = booking.getWorkspace() != null ? booking.getWorkspace().getName() : "NexSpace";
-            String spaceName = booking.getResource() != null ? booking.getResource().getName() : "Không gian làm việc";
+            String workspaceName = booking.getWorkspace() != null && StringUtils.hasText(booking.getWorkspace().getName())
+                    ? booking.getWorkspace().getName().trim() : "NexSpace";
+            String spaceName = resolveResourceTitle(booking.getResource());
             String bookingCode = booking.getBookingCode();
-            String amountStr = formatCurrency(booking.getFinalPrice()) + " VNĐ";
+            String amountStr = formatCurrency(resolveTotalAmount(booking, tx)) + " VNĐ";
 
             String startTimeStr = booking.getStartTime() != null ? booking.getStartTime().format(DATE_FORMATTER) : "";
             String endTimeStr = booking.getEndTime() != null ? booking.getEndTime().format(DATE_FORMATTER) : "";
