@@ -118,11 +118,11 @@ class MetricFloorGeometryTest {
         assertThat(r.getLengthM()).isEqualByComparingTo("0.8");
     }
 
-    @Test void resizeAndCalibrationHaveDifferentExplicitAreaSemantics() {
+    @Test void wholeFloorBoundaryTracksThePhysicalFloorInBothModes() {
         var p = physical(); p.setRealLengthM(n("40")); var f = area(p, 1L, "0", "1200");
         var resize = MetricFloorGeometry.prepare(p, List.of(f), List.of(), n("40"), n("40"), MeasurementMode.RESIZE);
         var calibrate = MetricFloorGeometry.prepare(p, List.of(f), List.of(), n("40"), n("40"), MeasurementMode.CALIBRATE);
-        assertThat(resize.areas().get(0).width()).isEqualByComparingTo("20");
+        assertThat(resize.areas().get(0).width()).isEqualByComparingTo("40");
         assertThat(calibrate.areas().get(0).width()).isEqualByComparingTo("40");
     }
 

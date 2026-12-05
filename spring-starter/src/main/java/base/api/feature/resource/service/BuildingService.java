@@ -33,7 +33,6 @@ public class BuildingService {
     private final IUserRepository users;
     private final IOrganizerProfileRepository profiles;
     private final EntityManager em;
-    private final ResourceUsageRepository usage;
     private final java.time.Clock organizerApplicationClock;
 
     public BuildingResponses.Building workspaceSite(Long actorId, Long workspaceId) {
@@ -435,35 +434,14 @@ public class BuildingService {
                 .orElseThrow(() -> new NotFoundException("Workspace layout not found"));
         if (floor.getBuildingFloor() == null || !floor.getBuildingFloor().getId().equals(input.buildingFloorId()))
             throw new ConflictException("A workspace area can only be resized or moved on its current physical floor");
-        var physical = physicalFloor(actor, input.buildingFloorId(), true);
+        physicalFloor(actor, input.buildingFloorId(), true);
         em.refresh(floor, LockModeType.PESSIMISTIC_WRITE); revision(floor, input.expectedRevision());
-        if (physical.getBuilding().getWorkspace() != null && (input.x().signum() != 0 || input.y().signum() != 0
-                || input.width().compareTo(physical.getCanvasWidth()) != 0
-                || input.height().compareTo(physical.getCanvasHeight()) != 0))
-            throw new ConflictException("Configure this workspace's full floor through its location settings");
-        if (physical.getGeometryVersion() < 2) throw new ConflictException("Confirm real floor dimensions before editing a workspace area");
-        if (input.x().signum() < 0 || input.y().signum() < 0
-                || input.width().compareTo(MetricGeometry.pixels(new BigDecimal("0.01"))) < 0
-                || input.height().compareTo(MetricGeometry.pixels(new BigDecimal("0.01"))) < 0
-                || input.x().add(input.width()).compareTo(physical.getCanvasWidth()) > 0
-                || input.y().add(input.height()).compareTo(physical.getCanvasHeight()) > 0)
-            throw new ConflictException("The workspace area must fit entirely inside the physical floor");
-        for (var other : layouts.findByBuildingFloorId(physical.getId()))
-            if (!Objects.equals(other.getId(), floorId) && overlaps(input, other))
-                throw new ConflictException("The workspace area overlaps another workspace");
-        var items = em.createQuery("select r from BookableResourceModel r where r.floorPlan.id = :id order by r.id", BookableResourceModel.class)
-                .setParameter("id", floorId).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultList();
-        boolean changed = floor.getUsageX().compareTo(input.x()) != 0 || floor.getUsageY().compareTo(input.y()) != 0
-                || floor.getUsageWidth().compareTo(input.width()) != 0 || floor.getUsageHeight().compareTo(input.height()) != 0;
-        if (changed && items.stream().anyMatch(r -> usage.hasLiveBooking(r.getId(), java.time.LocalDateTime.ofInstant(
-                organizerApplicationClock.instant(), java.time.ZoneOffset.UTC))))
-            throw new ConflictException("Workspace area geometry cannot change while its resources have live bookings");
-        var objects = ResourceCanvas.decorations(floor, true);
-        PublishedGeometry.retain(floor, items);
-        floor.setUsageX(input.x()); floor.setUsageY(input.y()); floor.setUsageWidth(input.width()); floor.setUsageHeight(input.height());
+        // Keep the legacy endpoint usable for renames without allowing a separate geometry edit.
+        if (floor.getUsageX().compareTo(input.x()) != 0 || floor.getUsageY().compareTo(input.y()) != 0
+                || floor.getUsageWidth().compareTo(input.width()) != 0
+                || floor.getUsageHeight().compareTo(input.height()) != 0)
+            throw new ConflictException("Edit the physical floor dimensions instead of resizing a workspace area");
         floor.setName(input.name());
-        floor.setDraftLayoutJson(ResourceCanvas.writeDecorations(floor, new ResourceCanvas.Bounds(input.width(), input.height()), objects));
-        ResourceCanvas.validateScene(floor, items, false);
         layouts.saveAndFlush(floor); em.refresh(floor);
         return ResourceResponses.floorOption(floor);
     }
@@ -490,16 +468,13 @@ public class BuildingService {
             if (current.getBuildingFloor() != null && !current.getBuildingFloor().getBuilding().getId().equals(physical.getBuilding().getId()))
                 throw new ConflictException("A workspace is one location and cannot occupy different buildings");
         }
-        var minimumAreaSize = physical.getGeometryVersion() >= 2 ? new BigDecimal("0.6") : new BigDecimal("0.01");
-        if (input.x().signum() < 0 || input.y().signum() < 0 || input.width().compareTo(minimumAreaSize) < 0 || input.height().compareTo(minimumAreaSize) < 0
-            || input.x().add(input.width()).compareTo(physical.getCanvasWidth()) > 0
-            || input.y().add(input.height()).compareTo(physical.getCanvasHeight()) > 0)
-            throw new BadRequestException("The workspace area must fit inside the physical floor");
-        for (var other : layouts.findByBuildingFloorId(physical.getId())) {
-            if (Objects.equals(other.getId(), layout.getId())) continue;
-            if (other.getWorkspace().getId().equals(workspaceId)) throw new ConflictException("This workspace already uses this physical floor");
-            if (overlaps(input, other)) throw new ConflictException("This area overlaps another workspace on the same physical floor");
-        }
+        if (input.x().signum() != 0 || input.y().signum() != 0
+                || input.width().compareTo(physical.getCanvasWidth()) != 0
+                || input.height().compareTo(physical.getCanvasHeight()) != 0)
+            throw new BadRequestException("A new layout must use the full physical floor");
+        if (layouts.findByBuildingFloorId(physical.getId()).stream()
+                .anyMatch(other -> !Objects.equals(other.getId(), layout.getId())))
+            throw new ConflictException("The physical floor already has a linked workspace layout");
         var published = ResourceCanvas.read(layout);
         var draft = ResourceCanvas.editorBounds(layout);
         if ((layout.getLayoutJson() != null && !layout.getLayoutJson().isBlank() && published == null)
@@ -548,10 +523,6 @@ public class BuildingService {
 
     private boolean sameSize(ResourceCanvas.Bounds bounds, BuildingRequests.Allocation input) {
         return bounds.width().compareTo(input.width()) == 0 && bounds.height().compareTo(input.height()) == 0;
-    }
-    private boolean overlaps(BuildingRequests.Allocation a, FloorPlanModel b) {
-        return a.x().compareTo(b.getUsageX().add(b.getUsageWidth())) < 0 && a.x().add(a.width()).compareTo(b.getUsageX()) > 0
-            && a.y().compareTo(b.getUsageY().add(b.getUsageHeight())) < 0 && a.y().add(a.height()).compareTo(b.getUsageY()) > 0;
     }
     private BuildingModel building(Long actor, Long id, boolean lock) {
         var b = buildings.findById(id).filter(v -> v.getOrganizer() != null && v.getOrganizer().getId().equals(actor))

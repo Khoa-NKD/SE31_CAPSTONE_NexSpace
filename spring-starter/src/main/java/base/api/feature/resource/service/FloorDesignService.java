@@ -53,16 +53,27 @@ public class FloorDesignService {
         BigDecimal mapped = BigDecimal.ZERO;
         boolean complete = true;
         for (var f : floors.findByWorkspaceIdOrderByFloorNumberAsc(workspace)) {
-            var fw = measuredWidth(f); var fl = measuredLength(f);
-            if (fw == null || fl == null) complete = false;
-            else mapped = mapped.add(fw.multiply(fl));
+            var area = physicalArea(f.getBuildingFloor());
+            if (area == null) complete = false;
+            else mapped = mapped.add(area);
         }
         return new FloorDesign.Metrics(metricRevision(floor), p == null ? null : p.getRealWidthM(),
                 p == null ? null : p.getRealLengthM(), width, length,
-                width == null || length == null ? null : width.multiply(length).setScale(2, RoundingMode.HALF_UP),
+                roundedArea(physicalArea(p)),
                 p == null ? null : p.getMaxOccupancy(), floor.getOccupancyLimit(),
                 occupancy(seats.findByFloorPlanId(floorId)), floor.getWorkspace().getAreaSqm(),
                 mapped.setScale(2, RoundingMode.HALF_UP), complete, p == null ? 1 : p.getGeometryVersion());
+    }
+
+    private static BigDecimal physicalArea(BuildingFloorModel floor) {
+        if (floor == null || floor.getRealWidthM() == null || floor.getRealLengthM() == null) return null;
+        var area = floor.getRealWidthM().multiply(floor.getRealLengthM());
+        if (floor.getOutline() != BuildingFloorModel.Outline.ROUNDED) return area;
+        return area.subtract(floor.getCornerRadiusM().pow(2).multiply(BigDecimal.valueOf(4 - Math.PI)));
+    }
+
+    private static BigDecimal roundedArea(BigDecimal area) {
+        return area == null ? null : area.setScale(2, RoundingMode.HALF_UP);
     }
 
     public MetricFloorGeometry.Review previewMetrics(Long actor, Long workspace, Long floorId, FloorDesign.MetricsInput input) {
@@ -110,13 +121,16 @@ public class FloorDesignService {
         }
         physical.setMaxOccupancy(input.maxOccupancy()); floor.setOccupancyLimit(input.occupancyLimit());
         em.flush();
+        // Read the persisted timestamps and decimal scales before issuing the next revision.
+        em.refresh(physical);
+        em.refresh(floor);
         return metrics(actor, workspace, floorId);
     }
 
     private MetricFloorGeometry.Plan measurementPlan(BuildingFloorModel physical, List<FloorPlanModel> allocations,
             List<BookableResourceModel> items, FloorDesign.MetricsInput input, boolean lockBookings) {
         if (input.measurementMode() == FloorDesign.MeasurementMode.CALIBRATE)
-            throw new ConflictException("Only floor boundary resizing is supported. Workspace areas and resource placements must stay unchanged.");
+            throw new ConflictException("Only floor boundary resizing is supported. Resource placements must stay unchanged.");
         var plan = MetricFloorGeometry.prepare(physical, allocations, items, input.widthM(), input.lengthM());
         if (physical.getGeometryVersion() >= 2) return plan;
         boolean known = physical.getRealWidthM() != null && physical.getRealLengthM() != null;

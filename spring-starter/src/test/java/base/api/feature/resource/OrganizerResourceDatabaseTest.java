@@ -94,10 +94,7 @@ class OrganizerResourceDatabaseTest {
         neighbor.setStatus(WorkspaceStatus.DRAFT);
         em.persist(neighbor);
         em.flush();
-        buildings.attach(owner.getId(), neighbor.getId(), null,
-                new base.api.feature.resource.dto.BuildingRequests.Allocation(
-                        area.buildingFloorId(), new BigDecimal("1200"), BigDecimal.ZERO,
-                        area.width(), area.height(), "East wing", null));
+        buildings.attach(owner.getId(), neighbor.getId(), null, allocation(2));
         var source = buildings.catalog(owner.getId()).get(0);
         buildings.updateBuilding(owner.getId(), source.id(), new base.api.feature.resource.dto.BuildingRequests.Building(
                 source.name(), "Updated building address", source.revision(),
@@ -266,6 +263,121 @@ class OrganizerResourceDatabaseTest {
         assertThat(saved.latitude()).isNull();
         assertThat(saved.longitude()).isNull();
         assertThat(buildings.catalog(other.getId())).noneMatch(b -> b.id().equals(id));
+    }
+
+    @Test
+    void savingAnActiveDeskDuringWorkspaceMaintenanceDoesNotReactivateBooking() {
+        var desk = service.create(owner.getId(), workspace.getId(), input("MAINTENANCE-DESK", null));
+        desk = statusAfterPublishingFixture(owner.getId(), desk.id(), new Status(BookableResourceStatus.ACTIVE, desk.revision()));
+        workspace.setStatus(WorkspaceStatus.MAINTENANCE);
+        em.flush();
+
+        var moved = new Input(floor.getId(), type.getId(), desk.code(), "Updated desk",
+                desk.zoneName(), desk.noiseLevel(), null, null, desk.description(),
+                desk.posX(), desk.posY(), desk.width(), desk.height(), desk.rotation(), desk.revision());
+        var layout = service.floorLayout(owner.getId(), workspace.getId(), floor.getId());
+        service.saveBatch(owner.getId(), workspace.getId(), floor.getId(),
+                new Batch(layout.floor().revision(), List.of(new BatchItem("desk", desk.id(), null, moved)), null));
+
+        var saved = service.detail(owner.getId(), desk.id());
+        assertThat(saved.name()).isEqualTo("Updated desk");
+        assertThat(saved.status()).isEqualTo(BookableResourceStatus.ACTIVE);
+        assertThatThrownBy(() -> service.status(owner.getId(), saved.id(),
+                new Status(BookableResourceStatus.ACTIVE, saved.revision())))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("Activation requires an ACTIVE workspace");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = BookingStatus.class, names = {
+            "PENDING_PAYMENT", "PENDING_APPROVAL", "CONFIRMED", "CHECKED_IN"})
+    void maintenanceStillProtectsReservedDesksWhileAllowingOtherDeskMoves(BookingStatus status) {
+        var reserved = service.create(owner.getId(), workspace.getId(), input("RESERVED", null));
+        var spare = service.create(owner.getId(), workspace.getId(),
+                new Input(floor.getId(), type.getId(), "SPARE", "Spare desk", null, null, null, null, null,
+                        new BigDecimal("200"), new BigDecimal("20"), new BigDecimal("40"),
+                        new BigDecimal("40"), BigDecimal.ZERO, null));
+        var now = LocalDateTime.ofInstant(Instant.parse("2026-11-06T00:00:00Z"), ZoneOffset.UTC);
+        periodBooking(em.find(BookableResourceModel.class, reserved.id()), status,
+                now.plusHours(1), now.plusHours(2), now.plusMinutes(10));
+        workspace.setStatus(WorkspaceStatus.MAINTENANCE);
+        em.flush();
+
+        var spareMove = new Input(floor.getId(), type.getId(), spare.code(), spare.name(),
+                null, null, null, null, null, new BigDecimal("300"), spare.posY(),
+                spare.width(), spare.height(), spare.rotation(), spare.revision());
+        var layout = service.floorLayout(owner.getId(), workspace.getId(), floor.getId());
+        service.saveBatch(owner.getId(), workspace.getId(), floor.getId(), new Batch(
+                layout.floor().revision(), List.of(new BatchItem("spare", spare.id(), null, spareMove)), null));
+        assertThat(service.detail(owner.getId(), spare.id()).posX()).isEqualByComparingTo("300");
+
+        var reservedMove = new Input(floor.getId(), type.getId(), reserved.code(), reserved.name(),
+                reserved.zoneName(), reserved.noiseLevel(), null, null, reserved.description(),
+                new BigDecimal("100"), reserved.posY(), reserved.width(), reserved.height(),
+                reserved.rotation(), reserved.revision());
+        assertThatThrownBy(() -> service.update(owner.getId(), reserved.id(), reservedMove))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("live bookings");
+        assertThatThrownBy(() -> service.delete(owner.getId(), reserved.id(), reserved.revision()))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("booking history");
+        assertThat(service.detail(owner.getId(), reserved.id()).posX()).isEqualByComparingTo(reserved.posX());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = BookingStatus.class, names = {
+            "PENDING_PAYMENT", "PENDING_APPROVAL", "CONFIRMED", "CHECKED_IN"})
+    void reservedRoomsProtectTheirSeatsAndFurnishingsDuringMaintenance(BookingStatus status) {
+        var room = room();
+        var seat = service.create(owner.getId(), workspace.getId(), deskIn(room.id(), "ROOM-SEAT", null));
+        var furniture = tableDecoration("Table", "180");
+        var layout = service.floorLayout(owner.getId(), workspace.getId(), floor.getId());
+        service.saveDecorations(owner.getId(), workspace.getId(), floor.getId(),
+                new base.api.feature.resource.dto.FloorDecorations.Save(layout.floor().revision(),
+                        layout.width(), layout.height(), List.of(furniture)));
+        var now = LocalDateTime.ofInstant(Instant.parse("2026-11-06T00:00:00Z"), ZoneOffset.UTC);
+        periodBooking(em.find(BookableResourceModel.class, room.id()), status,
+                now.plusHours(1), now.plusHours(2), now.plusMinutes(10));
+        workspace.setStatus(WorkspaceStatus.MAINTENANCE);
+        em.flush();
+
+        var moved = new Input(floor.getId(), type.getId(), seat.code(), seat.name(), null, null, null, null, null,
+                new BigDecimal("130"), seat.posY(), seat.width(), seat.height(), seat.rotation(), seat.revision(), room.id());
+        assertThatThrownBy(() -> service.update(owner.getId(), seat.id(), moved))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("live bookings");
+        assertThatThrownBy(() -> service.delete(owner.getId(), seat.id(), seat.revision()))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("live bookings");
+        var current = service.floorLayout(owner.getId(), workspace.getId(), floor.getId());
+        for (var proposed : List.of(List.<base.api.feature.resource.dto.FloorDecorations.Item>of(),
+                List.of(tableDecoration("Moved table", "190")))) {
+            assertThatThrownBy(() -> service.saveDecorations(owner.getId(), workspace.getId(), floor.getId(),
+                    new base.api.feature.resource.dto.FloorDecorations.Save(current.floor().revision(),
+                            current.width(), current.height(), proposed)))
+                    .isInstanceOf(ConflictException.class).hasMessageContaining("furnishings");
+        }
+        service.saveDecorations(owner.getId(), workspace.getId(), floor.getId(),
+                new base.api.feature.resource.dto.FloorDecorations.Save(current.floor().revision(),
+                        current.width(), current.height(), current.decorations()));
+    }
+
+    @Test
+    void publicDeskPositionChangesOnlyAfterRepublishingTheFloor() {
+        var desk = service.create(owner.getId(), workspace.getId(), input("PUBLISHED-DESK", null));
+        desk = statusAfterPublishingFixture(owner.getId(), desk.id(),
+                new Status(BookableResourceStatus.ACTIVE, desk.revision()));
+        var initial = publicMaps.maps(workspace.getId()).get(0).resources().get(0).posX();
+        var layout = service.floorLayout(owner.getId(), workspace.getId(), floor.getId());
+        var move = new Input(floor.getId(), type.getId(), desk.code(), desk.name(),
+                desk.zoneName(), desk.noiseLevel(), null, null, desk.description(),
+                new BigDecimal("100"), desk.posY(), desk.width(), desk.height(), desk.rotation(), desk.revision());
+        service.saveBatch(owner.getId(), workspace.getId(), floor.getId(),
+                new Batch(layout.floor().revision(), List.of(new BatchItem("desk", desk.id(), null, move)), null));
+        assertThat(publicMaps.maps(workspace.getId()).get(0).resources().get(0).posX())
+                .isEqualByComparingTo(initial);
+        var draft = service.floorLayout(owner.getId(), workspace.getId(), floor.getId());
+        publishFloorFixture(owner.getId(), workspace.getId(), floor.getId(),
+                new PublishFloor(draft.floor().revision(), draft.width(), draft.height(), true,
+                        draft.resources().stream().map(item -> new ResourceRevision(item.id(), item.revision())).toList()));
+        assertThat(publicMaps.maps(workspace.getId()).get(0).resources().get(0).posX())
+                .isEqualByComparingTo("100");
     }
 
     @Test
@@ -455,12 +567,26 @@ class OrganizerResourceDatabaseTest {
                 "Retained layout", service.floorLayout(owner.getId(), workspace.getId(), floor.getId()).floor().revision()));
         var secondWorkspace = new WorkspaceModel(); secondWorkspace.setOrganizer(owner); secondWorkspace.setName("Second workspace");
         secondWorkspace.setStatus(WorkspaceStatus.DRAFT); em.persist(secondWorkspace); em.flush();
-        var second = buildings.attach(owner.getId(), secondWorkspace.getId(), null,
-            new base.api.feature.resource.dto.BuildingRequests.Allocation(area.buildingFloorId(), new BigDecimal("1200"), BigDecimal.ZERO,
-                area.width(), area.height(), "East wing", null));
-        assertThat(mapped.location().buildingFloorId()).isEqualTo(second.location().buildingFloorId());
-        assertThat(mapped.id()).isNotEqualTo(second.id());
-        assertThat(service.floorLayout(owner.getId(), secondWorkspace.getId(), second.id()).resources()).isEmpty();
+        // Simulate two allocations created before new links were restricted to whole floors.
+        var physical = floor.getBuildingFloor();
+        physical.setCanvasWidth(new BigDecimal("2400"));
+        physical.setRealWidthM(new BigDecimal("48"));
+        var second = new FloorPlanModel();
+        second.setWorkspace(secondWorkspace);
+        second.setBuildingFloor(physical);
+        second.setName("East wing");
+        second.setFloorNumber(1);
+        second.setStatus(FloorPlanStatus.DRAFT);
+        second.setUsageX(new BigDecimal("1200"));
+        second.setUsageY(BigDecimal.ZERO);
+        second.setUsageWidth(area.width());
+        second.setUsageHeight(area.height());
+        second.setDraftLayoutJson(ResourceCanvas.write(area.width(), area.height()));
+        em.persist(second);
+        em.flush();
+        assertThat(mapped.location().buildingFloorId()).isEqualTo(second.getBuildingFloor().getId());
+        assertThat(mapped.id()).isNotEqualTo(second.getId());
+        assertThat(service.floorLayout(owner.getId(), secondWorkspace.getId(), second.getId()).resources()).isEmpty();
         assertThat(service.detail(owner.getId(), chair.id()).workspaceId()).isEqualTo(workspace.getId());
         assertThat(service.detail(owner.getId(), chair.id()).floorPlanId()).isEqualTo(floor.getId());
         assertThat(em.createQuery("select count(b) from BookingModel b where b.resource.id=:id", Long.class).setParameter("id", chair.id()).getSingleResult()).isEqualTo(1L);
@@ -478,7 +604,7 @@ class OrganizerResourceDatabaseTest {
             .isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> buildings.attach(owner.getId(), workspace.getId(), floor.getId(),
             new base.api.feature.resource.dto.BuildingRequests.Allocation(a.buildingFloorId(), a.x(), a.y(), new BigDecimal("800"), a.height(), "Area", before)))
-            .isInstanceOf(ConflictException.class);
+            .isInstanceOf(BadRequestException.class).hasMessageContaining("full physical floor");
         buildings.attach(owner.getId(), workspace.getId(), floor.getId(),
             new base.api.feature.resource.dto.BuildingRequests.Allocation(a.buildingFloorId(), a.x(), a.y(), a.width(), a.height(), "Area", before));
         var w = new WorkspaceModel(); w.setOrganizer(owner); w.setName("Neighbor"); w.setStatus(WorkspaceStatus.DRAFT); em.persist(w); em.flush();
@@ -932,13 +1058,13 @@ class OrganizerResourceDatabaseTest {
         var existing = buildings.catalog(owner.getId()).get(0).floors().stream().filter(f -> f.floorNumber() == number).findFirst();
         Long physicalId = existing.isPresent() ? existing.get().id() : buildings.createPhysicalFloor(owner.getId(), buildingId,
             new base.api.feature.resource.dto.BuildingRequests.PhysicalFloor("Floor " + number, number,
-                new BigDecimal("2400"), new BigDecimal("800"), null));
+                new BigDecimal("1200"), new BigDecimal("800"), null));
         var measured = em.find(base.api.shared.entity.resource.BuildingFloorModel.class, physicalId);
         measured.setRealWidthM(measured.getCanvasWidth().divide(new BigDecimal("50")));
         measured.setRealLengthM(measured.getCanvasHeight().divide(new BigDecimal("50")));
         em.flush();
         return new base.api.feature.resource.dto.BuildingRequests.Allocation(physicalId, BigDecimal.ZERO, BigDecimal.ZERO,
-            new BigDecimal("1200"), new BigDecimal("800"), "Workspace area", null);
+            measured.getCanvasWidth(), measured.getCanvasHeight(), "Floor layout", null);
     }
 
     UserModel account(String name, RoleModel role) {
