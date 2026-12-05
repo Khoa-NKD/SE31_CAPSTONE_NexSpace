@@ -348,14 +348,14 @@ export function BuildingManagementView({
               <Layers3 className='text-primary mb-1.5 size-4' />
               <p className='font-medium'>
                 {c(
-                  'One building, multiple workspace areas',
-                  'Một tòa nhà, nhiều khu vực workspace'
+                  'One building, multiple floors',
+                  'Một tòa nhà, nhiều tầng'
                 )}
               </p>
               <p className='text-muted-foreground mt-2 leading-relaxed'>
                 {c(
-                  'Choose how many empty floors to create now, or add them later. Link workspace areas separately in Floor Plan & Zones.',
-                  'Chọn số tầng trống cần tạo ngay hoặc thêm sau. Liên kết khu vực workspace riêng trong Sơ đồ tầng & khu vực.'
+                  'Choose how many empty floors to create now, or add them later. Link workspaces to floors in Floor Plan & Zones.',
+                  'Chọn số tầng trống cần tạo ngay hoặc thêm sau. Liên kết workspace với tầng trong Sơ đồ tầng & khu vực.'
                 )}
               </p>
             </div>
@@ -593,7 +593,7 @@ export function BuildingManagementView({
               ? c('Try another name or address.', 'Thử tên hoặc địa chỉ khác.')
               : c(
                   'Add a building and its location. Configure floors and link workspace areas afterwards.',
-                  'Thêm tòa nhà và vị trí, sau đó thiết lập tầng và liên kết khu vực workspace.'
+                  'Thêm tòa nhà và vị trí, sau đó thiết lập và liên kết tầng.'
                 )}
           </p>
           {!search && !activeCity && (
@@ -656,7 +656,7 @@ export function BuildingManagementView({
                       ))
                     ) : (
                       <p className='text-muted-foreground text-xs'>
-                        {c('No linked workspace areas yet', 'Chưa liên kết khu vực workspace')}
+                        {c('No linked workspace layouts yet', 'Chưa liên kết sơ đồ workspace')}
                       </p>
                     )}
                   </div>

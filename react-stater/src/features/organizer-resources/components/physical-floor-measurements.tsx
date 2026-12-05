@@ -15,6 +15,7 @@ import {
   type MetricsInput
 } from '../api/floor-design';
 import { metresToPixels } from '../utils/metric-units';
+import { floorArea } from '../utils/floor-outline';
 import { GeometryReviewNotice } from './geometry-review';
 
 /** Empty floors are measured directly; shared floors must review every existing allocation. */
@@ -134,23 +135,18 @@ export function PhysicalFloorMeasurements({
         <div className='text-xs'>
           <p className='flex items-center gap-2 font-semibold'>
             <Ruler className='size-4' />
-            {c('Physical floor', 'Kích thước toàn tầng')}
+            {c('Floor area', 'Diện tích tầng')}
           </p>
           <p className='mt-1 text-muted-foreground'>
             {measured
-              ? c('Horizontal length', 'Dài ngang') +
-                ': ' +
-                floor.realWidthM +
-                ' m · ' +
-                c('Vertical width', 'Rộng dọc') +
-                ': ' +
-                floor.realLengthM +
-                ' m · ' +
-                (floor.realWidthM! * floor.realLengthM!).toFixed(2) +
-                ' m²'
+              ? `${floorArea(
+                  floor.realWidthM!,
+                  floor.realLengthM!,
+                  floor.outline === 'ROUNDED' ? (floor.cornerRadiusM ?? 0) : 0
+                ).toLocaleString(language, { maximumFractionDigits: 2 })} m²`
               : c(
-                  'Set real dimensions before allocating workspace areas.',
-                  'Cần thiết lập số đo thực trước khi bố trí vùng workspace.'
+                  'Set the floor dimensions before linking.',
+                  'Thiết lập số đo thực của tầng trước khi liên kết.'
                 )}
           </p>
         </div>
@@ -238,7 +234,7 @@ export function PhysicalFloorMeasurements({
               {error || metrics.error?.message}
             </p>
           )}
-          <GeometryReviewNotice review={review?.result ?? null} />
+          <GeometryReviewNotice review={review?.result ?? null} floorShape={floor} />
           <div className='flex gap-2'>
             <Button
               type='button'

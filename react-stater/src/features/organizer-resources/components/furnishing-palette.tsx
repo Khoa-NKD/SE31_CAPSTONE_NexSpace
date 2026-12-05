@@ -136,7 +136,7 @@ export function FurnishingPalette({
     const height = Number(entry.object.height.toFixed(2));
     if (width <= 0 || height <= 0 || width > canvasWidth || height > canvasHeight) {
       toast.error(
-        c('This object is larger than the workspace area.', 'Vật dụng lớn hơn vùng workspace.')
+        c('This object does not fit in the layout.', 'Vật dụng không vừa sơ đồ.')
       );
       return;
     }

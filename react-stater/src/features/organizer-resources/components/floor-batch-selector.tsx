@@ -1,18 +1,14 @@
 
 import { UiText } from '@/components/ui/ui-text';
 import { PhysicalFloorMeasurements } from './physical-floor-measurements';
-import { geometryDisplay, geometryInput } from '../utils/metric-units';
-import { AreaPlacementEditor } from './area-placement-editor';
 import { Building2, Layers3, CheckCircle2, AlertCircle } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/features/landing/context/language-context';
 import type { Building } from '../api/buildings';
 import {
   floorBatchSelection,
   initialFloorSelection,
-  type FloorSelection,
-  type AreaFields
+  type FloorSelection
 } from '../utils/floor-batch-selection';
 
 const selectClass = 'h-10 w-full rounded-xl border border-input bg-background px-3 text-sm';
@@ -37,34 +33,6 @@ export function FloorBatchSelector({
   const c = (en: string, vi: string) => (language === 'vi' ? vi : en);
   const building = buildings.find((b) => b.id === value.buildingId);
   const set = (patch: Partial<FloorSelection>) => onChange({ ...value, ...patch });
-  const areaInputs = (
-    area: Partial<AreaFields>,
-    change: (key: keyof AreaFields, text: string) => void,
-    metric = false
-  ) => (
-    <div className='grid grid-cols-2 gap-2 sm:grid-cols-4'>
-      {(['x', 'y', 'width', 'height'] as const).map((key) => (
-        <label key={key} className='space-y-1 text-xs text-muted-foreground'>
-          {
-            {
-              x: metric ? 'X (m)' : 'X (px)',
-              y: metric ? 'Y (m)' : 'Y (px)',
-              width: metric ? c('Width (m)', 'Dài — ngang (m)') : c('Width (px)', 'Dài — ngang (px)'),
-              height: metric ? c('Length (m)', 'Rộng — dọc (m)') : c('Height (px)', 'Rộng — dọc (px)')
-            }[key]
-          }
-          <Input
-            type='number'
-            min={key === 'x' || key === 'y' ? 0 : 1}
-            step='.01'
-            value={geometryDisplay(area[key] ?? '', metric)}
-            placeholder={key === 'width' || key === 'height' ? c('Full floor', 'Toàn tầng') : '0'}
-            onChange={(e) => change(key, geometryInput(e.target.value, metric))}
-          />
-        </label>
-      ))}
-    </div>
-  );
   return (
     <div className='space-y-4'>
       <label className='block space-y-2 text-sm font-medium'>
@@ -98,8 +66,8 @@ export function FloorBatchSelector({
         </p>
         <p className='mt-1 text-xs'>
           {c(
-            'Workspaces can share a floor when their areas do not overlap. Choose the area for each selected floor.',
-            'Nhiều workspace có thể dùng chung một tầng nếu các khu vực không chồng nhau. Chọn khu vực cho từng tầng đã chọn.'
+            'Each linked layout uses the entire selected floor.',
+            'Mỗi sơ đồ liên kết sử dụng toàn bộ tầng đã chọn.'
           )}
         </p>
       </div>
@@ -215,12 +183,12 @@ export function FloorBatchSelector({
             <div>
               <h3 className='flex items-center gap-2 text-sm font-semibold'>
                 <Layers3 className='size-4 text-primary' />
-                {c('Arrange each selected floor', 'Bố trí từng tầng đã chọn')}
+                {c('Review selected floors', 'Kiểm tra các tầng đã chọn')}
               </h3>
               <p className='mt-1 text-xs text-muted-foreground'>
                 {c(
-                  'Each floor has its own area. Gray areas are already occupied.',
-                  'Mỗi tầng có khu vực riêng. Vùng xám là khu vực đã được sử dụng.'
+                  'Confirm the real dimensions of each floor before linking.',
+                  'Xác nhận kích thước thực của từng tầng trước khi liên kết.'
                 )}
               </p>
             </div>
@@ -229,10 +197,7 @@ export function FloorBatchSelector({
             </span>
           </header>
           <div className='grid gap-4 lg:grid-cols-2'>
-            {result.rows.map(({ floor, allocation, problem }) => {
-              const custom = value.overrides[floor.id] ?? {};
-              const patch = (next: typeof custom) =>
-                set({ overrides: { ...value.overrides, [floor.id]: { ...custom, ...next } } });
+            {result.rows.map(({ floor, problem }) => {
               return (
                 <article
                   key={floor.id}
@@ -251,36 +216,12 @@ export function FloorBatchSelector({
                       )}
                       {c('Floor', 'Tầng')} {floor.floorNumber}
                     </h4>
-                    <span className='text-[11px] text-muted-foreground'>
-                      {floor.realWidthM != null && floor.realLengthM != null ? `${floor.realWidthM} × ${floor.realLengthM} m` : `${floor.width} × ${floor.height} px`}
-                    </span>
                   </div>
-                  <PhysicalFloorMeasurements buildingId={value.buildingId} floor={floor} disabled={disabled} onEditingChange={onMeasurementEditingChange} onSaved={() => {
-                    if (floor.geometryVersion !== 2) set({ overrides: { ...value.overrides, [floor.id]: { name: custom.name } } });
-                  }} />
-                  {areaInputs(
-                    {
-                      x: custom.x ?? String(allocation.x),
-                      y: custom.y ?? String(allocation.y),
-                      width: custom.width ?? String(allocation.width),
-                      height: custom.height ?? String(allocation.height)
-                    },
-                    (key, input) => patch({ [key]: input }),
-                    floor.geometryVersion === 2
-                  )}
-                  <AreaPlacementEditor
+                  <PhysicalFloorMeasurements
+                    buildingId={value.buildingId}
                     floor={floor}
-                    value={allocation}
-                    invalid={!!problem}
                     disabled={disabled}
-                    onChange={(next) =>
-                      patch({
-                        x: String(next.x),
-                        y: String(next.y),
-                        width: String(next.width),
-                        height: String(next.height)
-                      })
-                    }
+                    onEditingChange={onMeasurementEditingChange}
                   />
                   {problem && (
                     <p
@@ -292,16 +233,16 @@ export function FloorBatchSelector({
                             'This workspace already has a layout here. Open or map that layout.',
                             'Workspace đã có sơ đồ tại tầng này. Hãy mở hoặc liên kết sơ đồ cũ.'
                           )
-                        : problem === 'overlap'
+                        : problem === 'occupied'
                           ? c(
-                              'This area overlaps another workspace.',
-                              'Khu vực chồng lên workspace khác.'
+                              'This floor already has a linked layout.',
+                              'Tầng này đã có sơ đồ liên kết.'
                             )
                           : problem === 'name'
                             ? c('Enter a layout name.', 'Nhập tên sơ đồ.')
                             : c(
-                                'Area exceeds the physical floor.',
-                                'Khu vực vượt khỏi tầng vật lý.'
+                                'The floor dimensions are invalid.',
+                                'Kích thước tầng không hợp lệ.'
                               )}
                     </p>
                   )}

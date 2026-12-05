@@ -8,7 +8,7 @@ export function MeasurementModeField(_props: {
   const { language } = useLanguage();
   return <p className='rounded-xl border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground'>
     {language === 'vi'
-      ? 'Chỉ đổi biên tầng. Giữ nguyên vị trí, kích thước vùng workspace và ghế/phòng. Thu nhỏ làm vùng tràn theo chiều rộng hoặc chiều dài sẽ không được lưu. Tỷ lệ % chiếm dụng được tính lại theo diện tích tầng mới.'
-      : 'Only the floor boundary changes. Workspace areas and resources retain their positions and dimensions. Shrinking past an area is blocked on either axis. Occupancy percentages reflect the new floor area.'}
+      ? 'Đổi biên tầng, giữ nguyên vị trí và kích thước ghế/phòng. Nếu bố trí vượt biên tầng mới, hệ thống sẽ chặn lưu.'
+      : 'Resize the floor while keeping resource positions and dimensions. A layout that exceeds the new boundary cannot be saved.'}
   </p>;
 }

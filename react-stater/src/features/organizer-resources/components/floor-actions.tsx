@@ -5,10 +5,9 @@ import { BuildingAllocationFields } from './building-allocation-fields';
 import { FloorAllocationDialog } from './floor-allocation-dialog';
 import {
   buildingsOptions,
-  workspaceSiteOptions,
-  allocationError,
-  type AllocationInput
+  workspaceSiteOptions
 } from '../api/buildings';
+import { floorLinkProblem, wholeFloorAllocation } from '../utils/building-allocation';
 import { floorLayoutOptions } from '../api/resources';
 import { useState } from 'react';
 import { copyDisplayName } from '../utils/copy-names';
@@ -66,7 +65,7 @@ export function FloorActions({
   const [error, setError] = useState('');
   const open = (value: typeof action) => {
     setTarget(floor);
-    setArea(null);
+    setDestinationFloorId(null);
     setAction(value);
     setError('');
     setName(
@@ -83,7 +82,7 @@ export function FloorActions({
   const actor = useAuthStore((s) => s.user?.id ?? 0);
   const site = useQuery(workspaceSiteOptions(actor, workspaceId));
   const workspaceOwned = !!site.data?.workspaceId;
-  const [area, setArea] = useState<AllocationInput | null>(null);
+  const [destinationFloorId, setDestinationFloorId] = useState<number | null>(null);
   const locations = useQuery({ ...buildingsOptions(actor), enabled: action === 'copy' });
   const source = useQuery({
     ...floorLayoutOptions(actor, workspaceId, target.id),
@@ -91,13 +90,15 @@ export function FloorActions({
   });
   const physical = locations.data
     ?.flatMap((b) => b.floors)
-    .find((f) => f.id === area?.buildingFloorId);
-  const duplicate =
-    !!area &&
-    !!physical &&
-    (physical.realWidthM == null ||
-      physical.realLengthM == null ||
-      !!allocationError(area, physical, workspaceId));
+    .find((f) => f.id === destinationFloorId);
+  const allocation = physical ? wholeFloorAllocation(physical, name.trim()) : null;
+  const destinationError = physical && allocation
+    ? physical.realWidthM == null || physical.realLengthM == null
+      ? c('Set the floor dimensions first.', 'Thiết lập kích thước tầng trước.')
+      : floorLinkProblem(physical, workspaceId)
+        ? c('Choose a floor without a linked layout.', 'Chọn tầng chưa có sơ đồ liên kết.')
+        : ''
+    : '';
 
   async function save() {
     if (!action || action === 'map' || busy || measuring || disabled) return;
@@ -105,11 +106,11 @@ export function FloorActions({
       setError(c('Enter a name up to 100 characters.', 'Nhập tên tối đa 100 ký tự.'));
       return;
     }
-    if (action === 'copy' && (!area || !physical || !source.data || duplicate)) {
+    if (action === 'copy' && (!allocation || !physical || !source.data || destinationError)) {
       setError(
         c(
-          'Choose a destination physical floor and a valid workspace area.',
-          'Chọn tầng vật lý đích và khu vực workspace hợp lệ.'
+          'Choose an available destination floor.',
+          'Chọn tầng đích còn trống.'
         )
       );
       return;
@@ -120,10 +121,7 @@ export function FloorActions({
       let created: FloorOption | undefined;
       if (action === 'rename') await renameResourceFloor(workspaceId, target, name.trim());
       else if (action === 'copy')
-        created = await copyResourceFloor(workspaceId, target, name.trim(), physical!.floorNumber, {
-          ...area!,
-          name: name.trim()
-        });
+        created = await copyResourceFloor(workspaceId, target, name.trim(), physical!.floorNumber, allocation!);
       else {
         await deleteResourceFloor(workspaceId, target);
         onDeleted?.();
@@ -175,12 +173,6 @@ export function FloorActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
-          {!workspaceOwned && floor.location && (
-            <DropdownMenuItem onSelect={() => open('map')}>
-              <Pencil className='size-4' />
-              {c('Edit workspace area', 'Chỉnh vùng workspace')}
-            </DropdownMenuItem>
-          )}
           {!workspaceOwned && !floor.location && (
             <DropdownMenuItem onSelect={() => open('map')}>
               <Pencil className='size-4' />
@@ -264,20 +256,15 @@ export function FloorActions({
             )}
             {action === 'copy' && source.isSuccess && (
               <BuildingAllocationFields
-                workspaceId={workspaceId}
                 onMeasurementEditingChange={setMeasuring}
                 disabled={busy}
                 buildingId={
                   target.location?.buildingId ??
                   floors.find((f) => f.location)?.location?.buildingId
                 }
-                value={area}
-                onChange={setArea}
-                fixedSize={
-                  source.data?.width && source.data.height
-                    ? { width: source.data.width, height: source.data.height }
-                    : undefined
-                }
+                value={destinationFloorId}
+                onChange={setDestinationFloorId}
+                error={destinationError}
               />
             )}
             {action === 'copy' && source.isError && (
@@ -305,8 +292,7 @@ export function FloorActions({
                 disabled={
                   busy ||
                   measuring ||
-                  duplicate ||
-                  (action === 'copy' && (!area || !physical || !source.data))
+                  (action === 'copy' && (!allocation || !source.data || !!destinationError))
                 }
               >
                 {busy && <LoaderCircle className='size-4' />}

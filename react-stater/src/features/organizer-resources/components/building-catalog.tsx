@@ -133,7 +133,7 @@ export function BuildingCatalog({
             </h2>
             <p className='text-xs text-muted-foreground'>
               {c(
-                'One physical identity. Separate workspace areas and resources.',
+                'Manage physical floors and their linked layouts.',
                 'Một định danh vật lý. Phân biệt khu vực, ghế/phòng theo workspace.'
               )}
             </p>
@@ -339,7 +339,7 @@ export function BuildingCatalog({
                     </div>
                     <p className='text-xs text-muted-foreground'>
                       {c(
-                        'Floor numbers are unique within a building. Edit shared floor dimensions through the reviewed measurement form when linking or designing workspace areas.',
+                        'Floor numbers are unique within a building. Edit physical floor dimensions through the measurement form.',
                         'Số tầng duy nhất trong tòa nhà. Tầng đã có workspace: sửa kích thước qua bước liên kết tầng hoặc trình thiết kế để kiểm tra các vùng đang dùng.'
                       )}
                     </p>

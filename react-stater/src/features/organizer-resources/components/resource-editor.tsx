@@ -1,4 +1,5 @@
 import { Spinner as LoaderCircle } from '@/components/ui/spinner';
+import { resourceStatusLabel } from '../utils/status-label';
 import {
   expandCanvasSelection,
   pasteCanvasSelection,
@@ -45,6 +46,7 @@ import {
   type MeasurementMode
 } from '../api/floor-design';
 import { GeometryReviewNotice } from './geometry-review';
+import type { FloorBoundaryShape } from '../utils/floor-outline';
 import { MeasurementModeField } from './measurement-mode-field';
 import { geometryDisplay, geometryInput } from '../utils/metric-units';
 import type { ResourceUsageKind } from '../api/resources';
@@ -145,7 +147,6 @@ export function ResourceEditor({
   const [addedTypes, setAddedTypes] = useState<TypeOption[]>([]);
   const [creatingType, setCreatingType] = useState(false);
   const [editingType, setEditingType] = useState(false);
-  const [editingDimensions, setEditingDimensions] = useState(false);
   const options = {
     ...initialOptions,
     types: [
@@ -1127,7 +1128,7 @@ export function ResourceEditor({
                     <option value=''>{c('Choose floor', 'Chọn tầng')}</option>
                     {options.floors.map((f) => (
                       <option key={f.id} value={f.id}>
-                        {c('Floor', 'Tầng')} {f.floorNumber} · {f.status}
+                        {c('Floor', 'Tầng')} {f.floorNumber} · {c(resourceStatusLabel(f.status, 'en'), resourceStatusLabel(f.status, 'vi'))}
                       </option>
                     ))}
                   </select>
@@ -1442,32 +1443,6 @@ export function ResourceEditor({
                       </div>
                     )
                   )}
-                  {floorQuery.data?.floor.location && metrics.data && (
-                    <Button
-                      type='button'
-                      size='sm'
-                      variant='outline'
-                      className='mt-3'
-                      disabled={busy}
-                      onClick={() => {
-                        if (dirty) {
-                          toast.error(
-                            c(
-                              'Save or discard the current changes before reviewing shared floor measurements.',
-                              'Lưu hoặc bỏ thay đổi đang chỉnh trước khi cập nhật số đo tầng dùng chung.'
-                            )
-                          );
-                          return;
-                        }
-                        setEditingDimensions(true);
-                      }}
-                    >
-                      <Ruler className='size-4' />
-                      {metrics.data.physicalWidthM && metrics.data.physicalLengthM
-                        ? c('Edit floor dimensions', 'Sửa kích thước tầng')
-                        : c('Set floor dimensions', 'Cấu hình kích thước tầng')}
-                    </Button>
-                  )}
                 </div>
               </details>
               <div
@@ -1661,20 +1636,6 @@ export function ResourceEditor({
           </div>
         </footer>
       </form>
-      {editingDimensions && metrics.data && (
-        <FloorDimensionsDialog
-          key={floorId}
-          actorId={actorId}
-          workspaceId={workspaceId}
-          floorId={floorId}
-          metrics={metrics.data}
-          onConverted={async () => {
-            await onSaved();
-            onClose();
-          }}
-          onClose={() => setEditingDimensions(false)}
-        />
-      )}
       {creatingType && (
         <ResourceTypeSetupDialog
           workspaceId={workspaceId}
@@ -1752,6 +1713,7 @@ export function FloorDimensionsDialog({
   workspaceId,
   floorId,
   metrics,
+  floorShape,
   onClose,
   onConverted
 }: {
@@ -1759,6 +1721,7 @@ export function FloorDimensionsDialog({
   workspaceId: number;
   floorId: number;
   metrics: DesignMetrics;
+  floorShape?: FloorBoundaryShape | null;
   onConverted: () => Promise<void>;
   onClose: () => void;
 }) {
@@ -1810,7 +1773,7 @@ export function FloorDimensionsDialog({
       void queryClient.invalidateQueries({ queryKey: ['organizer-resources', actorId] });
       toast.success(c('Floor dimensions saved.', 'Đã lưu kích thước tầng.'));
       onClose();
-      if (review.conversionRequired) await onConverted();
+      await onConverted();
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         setConflict(true);
@@ -1888,7 +1851,7 @@ export function FloorDimensionsDialog({
               />
             </Field>
           </div>
-          <GeometryReviewNotice review={review} />
+          <GeometryReviewNotice review={review} floorShape={floorShape} />
           {(outdated || error) && (
             <p role='alert' className='text-sm text-destructive'>
               {outdated

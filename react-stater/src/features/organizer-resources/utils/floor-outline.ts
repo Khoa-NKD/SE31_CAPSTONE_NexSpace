@@ -1,12 +1,14 @@
 import type { FloorLocation, FloorOutline } from '../api/buildings';
 
+export type FloorBoundaryShape = Pick<FloorLocation, 'outline' | 'cornerRadiusM'>;
+
 /** Four equal circular corner cuts. The area is evaluated before display rounding. */
 export function floorArea(widthM: number, lengthM: number, radiusM: number) {
   return widthM * lengthM - (4 - Math.PI) * radiusM * radiusM;
 }
 
 export function floorCornerRadius(
-  location: FloorLocation | null | undefined,
+  location: FloorBoundaryShape | null | undefined,
   width: number,
   height: number
 ) {

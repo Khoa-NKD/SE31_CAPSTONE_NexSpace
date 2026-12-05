@@ -1,8 +1,7 @@
-import type { AllocationInput, PhysicalFloor } from '../api/buildings';
+import type { PhysicalFloor } from '../api/buildings';
 import type { FloorOption } from '../api/resources';
-import { allocationError, suggestAllocation } from './building-allocation.ts';
+import { floorLinkProblem, wholeFloorAllocation } from './building-allocation.ts';
 
-export type AreaFields = { x: string; y: string; width: string; height: string };
 export interface FloorSelection {
   buildingId: number;
   mode: 'single' | 'range' | 'multiple';
@@ -10,7 +9,6 @@ export interface FloorSelection {
   from: string;
   to: string;
   ids: number[];
-  overrides: Record<number, Partial<AreaFields> & { name?: string }>;
 }
 export const initialFloorSelection = (buildingId = 0): FloorSelection => ({
   buildingId,
@@ -18,8 +16,7 @@ export const initialFloorSelection = (buildingId = 0): FloorSelection => ({
   single: 0,
   from: '',
   to: '',
-  ids: [],
-  overrides: {}
+  ids: []
 });
 export function floorBatchSelection(
   state: FloorSelection,
@@ -54,28 +51,12 @@ export function floorBatchSelection(
   // oxlint-disable-next-line unicorn/no-array-sort
   selected = [...selected].sort((a, b) => a.floorNumber - b.floorNumber || a.id - b.id);
   const rows = selected.map((floor) => {
-    const custom = state.overrides[floor.id] ?? {};
-    const suggested = suggestAllocation(floor);
-    const fields = {
-      x: String(suggested.x),
-      y: String(suggested.y),
-      width: String(suggested.width),
-      height: String(suggested.height),
-      ...custom
-    };
-    const allocation: AllocationInput = {
-      buildingFloorId: floor.id,
-      x: Number(fields.x),
-      y: Number(fields.y),
-      width: fields.width.trim() ? Number(fields.width) : floor.width,
-      height: fields.height.trim() ? Number(fields.height) : floor.height,
-      name: `${baseName.trim()} ${floor.floorNumber}`
-    };
+    const allocation = wholeFloorAllocation(floor, `${baseName.trim()} ${floor.floorNumber}`);
     const problem = existing.some(
       (f) => f.location?.buildingFloorId === floor.id || f.floorNumber === floor.floorNumber
     )
       ? 'duplicate'
-      : allocationError(allocation, floor, workspaceId);
+      : floorLinkProblem(floor, workspaceId);
     return {
       floor,
       allocation,

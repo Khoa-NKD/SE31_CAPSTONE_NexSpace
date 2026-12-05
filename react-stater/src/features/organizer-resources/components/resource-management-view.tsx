@@ -1,5 +1,4 @@
 
-import { UiText } from '@/components/ui/ui-text';
 import { maintenanceApi } from '@/features/organizer-blockout/api';
 import { maintainedResourceIds, maintenanceLocalTime } from '../utils/maintenance-availability';
 import { Spinner, Spinner as LoaderCircle } from '@/components/ui/spinner';
@@ -684,6 +683,7 @@ export function ResourceManagementView({
       )}
       {floorManager && options.data && (
         <ResourceFloorManager
+          key={selectedId}
           actorId={actorId}
           workspaceId={selectedId}
           floors={options.data.floors}

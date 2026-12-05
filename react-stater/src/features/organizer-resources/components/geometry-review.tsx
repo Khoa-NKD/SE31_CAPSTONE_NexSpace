@@ -1,8 +1,16 @@
 import type { GeometryReview, GeometryPreviewShape } from '../api/floor-design';
 import { useLanguage } from '@/features/landing/context/language-context';
+import { floorCornerRadius, type FloorBoundaryShape } from '../utils/floor-outline';
+import { MODEL_PIXELS_PER_METRE } from '../utils/metric-units';
 
 /** Confirmation always follows a server-side review of all areas sharing this floor. */
-export function GeometryReviewNotice({ review }: { review: GeometryReview | null }) {
+export function GeometryReviewNotice({
+  review,
+  floorShape
+}: {
+  review: GeometryReview | null;
+  floorShape?: FloorBoundaryShape | null;
+}) {
   const { language } = useLanguage();
   if (!review) return null;
   const vi = language === 'vi';
@@ -13,8 +21,7 @@ export function GeometryReviewNotice({ review }: { review: GeometryReview | null
     >
       <p className='font-medium'>{vi ? 'Đã kiểm tra toàn tầng' : 'Shared floor reviewed'}</p>
       <p>
-        {review.workspaceAreas} {vi ? 'vùng workspace' : 'workspace areas'} · {review.resources}{' '}
-        {vi ? 'ghế/phòng' : 'seats/rooms'}
+        {review.resources} {vi ? 'ghế/phòng' : 'seats/rooms'}
       </p>
       {review.physicalWidthM != null && review.physicalLengthM != null && (
         <p className='font-medium'>
@@ -25,8 +32,8 @@ export function GeometryReviewNotice({ review }: { review: GeometryReview | null
       {review.measurementMode === 'RESIZE' && (
         <p>
           {vi
-            ? 'Giữ nguyên số đo vùng workspace. Vùng có thể vẫn là hình chữ nhật dù toàn tầng là hình vuông.'
-            : 'Workspace measurements stay fixed. An area can remain rectangular inside a square floor.'}
+            ? 'Đổi biên tầng và giữ nguyên kích thước, vị trí của ghế/phòng.'
+            : 'The floor boundary changes. Seats and rooms keep their dimensions and positions.'}
         </p>
       )}
       {review.measurementMode === 'CALIBRATE' && (
@@ -71,11 +78,11 @@ export function GeometryReviewNotice({ review }: { review: GeometryReview | null
               // Normalize legacy model pixels before comparing both scenes at the same real-world zoom.
               const scaleX =
                 area.beforeWidthM != null && area.beforeWidth > 0
-                  ? (area.beforeWidthM * 60) / area.beforeWidth
+                  ? (area.beforeWidthM * MODEL_PIXELS_PER_METRE) / area.beforeWidth
                   : 1;
               const scaleY =
                 area.beforeLengthM != null && area.beforeHeight > 0
-                  ? (area.beforeLengthM * 60) / area.beforeHeight
+                  ? (area.beforeLengthM * MODEL_PIXELS_PER_METRE) / area.beforeHeight
                   : 1;
               const frameWidth = Math.max(area.beforeFloorWidth * scaleX, area.afterFloorWidth);
               const frameHeight = Math.max(area.beforeFloorHeight * scaleY, area.afterFloorHeight);
@@ -96,6 +103,7 @@ export function GeometryReviewNotice({ review }: { review: GeometryReview | null
                       scaleY={scaleY}
                       frameWidth={frameWidth}
                       frameHeight={frameHeight}
+                      floorShape={floorShape}
                     />
                     <GeometryThumbnail
                       label={vi ? 'Sau cập nhật' : 'Updated'}
@@ -108,6 +116,7 @@ export function GeometryReviewNotice({ review }: { review: GeometryReview | null
                       shapes={area.after}
                       frameWidth={frameWidth}
                       frameHeight={frameHeight}
+                      floorShape={floorShape}
                     />
                   </div>
                 </div>
@@ -134,6 +143,7 @@ function GeometryThumbnail({
   areaHeight,
   frameWidth,
   frameHeight,
+  floorShape,
   scaleX = 1,
   scaleY = 1
 }: {
@@ -149,11 +159,21 @@ function GeometryThumbnail({
   areaHeight: number;
   frameWidth: number;
   frameHeight: number;
+  floorShape?: FloorBoundaryShape | null;
 }) {
+  const scaledWidth = width * scaleX;
+  const scaledHeight = height * scaleY;
+  const radius = Math.min(
+    floorCornerRadius(floorShape, scaledWidth, scaledHeight),
+    scaledWidth / 2,
+    scaledHeight / 2
+  );
+  const usesWholeFloor =
+    areaX === 0 && areaY === 0 && areaWidth === width && areaHeight === height;
   return (
     <figure className='min-w-0 rounded-md border p-1'>
       <figcaption className='mb-1 text-center text-[10px] text-muted-foreground'>
-        {label} · {((100 * areaWidth * areaHeight) / (width * height)).toFixed(1)}%
+        {label}
       </figcaption>
       <svg
         className='h-28 w-full bg-muted/20'
@@ -165,17 +185,21 @@ function GeometryThumbnail({
           <rect
             width={width}
             height={height}
-            className='fill-background stroke-border'
+            rx={radius / scaleX}
+            ry={radius / scaleY}
+            className='fill-primary/5 stroke-primary/70'
             vectorEffect='non-scaling-stroke'
           />
           <g transform={`translate(${areaX} ${areaY})`}>
-            <rect
-              width={areaWidth}
-              height={areaHeight}
-              className='fill-primary/5 stroke-primary'
-              vectorEffect='non-scaling-stroke'
-              strokeDasharray='4 3'
-            />
+            {!usesWholeFloor && (
+              <rect
+                width={areaWidth}
+                height={areaHeight}
+                className='fill-none stroke-primary/50'
+                vectorEffect='non-scaling-stroke'
+                strokeDasharray='4 3'
+              />
+            )}
             {shapes.map((shape, index) => (
               <rect
                 key={index}

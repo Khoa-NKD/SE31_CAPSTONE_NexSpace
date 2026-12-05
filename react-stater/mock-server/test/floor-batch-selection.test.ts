@@ -21,7 +21,7 @@ test('range selection preserves the layout name and numeric floor order', () => 
   assert.equal(result.valid, true);
   assert.deepEqual(
     result.rows.map((r) => r.allocation.name),
-    ['FPT', 'FPT', 'FPT']
+    ['FPT 2', 'FPT 3', 'FPT 4']
   );
   assert.deepEqual(
     result.rows.map((r) => r.allocation.buildingFloorId),
@@ -38,18 +38,20 @@ test('range selection preserves the layout name and numeric floor order', () => 
     'missing'
   );
 });
-test('individual selection keeps independent geometry, per-floor overrides and duplicate allocation checks', () => {
+test('individual selection uses the full dimensions of each selected floor', () => {
   const state = {
     ...initialFloorSelection(1),
     mode: 'multiple' as const,
-    ids: [4, 1],
-    overrides: { 4: { width: '1200', name: 'FPT East' } }
+    ids: [4, 1]
   };
-  const result = floorBatchSelection(state, floors, [], 8, 'FPT');
+  const measured = floors.map((f) => f.id === 4 ? { ...f, width: 1200, realWidthM: 24 } : f);
+  const result = floorBatchSelection(state, measured, [], 8, 'FPT');
   assert.equal(result.valid, true);
   assert.equal(result.rows[0].allocation.width, 2400);
   assert.equal(result.rows[1].allocation.width, 1200);
-  assert.equal(result.rows[1].allocation.name, 'FPT East');
+  assert.deepEqual(result.rows[1].allocation, {
+    buildingFloorId: 4, x: 0, y: 0, width: 1200, height: 1600, name: 'FPT 4'
+  });
   const occupied = floors.map((f) =>
     f.id === 4
       ? {
@@ -73,7 +75,7 @@ test('individual selection keeps independent geometry, per-floor overrides and d
   assert.equal(floorBatchSelection(state, occupied, [], 8, 'FPT').valid, false);
 });
 
-test('suggests a free area beside another workspace and rejects a completely occupied floor', () => {
+test('rejects a floor already linked to another workspace even if it uses only part of the floor', () => {
   const state = { ...initialFloorSelection(1), single: 1 };
   const occupant = {
     floorPlanId: 19,
@@ -88,17 +90,10 @@ test('suggests a free area beside another workspace and rejects a completely occ
   };
   const halfOccupied = { ...floors[0], occupants: [occupant] };
   const result = floorBatchSelection(state, [halfOccupied], [], 8, 'FPT');
-  assert.equal(result.valid, true);
-  assert.deepEqual(result.rows[0].allocation, {
-    buildingFloorId: 1,
-    x: 1200,
-    y: 0,
-    width: 1200,
-    height: 1600,
-    name: 'FPT'
-  });
+  assert.equal(result.valid, false);
+  assert.equal(result.rows[0].problem, 'occupied');
   const occupied = { ...halfOccupied, occupants: [{ ...occupant, width: 2400 }] };
-  assert.equal(floorBatchSelection(state, [occupied], [], 8, 'FPT').rows[0].problem, 'overlap');
+  assert.equal(floorBatchSelection(state, [occupied], [], 8, 'FPT').rows[0].problem, 'occupied');
 });
 
 test('unmeasured floors cannot be linked until their real dimensions are saved', () => {

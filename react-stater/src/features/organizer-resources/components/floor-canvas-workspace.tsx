@@ -11,6 +11,8 @@ import { geometryDisplay, geometryInput } from '../utils/metric-units';
 import { FurnishingPalette } from './furnishing-palette';
 import { ResourceEditor, FloorDimensionsDialog } from './resource-editor';
 import { designMetricsOptions } from '../api/floor-design';
+import { floorNeedsPublication } from '../utils/floor-publishing';
+import { resourceStatusLabel } from '../utils/status-label';
 import { stageLayoutObject, changedLayoutResources } from '../utils/manual-layout-draft';
 
 import { FloorAiAssistant } from './floor-ai-assistant';
@@ -24,6 +26,7 @@ import { insideRoom, layoutGeometry, withSpatialParents } from '../utils/layout-
 import { decorationBelongsToRoom } from '../utils/room-door';
 import type { AiProposal } from '../api/floor-design';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useBlocker } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/lib/toast';
@@ -36,6 +39,7 @@ import {
   SlidersHorizontal,
   Save,
   Upload,
+  Check,
   Download,
   Maximize2,
   RefreshCw,
@@ -298,8 +302,8 @@ export function FloorCanvasWorkspace({
   } | null>(null);
   const [editorCanvas, setEditorCanvas] = useState<HTMLDivElement | null>(null);
   const [filter, setFilter] = useState<'all' | 'resources' | 'objects'>('all');
-  const [settings, setSettings] = useState(false);
-  const [dimensions, setDimensions] = useState<{ width: string; height: string } | null>(null);
+
+
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [remove, setRemove] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -312,15 +316,12 @@ export function FloorCanvasWorkspace({
     (!samePosition(selection.fields, selection.initial) ||
       (!!selection.object &&
         JSON.stringify(selection.object) !== JSON.stringify(selection.originalObject)));
-  const dirtyDimensions =
-    !!dimensions &&
-    (Number(dimensions.width) !== layout?.width || Number(dimensions.height) !== layout?.height);
   const dirtyScene =
     !!sceneDraft &&
     (JSON.stringify(sceneDraft.base.resources) !== JSON.stringify(sceneDraft.layout.resources) ||
       JSON.stringify(sceneDraft.base.decorations) !==
         JSON.stringify(sceneDraft.layout.decorations));
-  const dirtyManual = dirtySelection || dirtyDimensions || pendingObjects.length > 0 || dirtyScene;
+  const dirtyManual = dirtySelection || pendingObjects.length > 0 || dirtyScene;
   const dirty = dirtyManual || !!aiProposal;
   const navigation = useBlocker({
     shouldBlockFn: () => dirty || busy || aiWorking,
@@ -342,8 +343,8 @@ export function FloorCanvasWorkspace({
   const groupGeometry = !selection && dirtyScene && layout ? aiPreviewGeometry(layout) : undefined;
   const editable =
     writable && !!layout?.editableLayout && !availabilityMode && !aiWorking && !aiProposal;
-  const width = dimensions?.width ?? String(layout?.width ?? 1200);
-  const height = dimensions?.height ?? String(layout?.height ?? 800);
+  const width = String(layout?.width ?? 1200);
+  const height = String(layout?.height ?? 800);
   const act = (action: () => void) => {
     if (aiWorking) return;
     if (busy || loadingSelection) return;
@@ -421,7 +422,7 @@ export function FloorCanvasWorkspace({
       });
       setUndo([]);
       setRedo([]);
-      setSettings(false);
+
       return;
     }
     const resource = layout?.resources.find((item) => `resource:${item.id}` === key);
@@ -461,7 +462,7 @@ export function FloorCanvasWorkspace({
       });
       setUndo([]);
       setRedo([]);
-      setSettings(false);
+
     } catch (failure) {
       if (serial === request.current)
         setError(
@@ -796,7 +797,7 @@ export function FloorCanvasWorkspace({
           height
         );
       clearSelection();
-      setDimensions(null);
+
       await onSaved();
       setSceneDraft(null);
       setCopySources(new Map());
@@ -817,38 +818,13 @@ export function FloorCanvasWorkspace({
       setBusy(false);
     }
   }
-  async function saveCanvas() {
-    if (!layout || busy || !editable) return;
-    if (
-      ![width, height].every((value) => /^\d{1,8}(?:\.\d{1,2})?$/.test(value) && Number(value) >= 1)
-    ) {
-      setError(
-        c(
-          'Enter positive canvas dimensions, up to two decimals.',
-          'Nhập kích thước canvas dương, tối đa 2 số thập phân.'
-        )
-      );
-      return;
-    }
-    setBusy(true);
-    setError('');
-    try {
-      await saveFloorDecorations(workspaceId, layout, layout.decorations ?? [], width, height);
-      setDimensions(null);
-      await onSaved();
-      toast.success(c('Canvas draft saved.', 'Đã lưu kích thước canvas nháp.'));
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Could not save canvas');
-    } finally {
-      setBusy(false);
-    }
-  }
   async function publish() {
-    if (!layout || busy || dirty || !confirmed || !editable) return;
+    if (!layout || !floorNeedsPublication(layout) || busy || dirty || !confirmed || !editable) return;
     setBusy(true);
     setError('');
     try {
-      await publishResourceFloor(workspaceId, layout, width, height);
+      const published = await publishResourceFloor(workspaceId, layout, width, height);
+      queryClient.setQueryData(floorLayoutOptions(actorId, workspaceId, floorId).queryKey, published);
       await onSaved();
       setPublishing(false);
       setConfirmed(false);
@@ -1005,8 +981,9 @@ export function FloorCanvasWorkspace({
   const missing = resources.filter(
     (item) => item.posX === null || item.posY === null || !item.width || !item.height
   ).length;
+  const publishedAndCurrent = !!layout && !floorNeedsPublication(layout) && !dirtyManual;
   const publishIssue =
-    !layout || aiOpen || availabilityMode
+    !layout || publishedAndCurrent || aiOpen || availabilityMode
       ? null
       : dirty
         ? c(
@@ -1150,11 +1127,11 @@ export function FloorCanvasWorkspace({
         <span>
           {objects.length} {c('furnishings', 'đồ bố trí')}
         </span>
-        <span className='hidden tabular-nums sm:inline'>
-          {layout?.geometryVersion === 2
-            ? `${geometryDisplay(String(layout.width ?? 0), true)} × ${geometryDisplay(String(layout.height ?? 0), true)} m`
-            : `${layout?.width ?? 1200} × ${layout?.height ?? 800} px`}
-        </span>
+        {metrics.data?.areaSqm != null && (
+          <span className='hidden tabular-nums sm:inline'>
+            {metrics.data.areaSqm.toLocaleString(language)} m²
+          </span>
+        )}
       </div>
     ),
     actions: (
@@ -1167,7 +1144,7 @@ export function FloorCanvasWorkspace({
           onClick={() =>
             act(() => {
               clearSelection();
-              setSettings(false);
+
               setInfoOpen((value) => !value);
             })
           }
@@ -1277,8 +1254,8 @@ export function FloorCanvasWorkspace({
                   onClick={() =>
                     act(() => {
                       clearSelection();
-                      setDimensions(null);
-                      setSettings(false);
+
+
                       setAvailabilityMode(value);
                     })
                   }
@@ -1328,7 +1305,7 @@ export function FloorCanvasWorkspace({
               onClick={() =>
                 act(() => {
                   clearSelection();
-                  setDimensions(null);
+
                   void onSaved();
                 })
               }
@@ -1347,15 +1324,16 @@ export function FloorCanvasWorkspace({
             </Button>
             <Button
               size='sm'
-              disabled={busy || !editable || dirty || !!missing || loadingSelection}
+              variant={publishedAndCurrent ? 'secondary' : 'default'}
+              disabled={publishedAndCurrent || busy || !editable || dirty || !!missing || loadingSelection}
               aria-describedby={publishIssue ? 'floor-publish-issue' : undefined}
               onClick={() => {
                 setConfirmed(false);
                 setPublishing(true);
               }}
             >
-              <Upload className='size-4' />
-              {c('Publish', 'Xuất bản')}
+              {publishedAndCurrent ? <Check className='size-4' /> : <Upload className='size-4' />}
+              {publishedAndCurrent ? c('Published', 'Đã xuất bản') : c('Publish', 'Xuất bản')}
             </Button>
           </div>
         </header>
@@ -1383,7 +1361,7 @@ export function FloorCanvasWorkspace({
           >
             {workspaces.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} · {item.status}
+                {item.name} · {resourceStatusLabel(item.status, language)}
               </option>
             ))}
           </select>
@@ -1397,7 +1375,7 @@ export function FloorCanvasWorkspace({
               const id = Number(event.target.value);
               act(() => {
                 clearSelection();
-                setDimensions(null);
+
                 onFloorChange(id);
                 setFocus({ key: null, sequence: 0 });
               });
@@ -1405,7 +1383,7 @@ export function FloorCanvasWorkspace({
           >
             {options.floors.map((item) => (
               <option key={item.id} value={item.id}>
-                {c('Floor', 'Tầng')} {item.floorNumber} · {item.status}
+                {c('Floor', 'Tầng')} {item.floorNumber} · {resourceStatusLabel(item.status, language)}
               </option>
             ))}
           </select>
@@ -1416,9 +1394,7 @@ export function FloorCanvasWorkspace({
                 layout.floor.location
                   ? [
                       layout.floor.location.buildingName,
-                      c('Floor', 'Tầng') + ' ' + layout.floor.location.floorNumber,
-                      layout.floor.location.width + ' × ' + layout.floor.location.height + ' px',
-                      'X ' + layout.floor.location.x + ', Y ' + layout.floor.location.y
+                      c('Floor', 'Tầng') + ' ' + layout.floor.location.floorNumber
                     ].join(' · ')
                   : c(
                       'Use Floor actions → Link physical floor.',
@@ -1429,11 +1405,7 @@ export function FloorCanvasWorkspace({
               <Layers3 className='size-3.5 shrink-0 text-primary' />
               <span className='truncate'>
                 {layout.floor.location ? (
-                  <>
-                    {layout.floor.location.buildingName} · {layout.floor.location.width} ×{' '}
-                    {layout.floor.location.height} px · X {layout.floor.location.x}, Y{' '}
-                    {layout.floor.location.y}
-                  </>
+                  layout.floor.location.buildingName
                 ) : (
                   c('Link physical floor', 'Liên kết tầng vật lý')
                 )}
@@ -1444,7 +1416,7 @@ export function FloorCanvasWorkspace({
             <Badge variant='secondary' className='text-[10px]'>
               {layout?.draftChanges
                 ? c('Unpublished layout', 'Bố trí chưa xuất bản')
-                : (layout?.floor.status ?? '—')}
+                : resourceStatusLabel(layout?.floor.status ?? '—', language)}
             </Badge>
             {!writable && (
               <Badge variant='outline'>
@@ -1460,7 +1432,7 @@ export function FloorCanvasWorkspace({
             className='flex items-start gap-2 border-b border-destructive/20 bg-destructive/5 px-4 py-2 text-xs text-destructive'
           >
             <AlertTriangle className='mt-0.5 size-4 shrink-0' />
-            <span className='flex-1'>{error}</span>
+            <span className='flex-1'><UiText value={error} /></span>
             <button
               type='button'
               aria-label={c('Dismiss error', 'Đóng lỗi')}
@@ -1482,7 +1454,7 @@ export function FloorCanvasWorkspace({
         )}
       </div>
       <div
-        className={`grid min-h-0 flex-1 xl:grid-rows-[minmax(0,1fr)] ${canvasFullscreen ? (resourceEditor || (aiOpen && !aiCollapsed) || (!aiOpen && (selection || settings || infoOpen)) ? 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]' : 'grid-cols-1') : `lg:grid-cols-[190px_minmax(0,1fr)] ${resourceEditor ? 'xl:grid-cols-[190px_minmax(0,1fr)_340px] 2xl:grid-cols-[210px_minmax(0,1fr)_380px]' : aiOpen && !aiCollapsed ? 'xl:grid-cols-[150px_minmax(0,1fr)_360px] 2xl:grid-cols-[170px_minmax(0,1fr)_440px]' : !aiProposal && !aiOpen && (selection || settings || availabilityMode || infoOpen) ? 'xl:grid-cols-[210px_minmax(0,1fr)_260px] 2xl:grid-cols-[230px_minmax(0,1fr)_280px]' : 'xl:grid-cols-[210px_minmax(0,1fr)] 2xl:grid-cols-[230px_minmax(0,1fr)]'}`}`}
+        className={`grid min-h-0 flex-1 xl:grid-rows-[minmax(0,1fr)] ${canvasFullscreen ? (resourceEditor || (aiOpen && !aiCollapsed) || (!aiOpen && (selection || infoOpen)) ? 'grid-cols-1 md:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]' : 'grid-cols-1') : `lg:grid-cols-[190px_minmax(0,1fr)] ${resourceEditor ? 'xl:grid-cols-[190px_minmax(0,1fr)_340px] 2xl:grid-cols-[210px_minmax(0,1fr)_380px]' : aiOpen && !aiCollapsed ? 'xl:grid-cols-[150px_minmax(0,1fr)_360px] 2xl:grid-cols-[170px_minmax(0,1fr)_440px]' : !aiProposal && !aiOpen && (selection || availabilityMode || infoOpen) ? 'xl:grid-cols-[210px_minmax(0,1fr)_260px] 2xl:grid-cols-[230px_minmax(0,1fr)_280px]' : 'xl:grid-cols-[210px_minmax(0,1fr)] 2xl:grid-cols-[230px_minmax(0,1fr)]'}`}`}
       >
         <aside
           inert={!!resourceEditor}
@@ -1601,8 +1573,8 @@ export function FloorCanvasWorkspace({
                 setSelection({ key: 'decoration:' + object.id, object, initial: fields, fields });
                 setUndo([]);
                 setRedo([]);
-                setSettings(false);
-                setDimensions(null);
+
+
                 setError('');
               }}
             />
@@ -1927,7 +1899,7 @@ export function FloorCanvasWorkspace({
           </aside>
         )}
         {!resourceEditor &&
-          (aiOpen || selection || settings || availabilityMode || infoOpen || aiProposal) && (
+          (aiOpen || selection || availabilityMode || infoOpen || aiProposal) && (
             <aside
               hidden={!aiOpen && !!aiProposal}
               className={
@@ -1982,20 +1954,6 @@ export function FloorCanvasWorkspace({
                     setAiRedo([]);
                     setFocus((previous) => ({ key: null, sequence: previous.sequence + 1 }));
                   }}
-                  onPlace={(object) => {
-                    setAiProposal(null);
-                    setAiOpen(false);
-                    setPendingObjects((items) => [...items, object]);
-                    const fields = canvasPosition(object);
-                    setSelection({
-                      key: `decoration:${object.id}`,
-                      object,
-                      initial: fields,
-                      fields
-                    });
-                    setUndo([]);
-                    setRedo([]);
-                  }}
                 />
               ) : (
                 <>
@@ -2003,11 +1961,9 @@ export function FloorCanvasWorkspace({
                     <h2 className='text-xs font-semibold'>
                       {availabilityMode
                         ? c('Availability & calendar', 'Trạng thái & lịch đặt')
-                        : settings
-                          ? c('Canvas settings', 'Thiết lập canvas')
-                          : selection
-                            ? c('Object properties', 'Thuộc tính đối tượng')
-                            : c('Floor inspector', 'Thông tin sơ đồ')}
+                        : selection
+                          ? c('Object properties', 'Thuộc tính đối tượng')
+                          : c('Floor inspector', 'Thông tin sơ đồ')}
                     </h2>
                     {selection && (
                       <Button
@@ -2259,39 +2215,6 @@ export function FloorCanvasWorkspace({
                           </div>
                         )}
                       </>
-                    ) : settings ? (
-                      <>
-                        <p className='text-xs leading-relaxed text-muted-foreground'>
-                          {c(
-                            'Canvas dimensions are in pixels. Resizing never scales your objects. All objects must stay inside.',
-                            'Kích thước theo pixel. Đổi kích thước không tự co giãn đồ vật. Mọi đối tượng phải nằm trong canvas.'
-                          )}
-                        </p>
-                        {(['width', 'height'] as const).map((key) => (
-                          <label key={key} className='block space-y-2 text-xs'>
-                            {key === 'width'
-                              ? c('Width (px)', 'Dài — ngang (px)')
-                              : c('Height (px)', 'Rộng — dọc (px)')}
-                            <Input
-                              inputMode='decimal'
-                              value={key === 'width' ? width : height}
-                              disabled={busy || !editable || !!layout?.floor.location}
-                              onChange={(event) =>
-                                setDimensions({ width, height, [key]: event.target.value })
-                              }
-                            />
-                          </label>
-                        ))}
-                        <Button
-                          className='w-full text-xs'
-                          size='sm'
-                          disabled={busy || !editable || !dirtyDimensions}
-                          onClick={() => void saveCanvas()}
-                        >
-                          {busy ? <LoaderCircle className='size-4' /> : <Save className='size-4' />}
-                          {c('Save canvas draft', 'Lưu canvas nháp')}
-                        </Button>
-                      </>
                     ) : (
                       <>
                         <div className='space-y-2 rounded-xl border bg-muted/20 p-3 text-xs'>
@@ -2316,13 +2239,10 @@ export function FloorCanvasWorkspace({
                             metrics.data && (
                               <>
                                 <p>
-                                  {c('Whole floor', 'Toàn tầng')}:{' '}
-                                  {metrics.data.physicalWidthM ?? '—'} ×{' '}
-                                  {metrics.data.physicalLengthM ?? '—'} m
-                                </p>
-                                <p>
-                                  {c('Workspace region', 'Vùng workspace')}:{' '}
-                                  {metrics.data.widthM ?? '—'} × {metrics.data.lengthM ?? '—'} m
+                                  {c('Floor area', 'Diện tích tầng')}:{' '}
+                                  {metrics.data.areaSqm == null
+                                    ? '—'
+                                    : `${metrics.data.areaSqm.toLocaleString(language)} m²`}
                                 </p>
                                 <Button
                                   size='sm'
@@ -2359,8 +2279,7 @@ export function FloorCanvasWorkspace({
                               c('Seats', 'Ghế'),
                               resources.filter((item) => item.category !== 'ROOM').length
                             ],
-                            [c('Furniture', 'Đồ bố trí'), objects.length],
-                            ['Canvas', `${layout?.width ?? 1200} × ${layout?.height ?? 800}`]
+                            [c('Furniture', 'Đồ bố trí'), objects.length]
                           ].map(([label, value]) => (
                             <div
                               key={String(label)}
@@ -2554,12 +2473,14 @@ export function FloorCanvasWorkspace({
               disabled={busy}
               onClick={() => {
                 const action = pending;
-                setPending(null);
-                clearSelection();
-                setPendingObjects([]);
-                setSceneDraft(null);
-                setAiProposal(null);
-                setDimensions(null);
+                flushSync(() => {
+                  setPending(null);
+                  clearSelection();
+                  setPendingObjects([]);
+                  setSceneDraft(null);
+                  setAiProposal(null);
+                });
+
                 if (navigation.status === 'blocked') navigation.proceed();
                 else action?.();
               }}
@@ -2625,6 +2546,7 @@ export function FloorCanvasWorkspace({
           workspaceId={workspaceId}
           floorId={floorId}
           metrics={metrics.data}
+          floorShape={layout?.floor.location}
           onClose={() => setEditingFloorDimensions(false)}
           onConverted={async () => {
             await onSaved();
@@ -2667,7 +2589,7 @@ export function FloorCanvasWorkspace({
             <Button variant='outline' disabled={busy} onClick={() => setPublishing(false)}>
               {c('Cancel', 'Hủy')}
             </Button>
-            <Button disabled={!confirmed || busy || dirty} onClick={() => void publish()}>
+            <Button disabled={!confirmed || publishedAndCurrent || busy || dirty} onClick={() => void publish()}>
               {busy ? <LoaderCircle className='size-4' /> : <Upload className='size-4' />}
               {c('Publish floor', 'Xuất bản tầng')}
             </Button>

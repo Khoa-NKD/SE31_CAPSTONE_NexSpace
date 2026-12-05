@@ -154,5 +154,3 @@ export const attachWorkspaceFloors = (workspaceId: number, allocations: Allocati
     'POST',
     { allocations }
   );
-
-export { allocationError } from '../utils/building-allocation.ts';
