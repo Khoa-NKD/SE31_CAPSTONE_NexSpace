@@ -55,6 +55,13 @@ public final class MetricFloorGeometry {
             }
             var x = metres(floor.getUsageX(), positionScaleX); var y = metres(floor.getUsageY(), positionScaleY);
             var w = metres(floor.getUsageWidth(), positionScaleX); var h = metres(floor.getUsageHeight(), positionScaleY);
+            // A whole-floor layout follows the physical boundary. Legacy shared layouts keep their frame.
+            if (floor.getUsageX().signum() == 0 && floor.getUsageY().signum() == 0
+                    && floor.getUsageWidth().compareTo(physical.getCanvasWidth()) == 0
+                    && floor.getUsageHeight().compareTo(physical.getCanvasHeight()) == 0) {
+                w = widthM;
+                h = lengthM;
+            }
             var overflowX = x.add(w).subtract(widthM);
             var overflowY = y.add(h).subtract(lengthM);
             if (overflowX.compareTo(EPSILON) > 0)
@@ -163,6 +170,15 @@ public final class MetricFloorGeometry {
     public static void apply(BuildingFloorModel physical, Plan plan, BigDecimal widthM, BigDecimal lengthM) {
         if (!plan.review().applicable()) throw new ConflictException(String.join("; ", plan.review().issues()));
         boolean rebuild = plan.review().conversionRequired() || plan.review().measurementMode() == MeasurementMode.CALIBRATE;
+        var changedBounds = new HashSet<FloorPlanModel>();
+        for (var area : plan.areas()) {
+            var floor = area.floor();
+            if (floor.getUsageWidth().compareTo(MetricGeometry.pixels(area.width())) != 0
+                    || floor.getUsageHeight().compareTo(MetricGeometry.pixels(area.length())) != 0) {
+                changedBounds.add(floor);
+                if (!rebuild) PublishedGeometry.retain(floor, area.seats().stream().map(Seat::resource).toList());
+            }
+        }
         if (rebuild) {
             for (var area : plan.areas()) {
                 var floor = area.floor();
@@ -195,6 +211,8 @@ public final class MetricFloorGeometry {
                     r.setPosX(MetricGeometry.pixels(seat.x())); r.setPosY(MetricGeometry.pixels(seat.y()));
                     r.setWidth(MetricGeometry.pixels(seat.width())); r.setHeight(MetricGeometry.pixels(seat.length()));
                 }
+            }
+            if (rebuild || changedBounds.contains(floor)) {
                 floor.setDraftLayoutJson(ResourceCanvas.writeDecorations(floor,
                         new ResourceCanvas.Bounds(floor.getUsageWidth(), floor.getUsageHeight()), area.decorations()));
             }

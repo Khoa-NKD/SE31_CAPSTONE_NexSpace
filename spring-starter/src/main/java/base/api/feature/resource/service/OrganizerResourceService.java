@@ -217,6 +217,7 @@ public class OrganizerResourceService {
         var bounds = ResourceCanvas.withOutline(floor, new ResourceCanvas.Bounds(request.width(), request.height()));
         ResourceCanvas.validateDecorations(request.decorations(), bounds);
         var placedResources = resources.findByFloorPlanId(floorId);
+        validateReservedRoomDecorations(floor, placedResources, request.decorations());
         ResourceCanvas.validateDecorationResources(request.decorations(), placedResources);
         for (var room : placedResources)
             if (room.getResourceType().getCategory() == ResourceCategory.ROOM
@@ -438,6 +439,7 @@ public class OrganizerResourceService {
         var existing = new ArrayList<>(resources.findByFloorPlanId(floorId));
         existing.sort(Comparator.comparing(BookableResourceModel::getId));
         for (var item : existing) em.refresh(item, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        validateReservedRoomDecorations(floor, existing, plan.decorations());
         var generatedNames = new FloorAiResourceNames.Allocator(existing.stream()
                 .map(item -> new FloorAiResourceNames.Existing(item.getLabel(), item.getName())).toList());
         var removed = new ArrayList<BookableResourceModel>();
@@ -446,6 +448,8 @@ public class OrganizerResourceService {
                     .orElseThrow(() -> new BadRequestException("Resource not found on this floor"));
             if (usage.hasAnyBooking(id) || usage.hasOtherDependencies(id))
                 throw new ConflictException("A resource with booking history or linked data cannot be deleted");
+            if (liveBooking(item.getParentRoom()))
+                throw new ConflictException("A room with live bookings cannot have its contents deleted");
             removed.add(item);
         }
         var finalState = new ArrayList<>(existing.stream().filter(r -> !removed.contains(r)
@@ -469,8 +473,9 @@ public class OrganizerResourceService {
             boolean parentChanged = editing && !Objects.equals(previousParent == null ? null : "r_" + previousParent.getId(), change.parentKey());
             boolean geometryChanged = editing && (different(item.getPosX(), change.posX()) || different(item.getPosY(),change.posY())
                     || different(item.getWidth(),change.width()) || different(item.getHeight(),change.height()) || different(item.getRotation(),change.rotation()));
-            if (editing && (parentChanged || geometryChanged || !Objects.equals(item.getCapacityOverride(),capacity))
-                    && (liveBooking(item) || children(item).stream().anyMatch(this::liveBooking)))
+            if (editing && (parentChanged || geometryChanged || !Objects.equals(item.getName(), change.name())
+                    || !Objects.equals(item.getCapacityOverride(),capacity))
+                    && (liveBooking(item) || liveBooking(previousParent) || children(item).stream().anyMatch(this::liveBooking)))
                 throw new ConflictException("Type, capacity and layout cannot change while this resource has live bookings");
             if (parentChanged && liveBooking(previousParent)) throw new ConflictException("A room with live bookings cannot have its desk membership changed");
             if (editing && type.getCategory() == ResourceCategory.ROOM && geometryChanged) previousPoses.put(item,ResourceCanvas.pose(item));
@@ -621,6 +626,8 @@ public class OrganizerResourceService {
     }
 
     private void requireDeletable(BookableResourceModel resource) {
+        if (liveBooking(resource.getParentRoom()))
+            throw new ConflictException("A room with live bookings cannot have its contents deleted");
         if (usage.hasAnyBooking(resource.getId()) || usage.hasOtherDependencies(resource.getId()))
             throw new ConflictException(
                     "This resource has booking history or linked data. Disable it instead of"
@@ -701,7 +708,7 @@ public class OrganizerResourceService {
         eligible(actorId);
         var workspace = owned(actorId, workspaceId, true);
         var source = lockFloorRevision(workspaceId, floorId, input.expectedRevision());
-        if (input.allocation() == null) throw new BadRequestException("Select the physical destination floor and workspace area for the copy");
+        if (input.allocation() == null) throw new BadRequestException("Select the physical destination floor for the copy");
         if (!ResourceCanvas.simpleLayout(source.getLayoutJson(), false)
                 || !ResourceCanvas.simpleLayout(source.getDraftLayoutJson(), false))
             throw new ConflictException(
@@ -721,9 +728,11 @@ public class OrganizerResourceService {
                         || (source.getDraftLayoutJson() != null
                                 && !source.getDraftLayoutJson().isBlank())))
             throw new ConflictException("The source canvas needs valid dimensions before copying");
-        if (bounds != null) {
-            var objects =
-                    ResourceCanvas.decorations(source, true).stream()
+        buildings.bind(actorId, workspaceId, target, input.allocation());
+        if (source.getBuildingFloor() != null && target.getBuildingFloor() != null
+                && source.getBuildingFloor().getGeometryVersion() != target.getBuildingFloor().getGeometryVersion())
+            throw new ConflictException("Confirm metric dimensions for both floors before copying their resources");
+        var objects = ResourceCanvas.decorations(source, true).stream()
                             .map(
                                     item ->
                                             new base.api.feature.resource.dto.FloorDecorations.Item(
@@ -735,15 +744,10 @@ public class OrganizerResourceService {
                                                     item.width(),
                                                     item.height(),
                                                     item.rotation(),
-                                                    item.color(), item.icon()))
+                                                    item.color(), item.icon(), item.visual3d()))
                             .toList();
-            target.setDraftLayoutJson(ResourceCanvas.writeDecorations(source, bounds, objects));
-        }
-        buildings.bind(actorId, workspaceId, target, input.allocation());
-        if (source.getBuildingFloor() != null && target.getBuildingFloor() != null
-                && source.getBuildingFloor().getGeometryVersion() != target.getBuildingFloor().getGeometryVersion())
-            throw new ConflictException("Confirm metric dimensions for both floors before copying their resources");
-        if (bounds == null) target.setDraftLayoutJson(ResourceCanvas.writeDecorations(target, new ResourceCanvas.Bounds(input.allocation().width(), input.allocation().height()), List.of()));
+        var destinationBounds = new ResourceCanvas.Bounds(input.allocation().width(), input.allocation().height());
+        target.setDraftLayoutJson(ResourceCanvas.writeDecorations(target, destinationBounds, objects));
         floors.saveAndFlush(target);
         var mapped = new HashMap<Long, BookableResourceModel>();
         for (var original : sourceResources) {
@@ -776,6 +780,7 @@ public class OrganizerResourceService {
                             "The source floor contains an invalid room relationship");
                 mapped.get(original.getId()).setParentRoom(room);
             }
+        ResourceCanvas.validateScene(target, List.copyOf(mapped.values()), false);
         em.flush();
         em.refresh(target);
         return ResourceResponses.floorOption(target);
@@ -1229,7 +1234,8 @@ public class OrganizerResourceService {
                                         input.rotation() == null
                                                 ? BigDecimal.ZERO
                                                 : input.rotation()));
-        if (structural && (liveBooking(resource) || children.stream().anyMatch(this::liveBooking)))
+        if (editing && (structural || !geometryOnly(resource, input))
+                && (liveBooking(resource) || liveBooking(parent) || children.stream().anyMatch(this::liveBooking)))
             throw new ConflictException(
                     "Type, capacity and layout cannot change while this resource has live"
                             + " bookings");
@@ -1305,10 +1311,40 @@ public class OrganizerResourceService {
         validatePublishedActivation(resource);
     }
 
-    /** Draft placement is validated on save; booking requires the current placement to be published. */
+    /** Maintenance permits layout preparation while explicit activation still requires an active workspace. */
     private void validatePublishedActivation(BookableResourceModel resource) {
         if (resource.getStatus() == BookableResourceStatus.ACTIVE
+                && resource.getFloorPlan().getWorkspace().getStatus() != WorkspaceStatus.MAINTENANCE
                 && PublishedGeometry.isCurrentPublishedPlacement(resource)) activation(resource);
+    }
+
+    /** Freeze a reserved room's spatial contents for manual saves, batches and AI changes alike. */
+    private void validateReservedRoomDecorations(FloorPlanModel floor,
+            List<BookableResourceModel> placedResources,
+            List<base.api.feature.resource.dto.FloorDecorations.Item> proposed) {
+        var previous = ResourceCanvas.decorations(floor, true);
+        for (var room : placedResources) {
+            if (room.getResourceType().getCategory() != ResourceCategory.ROOM || !liveBooking(room)) continue;
+            var before = previous.stream().filter(item -> ResourceCanvas.decorationBelongsToRoom(item, room))
+                    .collect(java.util.stream.Collectors.toMap(
+                            base.api.feature.resource.dto.FloorDecorations.Item::id, item -> item));
+            var after = proposed.stream().filter(item -> ResourceCanvas.decorationBelongsToRoom(item, room))
+                    .collect(java.util.stream.Collectors.toMap(
+                            base.api.feature.resource.dto.FloorDecorations.Item::id, item -> item));
+            if (!before.keySet().equals(after.keySet())
+                    || before.entrySet().stream().anyMatch(entry -> !sameDecoration(entry.getValue(), after.get(entry.getKey()))))
+                throw new ConflictException("A room with live bookings cannot have its furnishings changed");
+        }
+    }
+
+    private boolean sameDecoration(base.api.feature.resource.dto.FloorDecorations.Item before,
+            base.api.feature.resource.dto.FloorDecorations.Item after) {
+        return before.kind() == after.kind() && Objects.equals(before.label(), after.label())
+                && Objects.equals(before.color(), after.color()) && before.icon() == after.icon()
+                && Objects.equals(before.visual3d(), after.visual3d())
+                && !different(before.posX(), after.posX()) && !different(before.posY(), after.posY())
+                && !different(before.width(), after.width()) && !different(before.height(), after.height())
+                && !different(before.rotation(), after.rotation());
     }
 
     private boolean different(BigDecimal a, BigDecimal b) {

@@ -151,7 +151,7 @@ class WorkspaceHoursVersionDatabaseTest {
 
     private BuildingService buildingService() {
         return new BuildingService(buildings, floors, layouts, resources, workspaces, users,
-                profiles, em, mock(ResourceUsageRepository.class), Clock.systemUTC());
+                profiles, em, Clock.systemUTC());
     }
 
     private BuildingRequests.WorkspaceSite siteInput(String address, String revision) {
@@ -239,7 +239,7 @@ class WorkspaceHoursVersionDatabaseTest {
     @Test void realLocationSynchronizationKeepsConsecutiveWizardSavesOnTheCommittedVersion() {
         saveLocationAndFloors();
         ReflectionTestUtils.setField(service, "buildings", new BuildingService(buildings, floors, layouts, resources,
-                workspaces, users, profiles, em, mock(ResourceUsageRepository.class), Clock.systemUTC()));
+                workspaces, users, profiles, em, Clock.systemUTC()));
         var first = save(UpdateWorkspaceDto.builder().expectedVersion(storedVersion())
                 .entryInstructions("Go straight").operatingHours(schedule(9))
                 .holidayCodes(Set.of()).holidaySchedules(List.of()).build());
@@ -254,7 +254,7 @@ class WorkspaceHoursVersionDatabaseTest {
     @Test void realLocationSynchronizationKeepsHolidayChangesAndResponseVersionTogether() {
         saveLocationAndFloors();
         ReflectionTestUtils.setField(service, "buildings", new BuildingService(buildings, floors, layouts, resources,
-                workspaces, users, profiles, em, mock(ResourceUsageRepository.class), Clock.systemUTC()));
+                workspaces, users, profiles, em, Clock.systemUTC()));
         var result = save(UpdateWorkspaceDto.builder().expectedVersion(storedVersion())
                 .entryInstructions("Go straight").operatingHours(schedule(9))
                 .holidayCodes(Set.of("NEW_YEAR")).holidaySchedules(List.of(new WorkspaceHolidayScheduleDto(

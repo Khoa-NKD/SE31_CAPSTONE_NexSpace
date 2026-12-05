@@ -160,17 +160,33 @@ class FloorAiDatabaseTest {
         assertThat(metric.workspaceMappedAreaSqm()).isEqualByComparingTo("200");
         assertThatThrownBy(() -> ai.status(owner+100000,workspace,floor)).isInstanceOf(UnauthorizedException.class);
     }
-    @Test void dimensionReviewRejectsShrinkAndKeepsWorkspaceMetresOnExpansion() {
+
+    @Test void roundedFloorAreaUsesTheFullBoundaryEvenForALegacyPartialLayout() {
+        tx.executeWithoutResult(status -> {
+            var layout = em.find(FloorPlanModel.class, floor);
+            layout.setUsageWidth(new BigDecimal("600"));
+            layout.setUsageWidthM(new BigDecimal("10"));
+            var physical = layout.getBuildingFloor();
+            physical.setOutline(base.api.shared.entity.resource.BuildingFloorModel.Outline.ROUNDED);
+            physical.setCornerRadiusM(BigDecimal.ONE);
+        });
+        var metric = design.metrics(owner, workspace, floor);
+        assertThat(metric.widthM()).isEqualByComparingTo("10");
+        assertThat(metric.areaSqm()).isEqualByComparingTo("199.14");
+        assertThat(metric.workspaceMappedAreaSqm()).isEqualByComparingTo("199.14");
+    }
+    @Test void wholeFloorLayoutFollowsThePhysicalFloorOnShrinkAndExpansion() {
         var before = design.metrics(owner, workspace, floor);
         var shrink = new FloorDesign.MetricsInput(before.revision(), new BigDecimal("19"), new BigDecimal("10"), null, null);
-        assertThat(design.previewMetrics(owner, workspace, floor, shrink).applicable()).isFalse();
-        assertThatThrownBy(() -> design.saveMetrics(owner, workspace, floor, shrink)).isInstanceOf(ConflictException.class);
-        assertThat(design.metrics(owner, workspace, floor).physicalWidthM()).isEqualByComparingTo("20");
-        var larger = new FloorDesign.MetricsInput(before.revision(), new BigDecimal("30"), new BigDecimal("10"), null, null);
+        assertThat(design.previewMetrics(owner, workspace, floor, shrink).applicable()).isTrue();
+        var smaller = design.saveMetrics(owner, workspace, floor, shrink);
+        assertThat(smaller.areaSqm()).isEqualByComparingTo("190");
+        assertThat(resources.floorLayout(owner, workspace, floor).width()).isEqualByComparingTo("1140");
+        var larger = new FloorDesign.MetricsInput(smaller.revision(), new BigDecimal("30"), new BigDecimal("10"), null, null);
         var result = design.saveMetrics(owner, workspace, floor, larger);
         assertThat(result.physicalWidthM()).isEqualByComparingTo("30");
-        assertThat(result.widthM()).isEqualByComparingTo("20");
-        assertThat(result.areaSqm()).isEqualByComparingTo("200");
+        assertThat(result.widthM()).isEqualByComparingTo("30");
+        assertThat(result.areaSqm()).isEqualByComparingTo("300");
     }
 
     @Test void legacyAiClearCanBeSavedPublishedAndRemovedWithoutInventingFloorMeasurements() {
@@ -323,19 +339,23 @@ class FloorAiDatabaseTest {
         assertThat(publicMaps.maps(workspace).get(0).resources().get(0).posX()).isEqualByComparingTo("300");
     }
 
-    @Test void areaResizePreservesResourceMetresAndRejectsContentClipping() {
+    @Test void floorResizePreservesResourceMetresAndRejectsContentClipping() {
         when(gemini.design(any(), any(), any(), any())).thenReturn(proposal(false));
         var draft = ai.propose(owner, workspace, floor, request());
         var saved = ai.apply(owner, workspace, floor, new FloorDesign.Apply(draft.proposalId(), false));
         Long physicalId = tx.execute(status -> em.find(FloorPlanModel.class, floor).getBuildingFloor().getId());
-        var resized = buildings.updateAllocation(owner, workspace, floor, new BuildingRequests.Allocation(physicalId,
-                BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("900"), new BigDecimal("600"), "Area", saved.floor().revision()));
+        assertThatThrownBy(() -> buildings.updateAllocation(owner, workspace, floor, new BuildingRequests.Allocation(physicalId,
+                BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("900"), new BigDecimal("600"), "Area", saved.floor().revision())))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("physical floor dimensions");
+        var before = design.metrics(owner, workspace, floor);
+        var resized = design.saveMetrics(owner, workspace, floor, new FloorDesign.MetricsInput(before.revision(),
+                new BigDecimal("15"), new BigDecimal("10"), null, null));
         var seat = resources.detail(owner, saved.resources().get(0).id());
         assertThat(seat.width()).isEqualByComparingTo("36");
         assertThat(seat.posX()).isEqualByComparingTo("100");
         assertThat(design.metrics(owner, workspace, floor).widthM()).isEqualByComparingTo("15");
-        assertThatThrownBy(() -> buildings.updateAllocation(owner, workspace, floor, new BuildingRequests.Allocation(physicalId,
-                BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("120"), new BigDecimal("600"), "Area", resized.revision())))
+        assertThatThrownBy(() -> design.saveMetrics(owner, workspace, floor, new FloorDesign.MetricsInput(resized.revision(),
+                new BigDecimal("2"), new BigDecimal("10"), null, null)))
                 .isInstanceOf(ConflictException.class);
         assertThat(design.metrics(owner, workspace, floor).widthM()).isEqualByComparingTo("15");
     }
