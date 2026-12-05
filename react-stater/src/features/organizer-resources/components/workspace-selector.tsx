@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { resourceStatusLabel } from '../utils/status-label';
 import { Building2, Check, ChevronsUpDown } from '@/components/ui/hugeicons';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -50,7 +51,7 @@ export function WorkspaceSelector({
           <Building2 className='size-4 shrink-0 text-muted-foreground' />
           <span className='min-w-0 flex-1 truncate text-left'>
             {selected
-              ? `${selected.name || `#${selected.id}`} · ${selected.status}`
+              ? `${selected.name || `#${selected.id}`} · ${resourceStatusLabel(selected.status, language)}`
               : vi
                 ? 'Chọn không gian làm việc'
                 : 'Choose workspace'}
@@ -89,7 +90,7 @@ export function WorkspaceSelector({
                       {workspace.name || `#${workspace.id}`}
                     </span>
                     <span className='text-xs text-muted-foreground'>
-                      #{workspace.id} · {workspace.status}
+                      #{workspace.id} · {resourceStatusLabel(workspace.status, language)}
                     </span>
                   </span>
                   {workspace.id === value && <Check className='size-4 shrink-0 text-primary' />}

@@ -1,7 +1,9 @@
 import { Spinner as LoaderCircle } from '@/components/ui/spinner';
+import { UiText } from '@/components/ui/ui-text';
+import { translateUiText } from '@/lib/ui-translation';
 import { useApplicationNotice } from '@/features/organizer-application/hooks/use-application-notice';
-import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
 import {
   Layers3,
   Check,
@@ -9,8 +11,7 @@ import {
   AlertCircle,
   Focus,
   Chair,
-  DoorOpen,
-  Plus
+  DoorOpen
 } from '@/components/ui/hugeicons';
 import { useLanguage } from '@/features/landing/context/language-context';
 import {
@@ -21,18 +22,15 @@ import {
   DialogDescription
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { floorLayoutOptions, publishResourceFloor, saveFloorDecorations } from '../api/resources';
-import type { FloorDecoration } from '../api/resources';
-import type { FloorOption } from '../api/resources';
+import type { FloorDecoration, FloorLayout, FloorOption } from '../api/resources';
+import { floorNeedsPublication, savedFloorDimensions } from '../utils/floor-publishing';
 import { FloorLayoutPreview } from './floor-layout-preview';
 
 import { FloorDecorationEditor } from './floor-decoration-editor';
-import { decorationPresets } from '../utils/decoration-presets';
 
 export function ResourceFloorManager({
-  initialFloorId,
   actorId,
   workspaceId,
   floors,
@@ -41,7 +39,6 @@ export function ResourceFloorManager({
   onSaved,
   onFix
 }: {
-  initialFloorId?: number;
   actorId: number;
   workspaceId: number;
   floors: FloorOption[];
@@ -52,7 +49,14 @@ export function ResourceFloorManager({
 }) {
   const { language } = useLanguage();
   const c = (en: string, vi: string) => (language === 'vi' ? vi : en);
-  const [floorId, setFloorId] = useState(initialFloorId ?? floors[0]?.id ?? 0);
+  const client = useQueryClient();
+  // Sort a copy without mutating the cached options.
+  // oxlint-disable-next-line unicorn/no-array-sort
+  const orderedFloors = [...floors].sort((left, right) => left.floorNumber - right.floorNumber);
+  const [selectedFloorId, setFloorId] = useState<number | null>(null);
+  const currentFloor = orderedFloors.find((floor) => floor.id === selectedFloorId) ??
+    orderedFloors.find((floor) => floor.floorNumber === 1) ?? orderedFloors[0];
+  const floorId = currentFloor?.id ?? 0;
   const [previewFocus, setPreviewFocus] = useState<{ key: string | null; sequence: number }>({
     key: null,
     sequence: 0
@@ -61,82 +65,110 @@ export function ResourceFloorManager({
     setPreviewFocus((current) => ({ key, sequence: current.sequence + 1 }));
   const [decoration, setDecoration] = useState<FloorDecoration | null>(null);
   const [removingDecoration, setRemovingDecoration] = useState<FloorDecoration | null>(null);
-  const [width, setWidth] = useState('1200');
-  const [height, setHeight] = useState('800');
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const publishing = useRef(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  useApplicationNotice(success, error, busy);
-  const query = useQuery({
-    ...floorLayoutOptions(actorId, workspaceId, floorId),
-    enabled: floorId > 0
+  useApplicationNotice(success, '', busy);
+  const floorQueries = useQueries({
+    queries: orderedFloors.map((floor) => ({
+      ...floorLayoutOptions(actorId, workspaceId, floor.id),
+      refetchOnMount: 'always' as const
+    }))
   });
+  const query = floorQueries[orderedFloors.findIndex((floor) => floor.id === floorId)];
+  const layout = query?.data;
+  const canvas = layout && savedFloorDimensions(layout);
+  const layouts = floorQueries.flatMap((result) => result.data ? [result.data] : []);
+  const complete = layouts.length === orderedFloors.length && floorQueries.every((result) => !result.isError);
+  const loadingFloors = floorQueries.some((result) => result.isFetching);
+  const pending = layouts.filter(floorNeedsPublication);
+  const allPublished = complete && layouts.length > 0 && !pending.length;
+
+  function cacheLayout(saved: FloorLayout) {
+    client.setQueryData(floorLayoutOptions(actorId, workspaceId, saved.floor.id).queryKey, saved);
+  }
+
   async function saveObjects(items: FloorDecoration[]) {
-    if (!query.data || busy || !writable)
+    if (!layout || !canvas || busy || !writable)
       throw new Error(c('Layout cannot be changed right now.', 'Hiện không thể thay đổi bố trí.'));
     setBusy(true);
     setError('');
     setConfirmed(false);
     try {
-      await saveFloorDecorations(workspaceId, query.data, items, width, height);
+      cacheLayout(await saveFloorDecorations(workspaceId, layout, items, String(canvas.width), String(canvas.height)));
       await onSaved();
       setSuccess(
         c(
           'Layout draft saved. Publish when ready.',
-          'Đã lưu bố trí nháp. Publish để cập nhật bản đồ Customer.'
+          'Đã lưu bố trí nháp. Xuất bản để cập nhật sơ đồ phía người dùng.'
         )
       );
     } finally {
       setBusy(false);
     }
   }
-  const [prevLayout, setPrevLayout] = useState(query.data);
-  if (query.data !== prevLayout) {
-    setPrevLayout(query.data);
-    if (query.data) {
-      setWidth(query.data.width?.toString() ?? '1200');
-      setHeight(query.data.height?.toString() ?? '800');
-      setConfirmed(false);
-    }
-  }
-  const canvasWidth = Number(width) || 1200,
-    canvasHeight = Number(height) || 800;
   const missing =
-    query.data?.resources.filter(
+    layout?.resources.filter(
       (item) => item.posX === null || item.posY === null || !item.width || !item.height
     ) ?? [];
   async function publish() {
-    if (busy || !query.data) return;
+    if (publishing.current || busy || !writable || !confirmed || !complete || loadingFloors || allPublished) return;
     setError('');
     setSuccess('');
-    if (
-      !confirmed ||
-      ![width, height].every((value) => /^\d{1,8}(?:\.\d{1,2})?$/.test(value) && Number(value) >= 1)
-    ) {
+    const invalid = pending.find((floor) =>
+      !floor.editableLayout || !savedFloorDimensions(floor) ||
+      floor.resources.some((item) => item.posX == null || item.posY == null || !item.width || !item.height)
+    );
+    if (invalid) {
+      setFloorId(invalid.floor.id);
+      focusObject(null);
       setError(
         c(
-          'Confirm positions and enter positive canvas dimensions (max 2 decimals).',
-          'Xác nhận vị trí và nhập kích thước canvas dương, tối đa 2 số thập phân.'
-        )
-      );
-      return;
-    }
-    setBusy(true);
-    try {
-      await publishResourceFloor(workspaceId, query.data, width, height);
-      await onSaved();
-      setSuccess(
-        c(
-          'Floor published. Enable resources separately when ready.',
-          'Đã publish tầng. Bạn có thể bật từng ghế/phòng khi sẵn sàng.'
+          `Floor ${invalid.floor.floorNumber} needs a valid layout and complete resource positions before publishing.`,
+          `Tầng ${invalid.floor.floorNumber} cần có sơ đồ hợp lệ và đủ vị trí ghế/phòng trước khi xuất bản.`
         )
       );
       setConfirmed(false);
+      return;
+    }
+    publishing.current = true;
+    setBusy(true);
+    let publishedCount = 0;
+    let current: FloorLayout | undefined;
+    try {
+      for (const floor of pending) {
+        current = floor;
+        const size = savedFloorDimensions(floor)!;
+        const saved = await publishResourceFloor(workspaceId, floor, String(size.width), String(size.height));
+        cacheLayout(saved);
+        publishedCount++;
+      }
+      setSuccess(
+        c(
+          `All ${layouts.length} floors are published.`,
+          `Đã xuất bản toàn bộ ${layouts.length} tầng.`
+        )
+      );
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Publish failed');
+      if (current) {
+        setFloorId(current.floor.id);
+        focusObject(null);
+      }
+      const detail = e instanceof Error ? translateUiText(e.message, language) : '';
+      setError(c(
+        `Published ${publishedCount}/${pending.length} pending floors. Floor ${current?.floor.floorNumber} failed: ${detail}`,
+        `Đã xuất bản ${publishedCount}/${pending.length} tầng cần cập nhật. Tầng ${current?.floor.floorNumber} gặp lỗi: ${detail}`
+      ));
     } finally {
-      setBusy(false);
+      setConfirmed(false);
+      try {
+        await onSaved();
+      } finally {
+        publishing.current = false;
+        setBusy(false);
+      }
     }
   }
   return (
@@ -154,8 +186,8 @@ export function ResourceFloorManager({
           </DialogTitle>
           <DialogDescription>
             {c(
-              'Explore the layout with zoom and pan, review each object, then publish when ready. Existing bookings and sale statuses remain unchanged.',
-              'Phóng to, kéo vùng xem và kiểm tra từng đối tượng trước khi xuất bản. Booking và trạng thái nhận đặt hiện có được giữ nguyên.'
+              'Review the floors of this workspace, then publish their pending layouts together.',
+              'Kiểm tra các tầng của workspace này rồi xuất bản các sơ đồ còn nháp trong một lượt.'
             )}
           </DialogDescription>
         </DialogHeader>
@@ -178,47 +210,38 @@ export function ResourceFloorManager({
                     setError('');
                   }}
                 >
-                  {floors.map((floor) => (
-                    <option key={floor.id} value={floor.id}>
-                      {c('Floor', 'Tầng')} {floor.floorNumber} · {floor.status}
-                    </option>
-                  ))}
+                  {orderedFloors.map((floor, index) => {
+                    const currentLayout = floorQueries[index]?.data;
+                    const label = !currentLayout ? '' : floorNeedsPublication(currentLayout)
+                      ? c('Pending publication', 'Chờ xuất bản')
+                      : c('Published', 'Đã xuất bản');
+                    return (
+                      <option key={floor.id} value={floor.id}>
+                        {c('Floor', 'Tầng')} {floor.floorNumber}{label && ` · ${label}`}
+                      </option>
+                    );
+                  })}
                 </select>
               </label>
-              {[
-                [c('Canvas width (px)', 'Rộng canvas (px)'), width, setWidth],
-                [c('Canvas height (px)', 'Cao canvas (px)'), height, setHeight]
-              ].map(([label, value, setValue]) => (
-                <label key={String(label)} className='space-y-2 text-sm font-medium'>
-                  <span>{String(label)}</span>
-                  <Input
-                    inputMode='decimal'
-                    value={String(value)}
-                    disabled={
-                      busy ||
-                      !writable ||
-                      !query.data?.editableLayout ||
-                      !!query.data?.floor.location
-                    }
-                    onChange={(e) => {
-                      (setValue as (v: string) => void)(e.target.value);
-                      setConfirmed(false);
-                    }}
-                  />
-                </label>
-              ))}
             </div>
-            {query.isPending ? (
+            {!query || query.isPending ? (
               <p role='status' className='text-muted-foreground p-6'>
                 {c('Loading floor…', 'Đang tải tầng…')}
               </p>
             ) : query.isError ? (
               <div role='alert' className='space-y-2'>
-                <p className='text-destructive text-sm'>{query.error.message}</p>
+                <p className='text-destructive text-sm'><UiText value={query.error.message} /></p>
                 <Button variant='outline' onClick={() => void query.refetch()}>
                   {c('Try again', 'Thử lại')}
                 </Button>
               </div>
+            ) : !canvas ? (
+              <p role='status' className='rounded-lg border p-4 text-sm text-muted-foreground'>
+                {c(
+                  'This floor has no saved dimensions. Configure it in Location & floors.',
+                  'Tầng này chưa có kích thước đã lưu. Hãy cấu hình tại Địa điểm & tầng.'
+                )}
+              </p>
             ) : (
               query.data && (
                 <>
@@ -229,7 +252,7 @@ export function ResourceFloorManager({
                     >
                       {c(
                         'This floor has an existing layout format or an editor draft. It is preserved; use its dedicated Floor Plan workflow to publish.',
-                        'Tầng đã có sơ đồ định dạng khác hoặc bản đang chỉnh sửa. Dữ liệu được giữ nguyên; dùng luồng Floor Plan tương ứng để publish.'
+                        'Tầng có sơ đồ định dạng khác hoặc bản đang chỉnh sửa. Mở trình thiết kế sơ đồ tương ứng để xuất bản.'
                       )}
                     </p>
                   )}
@@ -238,50 +261,26 @@ export function ResourceFloorManager({
                       <FloorLayoutPreview
                         key={floorId}
                         layout={query.data}
-                        width={canvasWidth}
-                        height={canvasHeight}
+                        width={canvas.width}
+                        height={canvas.height}
                         focus={previewFocus}
                         onFocus={focusObject}
                       />
                       <div className='space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm'>
-                        <div className='flex flex-wrap items-center justify-between gap-2'>
-                          <div>
-                            <h3 className='text-sm font-semibold'>
-                              {c('Layout objects', 'Đồ bố trí')}
-                            </h3>
-                            <p className='mt-1 text-xs text-muted-foreground'>
-                              {c(
-                                'Tables, plants and partitions. Display only — never bookable.',
-                                'Bàn, cây xanh, vách ngăn. Chỉ bố trí — không đặt chỗ hay tính giá.'
-                              )}
-                            </p>
-                          </div>
-                          <Button
-                            type='button'
-                            size='sm'
-                            variant='outline'
-                            disabled={busy || !writable || !query.data.editableLayout}
-                            onClick={() =>
-                              setDecoration({
-                                id: `decor-${crypto.randomUUID()}`,
-                                kind: 'TABLE',
-                                label: c('Table', 'Bàn'),
-                                posX: 100,
-                                posY: 100,
-                                width: decorationPresets.TABLE.width,
-                                height: decorationPresets.TABLE.height,
-                                rotation: 0,
-                                color: decorationPresets.TABLE.color
-                              })
-                            }
-                          >
-                            <Plus className='mr-1 size-3.5' />
-                            {c('Add layout object', 'Thêm đồ bố trí')}
-                          </Button>
+                        <div>
+                          <h3 className='text-sm font-semibold'>
+                            {c('Layout objects', 'Đồ bố trí')}
+                          </h3>
+                          <p className='mt-1 text-xs text-muted-foreground'>
+                            {c(
+                              'Tables, plants and partitions. Display only — never bookable.',
+                              'Bàn, cây xanh, vách ngăn. Chỉ bố trí — không đặt chỗ hay tính giá.'
+                            )}
+                          </p>
                         </div>
                         {query.data.draftChanges && (
                           <Badge variant='secondary'>
-                            {c('Unpublished layout draft', 'Bố trí nháp chưa publish')}
+                            {c('Unpublished layout draft', 'Bố trí nháp chưa xuất bản')}
                           </Badge>
                         )}
                         <div className='grid gap-2 sm:grid-cols-2'>
@@ -407,33 +406,43 @@ export function ResourceFloorManager({
                         <p className='text-muted-foreground text-sm'>
                           {c(
                             'This floor is empty. You can publish its canvas and add draft resources later.',
-                            'Tầng chưa có chỗ. Có thể publish canvas trước rồi thêm ghế/phòng nháp sau.'
+                            'Tầng chưa có chỗ. Có thể xuất bản mặt bằng trước rồi thêm ghế/phòng nháp sau.'
                           )}
                         </p>
                       )}
                     </div>
                   </div>
-                  <label className='border-border flex items-start gap-3 rounded-lg border p-3 text-sm'>
-                    <input
-                      type='checkbox'
-                      className='mt-0.5 size-4 accent-primary'
-                      checked={confirmed}
-                      disabled={busy || !writable || !query.data.editableLayout}
-                      onChange={(e) => setConfirmed(e.target.checked)}
-                    />
-                    <span>
-                      {c(
-                        'I have reviewed this floor and its current resource positions. Existing bookings and activation states will be preserved.',
-                        'Tôi đã kiểm tra tầng và vị trí các chỗ hiện tại. Booking và trạng thái bật/tắt hiện có được giữ nguyên.'
-                      )}
-                    </span>
-                  </label>
                 </>
               )
             )}
+            {!complete && !loadingFloors && (
+              <div role='alert' className='flex flex-wrap items-center gap-2 text-sm text-destructive'>
+                {c('Some floors could not be loaded.', 'Có tầng chưa tải được dữ liệu.')}
+                <Button type='button' size='sm' variant='outline' onClick={() => {
+                  void Promise.all(floorQueries.filter((result) => result.isError).map((result) => result.refetch()));
+                }}>
+                  {c('Retry', 'Thử lại')}
+                </Button>
+              </div>
+            )}
+            {!allPublished && (
+              <label className='border-border flex items-start gap-3 rounded-lg border p-3 text-sm'>
+                <input
+                  type='checkbox'
+                  className='mt-0.5 size-4 accent-primary'
+                  checked={confirmed}
+                  disabled={busy || !writable || !complete || loadingFloors}
+                  onChange={(e) => setConfirmed(e.target.checked)}
+                />
+                <span>{c(
+                  'I have reviewed the layouts and resource positions of all floors.',
+                  'Tôi đã kiểm tra sơ đồ và vị trí ghế/phòng của tất cả các tầng.'
+                )}</span>
+              </label>
+            )}
             {error && (
               <p role='alert' className='text-destructive text-sm'>
-                {error}
+                <UiText value={error} />
               </p>
             )}
             <div className='flex justify-end gap-3'>
@@ -441,17 +450,14 @@ export function ResourceFloorManager({
                 {c('Close', 'Đóng')}
               </Button>
               <Button
-                disabled={
-                  busy ||
-                  !writable ||
-                  !query.data?.editableLayout ||
-                  !confirmed ||
-                  missing.length > 0
-                }
+                variant={allPublished ? 'secondary' : 'default'}
+                disabled={allPublished || busy || !writable || !complete || loadingFloors || !confirmed}
                 onClick={() => void publish()}
               >
                 {busy ? <LoaderCircle className='size-4' /> : <Check className='size-4' />}
-                {c('Validate & publish floor', 'Kiểm tra & publish tầng')}
+                {allPublished
+                  ? c('All floors published', 'Đã xuất bản tất cả tầng')
+                  : c('Validate & publish all floors', 'Kiểm tra và xuất bản tất cả tầng')}
               </Button>
             </div>
           </>
@@ -464,12 +470,8 @@ export function ResourceFloorManager({
           item={decoration}
           onClose={() => setDecoration(null)}
           onSave={async (updated) => {
-            const previous = query.data?.decorations ?? [];
-            await saveObjects(
-              previous.some((item) => item.id === updated.id)
-                ? previous.map((item) => (item.id === updated.id ? updated : item))
-                : [...previous, updated]
-            );
+            const previous = layout?.decorations ?? [];
+            await saveObjects(previous.map((item) => (item.id === updated.id ? updated : item)));
           }}
         />
       )}
@@ -487,7 +489,7 @@ export function ResourceFloorManager({
                 {removingDecoration.label} —{' '}
                 {c(
                   'No seats or bookings will be removed. Customer changes only after publishing.',
-                  'Không xóa ghế hay booking. Bản đồ Customer chỉ đổi sau khi publish.'
+                  'Ghế và lượt đặt chỗ được giữ nguyên. Sơ đồ phía người dùng cập nhật sau khi xuất bản.'
                 )}
               </DialogDescription>
             </DialogHeader>
@@ -507,7 +509,7 @@ export function ResourceFloorManager({
                 onClick={async () => {
                   try {
                     await saveObjects(
-                      (query.data?.decorations ?? []).filter(
+                      (layout?.decorations ?? []).filter(
                         (item) => item.id !== removingDecoration.id
                       )
                     );

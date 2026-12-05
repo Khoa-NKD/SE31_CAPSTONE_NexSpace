@@ -1,5 +1,8 @@
 {
   "pairs": {
+    "Activation requires an ACTIVE workspace, a PUBLISHED floor and an active resource type": "Chỉ có thể bật nhận đặt khi không gian đang hoạt động, tầng đã xuất bản và loại chỗ đang bật.",
+    "A room with live bookings cannot have its contents deleted": "Phòng đang được giữ chỗ hoặc đã có lượt đặt. Không thể xóa đồ bên trong phòng.",
+    "A room with live bookings cannot have its furnishings changed": "Phòng đang được giữ chỗ hoặc đã có lượt đặt. Không thể thêm, sửa hoặc xóa đồ bố trí bên trong phòng.",
     "Choose a valid time range of up to 366 days": "Chọn khoảng thời gian hợp lệ, tối đa 366 ngày",
     "Invalid workspace or resource type ID": "Mã workspace hoặc loại chỗ không hợp lệ",
     "The comparison period is outside the supported retention range": "Kỳ so sánh nằm ngoài phạm vi lưu trữ hỗ trợ",

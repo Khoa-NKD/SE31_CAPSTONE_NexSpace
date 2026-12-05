@@ -1176,7 +1176,7 @@ export function ResourcePlacementEditor({
             aria-live='polite'
           >
             <p className='font-mono tabular-nums'>
-              {canvas.width} × {canvas.height} px · X: {value.posX || '—'} · Y: {value.posY || '—'}{' '}
+              X: {value.posX || '—'} · Y: {value.posY || '—'}{' '}
               · {value.width || '—'} × {value.height || '—'} · {value.rotation || 0}°
             </p>
             {children.length > 0 && (

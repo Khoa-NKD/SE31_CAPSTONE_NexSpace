@@ -16,11 +16,10 @@ import {
 import {
   attachWorkspaceFloor,
   attachWorkspaceFloors,
-  allocationError,
   buildingsOptions,
-  savePhysicalFloor,
-  type AllocationInput
+  savePhysicalFloor
 } from '../api/buildings';
+import { floorLinkProblem, wholeFloorAllocation } from '../utils/building-allocation';
 import { floorLayoutOptions, type FloorOption } from '../api/resources';
 import { BuildingAllocationFields } from './building-allocation-fields';
 import { FloorBatchSelector } from './floor-batch-selector';
@@ -45,18 +44,7 @@ export function FloorAllocationDialog({
   const actor = useAuthStore((s) => s.user?.id ?? 0);
   const { language } = useLanguage();
   const c = (en: string, vi: string) => (language === 'vi' ? vi : en);
-  const [area, setArea] = useState<AllocationInput | null>(() =>
-    current?.location
-      ? {
-          buildingFloorId: current.location.buildingFloorId,
-          x: current.location.x,
-          y: current.location.y,
-          width: current.location.width,
-          height: current.location.height,
-          name: current.name
-        }
-      : null
-  );
+  const [destinationFloorId, setDestinationFloorId] = useState<number | null>(null);
   const fixedBuilding = floors.find((f) => f.location)?.location?.buildingId;
   const [selection, setSelection] = useState(() => initialFloorSelection(fixedBuilding));
   const [busy, setBusy] = useState(false);
@@ -74,13 +62,19 @@ export function FloorAllocationDialog({
   const buildingId = floors.find((f) => f.location)?.location?.buildingId;
   const physical = locations.data
     ?.flatMap((b) => b.floors)
-    .find((f) => f.id === area?.buildingFloorId);
-  const problem =
-    area && physical
-      ? physical.realWidthM == null || physical.realLengthM == null
-        ? 'measurements'
-        : allocationError(area, physical, workspaceId, current?.id)
-      : null;
+    .find((f) => f.id === destinationFloorId);
+  const allocation = physical
+    ? wholeFloorAllocation(physical, `${c('Floor', 'Tầng')} ${physical.floorNumber}`)
+    : null;
+  const problem = physical && allocation
+    ? physical.realWidthM == null || physical.realLengthM == null
+      ? c('Set the floor dimensions first.', 'Thiết lập kích thước tầng trước.')
+      : floorLinkProblem(physical, workspaceId)
+        ? c('Choose a floor without a linked layout.', 'Chọn tầng chưa có sơ đồ liên kết.')
+        : previous.data && (previous.data.width !== physical.width || previous.data.height !== physical.height)
+          ? c('Choose a floor with the same dimensions as the existing layout.', 'Chọn tầng có kích thước khớp với sơ đồ hiện có.')
+          : ''
+    : '';
   const selectedBuilding = locations.data?.find((b) => b.id === selection.buildingId);
   const batch = floorBatchSelection(
     selection,
@@ -117,7 +111,7 @@ export function FloorAllocationDialog({
     }
   }
   async function save() {
-    if (busy || measuring || (current ? !area || !physical || !!problem : !batch.valid)) return;
+    if (busy || measuring || (current ? !allocation || !previous.data || !!problem : !batch.valid)) return;
     setBusy(true);
     setError('');
     try {
@@ -125,7 +119,7 @@ export function FloorAllocationDialog({
         ? [
             await attachWorkspaceFloor(
               workspaceId,
-              { ...area!, name: `${c('Floor', 'Tầng')} ${physical!.floorNumber}` },
+              allocation!,
               previous.data?.floor ?? current
             )
           ]
@@ -164,18 +158,11 @@ export function FloorAllocationDialog({
           <DialogTitle className='flex gap-2'>
             <Link2 className='size-5 text-primary' />
             {current
-              ? current.location
-                ? c('Edit workspace area', 'Chỉnh vùng workspace')
-                : c('Map existing layout', 'Liên kết sơ đồ hiện có')
+              ? c('Map existing layout', 'Liên kết sơ đồ hiện có')
               : c('Link workspace to floors', 'Liên kết workspace với các tầng')}
           </DialogTitle>
           <DialogDescription>
-            {current?.location
-              ? c(
-                  'Move or resize the area on its current floor. Resource sizes stay unchanged; the customer map changes after publish.',
-                  'Di chuyển hoặc đổi kích thước vùng trên tầng hiện tại. Giữ nguyên kích thước ghế/phòng; sơ đồ khách hàng đổi sau khi publish.'
-                )
-              : current
+            {current
                 ? c(
                     'Keep all layout, resource and booking IDs. Only add the verified physical location.',
                     'Giữ nguyên ID sơ đồ, ghế/phòng và booking. Chỉ bổ sung liên kết vị trí vật lý.'
@@ -223,19 +210,12 @@ export function FloorAllocationDialog({
               </p>
             ) : (
               <BuildingAllocationFields
-                workspaceId={workspaceId}
                 onMeasurementEditingChange={setMeasuring}
                 disabled={busy}
-                currentLayoutId={current?.id}
                 buildingId={buildingId}
-                fixedFloorId={current?.location?.buildingFloorId}
-                value={area}
-                onChange={setArea}
-                fixedSize={
-                  current && !current.location && previous.data?.width && previous.data.height
-                    ? { width: previous.data.width, height: previous.data.height }
-                    : undefined
-                }
+                value={destinationFloorId}
+                onChange={setDestinationFloorId}
+                error={problem}
               />
             )}
             {!current && selectedBuilding?.floors.length === 0 && (
@@ -264,7 +244,7 @@ export function FloorAllocationDialog({
               disabled={
                 busy ||
                 measuring ||
-                (current ? !area || !physical || !!problem || !previous.data : !batch.valid)
+                (current ? !allocation || !!problem || !previous.data : !batch.valid)
               }
             >
               {busy && <LoaderCircle className='size-4' />}
